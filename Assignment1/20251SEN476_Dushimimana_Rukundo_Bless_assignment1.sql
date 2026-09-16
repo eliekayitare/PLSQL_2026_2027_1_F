@@ -177,3 +177,14 @@ ORDER BY gpa DESC;
 
 -- Q4 Step 2: Verification query to test the honor_roll to view view output.
 SELECT * FROM honor_roll;
+
+
+-- SECTION F
+
+SELECT first_name || ' ' || last_name AS student_name,
+       enrollment_date,
+       gpa,
+       DENSE_RANK() OVER (PARTITION BY enrollment_date ORDER BY gpa DESC) AS cohort_rank
+FROM students;
+
+COMMIT;
