@@ -99,3 +99,50 @@ FROM departments d
 LEFT JOIN employees m ON d.manager_id = m.employee_id
 LEFT JOIN employees e ON d.department_name = e.department
 GROUP BY d.department_id, d.department_name, m.first_name, m.last_name;
+
+
+
+-- SECTION D: Subqueries (20 pts)
+
+
+-- Q1: Subquery to list students enrolled in "PL/SQL Programming" (course code CS202).
+SELECT first_name || ' ' || last_name AS student_name
+FROM students
+WHERE student_id IN (
+    SELECT student_id 
+    FROM enrollments 
+    WHERE course_id = (SELECT course_id FROM courses WHERE course_code = 'CS202')
+);
+
+-- Q2: Correlated subquery identifying courses whose avg score is higher than overall avg score.
+SELECT c.course_name
+FROM courses c
+WHERE (
+    SELECT AVG(score) 
+    FROM enrollments e 
+    WHERE e.course_id = c.course_id
+) > (
+    SELECT AVG(score) 
+    FROM enrollments 
+    WHERE score IS NOT NULL
+);
+
+-- Q3: Correlated subquery to find highest paid employee(s) within their respective departments.
+SELECT e.first_name || ' ' || e.last_name AS employee_name, 
+       e.department, 
+       e.salary
+FROM employees e
+WHERE e.salary = (
+    SELECT MAX(salary)
+    FROM employees
+    WHERE department = e.department
+);
+
+-- Q4: Subquery using NOT IN to find courses with zero enrollments.
+SELECT course_name, course_code
+FROM courses
+WHERE course_id NOT IN (
+    SELECT DISTINCT course_id 
+    FROM enrollments 
+    WHERE course_id IS NOT NULL
+);
