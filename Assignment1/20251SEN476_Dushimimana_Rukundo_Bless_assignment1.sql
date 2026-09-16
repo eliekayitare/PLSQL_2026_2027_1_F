@@ -146,3 +146,34 @@ WHERE course_id NOT IN (
     FROM enrollments 
     WHERE course_id IS NOT NULL
 );
+
+
+
+-- SECTION E: Data Definition & Manipulation
+
+
+-- Q1: Alters STUDENTS table to add foreign key referencing EMPLOYEES
+ALTER TABLE students ADD advisor_id NUMBER REFERENCES employees(employee_id);
+
+-- Q2: Updates employee salaries by increasing them by 5% for the Engineering department.
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+-- Q3 Verification: SELECT query to preview rows targeted for removal.
+SELECT * FROM enrollments
+WHERE status = 'Active' AND grade = 'C' AND score < 73;
+
+-- Q3 Execution: Removes targeted active enrollments with grade 'C' and score < 73.
+DELETE FROM enrollments
+WHERE status = 'Active' AND grade = 'C' AND score < 73;
+
+-- Q4 Step 1: Creates honor_roll view for students with GPA >= 3.7.
+CREATE OR REPLACE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS full_name, gpa, enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+
+-- Q4 Step 2: Verification query to test the honor_roll to view view output.
+SELECT * FROM honor_roll;
