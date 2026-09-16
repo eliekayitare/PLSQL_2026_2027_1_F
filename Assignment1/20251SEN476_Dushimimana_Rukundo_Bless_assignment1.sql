@@ -25,3 +25,40 @@ FROM students
 WHERE email LIKE '%@email.com' 
   AND enrollment_date >= TO_DATE('01-JAN-2024', 'DD-MON-YYYY')
 ORDER BY enrollment_date ASC;
+
+
+-- SECTION B: Aggregation and Grouping 
+
+--Q1: Calculate the avg saary and use round
+SELECT department, ROUND(AVG(salary), 2) AS avg_salary
+FROM employees
+GROUP BY department
+ORDER BY avg_salary DESC;
+
+-- Q2: Counts enrolled students per course using LEFT JOIN.
+SELECT c.course_name, COUNT(e.enrollment_id) AS total_enrolled
+FROM courses c
+LEFT JOIN enrollments e ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+ORDER BY total_enrolled DESC;
+
+-- B3: Filters courses with strictly more than 5 enrollments using HAVING.
+SELECT c.course_name, COUNT(e.enrollment_id) AS total_enrolled
+FROM courses c
+JOIN enrollments e ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+HAVING COUNT(e.enrollment_id) > 5;
+
+-- B4: Calculates average score per sttudent.
+SELECT s.first_name || ' ' || s.last_name AS student_name, 
+       ROUND(AVG(e.score), 1) AS avg_score
+FROM students s
+JOIN enrollments e ON s.student_id = e.student_id
+WHERE e.score IS NOT NULL
+GROUP BY s.student_id, s.first_name, s.last_name;
+
+-- B5: more about using the aggregate functtion
+SELECT MAX(gpa) AS highest_gpa, 
+       MIN(gpa) AS lowest_gpa, 
+       ROUND(AVG(gpa), 2) AS average_gpa
+FROM students;
