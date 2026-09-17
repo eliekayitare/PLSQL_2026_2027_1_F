@@ -91,3 +91,66 @@ SELECT MAX(gpa) AS highest_gpa,
        MIN(gpa) AS lowest_gpa,
        ROUND(AVG(gpa), 2) AS average_gpa
 FROM students;
+
+-- C1: Display each enrollment with the student's full name,
+-- the course name, and the student's grade.
+-- INNER JOIN connects STUDENTS, ENROLLMENTS, and COURSES
+-- using their related IDs.
+SELECT s.first_name || ' ' || s.last_name AS student_name,
+       c.course_name,
+       e.grade
+FROM students s
+INNER JOIN enrollments e
+        ON s.student_id = e.student_id
+INNER JOIN courses c
+        ON e.course_id = c.course_id;
+
+        -- C2: Display every course together with the budget of its department.
+-- LEFT JOIN ensures that courses are included even when no matching
+-- department is found in the DEPARTMENTS table.
+SELECT c.course_name,
+       c.course_code,
+       c.department,
+       d.budget AS department_budget
+FROM courses c
+LEFT JOIN departments d
+       ON c.department = d.department_name;
+
+-- C3: Display every employee together with their manager.
+-- EMPLOYEES is joined to itself because both the employee and manager
+-- are stored in the same table.
+-- LEFT JOIN keeps employees who do not have a manager.
+-- NVL replaces a NULL manager name with 'No Manager'.
+SELECT e.first_name || ' ' || e.last_name AS employee_name,
+       NVL(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name
+FROM employees e
+LEFT JOIN employees m
+       ON e.manager_id = m.employee_id;
+       -- C4: Find students who have no enrollment records.
+-- LEFT JOIN keeps every student, including students without enrollments.
+-- The WHERE condition identifies students for whom no enrollment was found.
+SELECT s.first_name || ' ' || s.last_name AS student_name
+FROM students s
+LEFT JOIN enrollments e
+       ON s.student_id = e.student_id
+WHERE e.student_id IS NULL;
+
+-- C5: Display each department, its manager, and the number of employees
+-- working in that department.
+-- The first LEFT JOIN finds the department manager.
+-- The second LEFT JOIN counts employees whose department name matches
+-- the department name in DEPARTMENTS.
+SELECT d.department_name,
+       m.first_name || ' ' || m.last_name AS manager_name,
+       COUNT(e.employee_id) AS employee_count
+FROM departments d
+LEFT JOIN employees m
+       ON d.manager_id = m.employee_id
+LEFT JOIN employees e
+       ON d.department_name = e.department
+GROUP BY d.department_id,
+         d.department_name,
+         m.first_name,
+         m.last_name
+ORDER BY d.department_name;
+
