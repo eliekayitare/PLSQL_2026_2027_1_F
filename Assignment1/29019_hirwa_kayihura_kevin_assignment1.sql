@@ -9,7 +9,8 @@ select first_name, last_name, email from students where gpa >= 3.5 ORDER BY gpa 
 
 
 -- A2) List all courses in the "Computer Science" department that carry 4 credits, showing course name, course code, and instructor.
-select course_name, course_code, instructor from courses where department = 'Computer Science' and credits = 4;
+select course_name, course_code, instructor from courses 
+where department = 'Computer Science' and credits = 4;
 
 
 -- A3) Using CASE, produce a report of every student's name and a new column standing that
@@ -28,7 +29,7 @@ from students;
 -- JAN-2024, showing name and enrollment date, sorted by enrollment date. (Use enrollment_date
 -- from STUDENTS, not ENROLLMENTS.)
 
-select first_name || ' ' || last_name as name, enrollment_date from STUDENTS where ENROLLMENT_DATE >= '1-JAN-2024' and email like '%@email.com' order by ENROLLMENT_DATE;
+select first_name || ' ' || last_name as name, enrollment_date from STUDENTS where ENROLLMENT_DATE >=DATE '2024-01-01' and email like '%email.com' order by ENROLLMENT_DATE;
 
 -- ================================================================================================================================
 
@@ -49,22 +50,30 @@ select department, round(AVG(salary),2) as avg_salary from EMPLOYEES group by DE
 
 -- select * from COURSES;
 
-select courses.course_name, count(enrollments.enrollment_id) as enrolled_students from courses  left join ENROLLMENTS
-    on courses.course_id = enrollments.course_id group by courses.COURSE_NAME order by enrolled_students desc;
+select courses.course_name, count(enrollments.enrollment_id) as enrolled_students from courses  
+left join ENROLLMENTS
+    on courses.course_id = enrollments.course_id group by courses.COURSE_NAME 
+    order by enrolled_students desc;
 
 
 -- B3) Using HAVING, list only the courses that have more than 5 enrollments.
 
 select courses.course_name  from courses left join ENROLLMENTS
-    on courses.course_id = enrollments.course_id  group by courses.COURSE_NAME having count(enrollments.enrollment_id) >5 order by count(enrollments.enrollment_id) desc;
+    on courses.course_id = enrollments.course_id  group by courses.COURSE_NAME 
+    having count(enrollments.enrollment_id) >5 order by count(enrollments.enrollment_id) desc;
 
--- B4) For each student, show their full name and their average score across all their enrollments, but only include students who have at least one enrollment with a non-NULL score.
+-- B4) For each student, show their full name and their average score across all their enrollments, 
+-- but only include students who have at least one enrollment with a non-NULL score.
 -- Round the average to 1 decimal place.
 
 -- select * from students;
 -- select * from ENROLLMENTS;
 
-select students.first_name || ' ' || students.last_name as full_name, round(avg(enrollments.score),1) as avg_score from students  inner join enrollments on students.student_id = enrollments.student_id where enrollments.score is not null group by students.student_id, students.first_name,students.last_name;
+select students.first_name || ' ' || students.last_name as full_name, 
+round(avg(enrollments.score),1) as avg_score from students  
+inner join enrollments on students.student_id = enrollments.student_id 
+where enrollments.score is not null 
+group by students.student_id, students.first_name,students.last_name;
 
 
 -- B5) Find the highest, lowest, and average GPA across all students in a single query, each
@@ -84,7 +93,8 @@ select max(gpa) as highest, min(gpa) as lowest, avg(gpa) as avg_gpa from student
 -- using an inner join across the three relevant tables.
 
 
-select students.first_name || ' ' || students.last_name as full_name, enrollments.grade, courses.course_name from students 
+select 
+students.first_name || ' ' || students.last_name as full_name, courses.course_name, enrollments.grade from students 
     inner join enrollments on students.student_id = enrollments.student_id 
     inner join courses on enrollments.course_id = courses.course_id;
 
@@ -93,7 +103,10 @@ select students.first_name || ' ' || students.last_name as full_name, enrollment
 -- matching department budget is found.
 
 
-select courses.course_name, departments.budget from courses left join departments on courses.department = departments.department_name;
+select courses.course_name, departments.budget from courses 
+left join departments on courses.department = departments.department_name;
+
+select * from departments;
 
 
 -- C3) Using a self-join on EMPLOYEES, list every employee's name next to their manager's
@@ -101,7 +114,8 @@ select courses.course_name, departments.budget from courses left join department
 
 
 
-select emp.first_name || ' ' || emp.last_name as full_name, NVL(me.first_name || ' ' || me.last_name, 'No Manager') as manager_name 
+select emp.first_name || ' ' || emp.last_name as full_name, 
+NVL(me.first_name, 'No Manager') as manager_name 
 from employees emp left join employees me  on emp.manager_id = me.employee_id; 
 
 -- C4) List all students who have no enrollments at all (use a JOIN and filter for the missing
@@ -109,7 +123,9 @@ from employees emp left join employees me  on emp.manager_id = me.employee_id;
 
 
 select students.first_name || ' ' || students.last_name as full_name from students 
-left join enrollments on students.student_id = enrollments.student_id where enrollments.enrollment_date is null; 
+left join enrollments on students.student_id = enrollments.student_id 
+where enrollments.enrollment_date is null; 
+
 
 -- C5) List every department along with the name of its manager (join
 -- DEPARTMENTS.manager_id to EMPLOYEES.employee_id), and the number of employees in
@@ -118,11 +134,14 @@ left join enrollments on students.student_id = enrollments.student_id where enro
 
 select
     departments.DEPARTMENT_NAME, 
-    employees.first_name || ' ' || employees.last_name as manager, 
-    count(employees.first_name || ' ' || employees.last_name) as num_employee 
+    NVL(mgr.first_name, 'No Manager') as manager_name, 
+    count(emp.employee_id) as num_employee 
 from departments 
-left join EMPLOYEES on departments.manager_id = employees.employee_id 
-left join employees on departments.department_name = employees.department group by departments.department_name, employees.first_name, employees.last_name;
+left join employees mgr on departments.manager_id = mgr.employee_id 
+left join employees emp on departments.department_name = emp.department 
+group by departments.DEPARTMENT_ID, departments.department_name, mgr.first_name, mgr.last_name order by departments.department_name;
+
+select * from employees;
 
 
 -- ================================================================================================================================
@@ -138,7 +157,10 @@ left join employees on departments.department_name = employees.department group 
 -- D1) Using a subquery (not a join), list the names of students who are enrolled in "PL/SQL
 -- Programming" (course code CS202).
 
-select first_name || ' ' || last_name as full_name from students where student_id in (select student_id from enrollments where course_id = 103 );
+select first_name || ' ' || last_name as full_name from students 
+where student_id in (select student_id from enrollments where course_id = (
+    select course_id from courses where course_code = 'CS202'
+) );
 
 -- D2) Using a correlated subquery, list every course whose average enrollment score is above
 -- the overall average score across all enrollments.
@@ -189,13 +211,9 @@ alter table students add advisor_id number references employees(employee_id);
 -- "Engineering" department by 5%
 
 
-update EMPLOYEES set salary = salary * 0.05 where department = 'Engineering';
+update EMPLOYEES set salary = salary * 1.05 where department = 'Engineering';
 
-select * from departments;
-select * from COURSES;
-select * from students;
-select * from employees;
-select * from enrollments;
+
 
 -- E3) Write a DELETE statement that removes all enrollments with status = 'Active' and a
 -- grade of 'C' and a score below 73. Before writing the DELETE, write the equivalent SELECT you
@@ -208,9 +226,35 @@ delete from enrollments where status = 'Active' and grade = 'C' and score < 73;
 -- every student with a GPA of 3.7 or above, ordered by GPA descending. Then write the single
 -- SELECT * FROM honor_roll query that would be used to check it.
 
-create view honor_all as 
+create view honor_roll as 
 select first_name || ' ' || last_name as full_name, gpa, enrollment_date from students where gpa >= 3.7 order by gpa desc;
 
-select * from honor_all;
+select * from honor_roll;
+
+-- ================================================================================================================================
+
+--                                                         SECTION F
+
+-- ================================================================================================================================
+
+-- Using a window function (RANK() or DENSE_RANK()), rank students by GPA
+-- within their own enrollment cohort (group by enrollment_date, treating each distinct date as a
+-- cohort). Show student name, enrollment date, GPA, and rank.
+
+
+
+select 
+    first_name || ' ' || last_name AS student_name,
+    enrollment_date,
+    gpa,
+    DENSE_RANK() over (
+        partition by enrollment_date 
+        order by gpa DESC
+    ) as cohort_rank
+from students
+order by enrollment_date , cohort_rank;
+
+
+
 
 
