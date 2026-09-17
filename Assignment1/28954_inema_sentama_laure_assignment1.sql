@@ -34,3 +34,60 @@ FROM students
 WHERE email LIKE '%@email.com'
   AND enrollment_date >= DATE '2024-01-01'
 ORDER BY enrollment_date;
+
+-- B1: Calculate the average salary of employees in each department.
+-- AVG() calculates the average salary, ROUND() limits it to 2 decimal places,
+-- and GROUP BY creates one result for each department.
+
+SELECT department,
+       ROUND(AVG(salary), 2) AS average_salary
+FROM employees
+GROUP BY department
+ORDER BY average_salary DESC;
+
+-- B2: Count the number of enrollment records for each course.
+-- A LEFT JOIN ensures that courses with no enrollments are also displayed.
+-- COUNT(e.course_id) counts only matching enrollment rows.
+
+SELECT c.course_name,
+       COUNT(e.course_id) AS enrollment_count
+FROM courses c
+LEFT JOIN enrollments e
+       ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+ORDER BY enrollment_count DESC;
+
+-- B3: List courses that have more than 5 enrollment records.
+-- GROUP BY creates one group for each course, while HAVING filters
+-- the grouped results based on the enrollment count.
+
+SELECT c.course_name,
+       COUNT(e.course_id) AS enrollment_count
+FROM courses c
+JOIN enrollments e
+     ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+HAVING COUNT(e.course_id) > 5
+ORDER BY enrollment_count DESC;
+
+-- B4: Calculate each student's average enrollment score.
+-- The INNER JOIN excludes students with no enrollments.
+-- AVG(score) automatically ignores NULL scores.
+-- GROUP BY creates one result for each student.
+
+SELECT s.first_name || ' ' || s.last_name AS full_name,
+       ROUND(AVG(e.score), 1) AS average_score
+FROM students s
+JOIN enrollments e
+     ON s.student_id = e.student_id
+GROUP BY s.student_id, s.first_name, s.last_name
+HAVING COUNT(e.score) > 0
+ORDER BY full_name;
+
+-- B5: Find the highest, lowest, and average GPA among all students.
+-- MAX() returns the highest GPA, MIN() returns the lowest GPA,
+-- and AVG() calculates the overall average GPA.
+SELECT MAX(gpa) AS highest_gpa,
+       MIN(gpa) AS lowest_gpa,
+       ROUND(AVG(gpa), 2) AS average_gpa
+FROM students;
