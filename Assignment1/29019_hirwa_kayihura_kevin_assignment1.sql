@@ -115,12 +115,69 @@ left join enrollments on students.student_id = enrollments.student_id where enro
 -- DEPARTMENTS.manager_id to EMPLOYEES.employee_id), and the number of employees in
 -- that department (from EMPLOYEES.department matching by name). One row per department.
 
+
+select
+    departments.DEPARTMENT_NAME, 
+    employees.first_name || ' ' || employees.last_name as manager, 
+    count(employees.first_name || ' ' || employees.last_name) as num_employee 
+from departments 
+left join EMPLOYEES on departments.manager_id = employees.employee_id 
+left join employees on departments.department_name = employees.department group by departments.department_name, employees.first_name, employees.last_name;
+
+
+-- ================================================================================================================================
+
+--                                                         SECTION D
+
+-- ================================================================================================================================
+
+
+
+
+
+-- D1) Using a subquery (not a join), list the names of students who are enrolled in "PL/SQL
+-- Programming" (course code CS202).
+
+select first_name || ' ' || last_name as full_name from students where student_id in (select student_id from enrollments where course_id = 103 );
+
+-- D2) Using a correlated subquery, list every course whose average enrollment score is above
+-- the overall average score across all enrollments.
+
+
+SELECT course_name
+FROM courses 
+WHERE ( SELECT AVG(score) FROM enrollments  WHERE courses.course_id = enrollments.course_id) > (
+    SELECT AVG(score)FROM enrollments
+);
+
+-- D3) Find the employee(s) with the highest salary in their own department, using a correlated
+-- subquery (i.e., the employee's salary equals the max salary among employees in the same
+-- department).
+
+
+
+select first_name || ' ' || last_name as full_name, salary,department 
+from employees emp1
+where emp1.salary= (
+    select max(emp2.salary) 
+    from employees emp2
+    where emp2.department = emp1.department
+);
+
+-- D4) Using IN with a subquery, list the names of courses that have never had a single
+-- enrollment.
+
 select * from departments;
 select * from COURSES;
 select * from students;
 select * from employees;
 select * from enrollments;
 
-select departments.DEPARTMENT_NAME, count(employees.first_name || ' ' || employees.last_name) as num_employee from departments 
-left join EMPLOYEES on departments.manager_id = employees.employee_id order by departments.DEPARTMENT_NAME;
+select course_name from courses where course_id not in (
+    select course_id from enrollments 
+);
 
+-- E1) Add a new column advisor_id NUMBER to the STUDENTS table, referencing
+-- employees(employee_id). Write the ALTER TABLE statement (do not just describe it).
+
+alter table students add column advisor_id number references employees(employee_id);
