@@ -130,3 +130,34 @@ WHERE c.course_id NOT IN (
     SELECT e.course_id
     FROM enrollments e
 );
+
+--Section E: Data Definition & Manipulation
+--E1: Add a new column advisor_id NUMBER to the STUDENTS table, referencing employees(employee_id). Write the ALTER TABLE statement (do not just describe it).
+ALTER TABLE students
+ADD advisor_id NUMBER REFERENCES employees(employee_id);
+
+--E2:Write an UPDATE statement that raises the salary of every employee in the "Engineering" department by 5%.
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+--E3: Write a DELETE statement that removes all enrollments with status = 'Active' and a grade of 'C' and a score below 73. Before writing the DELETE, write the equivalent SELECT you used to confirm which rows would be affected (include both in your submission).
+SELECT *
+FROM enrollments
+WHERE status = 'Active' AND grade = 'C' AND score < 73;
+DELETE FROM enrollments
+WHERE status = 'Active' AND grade = 'C' AND score < 73;
+
+--E4: Create a view called honor_roll that shows the full name, GPA, and enrollment date of every student with a GPA of 3.7 or above, ordered by GPA descending. Then write the single SELECT * FROM honor_roll query that would be used to check it.
+CREATE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS full_name, gpa, enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+SELECT * FROM honor_roll;
+
+--Section F: Bonus 
+--F1: Using a window function (RANK() or DENSE_RANK()), rank students by GPA within their own enrollment cohort (group by enrollment_date, treating each distinct date as a cohort). Show student name, enrollment date, GPA, and rank.
+SELECT first_name || ' ' || last_name AS student_name, enrollment_date, gpa, RANK() OVER (PARTITION BY enrollment_date ORDER BY gpa DESC) AS rank
+FROM students
+ORDER BY enrollment_date, rank;

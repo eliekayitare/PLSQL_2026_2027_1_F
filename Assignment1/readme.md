@@ -157,3 +157,46 @@ IN checks whether the value exists, its the opposite of the NOT IN.
 Ran the query and every course has an enrollment.
 Example from outcome:
 no rows selected
+
+Section E: Data Definition & Manipulation
+E1:
+Used alter table to add a new column advisor_id to an already existing student table, with a refernce from employee(employees_id) to make it a foreign key matching a student to an advisor staff.
+Ran it and an example from outcome:
+Table STUDENTS altered.
+This confirms that the advisor_id was added successfully.
+
+E2:
+Used update to raise the salary of the employees part of the engineering department.
+This was done by using * 1.05 and filtering with where department  = 'engineering' so that its the only department affected.
+Confirmed by checking the salary before the query and after the query.
+Example of the outcome:
+6 rows updated.
+
+E3:
+First ran the select query without the delete to identify which rows will be affected.
+This output 5 rows.
+I ran the query with delete included and the output was 5 rows deleted.
+
+E4:
+A view was created called honor_roll using create view showing full_name thats a combination of first_name and last_name, gpa and enrollment date of the students whose gpa >= 3.7 arranged in a descending order.
+A view can now be called upon using a simple select query.
+Ran select * from honor_roll.
+Example from outcome:
+Willow Sanchez                                                                                               3.7 01-SEP-24
+Kara Carter                                                                                                  3.7 01-SEP-24
+Grace Wilson                                                                                                 3.7 01-SEP-23
+Queenie Campbell                                                                                             3.7 01-SEP-23
+Olivia Perez                                                                                                 3.7 01-SEP-23
+Yara Allen                                                                                                   3.7 01-SEP-24
+
+Section F: Bonus
+F1:
+(RANK()) is used instead of GROUP BY since i need to keep every student row while adding a ranking column.
+PARTITION BY enrollment_date restarts the ranking for distinct enrollment date.
+ORDER BY gpa ranks the gpa from highest to lowest.
+ORDER BY enrollment_date displays grouped by cohort, making it easier to read
+Ran it and in each enrollment_date the student with the highest gpa showed rank 1 and ranking restarted from 1 on the next date.
+Example from outcome:
+Sophia Evans                                                                                          01-SEP-24        3.6          8
+Gina Adams                                                                                            01-SEP-24        3.6          8
+Quinn Garcia                                                                                          01-SEP-24        3.5         12
