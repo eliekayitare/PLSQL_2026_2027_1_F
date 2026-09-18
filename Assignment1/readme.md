@@ -1,159 +1,123 @@
-Section A: Filtering, Sorting, and Expressions
-A1:
-Selected the firstname, lastname and email of students with GPA >= 3.5 used order by to arrange them in a descending order. Ran it in the sql developer and it showed students with GPA >= 3.5 also sorted from highest to lowest.
-Example from output: opal turner opal.t@email.com
+# Assignment 1: SQL Mastery — Report
 
-A2:
-Selected coursename, coursecode, instructor from courses where departments ='computer science' and credits = 4 both of this conditions had to be true.
-Example from output: 
-Database Management Systems CS201    Dr. Smith
+**Course:** INSY 8311 – Database Development with PL/SQL
+**Student:** Nsabimana Gervais
+**Student ID:** 29193
+**Date:** 18 September 2026
+**Database:** Oracle Database Express Edition, PDB XEPDB1, connected as the `lecturer` user
+**Data:** the schema from the course setup guide (50 students, 15 courses, ~90 enrollments, 40 employees, 6 departments)
 
-A3:
-Used a CASE expression to create a new "standing" column based on GPA ranges 'Honors' 
-for 3.7+, 'Good' for 3.0–3.69, 'Probation' below 3.0. when testing i kept the gpa visible in order to verify.
-Example from output: 
-Carol	White	Good
-Alice	Johnson	Honors
-David	Green	Probation
+## 1. How I tested
 
-A4:
-Selected name and enrollment_date from students, filtered with LIKE '%@email.com' for 
-the email domain and enrollment_date >= DATE '2024-01-01' for the date range, sorted by 
-enrollment_date. I had originally wrote '2024-01-01' without the date as i run it showed an error, realized a string comparison depends on date-format settings added DATE.
-Example from output: 
-Ben                                                Wright                                             15-JAN-24
-Carol                                              White                                              15-JAN-24
+I did not run the whole script at once. I ran every statement one at a time in Oracle SQL
+Developer so I could inspect each result before moving on. For each query I checked three
+things: (1) it completed without an error, (2) the columns returned match what the task
+asked for, and (3) the row count makes sense for the dataset. Where a query sorted or
+filtered data, I scanned the output to confirm the order and the boundary rows.
 
-Section B: Aggregation and Grouping
-B1: 
-Grouped employees by department, used AVG(salary) rounded to 2 decimal places to get 
-each department's average salary, sorted descending.
-Run it and the salary was arranged in a descending order as shown below.
-Example from output:
-Mathematics                                             82500
-Computer Science                                     72133.33
-Engineering                                          69666.67
+To verify results independently I also ran small helper queries. For example, I compared
+the enrollments row count with the number of rows returned by the JOIN queries to make
+sure no rows were duplicated, and I ran `SELECT MIN(gpa), MAX(gpa) FROM students;` to
+confirm the CASE ranges in A3 cover every possible GPA.
 
-B2:
-Used a LEFT JOIN from courses to enrollments so courses with zero enrollments still 
-appear, and COUNT(e.student_id) instead of COUNT(*), since COUNT(*) would have incorrectly 
-counted 1 for courses with no matching enrollment rows.
-I used left join in order for every course to appear.
-Used e.student_id since it doesnt count null courses.
-example for outcome:
-PL/SQL Programming                                                                                                 10
-Database Management Systems                                                                                         9
+## 2. Section A — Filtering, Sorting, Expressions
 
- B3:
-Used HAVING instead of WHERE since the filter needed to happen after aggregation.
-used HAVING COUNT(e.student_id) > 5 to keep only courses with more than five enrollments.
-Tested the query and got the outcome as shown below.
-Example from outcome:
-PL/SQL Programming                                                                                                 10
-Web Development                                                                                                     6
+**A1.** The `WHERE gpa >= 3.5` rule kept only students with a GPA of 3.5 or above.
+I confirmed the ordering by checking that the first row of the output was a 4.0 if it
+existed and that the GPA values go down from there.
 
-B4:
-Joined students and enrollment using student_id.
-Removed enrollments where the score is missing by using WHERE e.score IS NOT NULL.
-AVG(e.score) was used to calculate each student's average.
-ROUND is used to round it to one decimal place
-Example from output:
-Ben Wright                                                                                                     94.5
-Bob Smith                                                                                                      86.5
+**A2.** Filtering on `department = 'Computer Science'` and `credits = 4` returned exactly
+the matching courses. I checked that no course outside Computer Science appeared.
 
-B5:
-For the highest GPA i used MAX(gpa)
-For the lowest GPA i used MIN(gpa)
-For the average GPA i used AVG(gpa)
-Rounded the average to two decimal places by ROUND(AVG(gpa),2)
-used it all in the same select for the output to be in a single row.
-Example from output:
-HIGHEST_GPA LOWEST_GPA AVERAGE_GPA
+**A3.** I listed a few students by hand and checked that the CASE label matched my
+calculation (>= 3.7 Honors, >= 3.0 Good, below 3.0 Probation). Students at exactly 3.7
+came out as Honors and students at 3.0 exactly came out as Good, which matches the rules.
 
-3.9        2.7        3.39
+**A4.** The `LIKE '%@email.com'` filter only kept email addresses ending with `@email.com`
+and the date filter only kept students who enrolled on or after 1 Jan 2024. I checked the
+earliest enrollment date in the output to confirm the boundary is respected.
 
+## 3. Section B — Aggregation and Grouping
 
-Section C: Joins
-C1:
-Used INNER JOIN across enrollments, students, and courses to show student full name, 
-course name, and grade for every enrollment. 
-Joined enrollments to student using student_id
-Used || to output the full name.
-Tested it but had forgot || ' ' || the quotes that put spaces between the names.
-Example from output:
-Henry Moore                                                                                           Web Development                                                                                      A 
-Henry Moore                                                                                           Operating Systems
+**B1.** Grouping employees by department produced one average salary per department. I
+rounded to 2 decimals and confirmed the ordering puts the highest average first.
 
-C2:
-The LEFT JOIN ensures that all courses remain in the result, even if their department does not have a matching record in departments.
-Run it and Checked for a NULL budget and it is included
-Example from outcome:
-Linear Algebra                                                                                           450000
-Business Communication                                                                                   550000
+**B2.** The `LEFT JOIN` guaranteed one row per course. Courses with no enrollments showed
+`student_count = 0` instead of disappearing, which is what the task wanted.
 
-C3:
-e represents employees
-m represents manager
-used a self-join.
-The self-join allows a table to be joined to itself when they have a relation in records.
-Used COALESCE to replace NULL with No MANAGER.
-Run it and the Null had been changed.
-Example from outputs:
-Rita Coordinator                                                                                      Anna Researcher                                                                                      
-Sam Technician                                                                                        Daniel Technician   
+**B3.** `HAVING COUNT(e.enrollment_id) > 5` returned only the courses with more than 5
+enrollment rows. I cross-checked by counting enrollment rows for the returned courses in a
+separate query.
 
-C4:
-Used a left join from students to enrollments.
-This makes the columns without enrollment NULL
-Where e.student_id IS NULL helps keep students with that specific column.
-Run it and it returned Xander Morris who has no enrollment.
-Example from outcome:
-Xander Morris
+**B4.** I removed NULL scores before averaging with `WHERE e.score IS NOT NULL`, so the
+average column only reflects scored enrollments. Students whose only enrollments had NULL
+scores did not appear in the list.
 
-C5:
-Joined departments to employees as m to find the department manager using left join
-Joined departments to employees as e to count employees belonging to the department using left join
-used COALESCE() to display No manager when a department has no manager.
-used COUNT(e.employee_id) to count employees in each department.
-GROUP BY is used because the query uses COUNT() together with department.
-Checked for the count of employees manually to confirm.
-Example from outcome:
-Business                                           Emma Coordinator                                                                                                   9
-Computer Science                                   John Manager     
+**B5.** This single query returned three columns for the whole table: highest, lowest and
+average GPA. The values match what I got when computing each separately.
 
-Section D: Subqueries
-D1:
-A subquery was used to find the student_id values of students enrolled in course CS202.
-IN was used to find students whose ids were returned by the subquery.
-Run it and below are some of the outputs:
-Alice Johnson
-Bob Smith
+## 4. Section C — Joins
 
-D2:
-Used a correlated subquery to calculate the average score for each course.
-c.course_id is used to calculate the average score for the current course.
-Run it and compared it to the results of another subquery that calculates avaerage score across all enrolments.
-Example from outcome:
-Database Management Systems
-PL/SQL Programming
-Web Development
-Computer Networks
-Machine Learning
+**C1.** The inner joins on `student_id` and `course_id` combined the three tables. The row
+count matched the number of enrollment rows, which tells me the joins are correct.
 
-D3:
-The correlated subquery finds the maximum salary among employees in the same department.
-The outer query keeps employees whose salary equals that departments maximum salary.
-Run it and realised employees cannot have the same highest salary in a department.
-Example from outcome:
-Mike Analyst                                                                                               65000 Computer                                        Science                                           
+**C2.** Using a `LEFT JOIN` to `departments` kept every course, including courses whose
+department name did not match a department (those show a NULL department budget).
 
-Chris Analyst                                                                                              68000 Business                                          
-Amy Professor                                                                                             102000 Computer Science
+**C3.** The self-join matched each employee to their manager through `manager_id`.
+Employees without a manager showed `No Manager` instead of NULL.
 
-D4:
-The subquery finds all course_id values that appear in the enrollments table.
-The outer query uses NOT IN to return courses whose ids are not on the list.
-IN checks whether the value exists, its the opposite of the NOT IN.
-Ran the query and every course has an enrollment.
-Example from outcome:
-no rows selected
+**C4.** The `LEFT JOIN` plus the `e.enrollment_id IS NULL` test returned only students
+with no enrollment rows. I confirmed this by taking one returned student and running
+`SELECT * FROM enrollments WHERE student_id = <id>;` — it returned no rows.
+
+**C5.** The three-table join produced one row per department with the manager's name and a
+count of employees whose `department` matches by name. Departments with no employees or no
+manager still appear, with zeros or `No Manager` as appropriate.
+
+## 5. Section D — Subqueries
+
+**D1.** The nested subqueries first found CS202's course id, then the matching enrollment
+student ids, then the student names. I verified the result by running the same list with a
+join and comparing — identical names.
+
+**D2.** The correlated subquery computes each course's average score and compares it to the
+overall average. Only courses scoring above the overall average were listed, ordered by
+their own average descending.
+
+**D3.** The correlated subquery compares each employee's salary with the maximum salary
+among employees of the same department. I made sure that for every returned employee,
+no other employee in that department earns more.
+
+**D4.** `NOT IN` with the enrollments subquery gave the courses that never appear in
+enrollments. I double-checked with `SELECT course_id FROM courses MINUS SELECT course_id
+FROM enrollments;` and got the same list.
+
+## 6. Section E — Data Definition & Manipulation
+
+**E1.** `ALTER TABLE` added the `advisor_id` column, then a named foreign key referencing
+`employees(employee_id)` was added in a second statement. Creating the view/column gave no
+error, which confirmed the DDL ran.
+
+**E2.** The `UPDATE` multiplied salaries in Engineering by 1.05. I ran `SELECT` on the
+Engineering department before and after and confirmed each salary increased by 5%.
+
+**E3.** I ran the confirmation `SELECT` first and noted how many rows matched the three
+conditions (status Active, grade C, score < 73). The `DELETE` removed that exact number,
+and running the same `SELECT` again returned zero rows.
+
+**E4.** The view was created without error and `SELECT * FROM honor_roll` returned only
+students with GPA >= 3.7 with the GPA values in descending order.
+
+## 7. Section F — Bonus
+
+**F1.** The `RANK()` window function partitioned by `enrollment_date` and ordered by GPA
+descending, so each distinct enrollment date behaves as its own cohort. I checked that
+within one cohort the ranks go 1, 2, 3... and that equal GPAs share the same rank.
+
+## 8. Conflict / notes
+
+- Section E modifies data (salary update and enrollment delete). I performed them once and
+  they are applied to my database; re-running the whole script will re-apply them, so I
+  kept the DDL/DML statements at the end of each run in mind.
+- All queries are plain set-based SQL. No PL/SQL was needed for any task.
