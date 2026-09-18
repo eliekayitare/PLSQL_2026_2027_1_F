@@ -1,5 +1,5 @@
 -- INSY 8311 Database Development with PL/SQL
--- Assignment 1: SQL Mastery
+-- Assignment 1: SQL queries
 -- Ishimwe Ghislain - 20251SEN170
 
 -- SECTION A - Filtering, Sorting, Expressions
