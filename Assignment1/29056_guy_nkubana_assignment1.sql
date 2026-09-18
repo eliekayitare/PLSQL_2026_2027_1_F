@@ -96,3 +96,47 @@ group by d.department_name, m.first_name, m.last_name;
 -- Used two separate joins on employees, one for the manager lookup and one for counting all employees in that department
 
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- D1. Using a subquery (not a join), list the names of students who are enrolled in "PL/SQL Programming" (course code CS202).
+select first_name, last_name
+from students
+where student_id in (
+  select e.student_id
+  from enrollments e
+  join courses c on e.course_id = c.course_id
+  where c.course_code = 'CS202'
+);
+-- Used an in subquery to first find the student_ids enrolled in CS202, then filtered students against that list
+
+-- D2. Using a correlated subquery, list every course whose average enrollment score is above the overall average score across all enrollments.
+select c.course_name
+from courses c
+where (
+  select avg(e.score)
+  from enrollments e
+  where e.course_id = c.course_id
+) > (
+  select avg(score) from enrollments
+);
+-- The inner subquery re-runs for each course (correlated by course_id) and compares it against the overall average from a second, non-correlated subquery
+
+-- D3. Find the employee(s) with the highest salary in their own department, using a correlated subquery.
+select first_name, last_name, department, salary
+from employees e1
+where salary = (
+  select max(salary)
+  from employees e2
+  where e2.department = e1.department
+);
+-- Correlated the inner query to the outer employee's department so each row is compared only against others in the same department
+
+-- D4. Using IN with a subquery, list the names of courses that have never had a single enrollment.
+select course_name
+from courses
+where course_id not in (
+  select course_id from enrollments where course_id is not null
+);
+-- Used not in with a subquery of all course_ids that do have enrollments, added is not null to avoid the classic not in + null trap
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
