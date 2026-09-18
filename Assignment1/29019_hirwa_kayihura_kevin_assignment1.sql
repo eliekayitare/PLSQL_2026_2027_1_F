@@ -118,6 +118,8 @@ select emp.first_name || ' ' || emp.last_name as full_name,
 NVL(me.first_name, 'No Manager') as manager_name 
 from employees emp left join employees me  on emp.manager_id = me.employee_id; 
 
+select * from employees;
+
 -- C4) List all students who have no enrollments at all (use a JOIN and filter for the missing
 -- side; do not use a subquery here).
 
@@ -139,7 +141,8 @@ select
 from departments 
 left join employees mgr on departments.manager_id = mgr.employee_id 
 left join employees emp on departments.department_name = emp.department 
-group by departments.DEPARTMENT_ID, departments.department_name, mgr.first_name, mgr.last_name order by departments.department_name;
+group by departments.DEPARTMENT_ID, departments.department_name, mgr.first_name, mgr.last_name 
+order by departments.department_name;
 
 select * from employees;
 
@@ -178,7 +181,7 @@ WHERE ( SELECT AVG(score) FROM enrollments  WHERE courses.course_id = enrollment
 
 
 
-select first_name || ' ' || last_name as full_name, salary,department 
+select emp1.first_name || ' ' || emp1.last_name as full_name, salary,department 
 from employees emp1
 where emp1.salary= (
     select max(emp2.salary) 
