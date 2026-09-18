@@ -140,3 +140,32 @@ where course_id not in (
 
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+-- E1. Add a new column advisor_id NUMBER to the STUDENTS table, referencing employees(employee_id).
+alter table students add advisor_id number;
+alter table students add constraint fk_students_advisor foreign key (advisor_id) references employees(employee_id);
+-- Split it into two statements: one to add the column, one to add the foreign key constraint pointing to employees
+
+-- E2. Write an UPDATE statement that raises the salary of every employee in the "Engineering" department by 5%.
+update employees set salary = salary * 1.05 where department = 'Engineering';
+-- Multiplied the existing salary by 1.05 to apply a 5% raise only to Engineering employees
+
+-- E3. Write a DELETE statement that removes all enrollments with status = 'Active' and a grade of 'C' and a score below 73. First, the SELECT used to confirm the affected rows.
+select * from enrollments where status = 'Active' and grade = 'C' and score < 73;
+-- Ran this first to see exactly which rows would be deleted before actually deleting anything
+
+delete from enrollments where status = 'Active' and grade = 'C' and score < 73;
+-- Same three conditions as the select above, so only the confirmed rows get removed
+
+-- E4. Create a view called honor_roll showing full name, GPA, and enrollment date of every student with GPA >= 3.7, ordered by GPA descending. Then the query to check it.
+create view honor_roll as
+select s.first_name || ' ' || s.last_name as full_name, s.gpa, s.enrollment_date
+from students s
+where s.gpa >= 3.7
+order by s.gpa desc;
+-- Created the view with the filter and ordering baked in, so anyone querying it doesn't need to repeat the logic. I had to grant create view through system for this command to run
+
+select * from honor_roll;
+-- Simple check query to confirm the view returns the expected honors students
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
