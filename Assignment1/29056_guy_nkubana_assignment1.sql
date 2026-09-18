@@ -58,4 +58,41 @@ from students;
 
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+-- C1. List each enrollment as: student full name, course name, and grade. For all enrollments, using an inner join across the three relevant tables.
+select s.first_name || ' ' || s.last_name as student_name, c.course_name, e.grade
+from enrollments e
+join students s on e.student_id = s.student_id
+join courses c on e.course_id = c.course_id;
+-- Used || to concatenate first and last name into one column and joined all three tables since enrollments only stores ids
 
+-- C2. List every course together with the department's budget for the department that offers it (match on courses.department to departments.department_name). Include courses even if no matching department budget is found.
+select c.course_name, d.budget
+from courses c
+left join departments d on c.department = d.department_name;
+-- Used a left join so courses keep showing up even if their department has no matching row in departments
+
+-- C3. Using a self-join on EMPLOYEES, list every employee's name next to their manager's name. For employees with no manager, show 'No Manager' instead of NULL.
+select e1.first_name || ' ' || e1.last_name as employee_name,
+nvl(e2.first_name || ' ' || e2.last_name, 'No Manager') as manager_name
+from employees e1
+left join employees e2 on e1.manager_id = e2.employee_id;
+-- Joined the employees table to itself, using nvl() to replace nulls with 'No Manager' for employees with no manager_id
+
+-- C4. List all students who have no enrollments at all (use a JOIN and filter for the missing side; do not use a subquery here).
+select s.first_name, s.last_name
+from students s
+left join enrollments e on s.student_id = e.student_id
+where e.enrollment_id is null;
+-- Used a left join then filtered for rows where the enrollments side came back null, meaning no match existed
+
+-- C5. List every department along with the name of its manager (join DEPARTMENTS.manager_id to EMPLOYEES.employee_id), and the number of employees in that department (from EMPLOYEES.department matching by name). One row per department.
+select d.department_name,
+m.first_name || ' ' || m.last_name as manager_name,
+count(e.employee_id) as employee_count
+from departments d
+left join employees m on d.manager_id = m.employee_id
+left join employees e on e.department = d.department_name
+group by d.department_name, m.first_name, m.last_name;
+-- Used two separate joins on employees, one for the manager lookup and one for counting all employees in that department
+
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
