@@ -194,6 +194,14 @@ order by gpa desc;
       select * from honor_roll;
       
 
+/* Section F: Bonus */
+
+/* F1) Ranking students by GPA within their own enrollment cohort 
+we have to show student_name(first_name+last_name),enrollment_date,gpa and rank*/
+
+select first_name||' '||last_name as student_name,enrollment_date,gpa,
+rank()over(partition by enrollment_date order by gpa desc)as rank 
+from students;
 
 
     
