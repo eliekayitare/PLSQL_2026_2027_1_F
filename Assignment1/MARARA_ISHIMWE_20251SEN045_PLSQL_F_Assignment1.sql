@@ -29,6 +29,52 @@ where email Like '%email.com' and enrollment_date>= DATE' 2024-01-01';\
 
 COMMIT
 
+/* Section B: Aggregation and Grouping */
+
+
+/* B1) Showing
+*/
+select department,round(avg(salary),2)as average_salary from employees 
+group by department
+order by average_salary desc;
+
+/*B2) 
+*/
+
+select c.course_name,COUNT(e.course_id) as enrollment_count from enrollments e
+left join courses c on c.course_id=e.course_id
+group by c.course_name
+order by enrollment_count desc;
+
+/* B3)
+*/
+
+select c.course_name,COUNT(e.course_id) as enrollment_count from enrollments e
+left join courses c on c.course_id=e.course_id
+group by c.course_name
+having count(e.course_id)>5
+order by enrollment_count desc;
+
+/*B4) 
+*/
+select s.first_name||' '||s.last_name as Full_name, round(avg(e.score),1) as average_score 
+from enrollments e
+inner join students s on s.student_id=e.student_id
+group by s.first_name,s.last_name
+having count(e.student_id)>=1 and round(avg(e.score),1)is not null
+order by average_score desc;
+
+/*B5
+*/
+select MAX(gpa) as higest_gpa,MIN(gpa) as lowest_gpa,avg(gpa) as average_gpa from students;
+
+COMMIT
+    
+
+
+
+
+
 
 
 
