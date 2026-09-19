@@ -32,13 +32,15 @@ COMMIT
 /* Section B: Aggregation and Grouping */
 
 
-/* B1) Showing
+/* B1) Showing department_name and the average_salary rounded to 2 decimal places of all employees in each department 
+and sorting them in descending order from department with high average salary to a daepartment with a low average salary
 */
 select department,round(avg(salary),2)as average_salary from employees 
 group by department
 order by average_salary desc;
 
-/*B2) 
+/*B2) Showing course_name and number of student enrolled(enrollment_count) in that course including courses with zero enrollments 
+ordering enrollment_count in descending
 */
 
 select c.course_name,COUNT(e.course_id) as enrollment_count from enrollments e
@@ -46,7 +48,7 @@ left join courses c on c.course_id=e.course_id
 group by c.course_name
 order by enrollment_count desc;
 
-/* B3)
+/* B3) Showing courses with enrollments > 5
 */
 
 select c.course_name,COUNT(e.course_id) as enrollment_count from enrollments e
@@ -55,7 +57,8 @@ group by c.course_name
 having count(e.course_id)>5
 order by enrollment_count desc;
 
-/*B4) 
+/*B4) Showing full_name and average scores rounded to 1 decimal place of students across all enrollments 
+including students with atlest 1 enrollment and with a non-null score 
 */
 select s.first_name||' '||s.last_name as Full_name, round(avg(e.score),1) as average_score 
 from enrollments e
@@ -64,46 +67,94 @@ group by s.first_name,s.last_name
 having count(e.student_id)>=1 and round(avg(e.score),1)is not null
 order by average_score desc;
 
-/*B5
+/*B5 Showing the highest, lowest and average gpa of all students    
 */
-select MAX(gpa) as higest_gpa,MIN(gpa) as lowest_gpa,avg(gpa) as average_gpa from students;
-
-COMMIT
-
+select MAX(gpa) as higest_gpa,
+MIN(gpa) as lowest_gpa,
+avg(gpa) as average_gpa from students;
 
 /* Section C: Joins */
 
-/*C1)
+/*C1) Using inner join to join tables in order to show student full name,course_name 
+and grades across all tables (students,courses,enrollments)
 */
 select s.first_name||' '||s.last_name,c.course_name,e.grade from enrollments e
 inner join students s on s.student_id=e.student_id
 inner join courses c on c.course_id=e.course_id;
 
-/*C2)
+/*C2) Using left-join to show all courses and their department budget that offers it and including courses with no matching department budget 
 */
 select c.course_name,d.budget from courses c
-inner join departments d on d.department_name=c.department;
+left join departments d on d.department_name=c.department;
 
-/*C3) 
+/*C3) Self-joining employees table to show employees and their respective managers 
+and for employees with no manager displaying "No manager" 
 */
 select e.first_name||' '||e.last_name as employee_name, 
 NVL(m.first_name||' '||m.last_name,'No manager') as manager_name 
 from employees e
 left join employees m on e.manager_id=m.employee_id;
 
-/*C4)
+/*C4) Using left-join for showing students with no enrollments 
 */
 select s.first_name from students s
 left join enrollments e on s.student_id=e.student_id
 where e.enrollment_id is null;
 
-/*C5) 
+/*C5) Using inner join to show each department with its manager and the number of employees in that department
 */
 select d.department_name,m.first_name||' '||m.last_name as manager_name,count(e.employee_id) as employee_count
 from employees m
 inner join departments d on d.manager_id= m.employee_id
 inner join employees e on e.department=d.department_name
 group by d.department_name,m.first_name,m.last_name;
+
+
+/* Section D: Subqueries */
+
+
+/* D1) Showing students enrolled in PLSQL with a course_code=CS202*/
+
+
+select first_name || ' ' || last_name as full_name
+from students
+where student_id in (select student_id
+from enrollments
+where course_id = (select course_id
+from courses
+where course_code = 'CS202'));
+
+/* D2) Showing every course whose average enrollment score is above the overall average score across all enrollments.*/
+
+select c.course_name
+FROM courses c
+where(select avg(e.score)
+    from enrollments e
+    where e.course_id = c.course_id
+)> (select avg(score)
+    from enrollments
+);
+
+/* D3) Using a correlated subquery, showing the employees with the highest salary in their own departments 
+i.e(the employee's salary equals the max salary among employees in the same department)*/
+
+
+select e.first_name||' '||e.last_name as employee_name, e.salary, e.department 
+from employees e
+where e.salary=
+(select MAX(e2.salary) 
+from employees e2
+where e2.department=e.department);
+
+/* D4) Using a subquery and IN we are showing courses that have never had a single enrollment. */
+
+
+select course_name from courses
+where course_id NOT IN(select course_id from enrollments
+);
+
+
+
 
     
 
