@@ -62,7 +62,6 @@ GROUP BY d.department_name
 ORDER BY Average_Salary DESC;
  
 
-
 -- B2: Count total student enrollments per course including courses with zero enrollments, ordered descending.
 SELECT 
     c.course_name, count(e.enrollment_id) AS Total_Enrollments
@@ -96,3 +95,60 @@ SELECT
     MIN(gpa) AS Lowest_gpa, 
     AVG(gpa) AS Average_gpa
 FROM students;
+
+
+
+
+
+-- =========================================================
+-- SECTION C: Joins
+
+-- C1: List student name, course name, and grade using inner joins across 3 tables.
+SELECT 
+    s.first_name || ' ' || s.last_name AS Names, 
+    c.course_name, 
+    e.grade
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+JOIN courses c ON e.course_id = c.course_id;
+
+
+-- C2: List courses with department budgets using LEFT JOIN to include courses without budget matches.
+SELECT 
+    c.course_name, 
+    d.budget
+FROM courses c
+LEFT JOIN departments d ON c.department = d.department_name;
+
+
+-- C3: Self-join on EMPLOYEES to list employees and their managers, showing 'No Manager' if NULL.
+SELECT 
+    e.first_name || ' ' || e.last_name AS employee_name, 
+    CASE 
+        WHEN e.manager_id IS NULL THEN 'No Manager'
+        ELSE m.first_name || ' ' || m.last_name 
+    END AS manager_name
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.employee_id;
+
+
+-- C4: Find students with zero enrollments using a LEFT JOIN filtered for NULL enrollment IDs.
+-- Currently every student has at least 1 enrollment, meaning that this query produces zero rows
+SELECT 
+    s.first_name || ' ' || s.last_name AS student_name
+FROM students s
+LEFT JOIN enrollments e ON s.student_id = e.student_id
+WHERE e.enrollment_id IS NULL;
+
+
+--C5 List of every department with the name of its manager and the number of employees in that department
+SELECT 
+      d.department_name,
+      m.first_name|| ' '|| m.last_name as Manager_name,
+      COUNT(e.employee_id) AS Number_of_Employees
+FROM departments d 
+LEFT JOIN employees m ON d.manager_id = m.employee_id
+LEFT JOIN employees e ON d.department_name = e.department
+GROUP BY d.department_name,m.first_name,m.last_name;
+
+
