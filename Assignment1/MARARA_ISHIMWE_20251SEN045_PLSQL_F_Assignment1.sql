@@ -69,6 +69,42 @@ order by average_score desc;
 select MAX(gpa) as higest_gpa,MIN(gpa) as lowest_gpa,avg(gpa) as average_gpa from students;
 
 COMMIT
+
+
+/* Section C: Joins */
+
+/*C1)
+*/
+select s.first_name||' '||s.last_name,c.course_name,e.grade from enrollments e
+inner join students s on s.student_id=e.student_id
+inner join courses c on c.course_id=e.course_id;
+
+/*C2)
+*/
+select c.course_name,d.budget from courses c
+inner join departments d on d.department_name=c.department;
+
+/*C3) 
+*/
+select e.first_name||' '||e.last_name as employee_name, 
+NVL(m.first_name||' '||m.last_name,'No manager') as manager_name 
+from employees e
+left join employees m on e.manager_id=m.employee_id;
+
+/*C4)
+*/
+select s.first_name from students s
+left join enrollments e on s.student_id=e.student_id
+where e.enrollment_id is null;
+
+/*C5) 
+*/
+select d.department_name,m.first_name||' '||m.last_name as manager_name,count(e.employee_id) as employee_count
+from employees m
+inner join departments d on d.manager_id= m.employee_id
+inner join employees e on e.department=d.department_name
+group by d.department_name,m.first_name,m.last_name;
+
     
 
 
