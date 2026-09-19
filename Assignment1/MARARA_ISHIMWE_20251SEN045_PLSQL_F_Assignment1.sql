@@ -154,6 +154,46 @@ where course_id NOT IN(select course_id from enrollments
 );
 
 
+/* Section E: Data Definition & Manipulation */
+
+/* E1) Altering the students table by adding a column of advisor_id that references the employee_id in employees table */
+
+alter table students add advisor_id number references employees(employee_id);
+
+/* E2) Updating salaries of employees in the engineering department by increasing salaries by 5% */
+
+update employees set salary=1.05*salary where department='Engineering'; 
+
+/* E3) Deleting all enrollments with status='Active' and grade 'C' and score>73 */
+
+
+/* Confirmation of record going to be affected */
+select status,grade,score from enrollments
+where status='Active' and grade='C' and score>73;
+
+/* Deletion query */
+delete from enrollments
+where status='Active' and grade='C' and score>73;
+
+            /* Proof that the records were deleted we re-write the confirmation query */
+            select status,grade,score from enrollments
+where status='Active' and grade='C' and score>73;
+
+
+
+/*E4) Creating a view(report) that shows the full name, GPA, 
+and enrollment date of every student with a GPA of 3.7 or above, ordered by GPA descending */
+
+create view Honor_roll as 
+select first_name||' '||last_name as Student_full_name,gpa,enrollment_date
+from students
+where gpa>=3.7
+order by gpa desc;
+
+      /* Checking if the view displays the required report */
+      select * from honor_roll;
+      
+
 
 
     
