@@ -23,5 +23,33 @@ on s.student_id = e.student_id group by s.first_name ,s.last_name HAVING COUNT(e
 --B5. the highest, lowest, and average GPA across all students in a single query, each in its own labeled column.
 select MAX(gpa) as max_gpa  ,MIN(gpa) as min_gpa ,AVG(gpa) as average_gpa from students; 
 
+--Section C
+--C1. List each enrollment as: student full name, course name, and grade. For all enrollments, using an inner join across the three relevant tables.
+select s.first_name ||' '|| s.last_name as full_name ,c.course_name ,e.grade from students s inner join enrollments e
+on s.student_id = e.student_id inner join courses c on e.course_id = c.course_id;
+--C2. List every course together with the department's budget for the department that offers it
+select c.course_name ,d.department_name ,d.budget from courses c left join departments d on c.department = d.department_name;
+--C3.list every employee's name next to their manager's name.
+select e.first_name||' '|| e.last_name as employee_name ,case 
+when m.employee_id IS NULL THEN 'No manager' else m.first_name||' '|| m.last_name end as manager_name from employees e
+left join employees m on e.manager_id = m.employee_id;
+--C4.List all students who have no enrollments at all 
+select s.first_name||' '|| s.last_name as full_name from students s left join enrollments e on s.student_id = e.student_id
+where e.student_id IS NULL;
+--C5. List every department along with the name of its manager ,and the number of employees in that department
+SELECT d.department_name,
+       m.first_name || ' ' || m.last_name AS manager_name,
+       COUNT(e.employee_id) AS employee_count
+FROM departments d
+LEFT JOIN employees m
+    ON d.manager_id = m.employee_id
+LEFT JOIN employees e
+    ON d.department_name = e.department
+GROUP BY d.department_name, m.first_name, m.last_name;
+
+
+
+
+
 
 
