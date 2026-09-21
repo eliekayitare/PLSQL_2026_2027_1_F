@@ -65,3 +65,40 @@ select max(gpa) as highest_gpa,
        min(gpa) as lowest_gpa, 
        round(avg(gpa), 2) as average_gpa
 from students;
+
+
+
+
+-- Section C : Joins 
+
+-- C1: List of enrollment showing student full name, course name, and grade using inner joins across three tables
+select s.first_name || ' ' || s.last_name as student_full_name, 
+c.course_name, e.grade
+from students s
+join enrollments e on s.student_id = e.student_id
+join courses c on e.course_id = c.course_id;
+
+-- C2: Every course with its department budget, including courses with no matching department
+select c.course_name, d.budget from courses c
+left join departments d on c.department = d.department_name;
+
+-- C3: Employee self-join listing employee name and manager name, showing 'No Manager' instead of(for) NULLs
+select e1.first_name || ' ' || e1.last_name as employee_name,
+NVL(e2.first_name || ' ' || e2.last_name, 'No Manager') as manager_name
+from employees e1
+left join employees e2 on e1.manager_id = e2.employee_id;
+
+-- C4: Students who have no enrollments using a left join and filter the missing side
+select s.student_id, s.first_name, s.last_name
+from students s
+left join enrollments e on s.student_id = e.student_id
+where e.student_id is null;
+
+-- C5: Department name, manager name, and employee count (one row per department)
+select d.department_name, 
+m.first_name || ' ' || m.last_name as manager_name,
+count(e.employee_id) as employee_count
+from departments d
+left join employees m on d.manager_id = m.employee_id
+left join employees e on d.department_name = e.department
+group by d.department_name, m.first_name, m.last_name;
