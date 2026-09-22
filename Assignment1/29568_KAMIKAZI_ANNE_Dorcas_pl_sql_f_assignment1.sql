@@ -200,4 +200,84 @@ WHERE course_id NOT IN
 
 
 
+ SECTION E: DATA DEFINITION AND MANIPULATION
+
+
+/* E1: This statement adds an advisor_id column to the students table.*/
+
+ALTER TABLE students
+ADD advisor_id NUMBER;
+
+
+/* E1: This statement creates a foreign key so that advisor_id refers to an employee.*/
+
+ALTER TABLE students
+ADD CONSTRAINT fk_student_advisor
+FOREIGN KEY (advisor_id)
+REFERENCES employees(employee_id);
+
+
+/*E2: This query increases the salary of Engineering
+ employees by 5 percent.*/
+
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+COMMIT;
+
+
+  /* E3: This SELECT is used first to check the records that will be deleted.*/
+
+SELECT *
+FROM enrollments
+WHERE status = 'Active'
+AND grade = 'C'
+AND score < 73;
+
+
+ /* E3: This DELETE removes the records that match the conditions above.*/
+
+DELETE FROM enrollments
+WHERE status = 'Active'
+AND grade = 'C'
+AND score < 73;
+
+COMMIT;
+
+
+ /*E4: This statement creates the honor_roll view It shows students with a GPA of 3.7 or higher.*/
+
+CREATE OR REPLACE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS full_name,
+       gpa,
+       enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+
+
+ /*E4: This query is used to check the honor_roll view.*/
+
+SELECT *
+FROM honor_roll;
+
+
+
+ SECTION F: BONUS
+
+
+/* F1: This query uses RANK() to rank students by GPA
+ within each enrollment-date group.*/
+
+SELECT first_name || ' ' || last_name AS student_name,
+       enrollment_date,
+       gpa,
+       RANK() OVER (
+           PARTITION BY enrollment_date
+           ORDER BY gpa DESC
+       ) AS student_rank
+FROM students
+ORDER BY enrollment_date, student_rank;
+
 
