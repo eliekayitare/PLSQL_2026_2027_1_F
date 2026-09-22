@@ -34,7 +34,7 @@ How to start
 
 First, connect to the database using Oracle SQL Developer.
 
-Open a new SQL Worksheet and run the database setup SQL file first. This creates the tables and inserts the sample data.
+Open a new SQL Workspace and run the database setup SQL file first. This creates the tables and inserts the sample data.
 
 After that, I normally check if the tables were created by running:
 
@@ -66,9 +66,7 @@ SQL questions
 
 The assignment is divided into different sections.
 
-A
-
-A1 to A4 mainly deal with selecting and filtering data.
+A : A1 to A4 mainly deal with selecting and filtering data.
 
 They include:
 
@@ -80,9 +78,7 @@ Using CASE to classify students according to GPA
 
 Finding students using their email and enrollment date
 
-B
-
-B1 to B5 use aggregate functions and grouping.
+B : B1 to B5 use aggregate functions and grouping.
 
 I worked with:
 
@@ -96,25 +92,19 @@ Average score for students
 
 Highest, lowest, and average GPA
 
-C
-
-C1 to C5 use joins.
+C : C1 to C5 use joins.
 
 These queries connect students, courses, enrollments, employees, and departments to get information from more than one table.
 
 There is also a self join in C3 to show employees and their managers.
 
-D
-
-D1 to D4 use subqueries.
+D : D1 to D4 use subqueries.
 
 For example, D1 finds students taking PL/SQL Programming without directly joining the student and course tables.
 
 D2 and D3 use correlated subqueries, and D4 checks for courses that have not been enrolled in.
 
-E
-
-E1 to E4 change or add things to the database.
+E : E1 to E4 change or add things to the database.
 
 E1 adds the advisor relationship to STUDENTS.
 
@@ -124,9 +114,7 @@ E3 first checks the records that need to be deleted and then deletes the matchin
 
 E4 creates the HONOR_ROLL view for students with a GPA of 3.7 or higher.
 
-F
-
-F1 is the bonus question.
+F : F1 is the bonus question.
 
 I used the RANK() window function to rank students by GPA within each enrollment date.
 
@@ -193,12 +181,12 @@ If someone is using my branch
 
 If the project is on GitHub, clone the repository first:
 
-git clone <repository-url>
-cd <project-folder>
+git clone <https://github.com/eliekayitare/PLSQL_2026_2027_1_F>
+cd <C:\Users\manzi\PLSQL_2026_2027_1_F\Assignment1>
 
 If the branch already exists locally:
 
-git checkout <branch-name>
+git checkout <git checkout -b 20251SEN186_munyurangabo_manzi_sonny_assignment1>
 git pull
 
 After getting the project, open the SQL files in Oracle SQL Developer.
@@ -210,17 +198,10 @@ My project folder
 A simple way I can organise the project is:
 
 project/
-├── README.md
-├── sql/
-│   ├── database_setup.sql
-│   ├── queries_A.sql
-│   ├── queries_B.sql
-│   ├── queries_C.sql
-│   ├── queries_D.sql
-│   ├── queries_E.sql
-│   └── query_F.sql
-└── report/
-    └── project_report.pdf
+        Assignment1/
+                    20251SEN186_munyurangabo_manzi_sonny_assignment1.pdf
+                     20251SEN186_munyurangabo_manzi_sonny_assignment1.sql
+                     readme.md
 
 Some common problems
 
