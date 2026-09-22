@@ -77,13 +77,11 @@ HAVING COUNT(e.student_id)>5;
 --B4) Full name and their average scores across all their enrollments
 -- only including students who have at least one enrollment with a non-null score
 -- average rounded to 1 deciomal place
-SELECT s.first_name|| ' '||s.last_name as full_name, 
-ROUND(AVG(e.score),1) AS average_score
-from students s
-JOIN enrollments e
-ON s.student_id=e.student_id
-GROUP BY s.first_name,s.last_name 
-HAVING COUNT(e.score)>0;
+select st.first_name || ' ' || st.last_name as full_name, 
+round(avg(enr.score),1) as avg_score from students st  
+inner join enrollments enr on st.student_id = enr.student_id 
+where enr.score is not null 
+group by st.student_id, st.first_name,st.last_name;
 
 
 --B5) Highest, Lowest and Average GPA across all students 
@@ -119,11 +117,11 @@ ON c.department=d.department_name;
 --C3) List of every employees' name next to their managers name
 --using self join
 --show 'no manager' instead of null
-select e.first_name|| ' '|| e.last_name as employee_name,
-NVL(m.first_name || ' ' || m.last_name,'No Manager') AS manager_name
-FROM employees e 
-LEFT JOIN employees m
-ON e.manager_id=m.employee_id;
+select emp.first_name|| ' '|| emp.last_name as employee_name,
+NVL(em.first_name || ' ' || em.last_name,'No Manager') AS manager_name
+FROM employees emp 
+LEFT JOIN employees em
+ON emp.manager_id=em.employee_id;
 
 
 --C4) List of all students who have no enrollments at all
@@ -182,14 +180,62 @@ WHERE (
 --D3) Employees with the highest salary in their own department
 --using correlated subquery
 --Employee's salary equals the max salary among employees in the same department
-SELECT e.first_name || ' ' || e.last_name AS employee_name,
-e.salary, e.department 
-FROM employees e 
-WHERE e.salary = (
+SELECT emp.first_name || ' ' || emp.last_name AS employee_name,
+emp.salary, emp.department 
+FROM employees emp 
+WHERE emp.salary = (
     SELECT MAX(ep.salary)
     FROM employees ep
-    WHERE ep.department = e.department
+    WHERE ep.department = emp.department
 );
+
+
+
+--D4) List of the names of coyrses that have never had a single enrollment
+--using IN with a subquery
+SELECT course_name
+FROM courses 
+WHERE course_id NOT IN(
+    SELECT course_id 
+    FROM enrollments 
+);
+
+
+
+--Section E
+--E1) Adding a new column advisor_id
+--to students referncing employees employee_id
+ALTER TABLE students
+ADD advisor_id NUMBER REFERENCES employees(employee_id);
+
+
+--E2) Increase Engineering salaries by 5%
+UPDATE EMPLOYEES 
+SET salary=salary*1.05
+WHERE department='Engineering';
+
+
+-- E3) Write a DELETE statement that removes all enrollments with status = 'Active' and a
+-- grade of 'C' and a score below 73. Before writing the DELETE, write the equivalent SELECT you
+-- used to confirm which rows would be affected (include both in your submission).
+
+select * from enrollments where status = 'Active' and grade = 'C' and score < 73;
+
+delete from enrollments where status = 'Active' and grade = 'C' and score < 73;
+
+
+-- E4) Create a view called honor_roll that shows the full name, GPA, and enrollment date of
+-- every student with a GPA of 3.7 or above, ordered by GPA descending. Then write the single
+-- SELECT * FROM honor_roll query that would be used to check it.
+
+create view honor_roll as 
+select first_name || ' ' || last_name as full_name, gpa, enrollment_date from students 
+where gpa >= 3.7 order by gpa desc;
+
+select * from honor_roll;
+
+
+
 
 
 
