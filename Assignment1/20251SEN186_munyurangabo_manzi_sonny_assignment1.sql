@@ -149,3 +149,17 @@ WHERE student_id IN (
         WHERE course_code = 'CS202'
     )
 );
+
+-- D2: Find courses whose average enrollment score
+-- is higher than the overall average enrollment score.
+
+SELECT c.course_name
+FROM courses c
+WHERE (
+    SELECT AVG(e1.score)
+    FROM enrollments e1
+    WHERE e1.course_id = c.course_id
+) > (
+    SELECT AVG(score)
+    FROM enrollments
+);
