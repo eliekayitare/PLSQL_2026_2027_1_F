@@ -55,3 +55,13 @@ LEFT JOIN enrollments e
        ON c.course_id = e.course_id
 GROUP BY c.course_id, c.course_name
 ORDER BY enrollment_count DESC;
+
+-- B3: Show only courses having more than 5 enrollments.
+
+SELECT c.course_name,
+       COUNT(e.enrollment_id) AS enrollment_count
+FROM courses c
+JOIN enrollments e
+     ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+HAVING COUNT(e.enrollment_id) > 5;
