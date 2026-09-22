@@ -194,3 +194,25 @@ SELECT constraint_name
 FROM user_constraints
 WHERE table_name = 'STUDENTS'
 AND constraint_type = 'R';
+
+
+-- E2: Increase salaries of Engineering employees by 5%
+
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+COMMIT;
+
+-- E3: Check which rows will be deleted. Delete active C-grade enrollments with scores below 73.
+
+SELECT *
+FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+DELETE FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
