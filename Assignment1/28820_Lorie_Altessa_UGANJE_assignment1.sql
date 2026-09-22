@@ -174,3 +174,11 @@ ORDER BY s.gpa DESC;
 -- Check the view.
 SELECT * FROM honor_roll;
 
+--------------------------------------SECTION F (BONUS)-----------------------------------------------------
+-----------F1---------------------------
+SELECT s.first_name || ' ' || s.last_name AS full_name,
+  s.enrollment_date,
+  s.gpa,
+  RANK() OVER (PARTITION BY s.enrollment_date ORDER BY s.gpa DESC) AS gpa_rank
+FROM students s
+ORDER BY s.enrollment_date, gpa_rank;
