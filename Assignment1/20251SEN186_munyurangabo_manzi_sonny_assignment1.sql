@@ -163,3 +163,16 @@ WHERE (
     SELECT AVG(score)
     FROM enrollments
 );
+
+-- D3: Find employees earning the highest salary
+-- within their own department.
+
+SELECT first_name || ' ' || last_name AS employee_name,
+       department,
+       salary
+FROM employees e
+WHERE salary = (
+    SELECT MAX(e2.salary)
+    FROM employees e2
+    WHERE e2.department = e.department
+);
