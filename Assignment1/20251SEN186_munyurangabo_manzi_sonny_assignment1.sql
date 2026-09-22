@@ -75,3 +75,10 @@ JOIN enrollments e
      ON s.student_id = e.student_id
 WHERE e.score IS NOT NULL
 GROUP BY s.student_id, s.first_name, s.last_name;
+
+-- B5: Find the highest, lowest and average GPA.
+
+SELECT MAX(gpa) AS highest_gpa,
+       MIN(gpa) AS lowest_gpa,
+       ROUND(AVG(gpa), 2) AS average_gpa
+FROM students;
