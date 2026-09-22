@@ -16,3 +16,13 @@ SELECT course_name,
 FROM courses
 WHERE department = 'Computer Science'
   AND credits = 4;
+
+ -- A3: Use CASE to classify each student according to GPA.
+
+SELECT first_name || ' ' || last_name AS student_name,
+       CASE
+           WHEN gpa >= 3.7 THEN 'Honors'
+           WHEN gpa >= 3.0 THEN 'Good'
+           ELSE 'Probation'
+       END AS standing
+FROM students;  
