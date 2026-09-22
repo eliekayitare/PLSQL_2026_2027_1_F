@@ -72,3 +72,4 @@ ORDER BY enrollment_count DESC;
 
 
 -- B3
+select * from students;
