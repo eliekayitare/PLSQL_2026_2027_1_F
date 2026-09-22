@@ -44,3 +44,14 @@ SELECT department,
 FROM employees
 GROUP BY department
 ORDER BY average_salary DESC;
+
+-- B2: Count enrollments for every course,
+-- including courses with zero enrollments.
+
+SELECT c.course_name,
+       COUNT(e.enrollment_id) AS enrollment_count
+FROM courses c
+LEFT JOIN enrollments e
+       ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+ORDER BY enrollment_count DESC;
