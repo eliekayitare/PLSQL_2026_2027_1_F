@@ -95,4 +95,44 @@ LEFT JOIN employees m ON m.employee_id = d.manager_id
 LEFT JOIN employees e ON e.department = d.department_name
 GROUP BY d.department_name, d.manager_id, m.first_name, m.last_name
 ORDER BY d.department_name;
+--------------------------------------SECTION D-------------------------------------------------------------
+-----------D1---------------------------
+SELECT s.first_name || ' ' || s.last_name AS full_name
+FROM students s
+WHERE s.student_id IN (
+  SELECT e.student_id
+  FROM enrollments e
+  JOIN courses c ON c.course_id = e.course_id
+  WHERE c.course_code = 'CS202'
+);
 
+-----------D2---------------------------
+SELECT c.course_name
+FROM courses c
+WHERE (
+  SELECT AVG(e.score)
+  FROM enrollments e
+  WHERE e.course_id = c.course_id
+) > (
+  SELECT AVG(score) FROM enrollments
+);
+
+-----------D3---------------------------
+SELECT e.first_name || ' ' || e.last_name AS employee_name,
+  e.department,
+  e.salary
+FROM employees e
+WHERE e.salary = (
+  SELECT MAX(e2.salary)
+  FROM employees e2
+  WHERE e2.department = e.department
+);
+
+-----------D4---------------------------
+SELECT c.course_name
+FROM courses c
+WHERE c.course_id NOT IN (
+  SELECT e.course_id
+  FROM enrollments e
+  WHERE e.course_id IS NOT NULL
+);
