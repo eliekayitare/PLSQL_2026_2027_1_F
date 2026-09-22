@@ -26,3 +26,13 @@ SELECT first_name || ' ' || last_name AS student_name,
            ELSE 'Probation'
        END AS standing
 FROM students;  
+
+-- A4: Find students with email.com addresses
+-- who enrolled on or after 1-JAN-2024.
+
+SELECT first_name || ' ' || last_name AS student_name,
+       enrollment_date
+FROM students
+WHERE email LIKE '%@email.com'
+  AND enrollment_date >= DATE '2024-01-01'
+ORDER BY enrollment_date;
