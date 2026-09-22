@@ -36,3 +36,11 @@ FROM students
 WHERE email LIKE '%@email.com'
   AND enrollment_date >= DATE '2024-01-01'
 ORDER BY enrollment_date;
+
+-- B1: Calculate the average employee salary for each department.
+
+SELECT department,
+       ROUND(AVG(salary), 2) AS average_salary
+FROM employees
+GROUP BY department
+ORDER BY average_salary DESC;
