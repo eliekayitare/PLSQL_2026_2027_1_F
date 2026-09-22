@@ -216,5 +216,45 @@ WHERE course_id NOT IN(
 
 
 
+--Section E
+--E1 Adding a new column advisor_id
+--to students referncing employees employee_id
+ALTER TABLE students
+ADD advisor_id NUMBER REFERENCES employees(employee_id);
+
+
+--E2 Increase Engineering salaries by 5%
+UPDATE EMPLOYEES 
+SET salary=salary*1.05
+WHERE department='Engineering';
+
+--E3 Confirm rows and remove enrollments with 
+--status='ACTIVE' and a grade of C and a score below 73
+SELECT *
+FROM enrollments 
+WHERE status ='Active'
+AND grade='C'
+AND score<73;
+
+DELETE FROM enrollments 
+WHERE status ='Active'
+AND grade='C'
+AND score< 73;
+
+
+--E4 Creating a view honor_roll that shows full name, GPA and enrollment date
+--of every student with a GPA of 3.7 or above, ordered by GPA descending
+CREATE VIEW honor_roll as
+SELECT first_name|| ' ' || last_name AS full_name,
+gpa,
+enrollment_date
+FROM students 
+WHERE gpa>=3.7
+ORDER BY gpa DESC;
+
+Select * from honor_roll;
+
+
+
 
 
