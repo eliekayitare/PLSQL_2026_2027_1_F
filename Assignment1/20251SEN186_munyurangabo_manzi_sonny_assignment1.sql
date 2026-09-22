@@ -176,3 +176,15 @@ WHERE salary = (
     FROM employees e2
     WHERE e2.department = e.department
 );
+
+-- D4: Find courses that have never had an enrollment.
+
+SELECT course_name
+FROM courses
+WHERE course_id IN (
+    SELECT course_id
+    FROM courses
+    MINUS
+    SELECT course_id
+    FROM enrollments
+);
