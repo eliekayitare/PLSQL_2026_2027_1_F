@@ -76,7 +76,39 @@ JOIN employees emp ON d.department_name = emp.department
 GROUP BY d.department_name, e.first_name;
 
 
+-- D1
 
+SELECT first_name, last_name 
+FROM students 
+WHERE student_id IN (SELECT student_id FROM enrollments WHERE course_id = (SELECT course_id FROM courses WHERE course_code = 'CS202'));
+
+-- D2
+
+SELECT c.course_id, c.course_name 
+FROM courses c WHERE (
+SELECT AVG(e.score) 
+FROM enrollments e
+WHERE e.course_id = c.course_id
+) > (
+SELECT AVG(score) 
+FROM enrollments);
+
+-- D3
+
+SELECT e1.employee_id, e1.first_name, e1.salary
+FROM employees e1
+WHERE e1.salary = (SELECT MAX(salary) FROM employees e2 WHERE e2.department = e1.department);
+
+-- D4
+
+SELECT course_name
+FROM courses
+WHERE course_id NOT IN (
+    SELECT course_id
+    FROM enrollments
+    WHERE course_id IS NOT NULL
+    );
+    
 
 
     
