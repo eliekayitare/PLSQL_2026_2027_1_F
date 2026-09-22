@@ -137,5 +137,67 @@ GROUP BY d.department_name,
 
 
 
+ SECTION D: SUBQUERIES
+
+
+/* D1: This query uses a subquery to find students who are enrolled in PL/SQL Programming.*/
+
+SELECT first_name || ' ' || last_name AS student_name
+FROM students
+WHERE student_id IN
+(
+    SELECT student_id
+    FROM enrollments
+    WHERE course_id =
+    (
+        SELECT course_id
+        FROM courses
+        WHERE course_code = 'CS202'
+    )
+);
+
+
+/* D2: This query uses a correlated subquery to find courses whose average score is above the overall average.*/
+
+SELECT c.course_name
+FROM courses c
+WHERE
+(
+    SELECT AVG(e.score)
+    FROM enrollments e
+    WHERE e.course_id = c.course_id
+)
+>
+(
+    SELECT AVG(score)
+    FROM enrollments
+);
+
+
+ /*D3: This query finds employees who have the highest salary within their own department.*/
+
+SELECT first_name || ' ' || last_name AS employee_name,
+       department,
+       salary
+FROM employees e
+WHERE salary =
+(
+    SELECT MAX(salary)
+    FROM employees
+    WHERE department = e.department
+);
+
+
+ /*D4: This query finds courses that have never had any enrollment.*/
+
+SELECT course_name
+FROM courses
+WHERE course_id NOT IN
+(
+    SELECT course_id
+    FROM enrollments
+);
+
+
 
 
