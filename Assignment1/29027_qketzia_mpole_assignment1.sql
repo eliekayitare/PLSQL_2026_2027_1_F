@@ -222,3 +222,66 @@ WHERE course_id NOT IN (
 );
 
 -- ------------------------------------------------------------
+-- SECTION E: Data Definition & Manipulation
+-- ------------------------------------------------------------
+
+-- E1: Adds advisor_id to STUDENTS as a NUMBER column with an
+-- inline referential constraint pointing at EMPLOYEES.employee_id,
+-- so every advisor value must exist as an employee.
+ALTER TABLE students
+ADD advisor_id NUMBER REFERENCES employees(employee_id);
+
+-- E2: A 5% raise on salary - multiplying by 1.05 grows the value
+-- in place. EMPLOYEES stores the department name in its
+-- department column, so the WHERE clause targets Engineering
+-- directly.
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+-- E3 (step 1): SELECT used to confirm which rows the DELETE will
+-- affect - enrollments that are Active, graded 'C' and scored
+-- below 73. Ran first, eyeballed the row count, then executed the
+-- matching DELETE.
+SELECT * FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+-- E3 (step 2): Same predicate as the confirm SELECT above; removes
+-- exactly the rows previewed in step 1.
+DELETE FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+-- E4 (step 1): The honor_roll view stores the query definition,
+-- not the data: full name (concatenated), GPA and enrollment date
+-- for students at 3.7 or above. Oracle accepts the ORDER BY inside
+-- the view; listing it here keeps the required descending order
+-- when the view is queried later.
+CREATE OR REPLACE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS full_name, gpa, enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+
+-- E4 (step 2): The single check query used to verify the view
+-- returns the expected honors students in GPA order.
+SELECT * FROM honor_roll;
+
+-- ------------------------------------------------------------
+-- SECTION F: Bonus
+-- ------------------------------------------------------------
+
+-- F1: DENSE_RANK partitions students by TRUNC(enrollment_date),
+-- i.e. one cohort per distinct calendar date, and orders each
+-- partition by GPA descending so the top GPA in a cohort is rank 1.
+-- TRUNC strips any time component so students enrolled on the same
+-- day share a cohort. DENSE_RANK (rather than RANK) means equal
+-- GPAs share a rank without skipping the next number.
+SELECT first_name || ' ' || last_name AS student_name,
+       enrollment_date,
+       gpa,
+       DENSE_RANK() OVER (PARTITION BY TRUNC(enrollment_date) ORDER BY gpa DESC) AS cohort_rank
+FROM students;
