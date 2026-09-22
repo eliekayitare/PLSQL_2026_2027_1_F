@@ -65,3 +65,13 @@ JOIN enrollments e
      ON c.course_id = e.course_id
 GROUP BY c.course_id, c.course_name
 HAVING COUNT(e.enrollment_id) > 5;
+
+-- B4: Calculate each student's average non-NULL enrollment score.
+
+SELECT s.first_name || ' ' || s.last_name AS student_name,
+       ROUND(AVG(e.score), 1) AS average_score
+FROM students s
+JOIN enrollments e
+     ON s.student_id = e.student_id
+WHERE e.score IS NOT NULL
+GROUP BY s.student_id, s.first_name, s.last_name;
