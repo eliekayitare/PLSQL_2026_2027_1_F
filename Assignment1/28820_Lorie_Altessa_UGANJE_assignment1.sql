@@ -4,22 +4,15 @@
 
 ----------------------------SECTION A------------------------------------------------------------------------------
 -----------A1---------------------------
--- Students with GPA 3.5+, highest first
 SELECT first_name, last_name, email
 FROM students
 WHERE gpa >= 3.5
 ORDER BY gpa DESC;
-
 -----------A2---------------------------
--- CS courses worth 4 credits
 SELECT course_name, course_code, instructor
 FROM courses
 WHERE department = 'Computer Science' AND credits = 4;
-
 -----------A3---------------------------
--- Standing band per student
--- The >= 3.7 branch is tested first, so >= 3.0 here already means 3.0-3.69.
--- BETWEEN 3.0 AND 3.69 would drop a GPA like 3.695 into 'Probation'.
 SELECT first_name, last_name,
   CASE
     WHEN gpa >= 3.7 THEN 'Honors'
@@ -27,9 +20,7 @@ SELECT first_name, last_name,
     ELSE 'Probation'
   END AS standing
 FROM students;
-
 -----------A4---------------------------
--- email.com students enrolled from 2024 on
 SELECT first_name, last_name, enrollment_date
 FROM students
 WHERE email LIKE '%@email.com'
@@ -42,19 +33,12 @@ FROM employees
 GROUP BY department
 ORDER BY avg_salary DESC;
 ------------B2--------------------------
-
--- LEFT JOIN keeps zero-enrollment courses.
--- COUNT(e.enrollment_id) rather than COUNT(*): on an unmatched course the
--- joined enrollment columns are NULL, so COUNT(*) would report 1 instead of 0.
 SELECT c.course_name, COUNT(e.enrollment_id) AS enrollment_count
 FROM courses c
 LEFT JOIN enrollments e ON e.course_id = c.course_id
 GROUP BY c.course_id, c.course_name
 ORDER BY enrollment_count DESC;
 -----------B3----------------------------
--- Only courses with more than 5 enrollments.
--- Grouping on course_id (not just the name) so two courses sharing a name
--- are not collapsed into one row; the name is carried along for display.
 SELECT c.course_name, COUNT(e.enrollment_id) AS enrollment_count
 FROM courses c
 JOIN enrollments e ON e.course_id = c.course_id
@@ -63,10 +47,6 @@ HAVING COUNT(e.enrollment_id) > 5
 ORDER BY enrollment_count DESC;
 
 ----------B4------------------------------
--- Average score per student, 1 decimal place.
--- HAVING COUNT(e.score) > 0 keeps only students with at least one non-NULL
--- score (COUNT on a column ignores NULLs, and so does AVG).
--- Grouped by student_id so two students with the same name stay separate.
 SELECT s.first_name || ' ' || s.last_name AS full_name,
   ROUND(AVG(e.score), 1) AS avg_score
 FROM students s
@@ -76,9 +56,6 @@ HAVING COUNT(e.score) > 0
 ORDER BY avg_score DESC;
 
 ---------B5-------------------------------
--- Highest, lowest and average GPA in a single row.
--- MAX/MIN/AVG over the same table need no GROUP BY since they collapse
--- the whole table into one row; ROUND(,2) only applies to the average.
 SELECT MAX(gpa) AS highest_gpa,
   MIN(gpa) AS lowest_gpa,
   ROUND(AVG(gpa), 2) AS average_gpa
@@ -142,7 +119,7 @@ LEFT JOIN employees e ON e.department = d.department_name
 GROUP BY d.department_name, d.manager_id, m.first_name, m.last_name
 ORDER BY d.department_name;
 
---------------------------------------SECTION D-------------------------------------------------------------
+/*--------------------------------------SECTION D-------------------------------------------------------------
 -----------D1---------------------------
 -- Names of students enrolled in "PL/SQL Programming" (CS202), via a
 -- subquery (not a join): the inner query resolves CS202's enrollment
@@ -255,4 +232,5 @@ SELECT s.first_name || ' ' || s.last_name AS full_name,
   s.gpa,
   RANK() OVER (PARTITION BY s.enrollment_date ORDER BY s.gpa DESC) AS gpa_rank
 FROM students s
-ORDER BY s.enrollment_date, gpa_rank;
+ORDER BY s.enrollment_date, gpa_rank;*/
+
