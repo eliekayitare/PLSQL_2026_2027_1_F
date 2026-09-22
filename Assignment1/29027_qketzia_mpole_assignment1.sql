@@ -106,3 +106,119 @@ SELECT MAX(gpa) AS highest_gpa,
 FROM students;
 
 -- ------------------------------------------------------------
+-- SECTION C: Joins
+-- ------------------------------------------------------------
+
+-- C1: INNER JOIN across ENROLLMENTS, STUDENTS and COURSES. One
+-- output row per enrollment: the student's full name is built by
+-- concatenation, alongside the course name and the grade earned.
+SELECT s.first_name || ' ' || s.last_name AS student_name,
+       c.course_name,
+       e.grade
+FROM enrollments e
+JOIN students s  ON e.student_id = s.student_id
+JOIN courses c   ON e.course_id  = c.course_id;
+
+-- C2: LEFT JOIN from COURSES to DEPARTMENTS on the name columns
+-- (courses.department = departments.department_name). The LEFT
+-- JOIN keeps courses whose department has no budget row, in which
+-- case budget comes back NULL as required.
+SELECT c.course_name, d.budget
+FROM courses c
+LEFT JOIN departments d ON c.department = d.department_name;
+
+-- C3: SELF-JOIN: the same EMPLOYEES table appears twice, once as
+-- the employee (e) and once as the manager (m), matched on
+-- e.manager_id = m.employee_id. A LEFT JOIN keeps employees with
+-- no manager, and NVL replaces the NULL with the string
+-- 'No Manager'.
+SELECT e.first_name || ' ' || e.last_name AS employee_name,
+       NVL(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.employee_id;
+
+-- C4: LEFT JOIN from STUDENTS to ENROLLMENTS; students with no
+-- enrollments have no matching enrollment row, so their
+-- enrollment_id is NULL. That NULL check is the filter for the
+-- "missing side" - no subquery used, per the requirement.
+SELECT s.first_name, s.last_name
+FROM students s
+LEFT JOIN enrollments e ON s.student_id = e.student_id
+WHERE e.enrollment_id IS NULL;
+
+-- C5: One row per department. DEPARTMENTS is the driving table;
+-- it is left-joined to EMPLOYEES twice - once for the manager
+-- (manager_id -> employee_id) and once to count staff whose
+-- department name matches. GROUP BY collapses the rows to one per
+-- department so COUNT(e.employee_id) gives the headcount. Counting
+-- only the e rows means the manager join cannot inflate the total.
+SELECT d.department_name,
+       m.first_name || ' ' || m.last_name AS manager_name,
+       COUNT(e.employee_id) AS total_employees
+FROM departments d
+LEFT JOIN employees m ON d.manager_id = m.employee_id
+LEFT JOIN employees e ON d.department_name = e.department
+GROUP BY d.department_id, d.department_name, m.first_name, m.last_name;
+
+-- ------------------------------------------------------------
+-- SECTION D: Subqueries
+-- ------------------------------------------------------------
+
+-- D1: No JOIN keywords anywhere. The inner subquery resolves the
+-- course_code 'CS202' to its course_id; the outer subquery turns
+-- that into the set of enrolled student_ids; the main query picks
+-- the names of the students whose id is IN that set.
+SELECT first_name, last_name
+FROM students
+WHERE student_id IN (
+    SELECT student_id
+    FROM enrollments
+    WHERE course_id = (
+        SELECT course_id
+        FROM courses
+        WHERE course_code = 'CS202'
+    )
+);
+
+-- D2: Correlated subquery - for each course the inner AVG(score)
+-- is recomputed over that course's own enrollments and compared
+-- with the overall AVG(score) across all enrollments (a plain,
+-- uncorrelated subquery). Only courses whose per-course average is
+-- higher survive the WHERE.
+SELECT c.course_name
+FROM courses c
+WHERE (
+    SELECT AVG(score)
+    FROM enrollments e
+    WHERE e.course_id = c.course_id
+) > (
+    SELECT AVG(score)
+    FROM enrollments
+);
+
+-- D3: Correlated subquery: for each employee, the inner query
+-- returns the maximum salary within that employee's own
+-- department, and only employees paid exactly that maximum are
+-- kept. Ties are naturally included since equality is used.
+SELECT e.first_name, e.last_name, e.department, e.salary
+FROM employees e
+WHERE e.salary = (
+    SELECT MAX(salary)
+    FROM employees
+    WHERE department = e.department
+);
+
+-- D4: NOT IN with a subquery. The inner query lists every
+-- course_id that appears in ENROLLMENTS; filtering out NULL first
+-- is essential because NOT IN behaves as "true" only if no NULL
+-- is present in the subquery's result. Courses never enrolled are
+-- the ones left over.
+SELECT course_name
+FROM courses
+WHERE course_id NOT IN (
+    SELECT DISTINCT course_id
+    FROM enrollments
+    WHERE course_id IS NOT NULL
+);
+
+-- ------------------------------------------------------------
