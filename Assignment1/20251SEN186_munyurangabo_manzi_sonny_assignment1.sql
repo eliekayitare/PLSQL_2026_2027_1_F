@@ -111,3 +111,11 @@ SELECT e.first_name || ' ' || e.last_name AS employee_name,
 FROM employees e
 LEFT JOIN employees m
        ON e.manager_id = m.employee_id;
+
+-- C4: Find students who have no enrollments.
+
+SELECT s.first_name || ' ' || s.last_name AS student_name
+FROM students s
+LEFT JOIN enrollments e
+       ON s.student_id = e.student_id
+WHERE e.student_id IS NULL;
