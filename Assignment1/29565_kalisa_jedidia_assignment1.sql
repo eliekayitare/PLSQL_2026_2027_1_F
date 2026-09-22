@@ -84,6 +84,41 @@ where course_id not in (
     select course_id
     from enrollments);
 
+--Section E
+--e1. add advisor_id to the students table and reference employees(employee_id).
+alter table students
+add advisor_id number;
+
+alter table students
+add constraint fk_students_advisor
+foreign key (advisor_id)
+references employees(employee_id);
+--e2. raise the salary of every employee in the engineering department by 5%.
+update employees
+set salary = salary * 1.05
+where department = 'Engineering';
+--e3. select enrollments with active status, grade c, and score below 73 before deleting them.
+select *from enrollments
+where status = 'Active'
+and grade = 'C'
+and score < 73;
+
+--e3. delete enrollments with active status, grade c, and score below 73.
+delete from enrollments
+where status = 'Active'
+and grade = 'C'
+and score < 73;
+--e4. create a view showing students with a gpa of 3.7 or above, ordered by gpa descending.
+create view honor_roll as
+select first_name || ' ' || last_name as full_name,
+       gpa,
+       enrollment_date
+from students
+where gpa >= 3.7
+order by gpa desc;
+
+--e4. check the honor_roll view.
+select * from honor_roll;
 
     
 
