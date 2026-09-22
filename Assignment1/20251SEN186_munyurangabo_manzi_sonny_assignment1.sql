@@ -1,5 +1,4 @@
--- A1: List students whose GPA is 3.5 or higher,
--- ordered from highest GPA to lowest GPA.
+-- A1: List students whose GPA is 3.5 or higher, ordered from highest GPA to lowest GPA.
 
 SELECT first_name,
        last_name,
@@ -27,8 +26,7 @@ SELECT first_name || ' ' || last_name AS student_name,
        END AS standing
 FROM students;  
 
--- A4: Find students with email.com addresses
--- who enrolled on or after 1-JAN-2024.
+-- A4: Find students with email.com addresses who enrolled on or after 1-JAN-2024.
 
 SELECT first_name || ' ' || last_name AS student_name,
        enrollment_date
@@ -45,8 +43,7 @@ FROM employees
 GROUP BY department
 ORDER BY average_salary DESC;
 
--- B2: Count enrollments for every course,
--- including courses with zero enrollments.
+-- B2: Count enrollments for every course, including courses with zero enrollments.
 
 SELECT c.course_name,
        COUNT(e.enrollment_id) AS enrollment_count
@@ -83,8 +80,7 @@ SELECT MAX(gpa) AS highest_gpa,
        ROUND(AVG(gpa), 2) AS average_gpa
 FROM students;
 
--- C1: Display every enrollment with student name,
--- course name and grade.
+-- C1: Display every enrollment with student name, course name and grade.
 
 SELECT s.first_name || ' ' || s.last_name AS student_name,
        c.course_name,
@@ -103,8 +99,7 @@ FROM courses c
 LEFT JOIN departments d
        ON c.department = d.department_name;
 
--- C3: Display every employee and their manager.
--- Employees without managers should display 'No Manager'.
+-- C3: Display every employee and their manager. Employees without managers should display 'No Manager'.
 
 SELECT e.first_name || ' ' || e.last_name AS employee_name,
        NVL(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name
@@ -120,8 +115,7 @@ LEFT JOIN enrollments e
        ON s.student_id = e.student_id
 WHERE e.student_id IS NULL;
 
--- C5: Display each department, its manager and
--- the number of employees in that department.
+-- C5: Display each department, its manager and the number of employees in that department.
 
 SELECT d.department_name,
        m.first_name || ' ' || m.last_name AS manager_name,
@@ -150,8 +144,7 @@ WHERE student_id IN (
     )
 );
 
--- D2: Find courses whose average enrollment score
--- is higher than the overall average enrollment score.
+-- D2: Find courses whose average enrollment score is higher than the overall average enrollment score.
 
 SELECT c.course_name
 FROM courses c
@@ -164,8 +157,7 @@ WHERE (
     FROM enrollments
 );
 
--- D3: Find employees earning the highest salary
--- within their own department.
+-- D3: Find employees earning the highest salary within their own department.
 
 SELECT first_name || ' ' || last_name AS employee_name,
        department,
