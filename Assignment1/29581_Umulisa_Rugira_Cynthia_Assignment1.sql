@@ -147,3 +147,50 @@ ON d.department_name=e.department
 GROUP BY d.department_name,m.first_name,m.last_name;
 
 
+
+
+--SECTION D
+--D1) List of names of students enrolled in PL/SQL programming course code CS202 
+-- using a subquery
+Select first_name || ' ' || last_name AS full_name
+FROM students 
+where student_id IN(
+    select student_id 
+    FROM enrollments 
+    WHERE course_id=(
+        SELECT course_id 
+        FROM courses 
+        WHERE course_code='CS202'
+    )
+);
+
+
+--D2) Every course whose average enrollment score is above the overall average score across all enrollments
+-- Using a correlated subquery
+SELECT cs.course_name 
+FROM courses cs 
+WHERE (
+    SELECT AVG(e.score)
+    FROM enrollments e
+    WHERE e.course_id = cs.course_id 
+)>(
+    SELECT AVG(score)
+    FROM enrollments
+);
+
+
+--D3) Employees with the highest salary in their own department
+--using correlated subquery
+--Employee's salary equals the max salary among employees in the same department
+SELECT e.first_name || ' ' || e.last_name AS employee_name,
+e.salary, e.department 
+FROM employees e 
+WHERE e.salary = (
+    SELECT MAX(ep.salary)
+    FROM employees ep
+    WHERE ep.department = e.department
+);
+
+
+
+
