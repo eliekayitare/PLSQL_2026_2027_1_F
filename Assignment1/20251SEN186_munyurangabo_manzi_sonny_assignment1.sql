@@ -1,6 +1,5 @@
 -- A1: List students whose GPA is 3.5 or higher, ordered from highest GPA to lowest GPA.
-
-SELECT first_name,
+ SELECT first_name,
        last_name,
        email
 FROM students
@@ -8,7 +7,6 @@ WHERE gpa >= 3.5
 ORDER BY gpa DESC;
 
 -- A2: List Computer Science courses carrying 4 credits.
-
 SELECT course_name,
        course_code,
        instructor
@@ -17,7 +15,6 @@ WHERE department = 'Computer Science'
   AND credits = 4;
 
  -- A3: Use CASE to classify each student according to GPA.
-
 SELECT first_name || ' ' || last_name AS student_name,
        CASE
            WHEN gpa >= 3.7 THEN 'Honors'
@@ -27,7 +24,6 @@ SELECT first_name || ' ' || last_name AS student_name,
 FROM students;  
 
 -- A4: Find students with email.com addresses who enrolled on or after 1-JAN-2024.
-
 SELECT first_name || ' ' || last_name AS student_name,
        enrollment_date
 FROM students
@@ -36,7 +32,6 @@ WHERE email LIKE '%@email.com'
 ORDER BY enrollment_date;
 
 -- B1: Calculate the average employee salary for each department.
-
 SELECT department,
        ROUND(AVG(salary), 2) AS average_salary
 FROM employees
@@ -44,7 +39,6 @@ GROUP BY department
 ORDER BY average_salary DESC;
 
 -- B2: Count enrollments for every course, including courses with zero enrollments.
-
 SELECT c.course_name,
        COUNT(e.enrollment_id) AS enrollment_count
 FROM courses c
@@ -54,7 +48,6 @@ GROUP BY c.course_id, c.course_name
 ORDER BY enrollment_count DESC;
 
 -- B3: Show only courses having more than 5 enrollments.
-
 SELECT c.course_name,
        COUNT(e.enrollment_id) AS enrollment_count
 FROM courses c
@@ -64,7 +57,6 @@ GROUP BY c.course_id, c.course_name
 HAVING COUNT(e.enrollment_id) > 5;
 
 -- B4: Calculate each student's average non-NULL enrollment score.
-
 SELECT s.first_name || ' ' || s.last_name AS student_name,
        ROUND(AVG(e.score), 1) AS average_score
 FROM students s
@@ -74,14 +66,12 @@ WHERE e.score IS NOT NULL
 GROUP BY s.student_id, s.first_name, s.last_name;
 
 -- B5: Find the highest, lowest and average GPA.
-
 SELECT MAX(gpa) AS highest_gpa,
        MIN(gpa) AS lowest_gpa,
        ROUND(AVG(gpa), 2) AS average_gpa
 FROM students;
 
 -- C1: Display every enrollment with student name, course name and grade.
-
 SELECT s.first_name || ' ' || s.last_name AS student_name,
        c.course_name,
        e.grade
@@ -92,7 +82,6 @@ JOIN courses c
      ON e.course_id = c.course_id;
 
 -- C2: Display every course and its department budget.
-
 SELECT c.course_name,
        d.budget
 FROM courses c
@@ -100,7 +89,6 @@ LEFT JOIN departments d
        ON c.department = d.department_name;
 
 -- C3: Display every employee and their manager. Employees without managers should display 'No Manager'.
-
 SELECT e.first_name || ' ' || e.last_name AS employee_name,
        NVL(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name
 FROM employees e
@@ -108,7 +96,6 @@ LEFT JOIN employees m
        ON e.manager_id = m.employee_id;
 
 -- C4: Find students who have no enrollments.
-
 SELECT s.first_name || ' ' || s.last_name AS student_name
 FROM students s
 LEFT JOIN enrollments e
@@ -116,7 +103,6 @@ LEFT JOIN enrollments e
 WHERE e.student_id IS NULL;
 
 -- C5: Display each department, its manager and the number of employees in that department.
-
 SELECT d.department_name,
        m.first_name || ' ' || m.last_name AS manager_name,
        COUNT(e.employee_id) AS employee_count
@@ -131,7 +117,6 @@ GROUP BY d.department_id,
          m.last_name;
 
 -- D1: Find students enrolled in PL/SQL Programming.
-
 SELECT first_name || ' ' || last_name AS student_name
 FROM students
 WHERE student_id IN (
@@ -145,7 +130,6 @@ WHERE student_id IN (
 );
 
 -- D2: Find courses whose average enrollment score is higher than the overall average enrollment score.
-
 SELECT c.course_name
 FROM courses c
 WHERE (
@@ -158,7 +142,6 @@ WHERE (
 );
 
 -- D3: Find employees earning the highest salary within their own department.
-
 SELECT first_name || ' ' || last_name AS employee_name,
        department,
        salary
@@ -170,7 +153,6 @@ WHERE salary = (
 );
 
 -- D4: Find courses that have never had an enrollment.
-
 SELECT course_name
 FROM courses
 WHERE course_id IN (
@@ -189,7 +171,6 @@ AND constraint_type = 'R';
 
 
 -- E2: Increase salaries of Engineering employees by 5%
-
 UPDATE employees
 SET salary = salary * 1.05
 WHERE department = 'Engineering';
@@ -197,7 +178,6 @@ WHERE department = 'Engineering';
 COMMIT;
 
 -- E3: Check which rows will be deleted. Delete active C-grade enrollments with scores below 73.
-
 SELECT *
 FROM enrollments
 WHERE status = 'Active'
@@ -210,7 +190,6 @@ WHERE status = 'Active'
   AND score < 73;
 
 -- E4: Create a view containing students with GPA 3.7 or above. Check the honor_roll view.
-
 CREATE VIEW honor_roll AS
 SELECT first_name || ' ' || last_name AS full_name,
        gpa,
@@ -223,7 +202,6 @@ SELECT *
 FROM honor_roll;
 
 -- F1: Rank students by GPA within each enrollment-date cohort.
-
 SELECT first_name || ' ' || last_name AS student_name,
        enrollment_date,
        gpa,
