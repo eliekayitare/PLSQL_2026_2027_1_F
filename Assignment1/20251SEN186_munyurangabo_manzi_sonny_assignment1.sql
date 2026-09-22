@@ -94,3 +94,11 @@ JOIN students s
      ON e.student_id = s.student_id
 JOIN courses c
      ON e.course_id = c.course_id;
+
+-- C2: Display every course and its department budget.
+
+SELECT c.course_name,
+       d.budget
+FROM courses c
+LEFT JOIN departments d
+       ON c.department = d.department_name;
