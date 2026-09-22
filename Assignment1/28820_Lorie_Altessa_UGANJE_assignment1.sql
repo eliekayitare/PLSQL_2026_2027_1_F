@@ -136,3 +136,41 @@ WHERE c.course_id NOT IN (
   FROM enrollments e
   WHERE e.course_id IS NOT NULL
 );
+--------------------------------------SECTION E-------------------------------------------------------------
+-----------E1---------------------------
+ALTER TABLE students
+ADD (
+  advisor_id NUMBER,
+  CONSTRAINT fk_students_advisor FOREIGN KEY (advisor_id)
+    REFERENCES employees (employee_id)
+);
+
+-----------E2---------------------------
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+-----------E3---------------------------
+SELECT *
+FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+DELETE FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+-----------E4---------------------------
+CREATE OR REPLACE VIEW honor_roll AS
+SELECT s.first_name || ' ' || s.last_name AS full_name,
+  s.gpa,
+  s.enrollment_date
+FROM students s
+WHERE s.gpa >= 3.7
+ORDER BY s.gpa DESC;
+
+-- Check the view.
+SELECT * FROM honor_roll;
+
