@@ -185,3 +185,4 @@ SELECT first_name || ' ' || last_name AS student_name,
        ) AS gpa_rank
 FROM students;
 
+---------------------------------------------------------------------
