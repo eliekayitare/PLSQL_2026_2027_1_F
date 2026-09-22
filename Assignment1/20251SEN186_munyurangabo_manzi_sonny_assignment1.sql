@@ -188,3 +188,9 @@ WHERE course_id IN (
     SELECT course_id
     FROM enrollments
 );
+
+-- E1: Add advisor_id to STUDENTS and create a foreign key linking it to EMPLOYEES(employee_id)
+SELECT constraint_name
+FROM user_constraints
+WHERE table_name = 'STUDENTS'
+AND constraint_type = 'R';
