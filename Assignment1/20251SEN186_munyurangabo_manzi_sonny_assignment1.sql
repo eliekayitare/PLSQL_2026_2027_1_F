@@ -102,3 +102,12 @@ SELECT c.course_name,
 FROM courses c
 LEFT JOIN departments d
        ON c.department = d.department_name;
+
+-- C3: Display every employee and their manager.
+-- Employees without managers should display 'No Manager'.
+
+SELECT e.first_name || ' ' || e.last_name AS employee_name,
+       NVL(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name
+FROM employees e
+LEFT JOIN employees m
+       ON e.manager_id = m.employee_id;
