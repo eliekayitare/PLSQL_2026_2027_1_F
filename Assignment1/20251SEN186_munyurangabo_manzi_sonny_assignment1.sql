@@ -229,3 +229,15 @@ ORDER BY gpa DESC;
 
 SELECT *
 FROM honor_roll;
+
+-- F1: Rank students by GPA within each enrollment-date cohort.
+
+SELECT first_name || ' ' || last_name AS student_name,
+       enrollment_date,
+       gpa,
+       RANK() OVER (
+           PARTITION BY enrollment_date
+           ORDER BY gpa DESC
+       ) AS gpa_rank
+FROM students
+ORDER BY enrollment_date, gpa_rank;
