@@ -259,5 +259,23 @@ order by gpa desc;
 -- Create a view named honor_roll listing full name, GPA, and enrollment date
 -- for students with a GPA of 3.7 or higher, ordered by GPA descending.
 
--- inspecting the query to verify the honor_roll view:
 select * from honor_roll;
+-- inspecting the query to verify the honor_roll view:
+
+
+-- ---------------------------------------------------------------------------------------------------------------
+
+
+-- -----SECTION F: Bonus ------
+
+-- F1
+select first_name || ' ' || last_name as student_name, enrollment_date, gpa,
+dense_rank() over (
+    partition by enrollment_date 
+    order by gpa DESC
+) as cohort_rank
+from students
+order by enrollment_date asc, cohort_rank asc;
+-- Rank students by GPA within their enrollment date cohort using the
+-- DENSE_RANK() window function, displaying student name, enrollment date,
+-- GPA, and their assigned cohort rank.
