@@ -110,6 +110,53 @@ WHERE course_id NOT IN (
     );
     
 
+-- E1
+
+ALTER TABLE students
+ADD advisor_id NUMBER
+CONSTRAINT fk_students_advisor REFERENCES employees(employee_id);
+
+-- Results:
+-- Table STUDENTS altered.
+
+-- E2
+
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+-- Results:
+-- Table 6 rows updated.
+
+-- E3
+SELECT * FROM enrollments
+WHERE status = 'Active' AND grade = 'C' AND score < 73;
+
+DELETE FROM enrollments
+WHERE status = 'Active'
+AND grade = 'C' AND score < 73;
+
+-- Results:
+-- 5 rows deleted.
+
+
+--E4
+
+CREATE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS full_name, gpa, enrollment_date
+FROM students
+WHERE gpa > 3.7
+ORDER BY gpa DESC;
+
+-- Result:
+-- View HONOR_ROLL created.
+
+SELECT * FROM honor_roll;
+
+
+
+
+
 
     
 
