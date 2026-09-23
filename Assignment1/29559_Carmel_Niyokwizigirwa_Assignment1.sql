@@ -176,3 +176,16 @@ from students
 where gpa >= 3.7
 order by gpa desc;
 select * from honor_roll;
+
+
+--Section F: Bonus
+
+--F1. Using a window function (RANK() or DENSE_RANK()), rank students by GPA within their own enrollment cohort (group by enrollment_date, treating each distinct date as a cohort). Show student name, enrollment date, GPA, and rank.
+
+select 
+first_name || ' ' || last_name AS student_name,enrollment_date,gpa,
+DENSE_RANK() over (
+partition by enrollment_date 
+order by gpa DESC) as cohort_rank
+from students
+order by enrollment_date , cohort_rank;
