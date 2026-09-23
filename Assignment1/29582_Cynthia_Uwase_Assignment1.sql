@@ -216,3 +216,45 @@ WHERE course_id NOT IN (
     SELECT course_id
     FROM enrollments
 );
+
+-- E1: Add advisor_id to the STUDENTS table.
+-- The column stores the employee ID of the student's advisor
+-- and references EMPLOYEES(employee_id).
+
+ALTER TABLE students
+ADD advisor_id NUMBER;
+
+ALTER TABLE students
+ADD CONSTRAINT fk_students_advisor
+FOREIGN KEY (advisor_id)
+REFERENCES employees(employee_id);
+
+-- E2: Increase the salary of every employee
+-- in the Engineering department by 5%.
+
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+-- E3: First, identify enrollments that will be deleted.
+-- The affected rows must have Active status, grade C,
+-- and a score below 73.
+
+SELECT *
+FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+  -- E4: Create the honor_roll view.
+-- The view contains students with a GPA of 3.7 or above,
+-- showing their full name, GPA, and enrollment date,
+-- ordered by GPA from highest to lowest.
+
+CREATE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS full_name,
+       gpa,
+       enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
