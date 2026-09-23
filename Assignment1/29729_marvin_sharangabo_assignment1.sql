@@ -222,3 +222,18 @@ ORDER BY gpa DESC;
 
 -- Verification
 SELECT * FROM honor_roll;
+
+
+
+
+-- =========================================================
+-- SECTION F: Bonus
+-- =========================================================
+
+-- F1: Rank students by GPA within their enrollment cohort using RANK().
+SELECT 
+    first_name || ' ' || last_name AS student_name,
+    enrollment_date,
+    gpa,
+    RANK() OVER (PARTITION BY enrollment_date ORDER BY gpa DESC) AS gpa_rank
+FROM students;
