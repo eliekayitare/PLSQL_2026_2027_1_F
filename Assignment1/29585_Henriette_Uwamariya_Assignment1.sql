@@ -186,4 +186,41 @@ WHERE course_id NOT IN (
 );
 
 
+--SECTION E
 
+-- Query E1: Add advisor_id column to students referencing employees(employee_id)
+ALTER TABLE students 
+ADD advisor_id NUMBER 
+CONSTRAINT fk_students_advisor REFERENCES employees(employee_id);
+
+
+-- Query E2: Raise salary by 5% for all employees in the Engineering department
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+-- Query E3 (Verification): Confirm active enrollments with grade C and score below 73
+SELECT *
+FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+-- Query E3 (Delete): Delete active enrollments with grade C and score below 73
+DELETE FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+  -- Query E4 (Create View): Create honor_roll view for students with GPA 3.7 or above
+CREATE OR REPLACE VIEW honor_roll AS
+SELECT 
+    first_name || ' ' || last_name AS full_name,
+    gpa,
+    enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+
+-- Query E4 (Test View): Select all rows from honor_roll view to verify output
+SELECT * FROM honor_roll;
