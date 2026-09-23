@@ -258,3 +258,17 @@ SELECT first_name || ' ' || last_name AS full_name,
 FROM students
 WHERE gpa >= 3.7
 ORDER BY gpa DESC;
+
+-- F1: Rank students by GPA within their enrollment cohort (enrollment_date)
+-- Uses the RANK() window function partitioned by enrollment_date and ordered by gpa DESC.
+
+SELECT 
+    first_name || ' ' || last_name AS student_name,
+    enrollment_date,
+    gpa,
+    RANK() OVER (
+        PARTITION BY enrollment_date 
+        ORDER BY gpa DESC
+    ) AS gpa_rank
+FROM students
+ORDER BY enrollment_date, gpa_rank;
