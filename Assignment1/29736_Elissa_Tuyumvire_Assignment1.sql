@@ -130,3 +130,39 @@ where e2.department = e1.department);
 select course_name from courses 
 where course_id not in (select course_id 
 from enrollments);
+
+
+
+-- Section E : Data Definition and Manipulation
+
+-- E1: Add advisor_id column referencing employees table
+alter table students 
+add advisor_id number references employees(employee_id);
+
+-- E2: Update salaries for all employees in the 'Engineering' department by 5%
+update employees 
+set salary = salary * 1.05 
+where department = 'Engineering';
+
+-- E3 (Part 1): Equivalent SELECT statement to confirm which would be affected before deletion
+select * 
+from enrollments 
+where status = 'Active' 
+and grade = 'C' 
+and score < 73;
+
+-- E3 (Part 2): DELETE statement removing matching enrollments
+delete from enrollments 
+where status = 'Active' 
+and grade = 'C' 
+and score < 73;
+
+-- E4 (Part 1): Create a view for honor roll students (GPA >= 3.7) ordered by GPA descending
+create view honor_roll as 
+select first_name || ' ' || last_name as full_name, gpa, enrollment_date 
+from students 
+where gpa >= 3.7 
+order by gpa desc;
+
+-- E4 (Part 2): Query to check the honor_roll view
+select * from honor_roll;
