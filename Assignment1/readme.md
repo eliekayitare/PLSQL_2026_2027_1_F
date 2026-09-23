@@ -11,10 +11,19 @@ Fill in every section below yourself, in your own words. For each query:
 Delete this comment block before submitting.
 -->
 
+**Student Name:** UGANJE Lorie Altessa — 28820
+**Branch:** 28820_UGANJE_Lorie_Altessa_assignment1
+**Database Instance:** Oracle Database 21c XE (XEPDB1)
+**Tool Used:** Oracle SQL Developer extension through VS Code
+
+## Setup Summary
+
+I first populated the data provided in the starter PDF. The row counts were: 50 students, 15 courses, 75 enrollments, 40 employees, 6 departments.
+
 ## Section A: Filtering, Sorting, and Expressions
 
 ### A1
-Selects `first_name`, `last_name`, and `email` for students with a GPA of 3.5 or higher, using `WHERE` to filter and `ORDER BY gpa DESC` to list the highest achievers first.
+Selects `first_nam`, `last_name`, and `email` for students with a GPA of 3.5 or higher, using `WHERE` to filter and `ORDER BY gpa DESC` to list the highest achievers first.
 
 [what you ran / what you saw]
 
