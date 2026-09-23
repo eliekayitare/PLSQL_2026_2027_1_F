@@ -123,11 +123,11 @@
 --    WHERE e2.department = e1.department);
     
 --D4
-SELECT course_name
-FROM courses
-WHERE course_id NOT IN (
-    SELECT course_id FROM enrollments WHERE course_id IS NOT NULL
-);
+-- SELECT course_name
+-- FROM courses
+-- WHERE course_id NOT IN (
+--     SELECT course_id FROM enrollments WHERE course_id IS NOT NULL
+-- );
 
 
 --Section E
