@@ -25,7 +25,7 @@ FROM students;
 
 --A4
 SELECT first_name || '  ' || last_name AS Names, enrollment_date FROM students
-WHERE email LIKE '%email.com' AND enrollment_date >= DATE '2024-01-01'
+WHERE email LIKE '%@email.com' AND enrollment_date >= DATE '2024-01-01'
 ORDER BY enrollment_date;
 
 
