@@ -1,31 +1,31 @@
-Assignment 1
+Assignment 1 - so this file will tell anyone who has access to my branch how to use whatever which is in it
 
 Names: Ishimwe Ghislain
 ID: 20251SEN170
 INSY 8311 - Database Development with PL/SQL
 
-Testing process
+This folder has 3 things in it, the .sql file with all my queries, this README, and a pdf report. If you are looking at this and want to run the queries yourself or just see what i did, here is how.
 
-I ran every query in SQL Developer on my own lecturer schema before putting it in the .sql file. Some things came up while i was testing that changed how i did certain tasks, writing them here.
+What you need before running anything
 
-C3 (self join on employees) had a bug that was not easy to see at first. My first version was using NVL() on the concatenated manager name to show 'No Manager' for employees that dont have one:
+You need Oracle Database XE installed and running, and SQL Developer to connect to it. You also need the same 5 tables this assignment is built on: students, courses, enrollments, employees, departments, all created inside a lecturer user in the XEPDB1 pluggable database. If you dont have that schema already, the queries in the sql file will just error out because the tables wont exist, so make sure that part is done first.
 
-NVL(m.first_name || ' ' || m.last_name, 'No Manager')
+How to open and run the sql file
 
-This one runs with no error, but every employee with no manager was just showing blank instead of writing 'No Manager'. I checked the data and manager_id was really NULL for those rows so i was confused why NVL is not catching it. After testing small pieces i found out the problem, Oracle's || operator is treating a NULL as empty string when you concatenate, not as NULL. So NULL || ' ' || NULL becomes just a space ' ', not NULL, and NVL(' ', 'No Manager') just gives back the space because a space is not a NULL. I fixed by checking m.employee_id IS NULL (that is the real join column, which is actually NULL when no match) inside a CASE, before doing the concatenation part. after that it correctly showed 'No Manager' for the 8 employees with no manager.
+Open SQL Developer and connect to your own lecturer account, same way, hostname localhost, port 1521, service name XEPDB1, not SID. Once connected, open a new SQL Worksheet on that connection.
 
-C4 and D4 both gave "no rows selected". C4 wants students with zero enrollments and D4 wants courses with zero enrollments. both queries run fine but come back empty which at first got me thinking maybe my join or subquery is wrong somewhere. I checked again with B2 (enrollment count per course) and also saw that all 50 student id show up somewhere in the 75 enrollment rows, so this confirmed it is correct, every student and every course in this data already has at least one enrollment so there is nothing to return for these two.
+Then open the .sql file, you can just open it with a text editor to read it, or in SQL Developer itself go to File then Open and pick the file, it will load straight into a worksheet.
 
-Some notes on tasks that i did are:
+The file is split into sections, A B C D E and F, matching the assignment sections. Each query has a comment above it saying what its doing and why, so just read the comment first before running the query under it so you know what to expect.
 
-For D4 i added WHERE course_id IS NOT NULL inside the NOT IN subquery just to be safe, even if course_id is never null in this data anyway. if a NOT IN subquery ever return even one NULL, oracle will silently make the whole NOT IN return zero rows no matter what, so better to guard for it than get caught later by it.
+To run one single query, click anywhere inside that query and press F9, or click the green run button. To run the whole file at once top to bottom, press F5 instead, that runs everything as a script.
 
-For C5 i used a scalar subquery for the employee count per department instead of joining directly, because joining departments to employees on department name would multiply the manager row for every matching employee instead of one row per department like the task wanted.
+A few queries are meant to come back empty on purpose, like C4 and D4, those check for students or courses with zero enrollments, and in this dataset every student and course already has at least one enrollment, so getting no rows back there is correct, not a bug.
 
-For E3 i ran the SELECT first to see which rows the DELETE would affect before deleting anything, got 5 rows, then ran DELETE and it said 5 rows deleted, so the numbers matched and i was sure it removed the correct ones only.
+Section E has some ALTER, UPDATE and DELETE statements in it, so if you run those on your own schema it will actually change your data, adding a column, raising salaries in Engineering by 5%, and deleting a few enrollment rows. Keep that in mind before running that part if you dont want your own data changed.
 
-For B2 and B3 i used LEFT JOIN from courses to enrollments not inner join, since the task wanted courses with zero enrollment to still show up in B2, inner join would of dropped them.
+How to read the report
 
-Bonus points F1
+The pdf report has the same queries as the sql file but each one also shows a sample of what the output looked like when i ran it, so if you just want to see results without running anything yourself, that pdf is the easier way to check.
 
-SO i used RANK() OVER (PARTITION BY enrollment_date ORDER BY gpa DESC) to rank the students by gpa inside their own enrollment_date group. checked that when there is a tie both students get the same rank number and the next one after them skips a number (like two people rank 1 then next is rank 3 not 2), and that ranking start back at 1 again every time enrollment_date changes to a new group.
+Any questions on why i wrote a query a certain way, its probably explained either in the comment above it in the sql file or in the testing notes part of the pdf, i tried to explain the tricky parts there, especially the self join one in section C which had a bug i had to fix.
