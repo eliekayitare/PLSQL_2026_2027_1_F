@@ -1,3 +1,5 @@
+--SECTION A
+
 -- Query A1: Filter students with GPA >= 3.5 and sort descending by GPA
 SELECT first_name, last_name, email
 FROM students
@@ -34,3 +36,6 @@ FROM students
 WHERE email LIKE '%@email.com'
   AND enrollment_date >= DATE '2024-01-01'
 ORDER BY enrollment_date ASC;
+
+
+-- 
