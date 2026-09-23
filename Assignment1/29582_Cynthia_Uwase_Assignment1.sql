@@ -158,3 +158,61 @@ LEFT JOIN employees e
 GROUP BY d.department_name,
          m.first_name,
          m.last_name;
+
+-- D1: List the names of students enrolled in PL/SQL Programming.
+-- Use a subquery to find the course_id for course code CS202,
+-- then use that result to find the students enrolled in the course.
+
+SELECT first_name,
+       last_name
+FROM students
+WHERE student_id IN (
+    SELECT student_id
+    FROM enrollments
+    WHERE course_id = (
+        SELECT course_id
+        FROM courses
+        WHERE course_code = 'CS202'
+    )
+);
+
+-- D2: List courses whose average enrollment score is above
+-- the overall average score across all enrollments.
+-- The subquery calculates the average score for each course,
+-- while the inner correlated subquery calculates the overall average.
+
+SELECT c.course_name
+FROM courses c
+WHERE (
+    SELECT AVG(e1.score)
+    FROM enrollments e1
+    WHERE e1.course_id = c.course_id
+) > (
+    SELECT AVG(e2.score)
+    FROM enrollments e2
+);
+
+-- D3: Find the employee(s) with the highest salary
+-- in their own department using a correlated subquery.
+
+SELECT e.first_name,
+       e.last_name,
+       e.department,
+       e.salary
+FROM employees e
+WHERE e.salary = (
+    SELECT MAX(e2.salary)
+    FROM employees e2
+    WHERE e2.department = e.department
+);
+
+-- D4: List courses that have never had an enrollment.
+-- Use IN with a subquery to find course IDs that appear
+-- in the ENROLLMENTS table.
+
+SELECT course_name
+FROM courses
+WHERE course_id NOT IN (
+    SELECT course_id
+    FROM enrollments
+);
