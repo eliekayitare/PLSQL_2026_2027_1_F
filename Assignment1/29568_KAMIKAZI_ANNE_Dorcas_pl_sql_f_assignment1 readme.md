@@ -6,7 +6,7 @@ GROUP: F
 
           Steps to run an SQL file
 1.Open Oracle SQL Developer.
-2.Connect to your database
+2.Connect to your database.
 3.Open your connection, for example XEPDB1 / lecturer.
 4.Enter your password if required.
 5.Open your SQL file
