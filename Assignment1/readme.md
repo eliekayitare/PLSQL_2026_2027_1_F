@@ -57,11 +57,14 @@ Used update to modify, set to be able to change and have the new salary and wher
 #### E3 Removing all enrollments with active status and a grade of C and score below 73    
 I first selected to confirm the rows that would be affected they were 5. then used delete to delete them and where to specify them.    
 #### E4 Creating a view called that shows students with a gpa above 3.7 ordered by ga in descending.    
-Use Create view to create a view, where to specify and order by to arrange in descending order. Then I selected from honor roll to verify it was created.     
+Used Create view to create a view, where to specify and order by to arrange in descending order. Then I selected from honor roll to verify it was created. 
+### Section F     
+### We were required to use a window function to rank students by GPA within their enrollment cohort.    
+I used DENSE_RANK() to calculate row's position order within a group hence why I grouped using enrollment date which also determines the students cohort.   
 
 ### Challenges    
-Some of the challenges I met included spelling the mistakes where instead of writing inner join I wrote iner join.    
-I also met challenge on question C3 where 'No manager' was not displaying and later I found out the good way to do it is by using NVL2    
+Some of the challenges I met included spelling mistakes where instead of writing inner join I wrote iner join.    
+I also met a challenge on question C3 where 'No manager' was not displaying and later I found out the good way to do it is by using NVL2    
 Also in D4 I added where course_id IS NOT NULL just in case there was a NULL value because NOT IN could have failed and reurn zero rows
 
 
