@@ -166,3 +166,11 @@ order by gpa desc;
 
 -- E4 (Part 2): Query to check the honor_roll view
 select * from honor_roll;
+
+
+--SECTION F : BONUS
+-- F1: Rank students by GPA within their enrollment date cohort using a window function
+select first_name || ' ' || last_name as student_name, 
+enrollment_date, gpa, 
+rank() over (partition by enrollment_date order by gpa desc) as cohort_rank
+from students;
