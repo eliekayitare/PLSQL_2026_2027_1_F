@@ -72,4 +72,104 @@ ORDER BY enrollment_count DESC;
 
 
 -- B3
-select * from students;
+select c.course_name, count(e.enrollment_id) as enrollment_count
+from courses c
+left join enrollments e on c.course_id = e.course_id
+group by c.course_id, c.course_name
+having count(e.enrollment_id) > 5;
+-- Use HAVING to display only courses with more than 5 enrollments,
+-- joining courses to enrollments to retrieve course names.
+
+
+-- B4
+select s.first_name||' '||s.last_name as Names, round(avg(e.score), 1) as average_score
+from students s
+inner join enrollments e on s.student_id = e.student_id
+group by s.student_id, s.first_name, s.last_name;
+-- Calculate each student's average score across their enrollments rounded to 1 decimal place.
+-- The WHERE clause ensures students have at least one non-NULL score, and joins retrieve full names.
+
+
+-- B5
+select 
+    round(max(gpa), 1) as max_gpa,
+    round(min(gpa), 1) as min_gpa,
+    round(avg(gpa), 1) as avg_gpa
+from students;
+-- this query calculates the maximum, minimum, and average GPA of all students in the students table,
+-- rounding each result to one decimal place. It provides a summary of the GPA distribution among students.
+
+-- ---------------------------------------------------------------------------------------------------------------
+
+
+-- -----SECTION C: Joins ------
+
+-- C1
+select s.first_name||' '||s.last_name as Names, c.course_name, e.grade
+from students s
+inner join enrollments e on s.student_id = e.student_id
+inner join courses c on e.course_id = c.course_id;
+-- this query retrieves the full names of students, the names of the courses they are enrolled in,
+-- and their corresponding grades. It uses INNER JOINs to combine data from the students, enrollments,
+-- and courses tables based on matching student IDs and course IDs.
+
+
+-- C2
+select c.course_name, d.budget as department_budget
+from courses c
+left join departments d on c.department = d.department_name;
+-- this query retrieves the names of courses along with the budget of their respective departments.
+-- It uses a LEFT JOIN to include all courses, even if their department does not have a
+-- budget specified in the departments table.
+
+
+-- C3
+select e.first_name||' '||e.last_name as Names, nvl(m.first_name||' '||m.last_name, 'No Manager') as Manager
+from employees e
+left join employees m on e.manager_id = m.employee_id;
+-- this query retrieves the full names of employees along with the full names of their managers.
+-- It uses a LEFT JOIN to include all employees, even if they do not have a manager.
+
+
+-- C4
+select s.student_id, s.first_name||' '||s.last_name as Names
+from students s
+left join enrollments e on s.student_id = e.student_id
+where e.enrollment_id is null;
+-- this query retrieves the student IDs and full names of students who are not enrolled in any courses.
+
+
+-- C5
+select d.department_name, nvl(m.first_name || ' ' || m.last_name, 'No Manager') as manager_name, nvl(dept_counts.emp_count, 0) as employee_count
+from departments d
+left join employees m on d.manager_id = m.employee_id
+left join (
+    select department, count(*) as emp_count
+    from employees
+    group by department
+) dept_counts on d.department_name = dept_counts.department;
+-- this query retrieves the names of departments along with the full names of their respective managers
+-- and the number of employees in each department.
+-- It uses a LEFT JOIN to include all departments, even if they do not have a manager assigned.
+
+-- ---------------------------------------------------------------------------------------------------------------
+
+
+-- -----SECTION D: Subqueries ------
+
+-- D1
+select first_name||' '||last_name as Names
+from students
+where student_id in(
+    select student_id
+    from enrollments
+    where course_id = (
+        select course_id
+        from courses
+        where course_code = 'CS202')
+);
+-- List the names of students enrolled in 'PL/SQL Programming' (CS202)
+-- using nested subqueries without joins.
+
+
+-- D2
