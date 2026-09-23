@@ -87,5 +87,55 @@ SELECT
 FROM students;
 
 
+SECTION c
+
+-- Query C1: Multi-table INNER JOIN across students, enrollments, and courses
+SELECT 
+    s.first_name || ' ' || s.last_name AS student_full_name,
+    c.course_name,
+    e.grade
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+JOIN courses c ON e.course_id = c.course_id;
+
+
+-- Query C2: Outer join courses to departments on department name to preserve all courses
+SELECT 
+    c.course_name,
+    c.department,
+    d.budget
+FROM courses c
+LEFT JOIN departments d ON c.department = d.department_name;
+
+
+-- Query C3: Self-join employees to resolve manager hierarchy with NVL fallback
+SELECT 
+    e.first_name || ' ' || e.last_name AS employee_name,
+    NVL(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.employee_id;
+
+
+
+-- Query C4: Outer join anti-pattern (LEFT JOIN ... WHERE key IS NULL) to find unenrolled students
+SELECT 
+    s.student_id,
+    s.first_name || ' ' || s.last_name AS student_name
+FROM students s
+LEFT JOIN enrollments e ON s.student_id = e.student_id
+WHERE e.enrollment_id IS NULL;
+
+
+-- Query C5: Multi-join with aggregation to report department, manager name, and headcount
+SELECT 
+    d.department_name,
+    NVL(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name,
+    COUNT(e.employee_id) AS total_employees
+FROM departments d
+LEFT JOIN employees m ON d.manager_id = m.employee_id
+LEFT JOIN employees e ON d.department_name = e.department
+GROUP BY d.department_id, d.department_name, m.first_name, m.last_name;
+
+
 
 
