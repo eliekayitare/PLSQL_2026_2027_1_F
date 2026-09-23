@@ -211,3 +211,53 @@ WHERE course_id NOT IN (
 -- this query retrieves the names of courses that have no enrollments.
 -- It uses a subquery to find all course IDs that are present in the enrollments table and
 -- then selects courses whose IDs are not in that list.
+
+
+-- ---------------------------------------------------------------------------------------------------------------
+
+
+-- -----SECTION E: Data Definition & Manipulation ------
+
+-- E1
+alter table students 
+add advisor_id number
+constraint fk_students_advisor references employees(employee_id);
+-- Alter the STUDENTS table to add the advisor_id column as a foreign key
+-- referencing the employee_id column in the EMPLOYEES table.
+
+
+-- E2
+update employees
+set salary = salary * 1.05
+where department = 'Engineering';
+-- Increase the salary of all employees in the 'Engineering' department by 5%.
+-- The UPDATE statement multiplies the current salary by 1.05 for employees in the specified department.
+
+
+-- E3
+select enrollment_id, student_id, course_id, grade, score, status
+from enrollments
+where status = 'Active'
+and grade = 'C'
+and score < 73;
+-- Confirmation query to verify target records before running the DELETE statement to avoid accidental data loss.
+-- This query retrieves the enrollment records that are active, have a grade of 'C', and a score less than 73.
+
+delete from enrollments
+where status = 'Active'
+and grade = 'C'
+and score < 73;
+-- Delete statement removing the matching active enrollments with grade 'C' and score < 73:
+
+
+-- E4
+create or replace view honor_roll as
+select first_name || ' ' || last_name as full_name, gpa, enrollment_date
+from students
+where gpa >= 3.7
+order by gpa desc;
+-- Create a view named honor_roll listing full name, GPA, and enrollment date
+-- for students with a GPA of 3.7 or higher, ordered by GPA descending.
+
+-- inspecting the query to verify the honor_roll view:
+select * from honor_roll;
