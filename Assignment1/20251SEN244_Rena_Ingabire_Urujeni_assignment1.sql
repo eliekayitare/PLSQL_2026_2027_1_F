@@ -166,3 +166,4 @@ FROM students s
 WHERE s.gpa >= 3.7
 ORDER BY s.gpa DESC;
 -- The select querry for the view table
+Select * from honor_roll;
