@@ -97,3 +97,64 @@ SELECT MAX(gpa) AS highest_gpa,
        MIN(gpa) AS lowest_gpa,
        ROUND(AVG(gpa), 2) AS average_gpa
 FROM students;
+
+-- C1: List every enrollment with the student's full name,
+-- the course name, and the grade.
+-- Use an INNER JOIN across STUDENTS, ENROLLMENTS, and COURSES.
+
+SELECT s.first_name || ' ' || s.last_name AS student_name,
+       c.course_name,
+       e.grade
+FROM students s
+INNER JOIN enrollments e
+        ON s.student_id = e.student_id
+INNER JOIN courses c
+        ON e.course_id = c.course_id;
+
+        -- C2: List every course together with the budget of its department.
+-- Use a LEFT JOIN so courses without a matching department
+-- are still included in the results.
+
+SELECT c.course_name,
+       d.budget
+FROM courses c
+LEFT JOIN departments d
+       ON c.department = d.department_name;
+
+ -- C3: List every employee together with their manager.
+-- Use a self-join on the EMPLOYEES table.
+-- Employees without a manager should display 'No Manager'.
+
+SELECT e.first_name || ' ' || e.last_name AS employee_name,
+       NVL(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name
+FROM employees e
+LEFT JOIN employees m
+       ON e.manager_id = m.employee_id;
+
+  -- C4: List students who have no enrollments.
+-- Use a LEFT JOIN and filter for students where
+-- no matching enrollment exists.
+
+SELECT s.first_name,
+       s.last_name
+FROM students s
+LEFT JOIN enrollments e
+       ON s.student_id = e.student_id
+WHERE e.student_id IS NULL;
+
+-- C5: List every department with its manager's name
+-- and the number of employees in that department.
+-- Join DEPARTMENTS.manager_id to EMPLOYEES.employee_id
+-- and count employees based on the department name.
+
+SELECT d.department_name,
+       m.first_name || ' ' || m.last_name AS manager_name,
+       COUNT(e.employee_id) AS employee_count
+FROM departments d
+LEFT JOIN employees m
+       ON d.manager_id = m.employee_id
+LEFT JOIN employees e
+       ON d.department_name = e.department
+GROUP BY d.department_name,
+         m.first_name,
+         m.last_name;
