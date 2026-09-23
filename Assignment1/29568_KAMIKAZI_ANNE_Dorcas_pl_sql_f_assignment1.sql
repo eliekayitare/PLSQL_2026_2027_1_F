@@ -1,5 +1,11 @@
  
+SECTION A.
+ A1)Display students with GPA OF 3.5 or higher 
+     SELECT first_name,last_name,email from students 
+ where GPA>=3.5 
+ ORDER BY gpa DESC;
 
+A2)Display computer science courses that have 4 credits 
 SELECT course_name,
        course_code,
        instructor
