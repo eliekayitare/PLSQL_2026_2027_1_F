@@ -123,7 +123,7 @@ ON c.department=d.department_name;
 --using self join
 --show 'no manager' instead of null
 select e.first_name|| ' '|| e.last_name as employee_name,
-NVL(m.first_name || ' ' || m.last_name,'No Manager') AS manager_name
+NVL2(m.employee_id, m.first_name || ' ' || m.last_name,'No Manager') AS manager_name
 FROM employees e 
 LEFT JOIN employees m
 ON e.manager_id=m.employee_id;
@@ -210,6 +210,7 @@ FROM courses
 WHERE course_id NOT IN(
     SELECT course_id 
     FROM enrollments 
+    WHERE course_id IS NOT NULL
 );
 
 
@@ -254,6 +255,20 @@ ORDER BY gpa DESC;
 
 Select * from honor_roll;
 
+
+
+
+--F1 Ranking students by GPA within their enrollment 
+--using a window function
+SELECT 
+    first_name || ' ' || last_name AS full_name,
+    enrollment_date,
+    gpa,
+    DENSE_RANK() OVER (
+        PARTITION BY enrollment_date 
+        ORDER BY gpa DESC
+    ) AS gpa_rank
+FROM students;
 
 
 
