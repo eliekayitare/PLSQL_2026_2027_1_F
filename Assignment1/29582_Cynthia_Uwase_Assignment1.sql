@@ -43,3 +43,57 @@ FROM students
 WHERE email LIKE '%@email.com'
   AND enrollment_date >= DATE '2024-01-01'
 ORDER BY enrollment_date;
+
+-- B1: Calculate the average salary of employees in each department.
+-- Round the average salary to 2 decimal places and order
+-- departments from the highest average salary to the lowest.
+
+SELECT department,
+       ROUND(AVG(salary), 2) AS average_salary
+FROM employees
+GROUP BY department
+ORDER BY average_salary DESC;
+
+-- B2: Count the number of students enrolled in each course.
+-- Use a LEFT JOIN so courses with zero enrollments are also included.
+-- Order the courses from the highest enrollment count to the lowest.
+
+SELECT c.course_name,
+       COUNT(e.course_id) AS enrollment_count
+FROM courses c
+LEFT JOIN enrollments e
+       ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+ORDER BY enrollment_count DESC;
+
+-- B3: List courses that have more than 5 enrollments.
+-- GROUP BY counts enrollments for each course,
+-- and HAVING filters the grouped results.
+
+SELECT c.course_name,
+       COUNT(e.course_id) AS enrollment_count
+FROM courses c
+JOIN enrollments e
+     ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+HAVING COUNT(e.course_id) > 5;
+
+-- B4: Calculate the average score for each student.
+-- Only include students who have at least one non-NULL score.
+-- Round the average score to 1 decimal place.
+
+SELECT s.first_name || ' ' || s.last_name AS full_name,
+       ROUND(AVG(e.score), 1) AS average_score
+FROM students s
+JOIN enrollments e
+     ON s.student_id = e.student_id
+WHERE e.score IS NOT NULL
+GROUP BY s.student_id, s.first_name, s.last_name;
+
+-- B5: Find the highest, lowest, and average GPA
+-- across all students in a single query.
+
+SELECT MAX(gpa) AS highest_gpa,
+       MIN(gpa) AS lowest_gpa,
+       ROUND(AVG(gpa), 2) AS average_gpa
+FROM students;
