@@ -3,7 +3,6 @@ ID:29568
 COURSE: DATABASE DEVELOPMENT WITH PL/SQL
 GROUP: F
 
-
           Steps to run an SQL file
 1.Open Oracle SQL Developer.
 2.Connect to your database.
