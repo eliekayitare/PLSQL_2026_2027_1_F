@@ -1,93 +1,89 @@
-# INSY 8311 - Database Development with PL/SQL
+# INSY 8311 - Assignment 1: SQL Mastery Report
 
-## Assignment 1: SQL Mastery Report
-
-- **Student Name:** Kevin Kayihura Hirwa - 29019
-- **Branch:** 29019_hirwa_kayihura_kevin_assignment1
-- **Database Instance:** Oracle Database 21c XE (`XEPDB1`)
-- **Tool Used:** Oracle SQL Developer extension through vs cdoe.
+**Student:** Kevin Kayihura Hirwa  
+**Student ID:** 29019  
+**Branch:** `29019_hirwa_kayihura_kevin_assignment1`
 
 ---
 
-### 1. 
+## Prerequisites
 
-Brief summary of the setup:
+Before running anything, make sure you have the following:
 
+- Oracle Database 21c XE installed and running on your machine
+- The pluggable database `XEPDB1` is accessible
+- Either Oracle SQL Developer (standalone) or the Oracle SQL Developer extension inside VS Code
+- The starter tables already created and populated. The setup scripts come from the course starter PDF. Without those tables the queries in this file will not work.
 
-- I first populated the data provided in the starter pdf, the row counts were: 50 students, 15 courses, 75 enrollments, 40 employees, 6 departments.
+The tables this file depends on are:
 
----
-
-### 2. Testing & Verification Methodology
-
- Before attempting to write any query, I first run these 5 commands( not all of them but where that table is relevant) to understand the columns I'm dealing with. 
--select * as  from departments;
--select * as  from COURSES;
--select * as  from students;
--select * as  from employees;
--select * as  from enrollments;
-
-#### Section A: Filtering, Sorting, and Expressions
-
-- **A1**: Tested GPA `>= 3.5`. Verified that top GPA is 3.9 and bottom is 3.5. Sorted in descending order. Made sure I selected the expected columns correctly as well.
-
-- **A2**: Filtered `Computer Science` with `credits = 4`. Confirmed 4 courses returned (CS201, CS301, CS401, CS404).
-
-- **A3**: Verified `CASE` logic with boundary values (e.g. 3.7 = Honors, 3.0 = Good, 2.9 = Probation). Checked that no student receives NULL (they will receive probation).
-
-- **A4**: Tested date filtering using `DATE '2024-01-01'`. Checked that all returned enrollment dates work well with all the dates after 1 Jan 2024 with `email.com`.
-
-#### Section B: Aggregation and Grouping
-
-- **B1**: Verified rounding to 2 decimal places. 
-- **B2**: Checked LEFT JOIN behavior. 
-
-- **B3**: Checked `HAVING COUNT(...) > 5`. Verified only those courses appear.
-
-- **B4**: Tested non-NULL score condition. Confirmed students who only had pending grades (`score IS NULL`) are not shown.
-
-- **B5**: Single row output showing MAX (3.90), MIN (2.70), and AVG (3.386).
-
-#### Section C: Joins
-
-- **C1**: 3-table join. Verified each record has student name, course name, and letter grade.
-
-- **C2**: Checked out.
-
-- **C3**: Confirmed employees with `manager_id IS NULL` display `'No Manager'` instead of blank or NULL.
-
-
-- **C4**: Returns 3 records, 
-
-- **C5**: Resolved table alias ambiguity by using `mgr` and `emp`. Confirmed departments with 0 employees (English) display count 0.
-
-#### Section D: Subqueries
-
-- **D1**: Verified it works great.
-- **D2**: Checks out. 
-
-- **D3**: Correlated subquery for max salary per department.
-- **D4**: `NOT IN` subquery identifying the courses with no enrollment.
-
-#### Section E: DDL & DML
-
-- **E1**: Verified `ALTER TABLE` using `DESCRIBE students;` to confirm `ADVISOR_ID` column exists and references `EMPLOYEES`.
-
-- **E2**: Verified salary before update for Engineering employees, ran `UPDATE ... salary * 1.05`, and verified a true 5% increase.
-
-- **E3**: Ran SELECT check first (observed affected rows, e.g. student 1004 in CS202 with score 72.0), then executed DELETE, and re-verified 0 matching rows remain.
-
-- **E4**: Created `honor_roll` view and executed `SELECT * FROM honor_roll;` to verify only GPAs >= 3.7 appear.
-
-#### Section F: Bonus Window Function
-
-- **F1**: Analyzed `DENSE_RANK() OVER (PARTITION BY enrollment_date ORDER BY gpa DESC)`. Verified that rank restarts at 1 for each distinct cohort date.
+- `STUDENTS`
+- `COURSES`
+- `ENROLLMENTS`
+- `EMPLOYEES`
+- `DEPARTMENTS`
 
 ---
 
-### 3. Challenges & Lessons Learned
-- `DATE 'YYYY-MM-DD'` is the correct way to define a date in Oracle, not just typing it.
-- Handling Oracle's space concatenation trap with `NVL`.
-- Avoiding hardcoded IDs by utilizing nested subqueries.
-- Distinguishing cohort dates in `STUDENTS` from registration dates in `ENROLLMENTS`.
-- Issues with populated data not making sense. Rerun the populated data script after dropping all tables and sequences.
+## Connecting to the Database
+
+1. Open Oracle SQL Developer or VS Code with the Oracle SQL Developer extension.
+2. Create a new connection with the following details:
+
+   | Field       | Value              |
+   |-------------|--------------------|
+   | Host        | localhost          |
+   | Port        | 1521               |
+   | Service Name| XEPDB1             |
+   | Username    | lecturer           |
+   | Password    | AUCA2025           |
+
+3. Test the connection and connect.
+
+---
+
+## How to Run the SQL File
+
+1. Open `29019_hirwa_kayihura_kevin_assignment1.sql` in SQL Developer or VS Code.
+2. Make sure your active connection is pointing to `XEPDB1` and the correct schema.
+3. You can run the entire file at once or highlight and run individual queries section by section.
+
+**Running in SQL Developer:**  
+Use `Ctrl + Enter` to run the statement your cursor is on, or `F5` to run the entire script.
+
+**Running in VS Code (Oracle extension):**  
+Right-click inside the editor and select "Execute SQL" or use the run button in the toolbar.
+
+---
+
+## File Structure
+
+The file is divided into six sections:
+
+| Section | Topic |
+|---------|-------|
+| A | Filtering, sorting, and expressions |
+| B | Aggregation and grouping |
+| C | Joins |
+| D | Subqueries |
+| E | DDL and DML |
+| F | Window functions (bonus) |
+
+---
+
+## Important Notes
+
+**Section E contains statements that modify the database:**
+
+- `E1` runs an `ALTER TABLE` that adds a column to `STUDENTS`. Running it a second time will throw an error because the column already exists.
+- `E2` runs an `UPDATE` that raises Engineering salaries by 5%. Running it multiple times will keep compounding the increase.
+- `E3` runs a `DELETE`. Once the rows are gone they are gone unless you roll back or re-populate.
+- `E4` runs a `CREATE VIEW`. Running it again will fail with a "name already used" error unless you drop the view first with `DROP VIEW honor_roll;`.
+
+It is recommended to run Section E statements one at a time and read the comment above each one before executing.
+
+---
+
+## Re-running the File from Scratch
+
+If you need to reset and re-run everything cleanly, drop all tables and sequences and re-run the starter population script from the course PDF before opening this file again.
