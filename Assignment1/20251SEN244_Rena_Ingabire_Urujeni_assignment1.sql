@@ -1,5 +1,5 @@
 --Section A: Filtering, Sorting, and Expressions
--- A1: List first name, last name, email of students with GPA >= 3.5, sorted highest GPA first
+-- A1: List first name, last name, email of students with GPA >= 3.5, sorted GPA in descending orded;
 SELECT first_name, last_name, email 
 FROM students 
 WHERE gpa >= 3.5 ORDER BY gpa DESC;
@@ -32,30 +32,33 @@ GROUP BY department
 ORDER BY avg_salary DESC;
 
 --B2:Show each course's course name and how many students are enrolled in it (count of rows in ENROLLMENTS per course_id), including courses with zero enrollments. Order by enrollment count descending.
-SELECT c.course_name, COUNT(e.student_id) AS enrollment_count
+SELECT c.course_name,
+       (SELECT COUNT(*) 
+        FROM enrollments e 
+        WHERE e.course_id = c.course_id) AS enrollment_count
 FROM courses c
-LEFT JOIN enrollments e ON c.course_id = e.course_id
-GROUP BY c.course_name
 ORDER BY enrollment_count DESC;
 
 --B3: Using HAVING, list only the courses that have more than 5 enrollments.
-SELECT c.course_name, COUNT(e.student_id) AS enrollment_count
-FROM courses c
-LEFT JOIN enrollments e ON c.course_id = e.course_id
-GROUP BY c.course_name
-HAVING COUNT(e.student_id) > 5;
+SELECT (SELECT course_name FROM courses c WHERE c.course_id = e.course_id) AS course_name,
+       COUNT(*) AS enrollment_count
+FROM enrollments e
+GROUP BY e.course_id
+HAVING COUNT(*) > 5
+ORDER BY enrollment_count DESC;
 
 --B4: For each student, show their full name and their average score across all their enrollments, but only include students who have at least one enrollment with a non-NULL score. Round the average to 1 decimal place.
-SELECT s.first_name || ' ' || s.last_name AS full_name, ROUND(AVG(e.score), 1) AS average_score
-FROM students s
-JOIN enrollments e ON s.student_id = e.student_id
+SELECT (SELECT s.first_name || ' ' || s.last_name 
+        FROM students s 
+        WHERE s.student_id = e.student_id) AS full_name,
+       ROUND(AVG(e.score), 1) AS average_score
+FROM enrollments e
 WHERE e.score IS NOT NULL
-GROUP BY s.first_name, s.last_name
+GROUP BY e.student_id
 ORDER BY full_name;
 
 --B5:  Find the highest, lowest, and average GPA across all students in a single query, each in its own labeled column.
-SELECT MAX(gpa) AS highest_gpa, MIN(gpa) AS lowest_gpa, ROUND(AVG(gpa), 2) AS average_gpa
-FROM students;
+Select min(gpa)as Lowest_GPA, max(gpa) as HIGHEST_GPA, avg(gpa) as AVERAGE_GPA from students;
 
 --Section C: Joins
 --C1: List each enrollment as: student full name, course name, and grade. For all enrollments, using an inner join across the three relevant tables
@@ -130,3 +133,36 @@ WHERE c.course_id NOT IN (
     SELECT e.course_id
     FROM enrollments e
 );
+
+--Section E: Data Definition & Manipulation (15 pts) 
+--E1. Add a new column advisor_id NUMBER to the STUDENTS table, referencing employees(employee_id). Write the ALTER TABLE statement (do not just describe it). 
+ALTER TABLE students
+ADD advisor_id NUMBER REFERENCES employees(employee_id);
+
+--E2. Write an UPDATE statement that raises the salary of every employee in the "Engineering" department by 5%. 
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+--E3. Write a DELETE statement that removes all enrollments with status = 'Active' and a grade of 'C' and a score below 73. Before writing the DELETE, write the equivalent SELECT you used to confirm which rows would be affected (include both in your submission). 
+-- Step 1: to confirm which rows would be affected
+SELECT *
+FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+
+  --step2: Delete the rows
+  DELETE FROM enrollments
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+  --E4. Create a view called honor_roll that shows the full name, GPA, and enrollment date of every student with a GPA of 3.7 or above, ordered by GPA descending. Then write the single SELECT * FROM honor_roll query that would be used to check it.
+  -- View creation 
+  CREATE VIEW honor_roll AS
+SELECT s.first_name || ' ' || s.last_name AS full_name,
+       s.gpa,
+       s.enrollment_date
+FROM students s
+WHERE s.gpa >= 3.7
+ORDER BY s.gpa DESC;
+-- The select querry for the view table

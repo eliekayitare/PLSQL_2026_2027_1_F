@@ -1,159 +1,42 @@
-Section A: Filtering, Sorting, and Expressions
-A1:
-Selected the firstname, lastname and email of students with GPA >= 3.5 used order by to arrange them in a descending order. Ran it in the sql developer and it showed students with GPA >= 3.5 also sorted from highest to lowest.
-Example from output: opal turner opal.t@email.com
+INSY 8311 – Database Development with PL/SQL
+Oracle Database XE / SQL Developer Project —
+INGABIRE URUJENI Rena 20251SEN244
 
-A2:
-Selected coursename, coursecode, instructor from courses where departments ='computer science' and credits = 4 both of this conditions had to be true.
-Example from output: 
-Database Management Systems CS201    Dr. Smith
+Overview
 
-A3:
-Used a CASE expression to create a new "standing" column based on GPA ranges 'Honors' 
-for 3.7+, 'Good' for 3.0–3.69, 'Probation' below 3.0. when testing i kept the gpa visible in order to verify.
-Example from output: 
-Carol	White	Good
-Alice	Johnson	Honors
-David	Green	Probation
+This repository contains my work for Assignment 1 of the Database Development with PL/SQL course. This project sets up an Oracle Database XE schema (STUDENTS, COURSES, ENROLLMENTS, EMPLOYEES, DEPARTMENTS) and works through a set of SQL exercises covering joins, subqueries, aggregation, views, and DML statements.
 
-A4:
-Selected name and enrollment_date from students, filtered with LIKE '%@email.com' for 
-the email domain and enrollment_date >= DATE '2024-01-01' for the date range, sorted by 
-enrollment_date. I had originally wrote '2024-01-01' without the date as i run it showed an error, realized a string comparison depends on date-format settings added DATE.
-Example from output: 
-Ben                                                Wright                                             15-JAN-24
-Carol                                              White                                              15-JAN-24
+The main objectives are to:
 
-Section B: Aggregation and Grouping
-B1: 
-Grouped employees by department, used AVG(salary) rounded to 2 decimal places to get 
-each department's average salary, sorted descending.
-Run it and the salary was arranged in a descending order as shown below.
-Example from output:
-Mathematics                                             82500
-Computer Science                                     72133.33
-Engineering                                          69666.67
+Practice SQL queries.
+Retrieve, filter and data from database tables during the querry writing.
+Use joins to combine data from multiple tables and access them together.
+Perform calculations using aggregate functions.
+Group and summarize data using GROUP BY and HAVING.
+Modify database data using INSERT, UPDATE, ALTER and DELETE.
 
-B2:
-Used a LEFT JOIN from courses to enrollments so courses with zero enrollments still 
-appear, and COUNT(e.student_id) instead of COUNT(*), since COUNT(*) would have incorrectly 
-counted 1 for courses with no matching enrollment rows.
-I used left join in order for every course to appear.
-Used e.student_id since it doesnt count null courses.
-example for outcome:
-PL/SQL Programming                                                                                                 10
-Database Management Systems                                                                                         9
+Repository Structure
 
- B3:
-Used HAVING instead of WHERE since the filter needed to happen after aggregation.
-used HAVING COUNT(e.student_id) > 5 to keep only courses with more than five enrollments.
-Tested the query and got the outcome as shown below.
-Example from outcome:
-PL/SQL Programming                                                                                                 10
-Web Development                                                                                                     6
+The repository contains the following files:
 
-B4:
-Joined students and enrollment using student_id.
-Removed enrollments where the score is missing by using WHERE e.score IS NOT NULL.
-AVG(e.score) was used to calculate each student's average.
-ROUND is used to round it to one decimal place
-Example from output:
-Ben Wright                                                                                                     94.5
-Bob Smith                                                                                                      86.5
+Rena_INGABIRE_Urujeni_20251SEN244_assignment1.sql
+Rena_INGABIRE_Urujeni_20251SEN244.pdf
+readme.md
 
-B5:
-For the highest GPA i used MAX(gpa)
-For the lowest GPA i used MIN(gpa)
-For the average GPA i used AVG(gpa)
-Rounded the average to two decimal places by ROUND(AVG(gpa),2)
-used it all in the same select for the output to be in a single row.
-Example from output:
-HIGHEST_GPA LOWEST_GPA AVERAGE_GPA
+How to Run the SQL File
 
-3.9        2.7        3.39
+To run the SQL queries in this assignment:
 
+Open Oracle SQL Developer.
+Go to the Connections panel.
+Connect to the Lecturer connection.
+Click File in the Oracle SQL Developer toolbar.
+Click Open File.
+Open the file Rena_INGABIRE_Urujeni_20251SEN244_assignment1.sql
+Review the SQL statements.
+Execute the required queries in SQL Developer.
 
-Section C: Joins
-C1:
-Used INNER JOIN across enrollments, students, and courses to show student full name, 
-course name, and grade for every enrollment. 
-Joined enrollments to student using student_id
-Used || to output the full name.
-Tested it but had forgot || ' ' || the quotes that put spaces between the names.
-Example from output:
-Henry Moore                                                                                           Web Development                                                                                      A 
-Henry Moore                                                                                           Operating Systems
+What I would change if I had extra time or the peoblems I encountered:
 
-C2:
-The LEFT JOIN ensures that all courses remain in the result, even if their department does not have a matching record in departments.
-Run it and Checked for a NULL budget and it is included
-Example from outcome:
-Linear Algebra                                                                                           450000
-Business Communication                                                                                   550000
-
-C3:
-e represents employees
-m represents manager
-used a self-join.
-The self-join allows a table to be joined to itself when they have a relation in records.
-Used COALESCE to replace NULL with No MANAGER.
-Run it and the Null had been changed.
-Example from outputs:
-Rita Coordinator                                                                                      Anna Researcher                                                                                      
-Sam Technician                                                                                        Daniel Technician   
-
-C4:
-Used a left join from students to enrollments.
-This makes the columns without enrollment NULL
-Where e.student_id IS NULL helps keep students with that specific column.
-Run it and it returned Xander Morris who has no enrollment.
-Example from outcome:
-Xander Morris
-
-C5:
-Joined departments to employees as m to find the department manager using left join
-Joined departments to employees as e to count employees belonging to the department using left join
-used COALESCE() to display No manager when a department has no manager.
-used COUNT(e.employee_id) to count employees in each department.
-GROUP BY is used because the query uses COUNT() together with department.
-Checked for the count of employees manually to confirm.
-Example from outcome:
-Business                                           Emma Coordinator                                                                                                   9
-Computer Science                                   John Manager     
-
-Section D: Subqueries
-D1:
-A subquery was used to find the student_id values of students enrolled in course CS202.
-IN was used to find students whose ids were returned by the subquery.
-Run it and below are some of the outputs:
-Alice Johnson
-Bob Smith
-
-D2:
-Used a correlated subquery to calculate the average score for each course.
-c.course_id is used to calculate the average score for the current course.
-Run it and compared it to the results of another subquery that calculates avaerage score across all enrolments.
-Example from outcome:
-Database Management Systems
-PL/SQL Programming
-Web Development
-Computer Networks
-Machine Learning
-
-D3:
-The correlated subquery finds the maximum salary among employees in the same department.
-The outer query keeps employees whose salary equals that departments maximum salary.
-Run it and realised employees cannot have the same highest salary in a department.
-Example from outcome:
-Mike Analyst                                                                                               65000 Computer                                        Science                                           
-
-Chris Analyst                                                                                              68000 Business                                          
-Amy Professor                                                                                             102000 Computer Science
-
-D4:
-The subquery finds all course_id values that appear in the enrollments table.
-The outer query uses NOT IN to return courses whose ids are not on the list.
-IN checks whether the value exists, its the opposite of the NOT IN.
-Ran the query and every course has an enrollment.
-Example from outcome:
-no rows selected
+The data I have for the enrollment table was not enough I have only 75 that is what is in the document and we were asked 90 since I didn't have where to get it i used the 75 so if I had time I would change that.
+That also affected some querry outputs.
