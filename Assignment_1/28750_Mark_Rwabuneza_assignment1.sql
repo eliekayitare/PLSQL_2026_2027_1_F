@@ -173,3 +173,41 @@ where student_id in(
 
 
 -- D2
+select c.course_name
+from courses c
+where (
+    select avg(e.score)
+    from enrollments e
+    where e.course_id = c.course_id
+) > (
+    select avg(score)
+    from enrollments
+);
+-- this query retrieves the names of courses where the average score of students
+-- enrolled in that course is greater than the overall average score across all courses.
+-- It uses a correlated subquery to compare each course's average score with the overall average score.
+
+
+-- D3
+select e1.first_name||' '||e1.last_name as Names, e1.department, e1.salary
+from employees e1
+where e1.salary > (
+    select max(e2.salary)
+    from employees e2
+    where e2.department = e1.department
+);
+-- this query retrieves the names, departments, and salaries of employees whose salary is
+-- greater than the maximum salary of their respective departments.
+
+
+-- D4
+SELECT course_name
+FROM courses
+WHERE course_id NOT IN (
+    SELECT course_id
+    FROM enrollments
+    WHERE course_id IS NOT NULL
+);
+-- this query retrieves the names of courses that have no enrollments.
+-- It uses a subquery to find all course IDs that are present in the enrollments table and
+-- then selects courses whose IDs are not in that list.
