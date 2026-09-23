@@ -104,14 +104,14 @@ INNER JOIN courses c
 ON e.course_id=c.course_id;
 
 
---C2 List of course with department budget
+--C2) List of course with department budget
 --match on courses, deprtment to departments.department_name)
 --including courses with no matching department budget
-SELECT c.course_name,
-d.budget
-FROM courses c 
-LEFT JOIN departments d 
-ON c.department=d.department_name;
+SELECT cs.course_name,
+dpt.budget
+FROM courses cs 
+LEFT JOIN departments dpt 
+ON cs.department=dpt.department_name;
 
 
 --C3) List of every employees' name next to their managers name
@@ -235,6 +235,22 @@ where gpa >= 3.7 order by gpa desc;
 select * from honor_roll;
 
 
+
+---Queries on Section F
+
+-- Using a window function (RANK() or DENSE_RANK()), rank students by GPA
+-- within their own enrollment cohort (group by enrollment_date, treating each distinct date as a
+-- cohort). Show student name, enrollment date, GPA, and rank.
+
+select first_name || ' ' || last_name AS student_name,
+    enrollment_date,
+    gpa,
+    DENSE_RANK() over (
+        partition by enrollment_date 
+        order by gpa DESC
+    ) as cohort_rank
+from students
+order by enrollment_date , cohort_rank;
 
 
 
