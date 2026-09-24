@@ -78,3 +78,54 @@ SELECT MAX(gpa) AS highest_gpa,
 FROM students;
 
 -- SECTION C
+
+--C1 . List each enrollment as: student full name, course name, and grade. For all enrollments, 
+--using an inner join across the three relevant tables. 
+
+SELECT s.first_name || ' ' || s.last_name AS full_name,
+    c.course_name,
+    e.grade
+FROM enrollments e
+JOIN students s ON e.student_id = s.student_id
+JOIN courses c ON e.course_id = c.course_id;
+
+--C2  List every course together with the department's budget for the department that offers 
+--it (match on courses.department to departments.department_name). Include courses even if no 
+--matching department budget is found. 
+
+SELECT c.course_name, d.budget
+FROM courses c
+LEFT JOIN departments d ON c.department = d.department_name;
+
+--C3  Using a self-join on EMPLOYEES, list every employee's name next to their manager's 
+--name. For employees with no manager, show 'No Manager' instead of NULL. 
+
+SELECT e.first_name || ' ' || e.last_name AS employee_name,
+    CASE WHEN m.employee_id IS NULL THEN 'No Manager'
+         ELSE m.first_name || ' ' || m.last_name
+    END AS manager_name
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.employee_id
+ORDER BY employee_name;
+
+
+--C4  List all students who have no enrollments at all (use a JOIN and filter for the missing 
+--side; do not use a subquery here). 
+
+SELECT s.first_name, s.last_name
+FROM students s
+LEFT JOIN enrollments e ON s.student_id = e.student_id
+WHERE e.enrollment_id IS NULL;
+
+--C5. List every department along with the name of its manager (join 
+--DEPARTMENTS.manager_id to EMPLOYEES.employee_id), and the number of employees in 
+--that department (from EMPLOYEES.department matching by name). One row per department. 
+
+SELECT d.department_name,
+    m.first_name || ' ' || m.last_name AS manager_name,
+    (SELECT COUNT(*) FROM employees e WHERE e.department = d.department_name) AS employee_count
+FROM departments d
+LEFT JOIN employees m ON d.manager_id = m.employee_id;
+
+--SECTION D
+
