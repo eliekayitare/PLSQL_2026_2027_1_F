@@ -29,8 +29,7 @@ and restore the original salary/enrollment data from the original schema setup s
 
 Notes
 I prepared and tested all the queries using my own XEPDB1 instance in Oracle SQL Developer.
-The full explanations of the method employed for each question, together with the difficulties encountered and what I have learned, are set out in the accompanying PDF report: 28848_carmen_kamikazi_assignment1.pdf.
-
+The full explanations of the method employed for each question, together with the difficulties encountered and what I have learned, are set out in the accompanying PDF report: 28345_irakoze_chance_irene_assignment1.pdf
 Section A: Filtering, Sorting, and Expressions
 A1:
 Selected the firstname, lastname and email of students with GPA >= 3.5 used order by to arrange them in a descending order. Ran it in the sql developer and it showed students with GPA >= 3.5 also sorted from highest to lowest.
