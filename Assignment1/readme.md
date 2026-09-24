@@ -19,4 +19,4 @@ This section modifies the structural schema of the database and manages underlyi
 ## Section F
 This section performs advanced intra-group evaluation using SQL analytic window functions without collapsing individual detail rows into aggregate buckets. By utilizing the RANK() OVER (PARTITION BY ... ORDER BY ...) clause, it segments students into discrete cohorts based on enrollment dates and assigns relative GPA ranks within each cohort while preserving full row-level details.
 ## Conclusion
-Overall this project required some oracle knowledge and oracle developer program with a good working interface of VSCode.
+Overall this project required some oracle knowledge and oracle developer program with a good working interface of Virtual Studio Code.
