@@ -178,3 +178,36 @@ WHERE course_id NOT IN (
 
 --SECTION E
 
+-- E1 - add advisor_id column referencing employees
+ALTER TABLE students
+ADD advisor_id NUMBER REFERENCES employees(employee_id);
+
+-- E2 - 5% raise for Engineering dept
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+-- E3 - delete active enrollments with grade C and score under 73
+-- checked with a select first before deleting anything
+SELECT enrollment_id, student_id, course_id, grade, score, status
+FROM enrollments
+WHERE status = 'Active'
+AND grade = 'C'
+AND score < 73;
+
+DELETE FROM enrollments
+WHERE status = 'Active'
+AND grade = 'C'
+AND score < 73;
+
+-- E4 - honor_roll view, gpa 3.7 and up
+CREATE VIEW honor_roll AS
+SELECT first_name || ' ' || last_name AS full_name,
+    gpa,
+    enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+
+-- check the view works
+SELECT * FROM honor_roll;
