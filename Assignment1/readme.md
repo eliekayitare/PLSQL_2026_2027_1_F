@@ -14,9 +14,9 @@ All queries run on Oracle Database 21c XE using the lecturer account on XEPDB1.
 ---
 
 ### Files
-* Assignment1.sql - Complete SQL script containing solutions for Sections A through F.
+* 29058_Hirwa_Elysee_Assignment1.sql - Complete SQL script containing solutions for Sections A through F.
 * README.md - README that demonstrates how to start with the assignment and how it was done.
-* report_assignment1.pdf - Complete report containing screenshots evidence of the output and explanations for every query.
+* 29058_Hirwa_Elysee_Assignment1.pdf - Complete report containing screenshots evidence of the output and explanations for every query.
 
 ---
 
@@ -31,5 +31,7 @@ All queries run on Oracle Database 21c XE using the lecturer account on XEPDB1.
 ---
 
 ### How to Run
-1. Open Oracle SQL Developer and connect to `localhost:1521/XEPDB1` as `lecturer`.
-2. Open `assignment_queries.sql`.
+1. Open Oracle SQL Developer (or VS Code with the Oracle extension) and connect to `localhost:1521/XEPDB1` as `lecturer`.
+2. Open `Assignment1.sql` and make sure your active connection is set to `lecturer`.
+3. To run a single query, place your cursor on it (or highlight it) and press the green button to run it.
+4. For Section E (UPDATE and DELETE), review the matching rows first before executing, and use `COMMIT;` to save changes or `ROLLBACK;` if you want to undo them.
