@@ -2,7 +2,7 @@
 
 Student: Hirwa Elysee  
 Student ID: 29058  
-Branch: 29058_hirwa_elysee_assignment1  
+Branch: 29058_HIRWA_Elysee_assignment1  
 Course: Database Development with PL/SQL  
 
 ---
