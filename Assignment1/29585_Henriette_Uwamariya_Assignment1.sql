@@ -41,7 +41,6 @@ ORDER BY enrollment_date ASC;
 
 -- Query B1: Calculate average salary by department rounded to 2 decimal places 
 
-
 SELECT d.department_name AS department_name,
        ROUND(AVG(e.salary), 2) AS avg_salary
 FROM departments d
@@ -49,7 +48,9 @@ JOIN employees e
   ON e.department = d.department_name
 GROUP BY d.department_name
 ORDER BY avg_salary DESC;
+
 -- Query B2: Count enrollments per course including zero-enrollment courses using LEFT JOIN
+
 SELECT 
     c.course_name,
     COUNT(e.enrollment_id) AS student_count
@@ -88,7 +89,7 @@ SELECT
 FROM students;
 
 
-SECTION c
+--SECTION c
 
 -- Query C1: Multi-table INNER JOIN across students, enrollments, and courses
 SELECT 
@@ -137,7 +138,7 @@ LEFT JOIN employees m ON d.manager_id = m.employee_id
 LEFT JOIN employees e ON d.department_name = e.department
 GROUP BY d.department_id, d.department_name, m.first_name, m.last_name;
 
-SECTION d
+--SECTION d
 
 
 -- Query D1: Subquery to find student names enrolled in the course PL/SQL Programming (CS202)
