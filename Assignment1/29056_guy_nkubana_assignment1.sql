@@ -47,7 +47,7 @@ having count(e.enrollment_id) > 5;
 select s.first_name, s.last_name, round(avg(e.score),1) as average_score
 from students s
 join enrollments e on s.student_id = e.student_id
-where e.score > 0
+where e.score IS NOT NULL 
 group by s.first_name, s.last_name;
 -- Filtered out null scores before grouping so avg() only calculates over enrollments that actually have a score
 
