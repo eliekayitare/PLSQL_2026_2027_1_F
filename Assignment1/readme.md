@@ -14,16 +14,12 @@ The following are the files that are inside the Assignment1
 ### 29559_Carmel_Niyokwizigirwa_Assignment1.pdf 
 
 ### Description
-
 This assignment contains SQL queries covering filtering, sorting,
 expressions, aggregation, joins, subqueries, DDL, DML, and window functions.
-
 The queries were written and tested using Oracle SQL Developer.
 
 ### Prerequisites
-
-Before running the SQL queries, make sure you have:
-
+Before running the SQL queries, i must have:
 1. Oracle Database installed and running.
 2. Oracle SQL Developer installed.
 3. Access to the database schema provided for this assignment.
@@ -35,37 +31,27 @@ Before running the SQL queries, make sure you have:
    - ENROLLMENTS
 
 ### How to Run the SQL Queries
-
-Follow these steps to run the queries:
+Steps to follow when running the queries:
 
 ### Step 1: Open Oracle SQL Developer
-
-Open Oracle SQL Developer on your computer.
-
+Open Oracle SQL Developer on the computer.
 ### Step 2: Connect to the Database
-
-Connect using the database credentials provided for the assignment.
-
 Select the appropriate Oracle connection and enter:
 
 - Username: `lecturer`
-- Password: `YOUR_PASSWORD`
+- Password: `AUCA2025`
 - Host: `localhost`
 - Port: `1521`
 - Service Name: `XEPDB1`
-
 Then click **Connect**.
-
 ### Step 3: Verify the Database Tables
-
-After connecting, open a SQL Worksheet and run:
+After connecting,  we open a SQL Worksheet and run:
 sql
 - SELECT table_name
 FROM user_tables
 ORDER BY table_name;
 
 ## 2. Project Overview and Summary
-
 This repository contains the solution for Assignment 1: SQL Mastery. The objective of this assignment is to demonstrate proficiency in core SQL concepts using set-based operations before advancing into PL/SQL programming constructs (such as procedures, triggers, and cursors). 
 
 ### Section A (Filtering, Sorting, and Expressions): 
