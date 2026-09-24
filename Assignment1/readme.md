@@ -30,3 +30,9 @@ In Section D,First, I used nested subqueries to find the names of students enrol
 # SECTION E
 
 For E1, I used ALTER and ADD with REFERENCES to add an advisor_id foreign key to the students table. For E2, I used UPDATE with SET and a WHERE clause to raise the salary of the engineering department by 5%. For E3, I first verified 5 rows using SELECT, then used DELETE with a WHERE clause to remove active enrollments with a C grade and a score below 73. For E4, I used CREATE VIEW with WHERE and ORDER BY to b sort an honor roll , then used SELECT to verify the final result.
+
+# SECTION F
+
+For the bonus section, we window functions like DENSE_RANK(), RANK() to evaluate and rank students by GPA within their respective enrollment cohorts. By grouping using enrollment dates to define each cohort, i used  RANK() which  evaluated an ordered set of rows and gives them a rank based on the sorting criteria.
+
+# All SQL developer queries ran smoothly with zero errors. Following the instructions, I committed the work section by section and pushed the final updates to my Git branch. 
