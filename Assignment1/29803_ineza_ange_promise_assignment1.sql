@@ -136,7 +136,7 @@ ON d.department_name = e.department
 GROUP BY d.department_id,d.department_name,d.manager_id,m.first_name,m.last_name;
 
 
---Section D
+--Section D, Subqueries
 
 --Query D1: Names of students who studies pl/sql programming
 SELECT first_name || ' ' || last_name AS student_name
@@ -184,3 +184,41 @@ WHERE course_id NOT IN (
     FROM enrollments 
     WHERE course_id IS NOT NULL
 );
+
+--Section E, Data Definition and Manipulation
+ 
+--Query E1: Adding a new column in student table
+ALTER TABLE students 
+ADD advisor_id NUMBER 
+ADD CONSTRAINT fk_students_advisor 
+FOREIGN KEY (advisor_id) REFERENCES employees(employee_id);
+
+--Query E2: Updating salary in engineering department
+UPDATE employees
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+--Query E3 a: Verify rows that could be affected by deletion of enrollments with active status,grade c and below 73
+SELECT * 
+FROM enrollments 
+WHERE status = 'Active' 
+AND grade = 'C' 
+AND score < 73;
+
+--Query E3 b:Deletion of the above conditions
+DELETE FROM enrollments 
+WHERE status = 'Active' 
+AND grade = 'C' 
+AND score < 73;
+  
+--Query E4 a: Create a view called honor_roll
+CREATE OR REPLACE VIEW honor_roll AS
+SELECT 
+    first_name || ' ' || last_name AS full_name,
+    gpa,
+    enrollment_date
+FROM students
+WHERE gpa >= 3.7
+ORDER BY gpa DESC;
+--Query E4 b: Check what is in honor_roll view
+SELECT * FROM honor_roll;
