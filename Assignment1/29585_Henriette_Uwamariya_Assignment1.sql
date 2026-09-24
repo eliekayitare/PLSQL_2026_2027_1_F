@@ -41,13 +41,14 @@ ORDER BY enrollment_date ASC;
 
 -- Query B1: Calculate average salary by department rounded to 2 decimal places 
 
-SELECT 
-    department_name,
-    ROUND(AVG(salary), 2) AS avg_salary
-FROM employees
-GROUP BY department_name
-ORDER BY avg_salary DESC;
 
+SELECT d.department_name AS department_name,
+       ROUND(AVG(e.salary), 2) AS avg_salary
+FROM departments d
+JOIN employees e
+  ON e.department = d.department_name
+GROUP BY d.department_name
+ORDER BY avg_salary DESC;
 -- Query B2: Count enrollments per course including zero-enrollment courses using LEFT JOIN
 SELECT 
     c.course_name,
@@ -79,7 +80,7 @@ GROUP BY s.student_id, s.first_name, s.last_name;
 
 
 
--- highest, lowest, and average(MAX, MIN, AVG )GPA across all students
+-- Query b5:highest, lowest, and average(MAX, MIN, AVG )GPA across all students
 SELECT 
     MAX(gpa) AS highest_gpa,
     MIN(gpa) AS lowest_gpa,
@@ -241,6 +242,7 @@ SELECT * FROM honor_roll;
 SELECT 
     first_name || ' ' || last_name AS student_name,
     enrollment_date,
+
     gpa,
     DENSE_RANK() OVER (
         PARTITION BY enrollment_date 
