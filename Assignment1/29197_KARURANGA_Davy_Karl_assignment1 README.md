@@ -52,7 +52,7 @@ compatible tool such as DBeaver connected to an Oracle instance).
      - `E4` creates a view (`honor_roll`). If the view already exists from a
        previous run, either drop it first (`DROP VIEW honor_roll;`) or use
        `CREATE OR REPLACE VIEW` instead.
-   - Run **Section F** (the bonus window-function query) last — it is read-only.
+   - Run **Section F** (the bonus window-function query) last it is read-only.
 4. **Commit your changes** after running Section E, if your client doesn't auto-commit:
    ```sql
    COMMIT;
@@ -75,6 +75,6 @@ compatible tool such as DBeaver connected to an Oracle instance).
 
 ## 4. Related Files
 
-- `assignment1_reflection.pdf` — a short reflection report covering the approach
+- `29197_KARURANGA_Davy_Karl_assignment1.pdf`  a short reflection report covering the approach
   used for each question, what was learned, challenges faced, and what could be
   improved with more time.
