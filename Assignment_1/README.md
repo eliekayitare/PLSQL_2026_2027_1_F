@@ -1,8 +1,10 @@
 # INSY 8311 - Database Development with PL/SQL
 ## Assignment 1: SQL Mastery
 
-**Student Name:** Mark Rwabuneza 
+**Student Name:** Mark Rwabuneza
+
 **Student ID:** 28750 
+
 **Institution:** Adventist University of Central Africa (AUCA)  
 
 ---
