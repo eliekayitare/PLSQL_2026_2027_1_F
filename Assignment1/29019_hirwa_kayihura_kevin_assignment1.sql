@@ -121,7 +121,7 @@ where enrollments.score is not null
 group by students.student_id, students.first_name,students.last_name;
 -- switched to INNER JOIN here because I only want students that actually have enrollment records.
 -- WHERE score IS NOT NULL then filters out enrollment rows where no score was recorded yet.
--- GROUP BY has to include student_id along with the name columns because Oracle requires every
+-- GROUP BY has to include student_id along with the name columns because I found Oracle requires every
 -- non-aggregated column in the SELECT to be listed in GROUP BY, otherwise it throws an error.
 
 
@@ -297,7 +297,7 @@ select course_name from courses where course_id not in (
 alter table students add advisor_id number references employees(employee_id);
 -- REFERENCES employees(employee_id) sets up the foreign key constraint inline in the same
 -- statement. this means any value inserted into advisor_id must already exist as an employee_id
--- in the EMPLOYEES table, Oracle will reject it otherwise.
+-- in the EMPLOYEES table.
 
 -- E2) Write an UPDATE statement that raises the salary of every employee in the
 -- "Engineering" department by 5%
