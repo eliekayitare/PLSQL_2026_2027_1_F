@@ -211,3 +211,17 @@ ORDER BY gpa DESC;
 
 -- check the view works
 SELECT * FROM honor_roll;
+
+--SECTION F
+-- F1 - rank students by gpa inside their own enrollment_date group
+-- partition resets the ranking for each enrollment date, RANK so ties share a rank
+SELECT first_name || ' ' || last_name AS full_name,
+    enrollment_date,
+    gpa,
+    RANK() OVER (PARTITION BY enrollment_date ORDER BY gpa DESC) AS gpa_rank
+FROM students
+ORDER BY enrollment_date, gpa_rank;
+
+
+-- commit everything from section E (alter, update, delete, view)
+COMMIT;
