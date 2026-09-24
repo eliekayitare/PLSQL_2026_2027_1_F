@@ -25,3 +25,8 @@ In this section , i used an INNER JOIN in C1 for enrollment details, a LEFT JOIN
 # SECTION D
 
 In Section D,First, I used nested subqueries to find the names of students enrolled in the PL/SQL course by filtering through course and enrollment IDs. Second, I used a correlated subquery to calculate the average score of every course then compare it with the average score of all enrollments in general and if it's greater then it is. Third, I applied another correlated subquery to show the highest-paid employees in each specific department.I used NOT IN operator to list all the courses that have never had any student enrollments.
+
+
+# SECTION E
+
+For E1, I used ALTER and ADD with REFERENCES to add an advisor_id foreign key to the students table. For E2, I used UPDATE with SET and a WHERE clause to raise the salary of the engineering department by 5%. For E3, I first verified 5 rows using SELECT, then used DELETE with a WHERE clause to remove active enrollments with a C grade and a score below 73. For E4, I used CREATE VIEW with WHERE and ORDER BY to b sort an honor roll , then used SELECT to verify the final result.
