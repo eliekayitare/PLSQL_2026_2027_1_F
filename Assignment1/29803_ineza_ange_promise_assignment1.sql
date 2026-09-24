@@ -134,3 +134,53 @@ ON d.manager_id = m.employee_id
 LEFT JOIN employees e
 ON d.department_name = e.department
 GROUP BY d.department_id,d.department_name,d.manager_id,m.first_name,m.last_name;
+
+
+--Section D
+
+--Query D1: Names of students who studies pl/sql programming
+SELECT first_name || ' ' || last_name AS student_name
+FROM students
+WHERE student_id IN (
+    SELECT student_id 
+    FROM enrollments 
+    WHERE course_id = (
+        SELECT course_id 
+        FROM courses 
+        WHERE course_code = 'CS202' OR course_name = 'PL/SQL Programming'
+    )
+);
+
+--Query D2: List every course whose enrollment average is greater than overall average score
+SELECT c.course_id, c.course_name
+FROM courses c
+WHERE (
+    SELECT AVG(e.score) 
+    FROM enrollments e 
+    WHERE e.course_id = c.course_id
+    )>(
+    SELECT AVG(score)    
+    FROM enrollments 
+);
+
+--Query D3: List the employee with the highest salary in their own department
+SELECT e.employee_id, e.first_name || ' ' || e.last_name AS employee_name,
+e.department, e.salary
+FROM employees e
+WHERE e.salary = (
+    SELECT MAX(emp.salary)
+    FROM employees emp
+    WHERE emp.department = e.department
+);
+
+--Query D4: List courses with zero enrollment
+SELECT 
+    course_id,
+    course_name,
+    course_code
+FROM courses
+WHERE course_id NOT IN (
+    SELECT DISTINCT course_id 
+    FROM enrollments 
+    WHERE course_id IS NOT NULL
+);
