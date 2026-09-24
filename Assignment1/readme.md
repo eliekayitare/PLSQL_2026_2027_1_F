@@ -1,3 +1,36 @@
+How to Run These SQL Queries
+
+Prerequisites
+Oracle Database (XEPDB1 pluggable database)
+Oracle SQL Developer (or any Oracle-compatible SQL client)
+The lecturer schema already set up with the STUDENTS, COURSES, ENROLLMENTS, EMPLOYEES, and DEPARTMENTS tables and sample data (50 students, 15 courses, ~90 enrollments, 40 employees, 6 departments)
+
+Steps to run
+
+Open Oracle SQL Developer and connect to your XEPDB1 database.
+
+Open the SQL file. `28848_carmen_kamikazi_assignment1.sql`
+
+Start by running sections A through D in order. All of these are read-only SELECT queries (including filtering, aggregation, joins, and subqueries) and may be run one at a time or all at once since they do not depend on one another and do not alter any data. Highlight each query and then run it using the green 'Run Statement' button (or F9), or else run the entire script using F5.
+
+Carefully carry out Section E in the prescribed order, one statement at a time—since these queries alter the actual data and structure of the database, it is necessary to observe the order:
+E1 (ALTER TABLE) includes the `advisor_id` column in the STUDENTS table. This statement should only be executed once because an error will occur if it is run a second time since the column will already be there.
+E2(`UPDATE`) increases Engineering salaries by 5 per cent; if this command is executed more than once the salary rise will compound, so it should only be run once.
+At E3 there is a SELECT followed by a DELETE; you should first run the SELECT in order to preview the rows that will be affected and check that the output appears correct, and then run the DELETE. The rows will be permanently removed — it is not possible to undo this action.
+E4(`CREATE VIEW`) is used to create the `honor_roll` view; if you want to run this command again, you must first execute `DROP VIEW honor_roll;` since Oracle does not allow a view to be created if one already exists.
+
+Run Section F(bonus) — a SELECT statement that is read-only and uses a window function, and can be run at any time.
+
+In order to reset all the steps and start them again (for example, if you are grading several times), you may need to:
+sql
+ALTER TABLE students DROP COLUMN advisor_id;
+DROP VIEW honor_roll;
+and restore the original salary/enrollment data from the original schema setup script since E2 and E3 make permanent changes to the data.
+
+Notes
+I prepared and tested all the queries using my own XEPDB1 instance in Oracle SQL Developer.
+The full explanations of the method employed for each question, together with the difficulties encountered and what I have learned, are set out in the accompanying PDF report: 28848_carmen_kamikazi_assignment1.pdf.
+
 Section A: Filtering, Sorting, and Expressions
 A1:
 Selected the firstname, lastname and email of students with GPA >= 3.5 used order by to arrange them in a descending order. Ran it in the sql developer and it showed students with GPA >= 3.5 also sorted from highest to lowest.
