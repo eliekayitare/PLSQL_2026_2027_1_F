@@ -22,3 +22,6 @@ In Section B, i used  aggregation and grouping by calculating rounded department
 
 In this section , i used an INNER JOIN in C1 for enrollment details, a LEFT JOIN in C2 to keep unassigned courses and C4 to set apart unenrolled students, i applied  self-join with NVL  in C3 for manager and left join was used in C5 for department leadership .
 
+# SECTION D
+
+In Section D,First, I used nested subqueries to find the names of students enrolled in the PL/SQL course by filtering through course and enrollment IDs. Second, I used a correlated subquery to calculate the average score of every course then compare it with the average score of all enrollments in general and if it's greater then it is. Third, I applied another correlated subquery to show the highest-paid employees in each specific department.I used NOT IN operator to list all the courses that have never had any student enrollments.
