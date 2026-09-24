@@ -11,7 +11,7 @@
 |---|---|
 | `28820_Lorie_Altessa_UGANJE_assignment1.sql` | All answers (Sections A–F), one query per question |
 | `28820_Lorie_Altessa_UGANJE_Assignment1_Report.pdf` | Report with code, output screenshots and explanations |
-| `28820_Lorie_Altessa_UGANJE_assignment1.md` | This file — how to run the queries |
+| `READme.md` | This file — how to run the queries |
 
 ## How to Run the SQL Queries
 
