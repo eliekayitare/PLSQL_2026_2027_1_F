@@ -118,7 +118,3 @@ ORDER BY gpa DESC;
 -- E4 check view
 SELECT * FROM honor_roll;
 
--- F1 (bonus)
-SELECT first_name || ' ' || last_name AS student_name, enrollment_date, gpa,
-DENSE_RANK() OVER (PARTITION BY enrollment_date ORDER BY gpa DESC) AS gpa_rank
-FROM students;
