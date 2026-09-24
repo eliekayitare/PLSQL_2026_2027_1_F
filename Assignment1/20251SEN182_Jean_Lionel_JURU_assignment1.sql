@@ -129,3 +129,52 @@ LEFT JOIN employees m ON d.manager_id = m.employee_id;
 
 --SECTION D
 
+-- D1 - students in PL/SQL Programming (CS202), subquery only, no joins
+SELECT first_name, last_name
+FROM students
+WHERE student_id IN (
+    SELECT student_id
+    FROM enrollments
+    WHERE course_id = (
+        SELECT course_id
+        FROM courses
+        WHERE course_code = 'CS202'
+    )
+);
+
+-- D2 - courses with avg score above the overall avg score
+-- correlated subquery, inner one links back to c.course_id from the outer query
+SELECT c.course_name,
+    (SELECT ROUND(AVG(e.score), 2)
+     FROM enrollments e
+     WHERE e.course_id = c.course_id) AS course_avg_score
+FROM courses c
+WHERE (SELECT AVG(e.score)
+       FROM enrollments e
+       WHERE e.course_id = c.course_id)
+      > (SELECT AVG(score) FROM enrollments)
+ORDER BY course_avg_score DESC;
+
+-- D3 - top paid employee in each department, correlated subquery
+SELECT e.first_name, e.last_name, e.department, e.salary
+FROM employees e
+WHERE e.salary = (
+    SELECT MAX(e2.salary)
+    FROM employees e2
+    WHERE e2.department = e.department
+)
+ORDER BY e.department;
+
+-- D4 - courses that never had an enrollment, using IN/NOT IN
+-- added IS NOT NULL in the subquery just in case, since NOT IN silently
+-- returns nothing if the subquery has even one NULL in it
+SELECT course_name
+FROM courses
+WHERE course_id NOT IN (
+    SELECT course_id
+    FROM enrollments
+    WHERE course_id IS NOT NULL
+);
+
+--SECTION E
+
