@@ -123,11 +123,11 @@ LEFT JOIN departments d ON c.department = d.department_name;
 --C3
 -- by use of select statement to retrieve data from employees 
 --table and we use left join to combine data from employees table with itself and we use on to match the data based on manager id and employee id and we use nvl function to replace null values with 'No Manager' for employees with no manager
+-- C3: Self-join - employee name next to their manager's name
 SELECT e.first_name || ' ' || e.last_name AS employee_name,
-NVL(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name
+       NVL2(m.employee_id, m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name
 FROM employees e
 LEFT JOIN employees m ON e.manager_id = m.employee_id;
-
 --C4
 --List all students who have no enrollments at all (use a JOIN and filter for the missing
 --side; do not use a subquery here).
@@ -140,17 +140,16 @@ WHERE e.enrollment_id IS NULL;
 --List every department along with the name of its manager (join
 --DEPARTMENTS.manager_id to EMPLOYEES.employee_id), and the number of employees in
 --that department (from EMPLOYEES.department matching by name). One row per department
+-- 
 SELECT d.department_name,
-NVL(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name,
-NVL(ec.emp_count, 0) AS employee_count
+       NVL2(m.employee_id, m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name,
+       COUNT(DISTINCT e.employee_id) AS employee_count
 FROM departments d
 LEFT JOIN employees m ON d.manager_id = m.employee_id
-LEFT JOIN (
-SELECT department, COUNT(*) AS emp_count
-FROM employees
-    GROUP BY department
-) ec ON d.department_name = ec.department
+LEFT JOIN employees e ON d.department_name = e.department
+GROUP BY d.department_name, m.employee_id, m.first_name, m.last_name
 ORDER BY d.department_name;
+
 
  -- ============================================================
 -- SECTION D: Subqueries (20 pts)
@@ -236,17 +235,15 @@ WHERE status = 'Active'
 
 --e4
 --View of students with GPA >= 3.7, ordered by GPA descending.
-CREATE OR REPLACE VIEW honor_roll AS
+
+-- Create the honor roll view
+CREATE VIEW honor_roll AS
 SELECT first_name || ' ' || last_name AS full_name,
        gpa,
        enrollment_date
 FROM students
 WHERE gpa >= 3.7
 ORDER BY gpa DESC;
- 
--- Check it:
-SELECT * FROM honor_roll;
-
  ============================================================
 -- SECTION F: Bonus (up to 5 pts)
 -- ============================================================
