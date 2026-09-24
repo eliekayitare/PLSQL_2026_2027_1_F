@@ -1,0 +1,29 @@
+Name: Aisha NIYODUSABA  
+ID: 29557
+
+In this assignment, I practiced different SQL concepts using the database tables provided in 
+class. My work covers basic queries, filtering, CASE statements, aggregate functions, joins, 
+subqueries, table changes, updates, deletes, views, and ranking functions. 
+What I Worked On 
+●Basic Queries: I used SELECT, WHERE, ORDER BY, LIKE, BETWEEN and CASE to filter and 
+classify student and course information. 
+●Aggregation: I used AVG, COUNT, MAX, MIN, GROUP BY and HAVING to summarize salaries, 
+enrollments, scores and GPAs. 
+●Joins: I used INNER JOIN and LEFT JOIN to connect students, courses, enrollments, employees 
+and departments. 
+●Subqueries: I used nested and correlated subqueries to find students and employees based 
+on related database information. 
+●Database Changes: I practiced ALTER TABLE, UPDATE, DELETE and CREATE OR REPLACE VIEW. 
+●Ranking: I used DENSE_RANK with an analytic function to rank students by GPA within 
+enrollment-date groups. 
+Testing and Verification 
+I tested my SQL statements in the Oracle database environment and checked the results 
+returned by the queries. For the statements that change data or the database structure, I 
+checked the relevant records and objects while working through the tasks. The SQL file contains 
+comments before the queries to show what each statement is intended to do. 
+Conclusion 
+This assignment helped me understand how different SQL commands work together when 
+working with a relational database. I practiced writing queries, connecting tables, summarizing 
+data, using subqueries and making controlled database changes. It also helped me become 
+more familiar with testing SQL and checking whether the results match the purpose of each 
+query. 
