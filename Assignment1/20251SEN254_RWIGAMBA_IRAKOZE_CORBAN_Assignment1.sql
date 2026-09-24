@@ -1,3 +1,5 @@
+names :rwigamba irakoze corban
+
 SECTION A: Filtering, Sorting, and Expressions (15 pts)
 -- ============================================================
 --a1  the questions says List the first name, last name, and email of all students with a GPA of 3.5 or higher,
