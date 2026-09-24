@@ -11,7 +11,7 @@
 |---|---|
 | `28820_Lorie_Altessa_UGANJE_assignment1.sql` | All answers (Sections A–F), one query per question |
 | `28820_Lorie_Altessa_UGANJE_Assignment1_Report.pdf` | Report with code, output screenshots and explanations |
-| `READme.md` | This file — how to run the queries |
+| `28820_Lorie_Altessa_UGANJE_assignment1.md` | This file — how to run the queries |
 
 ## How to Run the SQL Queries
 
@@ -93,11 +93,3 @@ Your results should match the screenshots in the PDF report. Some quick checks:
 | F1 | 50 rows |
 
 > **Note:** Your results after Section E can differ if E2 or E3 was run more than once. Reset the tables with Step 4 and run everything again.
-
-## Troubleshooting
-
-| Error | Cause | Fix |
-|---|---|---|
-| `ORA-00942: table or view does not exist` | Setup script not run, or connected as the wrong user | Do Step 4, and check your connection user |
-| `ORA-01430: column being added already exists` | E1 was already run | Skip E1, or reset the tables (Step 4) |
-| `ORA-12514` / connection refused | Wrong service name, or the database is stopped | Use service `XEPDB1` and start the Oracle XE service |
