@@ -5,7 +5,9 @@ Student ID: 20251SEN045
 Class Group: F
 
 
+
 Assignment 1 – SQL Mastery
+
 
 
 A) Introduction
@@ -13,17 +15,19 @@ A) Introduction
 This repository contains the SQL file for Assignment 1: SQL Mastery, part of the Database Development with PL/SQL course. It will help a reader open, view, and run the queries. Below is the repository structure and the DBMS that was used and steps to access and use the file.
 
 
+
 B) Repository Structure
 
-PLSQL_2026_2027_1_F/20251SEN045_MARARA_ISHIMWE_PLSQL_F_Assignment1/Assignment1
+PLSQL\_2026\_2027\_1\_F/20251SEN045\_MARARA\_ISHIMWE\_PLSQL\_F\_Assignment1/Assignment1
 
 The repository contains the following files:
 
-Assignment1/20251SEN045_MARARA_ISHIMWE_PLSQL_F_Assignment1.sql
+Assignment1/20251SEN045\_MARARA\_ISHIMWE\_PLSQL\_F\_Assignment1.sql
 
-Assignment1/20251SEN045_MARARA_ISHIMWE_PLSQL_F_README.md
+Assignment1/readme.md
 
-Assignment1/20251SEN045_MARARA_ISHIMWE_PLSQL_F_Assignment1.pdf
+Assignment1/20251SEN045\_MARARA\_ISHIMWE\_PLSQL\_F\_Assignment1.pdf
+
 
 
 C) Database / Environment
@@ -35,6 +39,7 @@ Database Management System: Oracle Database
 SQL Tool: Oracle SQL Developer
 
 Language: SQL
+
 
 
 D) How to Run the SQL File
@@ -49,19 +54,11 @@ To run the SQL queries in this assignment:
 
 4). Click on file in the Oracle SQl developer toolbar.
 
-5). Click on open file 
+5). Click on open file
 
-6). Open the file 20251SEN045_MARARA_ISHIMWE_PLSQL_F_Assignment1.sql`.
+6). Open the file 20251SEN045\_MARARA\_ISHIMWE\_PLSQL\_F\_Assignment1.sql`.
 
 7). Review the SQL statements.
 
 8). Execute the required queries in SQL Developer.
-
-
-
-
-
-
-
-
 
