@@ -136,10 +136,7 @@ I used:
 
 
 For the bonus question I used the ‘DENSE_RANK()’ window function.
-DENSE_RANK() OVER (
-PARTITION BY enrollment_date
-ORDER BY gpa DESC
-)
+
 
 
 
