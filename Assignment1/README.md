@@ -1,4 +1,4 @@
-Assignment 1 - so this file will tell anyone who has access to my branch how to use whatever which is in it
+Assignment 1 - How to use this
 
 Names: Ishimwe Ghislain
 ID: 20251SEN170
@@ -26,6 +26,6 @@ Section E has some ALTER, UPDATE and DELETE statements in it, so if you run thos
 
 How to read the report
 
-The pdf report has the same queries as the sql file but each one also shows a sample of what the output looked like when i ran it, so if you just want to see results without running anything yourself, that pdf is the easier way to check.
+The pdf report does not repeat the queries or their outputs, those are already in the sql file. Instead it explains my approach for each question, what i learned doing this assignment, the challenges i ran into (including the self join bug mentioned above), and what i would do better with more time. Read the pdf for the reasoning, read the sql file for the actual queries and their comments.
 
-Any questions on why i wrote a query a certain way, its probably explained either in the comment above it in the sql file or in the testing notes part of the pdf, i tried to explain the tricky parts there, especially the self join one in section C which had a bug i had to fix.
+Any questions on why i wrote a query a certain way, its probably explained either in the comment above it in the sql file or in the approach/challenges part of the pdf.
