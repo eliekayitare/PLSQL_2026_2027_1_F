@@ -1,183 +1,135 @@
-# SQL Mastery — Assignment 1 Execution & Reference Guide
+ASSIGNMENT 1 — SQL Mastery (Database Development with PL/SQL)
 
-* **Student Name:** Inema Sentama Laure
-* **Student ID:** 28954
-* **Course:** INSY 8311 – Database Development with PL/SQL
-* **Database:** Oracle Database (XEPDB1 Pluggable Database)
-
----
-
-## 1. Project Overview
-
-This repository contains the complete SQL script solution for Assignment 1 of INSY 8311. The objective of this assignment is to demonstrate practical SQL operations in an Oracle database environment, covering basic data retrieval, aggregated analytics, relational joins, subqueries, data definition/manipulation language (DDL/DML), and window functions.
-
-### Database Tables Used
-The queries interact with five core relational tables in the schema:
-* `STUDENTS` — Contains student profiles, GPA, and enrollment dates.
-* `COURSES` — Contains course catalog data, department affiliations, and credit values.
-* `ENROLLMENTS` — Junction table linking students to courses, including grades and numerical scores.
-* `EMPLOYEES` — Contains staff information, salaries, manager associations, and department assignments.
-* `DEPARTMENTS` — Contains department names, manager foreign keys, and departmental budgets.
+Inema Sentama Laure
+ID: 28954
+Course: INSY 8311 – Database Development with PL/SQL
+Database: Oracle Database (XEPDB1 Pluggable Database)
 
 ---
 
-## 2. Prerequisites & Setup
+## Introduction
 
-Before running the queries, ensure your local or remote database environment meets the following requirements:
+This is my SQL script for Assignment 1. I worked in Oracle SQL Developer using the XEPDB1 pluggable database, with five tables: STUDENTS, COURSES, ENROLLMENTS, EMPLOYEES, and DEPARTMENTS. The assignment moved from basic filtering all the way to joins, subqueries, data manipulation, a view, and a window function, so it covers pretty much everything we've done so far in the course.
 
-1. **Oracle Database:** Oracle 19c, 21c, or Oracle Express Edition (XE) with the `XEPDB1` pluggable database active.
-2. **Client Tool:** Oracle SQL Developer, VS Code with Oracle Developer Tools extension, or SQL*Plus command-line interface.
-3. **User Privileges:** Connection credentials for a schema user (e.g., `lecturer`) with read/write access to the required tables.
-
----
-
-## 3. Step-by-Step Execution Guide
-
-### Method A: Running via Oracle SQL Developer (Recommended)
-
-1. **Launch SQL Developer** and establish a connection to your Oracle instance:
-   * **Connection Name:** `Oracle_XEPDB1`
-   * **Username:** `lecturer` (or your assigned database user)
-   * **Password:** *(your user password)*
-   * **Connection Type:** Basic
-   * **Hostname:** `localhost` (or your server IP)
-   * **Port:** `1521`
-   * **Service Name:** `XEPDB1`
-2. Click **Test** to ensure connection success, then click **Connect**.
-3. Go to **File > Open** and open your assignment `.sql` script file.
-4. Select `Oracle_XEPDB1` from the connection drop-down menu in the top-right corner of the worksheet.
-5. **Execution Options:**
-   * To execute the **entire script sequentially**, press **`F5`** (or click the *Run Script* icon).
-   * To execute an **individual query**, highlight the specific statement and press **`Ctrl + Enter`** (or `Cmd + Enter` on macOS).
+The tables I worked with:
+* STUDENTS – student info, GPA, enrollment dates
+* COURSES – course catalog, department, credits
+* ENROLLMENTS – links students to courses, has grades and scores
+* EMPLOYEES – staff info, salary, manager, department
+* DEPARTMENTS – department names, manager, budget
 
 ---
 
-### Method B: Running via SQL*Plus (Command Line)
+## How to run it
 
-1. Open your Terminal (macOS/Linux) or Command Prompt (Windows).
-2. Connect directly to the pluggable database:
-   ```bash
-   sqlplus lecturer/your_password@localhost:1521/XEPDB1
+I ran everything in Oracle SQL Developer.
 
+1. Open SQL Developer and connect to the database:
+   * Connection name: Oracle_XEPDB1
+   * Username: lecturer (or whichever user you were given)
+   * Password: your own password
+   * Connection type: Basic
+   * Hostname: localhost
+   * Port: 1521
+   * Service name: XEPDB1
+2. Click Test, then Connect once it succeeds.
+3. Open the .sql file (File > Open).
+4. Make sure Oracle_XEPDB1 is selected in the connection dropdown at the top right of the worksheet.
+5. To run the whole script at once, press F5. To run just one query, highlight it and press Ctrl+Enter (Cmd+Enter on Mac).
 
+You can also run it from the command line with SQL*Plus:
+```bash
+sqlplus lecturer/your_password@localhost:1521/XEPDB1
+```
 
-## Query breakdown
+---
 
-## Section A – Filtering, Sorting, and Expressions
+## Section A – Filtering, Sorting, Expressions
 
-### A1
+**A1** – Students with GPA >= 3.5, ordered highest to lowest.
 
-I selected students with a GPA of 3.5 or higher and ordered them from the highest GPA to the lowest GPA.
+**A2** – Computer Science courses that are worth 4 credits.
 
-### A2
+**A3** – Used a CASE expression to sort students into Honors, Good, or Probation based on GPA.
 
-I selected courses from the Computer Science department that have 4 credits.
+**A4** – Students whose email ends in email.com and who enrolled on or after Jan 1, 2024.
 
-### A3
+What I learned here: how to filter with WHERE, stack conditions with AND, sort with ORDER BY, and build categories with CASE. Also got more comfortable with Oracle's DATE literal syntax.
 
-I used a CASE expression to classify students according to their GPA as Honors, Good, or Probation.
-
-### A4
-
-I selected students whose email address uses the `email.com` domain and whose enrollment date is on or after January 1, 2024.
+Challenge: getting the AND conditions right in A4 took a couple of tries — I kept forgetting that both conditions need to be true at the same time for a row to show up.
 
 ## Section B – Aggregation and Grouping
 
-### B1
+**B1** – Average salary per department (AVG + ROUND), ordered by average salary.
 
-I used `AVG()` and `ROUND()` to calculate the average salary for each department and ordered the departments by average salary.
+**B2** – Enrollment count per course using LEFT JOIN + COUNT, including courses with zero enrollments.
 
-### B2
+**B3** – GROUP BY + HAVING to find courses with more than 5 enrollments.
 
-I used a `LEFT JOIN` and `COUNT()` to count the number of enrollments for each course, including courses with no enrollments.
+**B4** – Average enrollment score per student, rounded to 1 decimal.
 
-### B3
+**B5** – MAX, MIN, and AVG GPA across all students.
 
-I used `GROUP BY` and `HAVING` to find courses with more than five enrollments.
+What I learned: the difference between WHERE and HAVING — WHERE filters rows before grouping, HAVING filters the groups afterward. Also why LEFT JOIN matters when you don't want to lose rows that have no match.
 
-### B4
-
-I calculated the average enrollment score for each student and rounded the result to one decimal place.
-
-### B5
-
-I used `MAX()`, `MIN()`, and `AVG()` to find the highest, lowest, and average GPA among the students.
+Challenge: B2 confused me at first because I didn't realize the grouping happens on the course first, and then COUNT is calculated per group — once that clicked it made more sense.
 
 ## Section C – Joins
 
-### C1
+**C1** – INNER JOIN across STUDENTS, ENROLLMENTS, COURSES to show student name, course, and grade.
 
-I used INNER JOIN to connect the STUDENTS, ENROLLMENTS, and COURSES tables and display the student's full name, course name, and grade.
+**C2** – LEFT JOIN so every course shows up with its department's budget, even if there's no matching department.
 
-### C2
+**C3** – Self join on EMPLOYEES to pair each employee with their manager, using NVL() to show "No Manager" instead of a blank.
 
-I used LEFT JOIN to display every course together with the budget of the department offering it. This also allows courses without a matching department to be displayed.
+**C4** – LEFT JOIN to find students with no enrollment records at all.
 
-### C3
+**C5** – LEFT JOINs to show each department, its manager, and how many employees are in it.
 
-I used a self-join on the EMPLOYEES table to display each employee together with their manager. `NVL()` was used to display `No Manager` when an employee does not have a manager.
+What I learned: joins let you pull related info from different tables, and a self join works when a table has a relationship with itself (employee → manager).
 
-### C4
-
-I used a LEFT JOIN to find students who do not have any enrollment records.
-
-### C5
-
-I used LEFT JOINs to display each department, its manager, and the number of employees in that department.
+Challenge: C3 was the trickiest — using the same table twice with two aliases (emp and em) and keeping track of which one meant "employee" and which one meant "manager" took some getting used to.
 
 ## Section D – Subqueries
 
-### D1
+**D1** – Subquery to find students enrolled in CS202 (PL/SQL Programming).
 
-I used a subquery to find students enrolled in PL/SQL Programming, course code CS202.
+**D2** – Correlated subquery comparing each course's average score to the overall average.
 
-### D2
+**D3** – Correlated subquery to find the top-paid employee in each department.
 
-I used a correlated subquery to find courses whose average enrollment score is higher than the overall average score.
+**D4** – NOT IN subquery to find courses that have never had an enrollment.
 
-### D3
+What I learned: the difference between a regular subquery and a correlated one — a correlated subquery re-runs for every row of the outer query because it references that row.
 
-I used a correlated subquery to find employees with the highest salary within their own department.
-
-### D4
-
-I used `NOT IN` with a subquery to find courses that have never had an enrollment.
+Challenge: D3 was hard to wrap my head around at first, since the inner query keeps referring back to the outer row (e.g. comparing ep.department to emp.department). I had to slow down and trace through it manually before it made sense.
 
 ## Section E – Data Definition and Manipulation
 
-### E1
+**E1** – ALTER TABLE to add an advisor_id column to STUDENTS, with a foreign key to EMPLOYEES(employee_id).
 
-I used `ALTER TABLE` to add an `advisor_id` column to the STUDENTS table and created a foreign key referencing `EMPLOYEES(employee_id)`.
+**E2** – UPDATE to give every Engineering employee a 5% raise.
 
-### E2
+**E3** – Checked what would be deleted first with a SELECT using the same conditions, then ran the DELETE on those enrollment records.
 
-I used `UPDATE` to increase the salary of every employee in the Engineering department by 5%.
+**E4** – Created the honor_roll view for students with GPA >= 3.7, then queried it with SELECT * FROM honor_roll.
 
-### E3
+What I learned: how foreign keys enforce referential integrity, and that a view basically saves a query so you can treat it like a table later.
 
-Before deleting data, I used a SELECT statement with the same conditions as the DELETE statement to check which records would be affected. I then used DELETE to remove the required enrollment records.
+Challenge: I was honestly a bit nervous running UPDATE and DELETE since they change real data — that's why I got in the habit of running the SELECT version first to double check exactly which rows would be affected before deleting anything.
 
-### E4
+## Section F – Bonus (Window Functions)
 
-I created the `honor_roll` view containing students with a GPA of 3.7 or above. I then used `SELECT * FROM honor_roll` to check the view.
+**F1** – Used RANK() to rank students by GPA within each enrollment-date cohort, partitioning by enrollment_date and ordering by GPA descending.
 
-## Section F – Bonus
+What I learned: window functions let you calculate things across a group of rows without collapsing them into one row the way GROUP BY does — so you still see every student, just with a rank attached.
 
-### F1
+---
 
-I used the `RANK()` window function to rank students by GPA within each enrollment-date cohort.
+## Testing
 
-`PARTITION BY enrollment_date` creates a separate ranking for each enrollment date, while `ORDER BY gpa DESC` ranks students from the highest GPA to the lowest.
-
-## Testing Process
-
-I tested the SQL statements in Oracle using the XEPDB1 database and the lecturer user. I ran the queries section by section and checked the output returned by Oracle.
-
-For the SELECT queries, I checked that the filtering, sorting, grouping, joins, and conditions matched the requirements of each task.
-
-For the data manipulation tasks, I checked the relevant data before making changes. For the DELETE task, I first used a SELECT statement to identify the records that would be affected before executing the DELETE statement.
-
+I ran everything section by section in SQL Developer using the lecturer login on XEPDB1, checking the output after each query. For the SELECT queries I checked that filtering, sorting, grouping, and joins actually matched what the question was asking for. For E2 and E3, I ran a SELECT with the same WHERE conditions first so I could see exactly which rows would be changed or deleted before actually running UPDATE or DELETE.
 
 ## Conclusion
 
-This assignment strengthened my understanding of SQL and helped me prepare for working with PL/SQL. Testing the queries directly in Oracle helped me understand how SQL statements interact with the different tables in the database.
+Overall this assignment helped me get a lot more comfortable with SQL and gave me a good base for PL/SQL later on. I went from basic SELECT/WHERE/ORDER BY to joins, subqueries, correlated subqueries, data manipulation, a view, and a window function. The biggest lesson for me was learning to slow down with correlated subqueries and self joins, and to always double-check with SELECT before running UPDATE or DELETE.
