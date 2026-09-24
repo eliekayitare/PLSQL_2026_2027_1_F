@@ -145,8 +145,7 @@ set salary = salary * 1.05
 where department = 'Engineering';
 
 -- E3 (Part 1): Equivalent SELECT statement to confirm which would be affected before deletion
-select * 
-from enrollments 
+select * from enrollments 
 where status = 'Active' 
 and grade = 'C' 
 and score < 73;
