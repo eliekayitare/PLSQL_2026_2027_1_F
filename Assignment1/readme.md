@@ -72,6 +72,7 @@ README.md
 
 
 29585_Henriette_Uwamariya_assignment1.sql – Contains all my SQL queries and comments for Sections A to F.
+
 29585_Henriette_Uwamariya_assignment1.pdf – Contains my assignment report 
 
 README.md – Contains information about my project, setup creating and inserting the table and summary of my SQL work.
