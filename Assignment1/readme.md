@@ -9,7 +9,7 @@ Steps to run
 
 Open Oracle SQL Developer and connect to your XEPDB1 database.
 
-Open the SQL file. `28848_carmen_kamikazi_assignment1.sql`
+Open the SQL file. `28345_irakoze_chance_irene_assignment1`
 
 Start by running sections A through D in order. All of these are read-only SELECT queries (including filtering, aggregation, joins, and subqueries) and may be run one at a time or all at once since they do not depend on one another and do not alter any data. Highlight each query and then run it using the green 'Run Statement' button (or F9), or else run the entire script using F5.
 
