@@ -22,6 +22,7 @@ The main tables I worked with were:
  2. How I Set Up My Environment
 
 Step 1: Oracle Database 21c XE
+
 First, I installed Oracle Database 21c Express Edition (XE) on my computer. During the installation, I created the password that I later used to connect to the database.
 After the installation was completed successfully, I had my Oracle database ready to use.
 
@@ -80,8 +81,13 @@ README.md – Contains information about my project, setup creating and insertin
  5.Summary of My SQL Work
 
  Section A – Filtering, Sorting and Expressions
-In Section A ,I worked with filtering and sorting data. I used ‘WHERE’ to filter records ‘ORDER BY’ to sort results ‘AND’ to combine conditions and ‘CASE’ to create labels based on GPA.
-I also used ‘LIKE’ to search for emails with an ending ‘AND’used an Oracle date literal to compare dates correctly.
+
+In Section A, I used 
+* WHERE
+* ORDER BY
+* AND
+* CASE 
+* LIKE
 
 
 Section B – Aggregation and Grouping
@@ -91,9 +97,10 @@ In Section B, I worked with functions such as:
 * COUNT ()
 * MAX ()
 * MIN ()
+* GROUP BY
+* HAVING
+* LEFT JOIN
 
-I used ‘GROUP BY’ to calculate results for each group and ‘HAVING’ to filter grouped results.
-And i also used a ‘LEFT JOIN’ so that courses with no students enrolled would still appear in the results.
 
 
 Section C – Joins
@@ -107,26 +114,23 @@ I used:
 * A self-join to connect employees with their managers.
 * ‘NVL()’to display `No Manager` when there was no manager.
 
-These queries helped me understand how information from tables can be combined.
-
 
 Section D – Subqueries
 
-In Section D, I worked with subqueries including correlated subqueries.
-I used subqueries to find information step by step such as finding students enrolled in a course.I also used correlated subqueries to compare values for each row. Used ‘NOT IN’ to find courses that did not have any enrollments.
+Single-row, multi-row, and correlated subqueries,NOT IN
 
 
 
 Section E – Data Definition and Manipulation
 
 
-In Section E, I worked with commands that change or manage data and database structures.
+In Section E, 
 I used:
 * ‘ALTER TABLE’ to add a column and a foreign key.
 * ‘UPDATE’ to increase salaries.
 * ‘DELETE’ after checking the records
 * ‘CREATE OR REPLACE VIEW’ to create the ‘honor_roll’ view.
-Before deleting records I used a ‘SELECT’ query to check the rows. This helped me to make sure I was deleting the records.
+
 
  Section F – Bonus
 
@@ -137,10 +141,5 @@ PARTITION BY enrollment_date
 ORDER BY gpa DESC
 )
 
-This allowed me to rank students according to their GPA within their enrollment group while keeping all the student records in the results.
 
 
-
-Overall, this assignment helped me practice SQL concepts including filtering, sorting, aggregate functions, grouping, joins, subqueries, DDL, DML, views and window functions.
-I also gained experience using Oracle SQL Developer, VS Code, Git and GitHub together. I tested my queries, in SQL Developer before saving and pushing my work to my branch.
- I learned especially how important it is to check query results and to choose the correct SQL operation depending on the result I want.
