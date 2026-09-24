@@ -198,20 +198,20 @@ UPDATE employees
 SET salary = salary * 1.05
 WHERE department = 'Engineering';
 
---Query E3 a: Verify rows that could be affected by deletion of enrollments with active status,grade c and below 73
+--Query E3a: Verify rows that could be affected by deletion of enrollments with active status,grade c and below 73
 SELECT * 
 FROM enrollments 
 WHERE status = 'Active' 
 AND grade = 'C' 
 AND score < 73;
 
---Query E3 b:Deletion of the above conditions
+--Query E3b:Deletion of the above conditions
 DELETE FROM enrollments 
 WHERE status = 'Active' 
 AND grade = 'C' 
 AND score < 73;
   
---Query E4 a: Create a view called honor_roll
+--Query E4a: Create a view called honor_roll
 CREATE OR REPLACE VIEW honor_roll AS
 SELECT 
     first_name || ' ' || last_name AS full_name,
@@ -220,17 +220,18 @@ SELECT
 FROM students
 WHERE gpa >= 3.7
 ORDER BY gpa DESC;
---Query E4 b: Check what is in honor_roll view
+--Query E4b: Check what is in honor_roll view
 SELECT * FROM honor_roll;
-
 --Section F, Bonus section
 --Query F1: Rank students by enrollment dates
+--We use rank() or dense_rank()
 SELECT
     first_name || ' ' || last_name AS student_name,
     enrollment_date,
     gpa,
     DENSE_RANK() OVER (
         PARTITION BY enrollment_date
-        ORDER BY gpa DESC
-    ) AS cohort_rank
+        ORDER BY gpa DESC)
+    AS cohort_rank
 FROM students;
+
