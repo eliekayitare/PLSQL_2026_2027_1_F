@@ -1,388 +1,179 @@
-ASSIGNMENT 1
-
-Umulisa Rugira Cynthia
-ID:29581
 
 
-1. Introduction
+Assignment 1
 
-In this practical PL/SQL assignment, I worked with SQL DEVELOPER containing tables such as STUDENTS, COURSES, DEPARTMENTS, EMPLOYEES, and ENROLLMENTS. The exercises helped me practice different SQL concepts, starting from basic data retrieval and filtering and progressing to joins, subqueries, data manipulation, views, and window functions.
+Student: Umulisa Rugira Cynthia
+Student ID: 29581
+Branch:29581_Umulisa_Rugira_Cynthia_Assignment1
+Course: Database Development with PL/SQL
 
-The main purpose of the Assignment was to develop my ability to write SQL queries that can retrieve, analyze, modify, and organize information from a relational database and understand how they work.
+Mandatory procedures
 
-My work covers a wide range of Oracle SQL and PL/SQL concepts, so your review should not only say whether the queries worked, but explain what you used, what you learned, challenges you faced, how you solved them.
+Before starting the assignment, I made sure that the required database environment was available and properly configured.
 
-2. What I Used in Testing or Running 
+The following were required:
 
-Throughout the assignment, I used the following SQL concepts:
+Oracle Database 21c XE installed and running locally
+The pluggable database XEPDB1 mounted and accessible
+Oracle SQL Developer or VS Code with the Oracle SQL Developer extension
+Starter tables created and populated using the script from the course starter PDF
 
-Basic SQL commands I used:
-SELECT,FROM,WHERE,ORDER BY,GROUP BY,HAVING
+The tables used in the assignment were:
 
-These were mainly used in Section A and Section B.
+STUDENTS
+COURSES
+ENROLLMENTS
+EMPLOYEES
+DEPARTMENTS
+Database Connection
 
-* Operators and conditions I used: >=,>,<,=  and conditions I used: AND,IN,NOT IN,LIKE,IS NULL,IS NOT NULL
-These helped me filter records according to specific conditions.
+I used the following details to connect to the Oracle database:
 
-* String functions and concatenation I used: ||
+Field	Value
+Host	localhost
+Port	1521
+Service Name	XEPDB1
+Username	lecturer
+Password	AUCA2025
 
-to combine first and last names:
+I first tested the connection to make sure that the database was accessible before running the SQL queries.
 
-→ "first_name || ' ' || last_name"
+How to Run
+Open 29581_Umulisa_Rugira_Cynthia_Assignment1.sql in SQL Developer or VS Code.
+Make sure the active connection is connected to XEPDB1 using the lecturer user.
+The queries can be executed individually or as a complete script.
 
-I also used: NVL()
+In SQL Developer:
+Ctrl + Enter runs the current query or selected query.
+F5 runs the complete script.
+In VS Code, I can right-click the query and select Execute SQL, or use the SQL run button.
 
-to replace NULL values with "No Manager".
+Files Included
 
-* Conditional expressions
+29581_Umulisa_Rugira_Cynthia_Assignment1.sql – Main SQL script containing the queries for Sections A to F.
+29581_Umulisa_Rugira_Cynthia_Assignment1.pdf – PDF submission containing query explanations and output screenshots.
+README.md – Contains the setup and instructions for running the assignment.
 
-* In A3, I used:
+Sections
 
-CASE
-    WHEN ...
-    THEN ...
-    ELSE ...
-END
+Section	Topic
+A	Basic SELECT, string concatenation, CASE, WHERE filtering
+B	Aggregations such as COUNT, AVG, MIN, MAX, GROUP BY, HAVING
+C	Joins such as INNER JOIN, LEFT JOIN, and Self Join
+D	Subqueries including single-row, multi-row, and correlated subqueries
+E	DDL and DML including ALTER TABLE, UPDATE, DELETE, and CREATE VIEW
+F	Window functions using RANK() or DENSE_RANK() OVER
+Section A – Basic Queries
 
-This allowed me to classify students into:
+In Section A, I worked with basic SQL commands for retrieving and filtering information from the database. I used SELECT, WHERE, ORDER BY, string concatenation, and CASE.
 
-~Honors
-~Good
-~Probation
+For example:
 
-based on their GPA.
+SELECT first_name || ' ' || last_name AS full_name,
+       GPA,
+       CASE
+           WHEN GPA >= 3.7 THEN 'Honors'
+           WHEN GPA >= 3.0 THEN 'Good'
+           ELSE 'Probation'
+       END AS standing
+FROM students;
 
-* Aggregate functions I used:
-COUNT(), AVG(), MAX(), MIN(), ROUND()
+The main challenge was combining different conditions correctly, especially when using the CASE statement to classify students based on their GPA.
 
-These were important in calculating enrollment numbers, average scores, salaries, and GPAs.
+Section B – Aggregate Functions
 
-* Joins I used several types of joins:
+Section B focused on analyzing information using aggregate functions. I used COUNT(), AVG(), MIN(), MAX(), and ROUND(), together with GROUP BY and HAVING.
 
-~ INNER JOIN
-~ LEFT JOIN
-~ Self join
+For example:
 
-These allowed me to combine information from different tables.
+SELECT department,
+       ROUND(AVG(salary), 2) AS average_salary
+FROM employees
+GROUP BY department;
 
-* Subqueries
+The main challenge was understanding the difference between WHERE and HAVING, especially when filtering calculated or grouped results.
 
-In Section D, I used:
+Section C – Joins
 
-~ Data manipulation
-~ Nested subqueries
-~ Correlated subqueries
+In Section C, I worked with relationships between different tables. I used INNER JOIN, LEFT JOIN, and a self join.
 
-~ IN
+For example:
 
-~ NOT IN: SELECT course_name
-FROM courses 
-WHERE course_id NOT IN(
-    SELECT course_id 
-    FROM enrollments 
+SELECT s.first_name || ' ' || s.last_name AS full_name,
+       c.course_name,
+       e.grade
+FROM students s
+INNER JOIN enrollments e
+ON s.student_id = e.student_id
+INNER JOIN courses c
+ON e.course_id = c.course_id;
+
+The main challenge was understanding which tables needed to be connected and which columns should be used in the join conditions.
+
+Section D – Subqueries
+
+Section D introduced subqueries and correlated subqueries. I used queries inside other queries to obtain information needed for the main query.
+
+For example:
+
+SELECT emp.first_name || ' ' || emp.last_name AS employee_name,
+       emp.salary
+FROM employees emp
+WHERE emp.salary = (
+    SELECT MAX(ep.salary)
+    FROM employees ep
+    WHERE ep.department = emp.department
 );
 
+The main challenge was understanding how the inner query works together with the outer query, especially when using correlated subqueries.
 
-* In Section E, I used with examples on some:
+Section E – DDL and DML
 
-~ ALTER TABLE
-
-~ UPDATE: → UPDATE EMPLOYEES 
-SET salary=salary*1.05
-WHERE department='Engineering';
-
-~ DELETE
-
-~ CREATE VIEW: → Create view honor_roll as 
-select first_name || ' ' || last_name as full_name, gpa, enrollment_date from students 
-where gpa >= 3.7 order by gpa desc;
-
-~ Window functions
-
-* In Section F, I used:
-
-DENSE_RANK() OVER(...)
-→ to rank students according to GPA within their enrollment cohorts.
-
-select first_name || ' ' || last_name AS student_name,
-    enrollment_date,
-    gpa,
-    DENSE_RANK() over (
-        partition by enrollment_date 
-        order by gpa DESC
-    ) as cohort_rank
-from students
-order by enrollment_date , cohort_rank;
-
-
-3. Review of Section A
-
-* Section A focused mainly on retrieving and filtering data.
-
-For example, in A1 I selected students with a GPA of at least 3.5 and sorted them from the highest GPA to the lowest:
-
-WHERE gpa >= 3.5
-ORDER BY gpa DESC;
-
-* In A2, I used multiple conditions with AND to find four-credit Computer Science courses.
-
-* In A3, I used a CASE statement to create student standings based on GPA.
-
-* In A4, I combined:
-LIKE, AND, >=, ORDER BY
-
-→ to filter students according to their email domain and enrollment date.
-
-<> What I learned
-
-I learned how to:
-
-Select specific columns instead of using SELECT *.
-Filter records using WHERE.
-Combine multiple conditions using AND.
-Sort results using ORDER BY.
-Create calculated categories using CASE.
-Work with dates using Oracle's DATE literal.
-Combine columns using ||.
-
-* Challenge
-1) One challenge was understanding how multiple conditions work together.
+Section E involved changing the database structure and data. I used ALTER TABLE, UPDATE, DELETE, and CREATE VIEW.
 
 For example:
 
-WHERE email LIKE '%email.com'
-AND enrollment_date >= DATE '2024-01-01'
-
-Note: Both conditions must be true for a record to appear.
------
-
-2) Another challenge was creating the GPA categories using CASE.
-
-4. Review of Section B
-What I did
-
-* Section B introduced aggregate functions and grouping. I used:
-
-AVG()
-COUNT()
-MAX()
-MIN()
-ROUND()
-GROUP BY
-HAVING
-
-For example, B1 calculated the average salary for every department:
-
-ROUND(AVG(e.salary),2)
-
-* B2 used a LEFT JOIN to include courses even when they had zero enrollments.
-
-* B3 introduced HAVING to filter grouped results:
-
- HAVING COUNT(e.student_id) > 5
-
-* B4 calculated the average score for each student.
-
-* B5 calculated the highest, lowest, and average GPA.
-
-<> What I learned
-I learned the difference between:
-
-"WHERE and HAVING"
-
-→ WHERE filters individual rows before grouping, while HAVING filters groups after GROUP BY.
-
-I also learned why a LEFT JOIN is useful when I need to include records that have no matching records.
-
-* Challenge
-
-The main challenge was understanding how GROUP BY works with aggregate functions.
-
-For example:
-
-SELECT c.course_name,
-       COUNT(e.student_id)
-FROM courses c
-LEFT JOIN enrollments e
-ON c.course_id = e.course_id
-GROUP BY c.course_name;
-
-I had to understand that the courses are grouped first and then the number of enrollments is calculated for each group.
-
-5. Review of Section C
-What I did
-
-* Section C focused mainly on joins. I used:
-
-1)Inner join
-In C1:
-
-INNER JOIN enrollments
-INNER JOIN courses
-
-This allowed me to combine student, enrollment, and course information.
-
-2)Left join
-In C2:
-
-LEFT JOIN departments
-This allowed courses to remain in the result even when a matching department was unavailable.
-
-3)Self join
-C3 was particularly important because I joined the EMPLOYEES table to itself:
-
-FROM employees emp
-LEFT JOIN employees em
-ON emp.manager_id = em.employee_id
-
-This allowed me to display an employee together with their manager.
-
-* I also used:
-
-NVL()
-to display: No Manager
-
-instead of NULL.
-
-<> What I learned
-
-→ I learned that joins allow information stored in different tables to be combined.
-
-→ I also learned that a self join is useful when records in the same table have relationships with each other, such as:
-
-Employee → Manager
-
-* Challenge
-
-→ The self join was one of the more challenging parts because the same table had to be given two different aliases:
-
-~  employees emp
-~  employees em
-
-I had to understand which alias represented the employee and which represented the manager.
-
-6. Review of Section D
-
-* Section D focused on subqueries.
-In D1, I used nested subqueries to find students enrolled in the course with code CS202.
-
-The query followed this logic:
-
-Course code CS202
-       ↓
-Find course_id
-       ↓
-Find student_id in ENROLLMENTS
-       ↓
-Find student name
-
-* In D2, I used a correlated subquery to compare each course's average score with the overall average score.
-
-* In D3, I used another correlated subquery to find employees earning the highest salary in their department.
-
-* D4 used a subquery with NOT IN to find courses with no enrollments.
-
-<> What I learned
-I learned the difference between:
-
-A normal subquery
-A correlated subquery
-→ A correlated subquery depends on the current row of the outer query.
-
-For example, D3 compares the employee's department with the department of the employees inside the subquery.
-
-* Challenge
-
-→ Correlated subqueries were one of the most difficult concepts because the inner query refers to the outer query.
-
-For example:
-
-" WHERE ep.department = emp.department "
-
-Understanding the relationship between emp and ep was important.
-
-7. Review of Section E
-
-* Section E focused on changing database structures and data. I used:
-
-~ ALTER TABLE
-~ UPDATE
-~ DELETE
-~ CREATE VIEW
-
-* E1
-
-I added a new column:  advisor_id
-and created a foreign-key relationship with:  employees(employee_id)
-
-This helped me understand referential integrity and foreign keys.
-
-* E2
-
-I increased Engineering salaries by 5%:
-
+UPDATE employees
 SET salary = salary * 1.05
+WHERE department = 'Engineering';
 
-* E3
+I also used a SELECT statement before the DELETE statement to check which records would be affected.
 
-I first used a SELECT query to check the records that would be deleted:
+The main challenge was being careful when modifying existing data. I learned that it is important to check the affected records before running UPDATE or DELETE.
 
-SELECT *
-FROM enrollments
-WHERE status = 'Active'
-AND grade = 'C'
-AND score < 73;
+Notes on Section E
+E1 – ALTER TABLE: Adds a new column to the STUDENTS table. Running the command again can cause an error because the column already exists.
+E2 – UPDATE: Changes employee salaries. Running it more than once will increase the salaries again.
+E3 – DELETE: Removes matching enrollment records. If a mistake is made, ROLLBACK; can be used before the changes are committed.
+E4 – CREATE VIEW: Creates the honor_roll view. Running the same command again can cause an error if the view already exists.
 
-Then I used the equivalent DELETE.
-This was a good practice because it allows me to verify the affected rows before deleting them.
+For these reasons, I ran the Section E statements carefully and checked their effects before continuing.
 
-* E4: I created a view called:  honor_roll  which contains students with a GPA of at least 3.7.
-<> What I learned
-I learned that database modification should be done carefully, especially with:
-~  UPDATE
-~  DELETE
+Section F – Window Functions
 
-I also learned that a view can store a query that can later be accessed as if it were a table.
-
-* Challenge
-The biggest challenge in this section was understanding the consequences of UPDATE and DELETE.
-For example:  DELETE FROM enrollments
-              WHERE status = 'Active'
-              AND grade = 'C'
-              AND score < 73;
-Could permanently remove multiple records. Therefore, checking with SELECT first is an important safety step.
-
-8. Review of Section F
-Section F introduced window functions.I used:
- DENSE_RANK() OVER (
-    PARTITION BY enrollment_date
-    ORDER BY gpa DESC
- )
-This ranks students according to their GPA within each enrollment-date cohort.
-The logic is:
-
-Enrollment date
-       ↓
-Create a cohort
-       ↓
-Compare GPAs within that cohort
-       ↓
-Assign rank
+Section F focused on window functions. I used DENSE_RANK() together with PARTITION BY to rank students according to their GPA within their enrollment cohort.
 
 For example:
 
-Date         GPA     Rank
-01-Jan-24    3.9       1
-01-Jan-24    3.7       2
-01-Jan-24    3.7       2
-01-Jan-24    3.2       3
+SELECT first_name || ' ' || last_name AS student_name,
+       enrollment_date,
+       GPA,
+       DENSE_RANK() OVER (
+           PARTITION BY enrollment_date
+           ORDER BY GPA DESC
+       ) AS cohort_rank
+FROM students;
 
-Because I used DENSE_RANK(), students with the same GPA receive the same rank.
+The main challenge was understanding how PARTITION BY divides the records into groups and how the ranking is calculated within each group.
 
-<> What I learned: I learned how window functions can perform calculations across related 
-rows without collapsing the rows like GROUP BY does. This was one of the more advanced concepts 
-in the exercise.
 
-12. Conclusion
+Resetting the Database
 
-To sum up, this exercise improved my understanding of Oracle SQL and relational database operations. I started with basic SELECT, WHERE, and ORDER BY queries and progressed to more advanced concepts such as aggregate functions, joins, subqueries, correlated subqueries, data manipulation, views, and window functions. One of the main challenges was understanding how different tables are related and deciding which type of join or subquery to use. I also learned the importance of checking data before performing UPDATE and DELETE operations. The exercise helped me develop better problem-solving skills because I had to break each question into smaller steps and translate the requirements into SQL statements. I also learned that writing a query is not only about getting an output but also about making sure the query is accurate, efficient, safe, and appropriate for the database structure.
+If I need to return the database to a clean state, I can:
+
+Drop the created view and remove the newly added column, or 
+reset the required tables.
+Re-run the starter population script from the course PDF.
+Re-run 29581_Umulisa_Rugira_Cynthia_Assignment1.sql.
+
+This allows the assignment to be executed again using the original database data.
