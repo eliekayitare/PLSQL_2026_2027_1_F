@@ -13,7 +13,7 @@ The following are the files that are inside the Assignment1
 ### 29559_Carmel_Niyokwizigirwa_Assignment1.sql 
 ### 29559_Carmel_Niyokwizigirwa_Assignment1.pdf 
 
-## 2. Project Overview & Summary
+## 2. Project Overview and Summary
 
 This repository contains the solution for Assignment 1: SQL Mastery. The objective of this assignment is to demonstrate proficiency in core SQL concepts using set-based operations before advancing into PL/SQL programming constructs (such as procedures, triggers, and cursors). 
 
@@ -90,3 +90,9 @@ I connected STUDENTS, ENROLLMENTS, and COURSES using Alias returning full studen
  ### Section F: Bonus Window Functions
  #### F1 :
   I used RANK() OVER (PARTITION BY enrollment_date ORDER BY GPA DESC) to dynamically rank student academic performance relative to their enrollment date cohort.
+
+  ## Pushing the work
+ git branch
+ git add -A
+ git commit -m " Comment"
+ git push origin 29559_Carmel_Niyokwizigirwa_Assignment1
