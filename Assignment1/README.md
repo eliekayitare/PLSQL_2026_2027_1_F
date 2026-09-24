@@ -9,11 +9,13 @@
 ---
 
 ## Directory Structure
-```text
+
 Assignment1/
-├── 29736_Elissa_Tuyumvire_Assignement1.sql
-├── 29736_Elissa_Tuyumvire_Assignement1.pdf
-└── README.md
+
+29736_Elissa_Tuyumvire_Assignement1.sql
+29736_Elissa_Tuyumvire_Assignement1.pdf 
+
+README.md
 
 
 
