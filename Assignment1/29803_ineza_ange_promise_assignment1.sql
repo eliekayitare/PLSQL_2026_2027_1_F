@@ -222,3 +222,15 @@ WHERE gpa >= 3.7
 ORDER BY gpa DESC;
 --Query E4 b: Check what is in honor_roll view
 SELECT * FROM honor_roll;
+
+--Section F, Bonus section
+--Query F1: Rank students by enrollment dates
+SELECT
+    first_name || ' ' || last_name AS student_name,
+    enrollment_date,
+    gpa,
+    DENSE_RANK() OVER (
+        PARTITION BY enrollment_date
+        ORDER BY gpa DESC
+    ) AS cohort_rank
+FROM students;
