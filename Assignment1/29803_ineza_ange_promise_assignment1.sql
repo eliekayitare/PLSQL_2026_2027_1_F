@@ -82,8 +82,55 @@ JOIN enrollments e ON s.student_id = e.student_id
 WHERE e.score IS NOT NULL
 GROUP BY s.student_id, s.first_name, s.last_name;
 
---Query B5: ). Find the highest, lowest, and average GPA of all students
+--Query B5: Find the highest, lowest, and average GPA of all students
 SELECT MAX(gpa) AS highest_gpa,
 MIN(gpa) AS lowest_gpa,
 ROUND(AVG(gpa), 2) AS average_gpa
 FROM students;
+
+--Section C, Joins
+
+--Query C1: List student full name, course name, and grade from the three tables
+SELECT s.first_name || ' ' || s.last_name AS full_name,
+c.course_name,e.grade
+FROM enrollments e
+INNER JOIN students s ON e.student_id = s.student_id
+INNER JOIN courses c ON e.course_id = c.course_id;
+
+--Query C2: List course and department budget
+SELECT c.course_name,c.department,d.budget
+FROM courses c
+LEFT JOIN departments d ON c.department = d.department_name;
+
+--Query C3: List employees names next is their manager's name
+--employees with no manager show "no manager"
+SELECT e.first_name || ' ' || e.last_name AS employee_name,
+CASE
+WHEN e.manager_id IS NULL THEN 'No Manager'
+WHEN m.employee_id IS NULL THEN 'No Manager'
+ELSE m.first_name || ' ' || m.last_name
+END AS manager_name
+FROM employees e
+LEFT JOIN employees m
+ON e.manager_id = m.employee_id;
+
+--Query C4: List all students wih no enrollments
+SELECT s.first_name || ' ' || s.last_name AS student_name,
+s.student_id
+FROM students s
+LEFT JOIN enrollments e ON s.student_id = e.student_id
+WHERE e.enrollment_id IS NULL;
+
+--Query C5: List department; its manager and number of employees
+SELECT d.department_name,
+CASE
+    WHEN d.manager_id IS NULL THEN 'No Manager'
+    ELSE m.first_name || ' ' || m.last_name
+END AS manager_name,
+COUNT(e.employee_id) AS number_of_employees
+FROM departments d
+LEFT JOIN employees m
+ON d.manager_id = m.employee_id
+LEFT JOIN employees e
+ON d.department_name = e.department
+GROUP BY d.department_id,d.department_name,d.manager_id,m.first_name,m.last_name;
