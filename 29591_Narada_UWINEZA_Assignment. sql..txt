@@ -1,0 +1,287 @@
+Section A: Filtering, Sorting, and Expressions (15 pts) 
+A1 (3 pts). List the first name, last name, and email of all students with a GPA of 3.5 or higher, 
+ordered from highest to lowest GPA.
+1) SELECT first_name, last_name, email FROM students WHERE gpa>= 3.5 ORDER BY gpa desc;
+comment: I used SELECT first_name, last_name, email to return just the three columns needed, not the whole row. 
+I used WHERE gpa >= 3.5 to filter for students at or above that GPA threshold. 
+I used ORDER BY gpa DESC to list the highest GPAs first.
+
+2)SELECT course_name, course_code, instructor FROM courses WHERE 
+department = 'Computer Science' AND credits = 4;
+ comment: I used SELECT course_name, course_code, instructor to return just those three columns. 
+I used WHERE department = 'Computer Science' AND credits = 4 because both conditions had to be true at once 
+— the course had to be in that specific department and worth exactly 4 credits.
+
+3) SELECT first_name, last_name,
+CASE
+WHEN gpa >= 3.7 THEN 'Honors'
+WHEN gpa >= 3.0 THEN 'Good'
+ELSE 'Probation'
+END AS standing 
+FROM students;
+comment:I used CASE WHEN ... THEN ... END AS standing to convert the numeric GPA into a category: 
+it checks conditions top to bottom, so a GPA of 3.7 or above gets 'Honors', anything from 3.0 up to (but not including) 
+3.7 falls through to 'Good', and anything below 3.0 gets 'Probation' via ELSE. 
+The result will be every student's name paired with exactly one of those three labels —
+ no GPA column shown, just the classification.
+
+4) SELECT first_name, last_name, enrollment_date FROM students WHERE LOWER(email) LIKE '%email.com' 
+AND enrollment_date >= DATE '2024-01-01' ORDER BY enrollment_date;
+comment:I used LOWER(email) LIKE '%email.com' to match emails ending in "email.com" regardless of case (so "Email.com" or "EMAIL.COM" still match) 
+— the leading % means anything can come before that ending. I used AND enrollment_date >= DATE '2024-01-01' 
+to also require the student enrolled on or after that date, so both conditions had to be true together. 
+I used ORDER BY enrollment_date to list the results from earliest to latest enrollment date.
+Section B: Aggregation and Grouping (20 pts)
+
+5) SELECT department, ROUND(AVG(salary), 2) AS avg_salary
+FROM employees
+GROUP BY department
+ORDER BY avg_salary DESC;
+comment:I used SELECT department, ROUND(AVG(salary), 2) to get one average salary per department. 
+I used AVG(salary) to calculate the mean salary within each group, and wrapped it in ROUND(..., 2) to keep the result to 2 decimal places. 
+I used GROUP BY department because the average needed to be calculated separately for each department, not across the whole table. 
+I used ORDER BY avg_salary DESC to list the highest-paying departments first.
+
+6) SELECT 
+    c.course_name,
+    COUNT(e.course_id) AS student_count
+FROM 
+    COURSES c
+LEFT JOIN 
+    ENROLLMENTS e ON c.course_id = e.course_id
+GROUP BY 
+    c.course_id, 
+    c.course_name
+ORDER BY 
+    student_count DESC;
+
+comment:I used LEFT JOIN (with COURSES as the left table) so every course appears in the result, 
+even ones with zero enrollments — a regular JOIN would have dropped them
+
+7) SELECT c.course_name,
+       COUNT(e.student_id) AS enrollment_count
+FROM courses c
+JOIN enrollments e
+    ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+HAVING COUNT(e.student_id) > 5;
+comment:I used HAVING COUNT(e.student_id) > 5 instead of WHERE because the filter depends on the aggregated count, 
+which only exists after grouping — WHERE runs too early to see it.
+
+8)SELECT
+    s.first_name || ' ' || s.last_name AS full_name,
+    ROUND(AVG(e.score), 1) AS average_score
+FROM STUDENTS s
+JOIN ENROLLMENTS e
+    ON s.student_id = e.student_id
+GROUP BY
+    s.student_id,
+    s.first_name,
+    s.last_name
+HAVING
+    COUNT(e.score) > 0
+ORDER BY
+    average_score DESC;
+comment:I used AVG(e.score) because it automatically skips NULL scores, 
+so the average reflects only real values, and wrapped it in ROUND(..., 1) to keep one decimal place.
+
+9) SELECT
+    MAX(gpa) AS highest_gpa,
+    MIN(gpa) AS lowest_gpa,
+    ROUND(AVG(gpa), 2) AS average_gpa
+FROM STUDENTS;
+comments:I used MAX(gpa) and MIN(gpa) to get the single highest and lowest GPA across the whole table.
+
+Section C: Joins (25 pts) 
+
+10)  SELECT
+    s.first_name || ' ' || s.last_name AS full_name,
+    c.course_name,
+    e.grade
+FROM ENROLLMENTS e
+JOIN STUDENTS s
+    ON e.student_id = s.student_id
+JOIN COURSES c
+    ON e.course_id = c.course_id;
+comment:student_id connects ENROLLMENTS to STUDENTS, 
+while course_id connects ENROLLMENTS to COURSES
+
+11)SELECT
+    c.course_name,
+    d.budget
+FROM COURSES c
+LEFT JOIN DEPARTMENTS d
+    ON c.department = d.department_name;
+comment:I used LEFT JOIN (with courses as the left table) so every course shows up in the result, 
+even if its department value doesn't match any department_name in the departments table
+
+12) SELECT
+    e.first_name || ' ' || e.last_name AS employee_name,
+    COALESCE(m.first_name || ' ' || m.last_name, 'No Manager') AS manager_name
+FROM EMPLOYEES e
+LEFT JOIN EMPLOYEES m
+    ON e.manager_id = m.employee_id;
+comment: Both the employee and manager are stored in the same EMPLOYEES table, so we need a self-join. 
+We give the first copy the alias e for employee and the second copy the alias m for manager
+
+13. SELECT
+    s.first_name,
+    s.last_name
+FROM STUDENTS s
+LEFT JOIN ENROLLMENTS e
+    ON s.student_id = e.student_id
+WHERE
+    e.student_id IS NULL;
+comment:The question specifically says to use a JOIN and filter for the missing side, so we use a LEFT JOIN. This keeps every student. 
+If a student has no enrollment, there is no matching row in ENROLLMENTS, so the enrollment columns become NULL
+
+14. SELECT
+    d.department_name,
+    m.first_name || ' ' || m.last_name AS manager_name,
+    COUNT(e.employee_id) AS employee_count
+FROM DEPARTMENTS d
+LEFT JOIN EMPLOYEES m
+    ON d.manager_id = m.employee_id
+LEFT JOIN EMPLOYEES e
+    ON d.department_name = e.department
+GROUP BY
+    d.department_id,
+    d.department_name,
+    m.first_name,
+    m.last_name
+ORDER BY
+    d.department_name;
+comment:We need three pieces of information: department, manager, and number of employees. 
+The first LEFT JOIN connects DEPARTMENTS.manager_id to EMPLOYEES.employee_id to find the manager. 
+The second join connects DEPARTMENTS.department_name to EMPLOYEES.department to find employees belonging to that department. 
+COUNT(e.employee_id) counts the employees. GROUP BY makes sure we get one row per department
+
+Section D: Subqueries (20 pts) 
+ 
+15. 
+SELECT first_name, last_name
+FROM students
+WHERE student_id IN (
+    SELECT student_id
+    FROM enrollments
+    WHERE course_id IN (SELECT course_id FROM courses 
+    WHERE COURSE_CODE = 'CS202' )
+);
+ comment : I used subqueries because the course code **CS202** is found in the `courses` table, 
+while the students’ enrollment information is in the `enrollments` table. 
+First, the query finds the `course_id` for CS202, then uses that ID to find the `student_id` of enrolled students,
+ and finally uses those student IDs to display their first and last names from the `students` table.
+
+16. SELECT c.course_name, c.course_code
+FROM courses c
+WHERE (
+    SELECT AVG(e.score)
+    FROM enrollments e
+    WHERE e.course_id = c.course_id
+) > (
+    SELECT AVG(e2.score)
+    FROM enrollments e2
+);
+
+comment:I first calculate the average score for each course using a correlated subquery, 
+where the course_id connects the enrollment records to the current course. 
+I then compare each course's average score with the overall average score of all enrollments. 
+Only courses whose average is higher than the overall average are displayed.
+
+17. SELECT employee_id, first_name, last_name, salary, department_id
+FROM employees e
+WHERE salary = (
+    SELECT MAX(e2.salary)
+    FROM employees e2
+    WHERE e2.department_id = e.department_id
+);
+
+comment: I used a correlated subquery to compare each employee's salary with the highest salary in their own department. 
+The subquery finds the maximum salary where the department matches the current employee's department, 
+and employees whose salary equals that maximum are displayed.
+
+18. SELECT course_name
+FROM courses
+WHERE course_id NOT IN (
+    SELECT course_id
+    FROM enrollments
+);
+
+comment:if even one row in enrollments.course_id is NULL, the entire NOT IN subquery breaks silently. 
+This is because SQL evaluates NOT IN as a series of != comparisons against every value the subquery returns. 
+Comparing anything to NULL (course_id != NULL) doesn't return TRUE or FALSE — it returns UNKNOWN
+
+Section E: Data Definition & Manipulation (15 pts)
+
+19. ALTER TABLE STUDENTS
+ADD advisor_id NUMBER
+    CONSTRAINT fk_students_advisor
+    REFERENCES EMPLOYEES(employee_id);
+
+comment: I used `ALTER TABLE ... ADD` because that's the standard syntax for adding a new column to an existing table. 
+I added `CONSTRAINT fk_students_advisor REFERENCES EMPLOYEES(employee_id)` 
+to create the foreign key at the same time, 
+naming it explicitly so it's easy to reference or drop later instead of relying on an auto-generated name.
+
+20.UPDATE EMPLOYEES
+SET salary = salary * 1.05
+WHERE department = 'Engineering';
+
+comment: I used UPDATE ... SET salary = salary * 1.05 because a 5% raise means the new salary is 105% of the current one, 
+so multiplying the existing column by 1.05 applies that increase in place. 
+I used WHERE department = 'Engineering' to make sure only employees in that department are affected — 
+without it, every row in the table would get the raise.
+
+21. SELECT *
+FROM ENROLLMENTS
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+  DELETE FROM ENROLLMENTS
+WHERE status = 'Active'
+  AND grade = 'C'
+  AND score < 73;
+comment: I used a SELECT with the exact same WHERE conditions first because it lets me see precisely which rows will be deleted 
+before running anything destructive — if the returned rows look wrong, I can fix the conditions before they cause permanent damage. 
+I used DELETE FROM ... WHERE with those identical conditions for the actual removal, matching the SELECT exactly so there's no mismatch 
+between what I checked and what I deleted. I used AND to combine all three conditions because a row had to meet all of them at once
+ ('Active' status, grade 'C', and score below 73) to qualify for deletion.
+
+22. CREATE VIEW honor_roll AS
+SELECT
+    first_name || ' ' || last_name AS full_name,
+    gpa,
+    enrollment_date
+FROM STUDENTS
+WHERE
+    gpa >= 3.7
+ORDER BY
+    gpa DESC;
+
+
+SELECT * FROM honor_roll;
+comment: I used CREATE VIEW honor_roll AS because a view saves the query itself under a name, 
+so it can be reused with a simple SELECT * FROM honor_roll instead of retyping the full logic each time. 
+I used WHERE gpa >= 3.7 to filter for exactly the honor roll threshold requested. 
+I used ORDER BY gpa DESC inside the view definition to match the "ordered by GPA descending" requirement, 
+though note that some databases (like SQL Server) don't guarantee ORDER BY persists through a view without also adding TOP/OFFSET, 
+so re-adding ORDER BY gpa DESC on the final SELECT * FROM honor_roll is a safe habit if strict ordering matters on your specific engine.
+
+23. SELECT
+    first_name || ' ' || last_name AS full_name,
+    enrollment_date,
+    gpa,
+    RANK() OVER (
+        PARTITION BY enrollment_date
+        ORDER BY gpa DESC
+    ) AS gpa_rank
+FROM STUDENTS
+ORDER BY
+    enrollment_date,
+    gpa_rank;
+comment: I used RANK() OVER (PARTITION BY enrollment_date ORDER BY gpa DESC) because PARTITION BY resets the ranking separately for each distinct enrollment_date, 
+which is exactly what "cohort" means here — each date's students get ranked 1, 2, 3... independently of students in other cohorts. 
+I used ORDER BY gpa DESC inside the window function so the highest GPA in each cohort gets rank 1. I used RANK() specifically (not DENSE_RANK())
+ because it leaves gaps after ties (e.g., two students tied at rank 1 means the next student is rank 3), 
+which is the standard competition-style ranking — DENSE_RANK() would give that same next student rank 2 instead, skipping no numbers. 
+I added the outer ORDER BY enrollment_date, gpa_rank just so the final output reads cleanly cohort by cohort, though it doesn't affect the rank values themselves
