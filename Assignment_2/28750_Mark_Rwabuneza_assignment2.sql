@@ -20,7 +20,8 @@ select
     ) AS course_count
 from departments d
 left join employees e on d.department_name = e.department
-group by d.department_name, d.location;
+group by d.department_name, d.location
+order by total_salary desc;
 
 
 -- A1 (b)
@@ -61,3 +62,64 @@ begin
     dbms_output.put_line('Is Heavy: ' || v_heavy_text);
 end;
 /
+
+
+-- B2
+declare
+    v_course_name courses.course_name%type;
+    v_instructor_name courses.instructor%type;
+    v_credits courses.credits%type;
+    v_max_students courses.max_students%type;
+begin
+    select
+        course_name,
+        instructor,
+        credits,
+        max_students
+    into
+        v_course_name,
+        v_instructor_name,
+        v_credits,
+        v_max_students
+    from courses
+    where course_id = 101;
+
+    dbms_output.put_line('Course: ' || v_course_name);
+    dbms_output.put_line('Instructor: ' || v_instructor_name);
+    dbms_output.put_line('Credits: ' || v_credits);
+    dbms_output.put_line('Max students: ' || v_max_students);
+
+    if v_max_students <= 25 then
+        dbms_output.put_line('Limited seats available!');
+    end if;
+end;
+/
+
+
+-- B3
+declare
+    v_emp employees%rowtype;
+    v_hire_year number;
+    v_years_worked number;
+begin
+    select *
+    into v_emp
+    from employees
+    where employee_id = 22;
+
+    v_hire_year := extract(year from v_emp.hire_date);
+    v_years_worked := TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12);
+
+    DBMS_OUTPUT.PUT_LINE('Full Name: ' || v_emp.first_name || ' ' || v_emp.last_name);
+    DBMS_OUTPUT.PUT_LINE('Department: ' || v_emp.department);
+    DBMS_OUTPUT.PUT_LINE('Salary: ' || v_emp.salary);
+    DBMS_OUTPUT.PUT_LINE('Hire Year: ' || v_hire_year);
+    DBMS_OUTPUT.PUT_LINE('Completed Years Worked: ' || v_years_worked);
+end;
+/
+
+
+--  ===========================================
+-- TASK C: IF / ELSIF / ELSE Conditions
+-- Student: Mark Rwabuneza | ID: 28750 
+-- ============================================
