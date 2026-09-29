@@ -149,7 +149,6 @@ WHERE course_id IN (
 ALTER TABLE students
 ADD (advisor_id NUMBER REFERENCES employees(employee_id));
 
-
 -- E2
 UPDATE employees
 SET salary = salary * 1.05
@@ -164,7 +163,6 @@ DELETE FROM enrollments WHERE status = 'Active' AND grade = 'C' AND score < 73;
 
 -- E4
 -- Create and check the honor_roll view for students with GPA 3.7 or above
-
 CREATE VIEW honor_roll 
 AS SELECT first_name || ' ' || last_name AS full_name, gpa, enrollment_date FROM students 
 WHERE gpa >= 3.7 
