@@ -110,11 +110,11 @@ begin
     v_hire_year := extract(year from v_emp.hire_date);
     v_years_worked := TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12);
 
-    DBMS_OUTPUT.PUT_LINE('Full Name: ' || v_emp.first_name || ' ' || v_emp.last_name);
-    DBMS_OUTPUT.PUT_LINE('Department: ' || v_emp.department);
-    DBMS_OUTPUT.PUT_LINE('Salary: ' || v_emp.salary);
-    DBMS_OUTPUT.PUT_LINE('Hire Year: ' || v_hire_year);
-    DBMS_OUTPUT.PUT_LINE('Completed Years Worked: ' || v_years_worked);
+    dbms_output.put_line('Full Name: ' || v_emp.first_name || ' ' || v_emp.last_name);
+    dbms_output.put_line('Department: ' || v_emp.department);
+    dbms_output.put_line('Salary: ' || v_emp.salary);
+    dbms_output.put_line('Hire Year: ' || v_hire_year);
+    dbms_output.put_line('Completed Years Worked: ' || v_years_worked);
 end;
 /
 
@@ -125,3 +125,132 @@ end;
 -- ============================================
 
 -- C1
+declare
+    v_salary employees.salary%type;
+    v_commission_pct employees.commission_pct%type;
+    v_status_message varchar(100);
+    v_total_earnings number;
+begin
+    select 
+        salary,
+        commission_pct
+    into
+        v_salary,
+        v_commission_pct
+    from employees
+    where employee_id = 1;
+
+    if v_commission_pct != null and v_salary > 80000 then
+        v_status_message := 'High-value manager with commission';
+    elsif v_commission_pct != null and v_salary <= 80000 then
+        v_status_message := 'Manager with commission, standard tier';
+    elsif v_commission_pct != null and v_salary > 90000 then
+        v_status_message := 'Senior employee, consider adding a commission incentive';
+    else
+        v_status_message := 'Standard employee profile';
+    end if;
+
+    v_total_earnings := v_salary + (v_salary * nvl(v_commission_pct, 0));
+
+    dbms_output.put_line('Evaluation: ' || v_status_message);
+    dbms_output.put_line('Salary: ' || v_salary);
+    dbms_output.put_line('Commission: ' || NVL(TO_CHAR(v_commission_pct), 'None'));
+    dbms_output.put_line('Total Potential Earnings: ' || v_total_earnings);
+end;
+/
+
+
+-- C2
+declare
+    v_course_name courses.course_name%type;
+    v_max_seats courses.max_students%type;
+    v_enrolled number;
+    v_status varchar(50);
+begin
+    select
+        course_name,
+        max_students
+    into
+        v_course_name,
+        v_max_seats
+    from courses
+    where course_id = 103;
+
+    select count(*)
+    into v_enrolled
+    from enrollments
+    where course_id = 103;
+
+    if v_enrolled < (v_max_seats * 0.5) then
+        v_status := 'Open, plenty of seats available';
+    elsif v_enrolled between (v_max_seats * 0.5) and (v_max_seats * 0.8) then
+        v_status := 'Filling up, limited seats';
+    elsif v_enrolled > (v_max_seats * 0.8) and v_enrolled < v_max_seats then
+        v_status := 'Almost full, enroll soon';
+    else
+        v_status := 'FULL, enrollment closed';
+    end if;
+
+    dbms_output.put_line('Course: ' || v_course_name);
+    dbms_output.put_line('Maximum Capacity: ' || v_max_seats);
+    dbms_output.put_line('Current Enrollment: ' || v_enrolled);
+    dbms_output.put_line('Availability Status: ' || v_status);
+end;
+/
+
+
+-- C3
+declare
+    v_first_name students.first_name%type;
+    v_last_name students.last_name%type;
+    v_dob students.date_of_birth%type;
+    v_enrollment_date students.enrollment_date%type;
+    v_age number;
+    v_enrollment_year number;
+    v_age_category varchar(50);
+    v_cohort_note varchar(50);
+begin
+    select
+        first_name,
+        last_name,
+        date_of_birth,
+        enrollment_date
+    into
+        v_first_name,
+        v_last_name,
+        v_dob,
+        v_enrollment_date
+    from students
+    where student_id = 1020;
+
+    v_age := trunc(months_between(sysdate, v_dob) / 12);
+    v_enrollment_year := extract(year from v_enrollment_date);
+
+    if v_age > 18 then
+        v_age_category := 'Minor student, parental consent required';
+    elsif v_age between 18 and 25 then
+        v_age_category := 'Traditional student age';
+    else
+        v_age_category := 'Mature student, eligible for the evening program';
+    end if;
+
+    if v_enrollment_year = 2023 then
+        v_cohort_note := 'First-year cohort (2023)';
+    else
+        v_cohort_note := 'Joined in ' || v_enrollment_year;
+    end if;
+
+    dbms_output.put_line('Student: ' || v_first_name || ' ' || v_last_name);
+    dbms_output.put_line('Calculated Age: ' || v_age || ' years');
+    dbms_output.put_line('Age Status: ' || v_age_category);
+    dbms_output.put_line('Cohort Note: ' || v_cohort_note);
+end;
+/
+
+
+--  ===========================================
+-- TASK D: CASE Statements and Expressions 
+-- Student: Mark Rwabuneza | ID: 28750 
+-- ============================================
+
+-- D1
