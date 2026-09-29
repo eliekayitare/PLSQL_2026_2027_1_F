@@ -429,10 +429,10 @@ end;
 
 
 -- E3
-declare
-    v_name varchar(100);
-    v_gpa number;
-begin
-    
-end;
-/
+-- declare
+--     v_name varchar(100);
+--     v_gpa number;
+-- begin
+
+-- end;
+-- /
