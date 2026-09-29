@@ -108,7 +108,7 @@ begin
     where employee_id = 22;
 
     v_hire_year := extract(year from v_emp.hire_date);
-    v_years_worked := TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12);
+    v_years_worked := trunc(months_between(sysdate, v_emp.hire_date) / 12);
 
     dbms_output.put_line('Full Name: ' || v_emp.first_name || ' ' || v_emp.last_name);
     dbms_output.put_line('Department: ' || v_emp.department);
@@ -128,7 +128,7 @@ end;
 declare
     v_salary employees.salary%type;
     v_commission_pct employees.commission_pct%type;
-    v_status_message varchar(100);
+    v_status_message varchar2(100);
     v_total_earnings number;
 begin
     select 
@@ -154,7 +154,7 @@ begin
 
     dbms_output.put_line('Evaluation: ' || v_status_message);
     dbms_output.put_line('Salary: ' || v_salary);
-    dbms_output.put_line('Commission: ' || NVL(TO_CHAR(v_commission_pct), 'None'));
+    dbms_output.put_line('Commission: ' || nvl(to_char(v_commission_pct), 'None'));
     dbms_output.put_line('Total Potential Earnings: ' || v_total_earnings);
 end;
 /
@@ -165,7 +165,7 @@ declare
     v_course_name courses.course_name%type;
     v_max_seats courses.max_students%type;
     v_enrolled number;
-    v_status varchar(50);
+    v_status varchar2(50);
 begin
     select
         course_name,
@@ -183,9 +183,9 @@ begin
 
     if v_enrolled < (v_max_seats * 0.5) then
         v_status := 'Open, plenty of seats available';
-    elsif v_enrolled between (v_max_seats * 0.5) and (v_max_seats * 0.8) then
+    elsif v_enrolled >= (v_max_seats * 0.5) and v_enrolled < (v_max_seats * 0.8) then
         v_status := 'Filling up, limited seats';
-    elsif v_enrolled > (v_max_seats * 0.8) and v_enrolled < v_max_seats then
+    elsif v_enrolled >= (v_max_seats * 0.8) and v_enrolled < v_max_seats then
         v_status := 'Almost full, enroll soon';
     else
         v_status := 'FULL, enrollment closed';
@@ -207,8 +207,8 @@ declare
     v_enrollment_date students.enrollment_date%type;
     v_age number;
     v_enrollment_year number;
-    v_age_category varchar(50);
-    v_cohort_note varchar(50);
+    v_age_category varchar2(50);
+    v_cohort_note varchar2(50);
 begin
     select
         first_name,
@@ -226,9 +226,9 @@ begin
     v_age := trunc(months_between(sysdate, v_dob) / 12);
     v_enrollment_year := extract(year from v_enrollment_date);
 
-    if v_age > 18 then
+    if v_age < 18 then
         v_age_category := 'Minor student, parental consent required';
-    elsif v_age between 18 and 25 then
+    elsif v_age >= 18 and v_age <= 25 then
         v_age_category := 'Traditional student age';
     else
         v_age_category := 'Mature student, eligible for the evening program';
@@ -257,7 +257,7 @@ end;
 declare
     v_score enrollments.score%type;
     v_grade enrollments.grade%type;
-    v_letter_grade varchar(20);
+    v_letter_grade varchar2(20);
 begin
     select score, grade
     into v_score, v_grade
@@ -265,16 +265,16 @@ begin
     where enrollment_id = 5;
 
     case 
-        when v_score > 90 then
-            v_letter_grade := 'A';
-        when v_score between 80 and 90 then
-            v_letter_grade := 'B';
-        when v_score between 70 and 80 then
-            v_letter_grade := 'C';
-        when v_score between 60 and 70 then
-            v_letter_grade := 'D'; 
         when v_score is null then
             v_letter_grade := 'Not yet graded';
+        when v_score > 90 then
+            v_letter_grade := 'A';
+        when v_score >= 80 and v_score < 90 then
+            v_letter_grade := 'B';
+        when v_score >= 70 and v_score < 80 then
+            v_letter_grade := 'C';
+        when v_score >= 60 and v_score < 70 then
+            v_letter_grade := 'D'; 
         else
             v_letter_grade := 'F';
     end case;
@@ -297,7 +297,7 @@ end;
 -- D2
 declare
     v_CS_row departments%rowtype;
-    v_building_code varchar(30);
+    v_building_code varchar2(30);
 begin
     select *
     into v_CS_row
@@ -327,7 +327,7 @@ begin
         case
             when v_CS_row.budget > 600000
                 then 'Well Funded'
-            when v_CS_row.budget between 400000 and 600000
+            when v_CS_row.budget >= 400000 and v_CS_row.budget <= 600000
                 then 'Adequately Funded'
             else
                 'Underfunded'
@@ -341,7 +341,7 @@ end;
 declare
     v_emp employees%rowtype;
     v_rank_number number;
-    v_rank_title varchar(30);
+    v_rank_title varchar2(30);
 begin
     select *
     into v_emp
@@ -384,7 +384,7 @@ end;
 /
 
 
---  ===========================================
+-- ===========================================
 -- TASK E: Loops 
 -- Student: Mark Rwabuneza | ID: 28750 
 -- ============================================
@@ -429,10 +429,58 @@ end;
 
 
 -- E3
--- declare
---     v_name varchar(100);
---     v_gpa number;
--- begin
+declare
+    v_name varchar2(100);
+    v_gpa number;
+    v_enrollments number;
+    v_perf_label varchar2(40);
+    v_enroll_cnt number;
+begin
+    for id in 1001..1010 loop
+        select first_name || ' ' || last_name, gpa
+        into v_name, v_gpa
+        from students
+        where student_id = id;
 
--- end;
--- /
+        select count(*)
+        into v_enrollments
+        from enrollments
+        where student_id = id;
+
+        case
+            when v_gpa >= 3.9 then
+                v_perf_label := 'Summa Cum Laude';
+            when v_gpa >= 3.7 and v_gpa < 3.9 then
+                v_perf_label := 'Magnam Cum Laude';
+            when v_gpa >= 3.5 and v_gpa < 3.7 then
+                v_perf_label := 'Cum Laude';
+            when v_gpa >= 3.0 and v_gpa < 3.5 then
+                v_perf_label := 'Satisfactory';
+            else
+                v_perf_label := 'Error';
+        end case;
+        
+        case 
+            when v_enroll_cnt >= 4 then
+                v_load_label := 'Full Load';
+            when v_enroll_cnt >= 2 then
+                v_load_label := 'Normal Load';
+            else
+                v_load_label := 'Under-enrolled';
+        end case;
+
+        v_total_printed := v_total_printed + 1;
+
+        dbms_output.put_line('ID: ' || s_id || ' | ' || RPAD(v_name, 18) || ' | GPA: ' || 
+                             TO_CHAR(v_gpa, '0.0') || ' | ' || RPAD(v_perf_label, 16) || ' | ' || v_load_label);
+    END LOOP;
+
+    dbms_output.put_line('----------------------------------------------------------------------');
+    dbms_output.put_line('Total Students Processed: ' || v_total_printed);
+    dbms_output.put_line('Summa Cum Laude: ' || v_summa_cnt);
+    dbms_output.put_line('Magna Cum Laude: ' || v_magna_cnt);
+    dbms_output.put_line('Cum Laude:       ' || v_cum_cnt);
+    dbms_output.put_line('Satisfactory:    ' || v_sat_cnt);
+    dbms_output.put_line('Probation:       ' || v_prob_cnt);
+end;
+/
