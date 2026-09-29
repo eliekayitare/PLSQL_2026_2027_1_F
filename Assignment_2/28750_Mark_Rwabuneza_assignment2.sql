@@ -390,3 +390,49 @@ end;
 -- ============================================
 
 -- E1
+declare
+    v_id number := 101;
+    v_course courses%rowtype;
+    v_total_credits number := 0;
+    v_tuition number := 0;
+begin
+    loop
+        select *
+        into v_course
+        from courses
+        where course_id = v_id;
+
+        v_total_credits := v_total_credits + v_course.credits;
+        v_tuition := v_tuition + (v_course.credits * 150000);
+
+        dbms_output.put_line('Added: ' || v_course.course_name || 
+        ' (' || v_course.credits || ') | Total: ' || v_course.credits ||
+        ' credits | RWF ' || v_tuition);
+
+        exit when v_total_credits >= 15;
+        v_id := v_id + 1;
+    end loop;
+
+    dbms_output.put_line('----------------------------------------------------');
+    dbms_output.put_line('Final Total Credits: ' || v_total_credits);
+    dbms_output.put_line('Final Total Tuition: RWF ' || to_char(v_tuition, '999,999,999'));
+    dbms_output.put_line('Average Cost Per Credit: RWF ' || to_char(v_tuition / v_total_credits, '999,999,999'));
+end;
+/
+
+
+-- E2
+-- declare
+-- begin
+-- end;
+-- /
+
+
+-- E3
+declare
+    v_name varchar(100);
+    v_gpa number;
+begin
+    
+end;
+/
