@@ -374,6 +374,12 @@ begin
     dbms_output.put_line('Rank Number: '|| v_rank_number);
     dbms_output.put_line('Rank Title: ' || v_rank_title);
     dbms_output.put_line('Salary: ' || to_char(v_emp.salary, '999,999,999'));
+
+    if v_rank_number <= 2 and v_emp.salary > 100000 then
+        dbms_output.put_line('Promotion eligible');
+    else
+        dbms_output.put_line('Not eligible for promotion yet');
+    end if;
 end;
 /
 
