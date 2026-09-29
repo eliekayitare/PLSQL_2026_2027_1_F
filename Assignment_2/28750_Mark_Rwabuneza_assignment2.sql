@@ -254,3 +254,133 @@ end;
 -- ============================================
 
 -- D1
+declare
+    v_score enrollments.score%type;
+    v_grade enrollments.grade%type;
+    v_letter_grade varchar(20);
+begin
+    select score, grade
+    into v_score, v_grade
+    from enrollments
+    where enrollment_id = 5;
+
+    case 
+        when v_score > 90 then
+            v_letter_grade := 'A';
+        when v_score between 80 and 90 then
+            v_letter_grade := 'B';
+        when v_score between 70 and 80 then
+            v_letter_grade := 'C';
+        when v_score between 60 and 70 then
+            v_letter_grade := 'D'; 
+        when v_score is null then
+            v_letter_grade := 'Not yet graded';
+        else
+            v_letter_grade := 'F';
+    end case;
+
+    dbms_output.put_line('Enrollment ID: 5');
+    dbms_output.put_line('Score: ' || NVL(TO_CHAR(v_score), 'NULL'));
+    dbms_output.put_line('Stored Grade: ' || NVL(v_grade, 'NULL'));
+    dbms_output.put_line('Computed Grade: ' || v_letter_grade);
+
+    if v_letter_grade = v_grade then
+        dbms_output.put_line('Grade match: YES');
+    else
+        dbms_output.put_line('Grade match: NO (stored "' || nvl(v_grade, 'NULL') || '", computed "' || v_letter_grade || '")');
+    end if;
+
+end;
+/
+
+
+-- D2
+declare
+    v_CS_row departments%rowtype;
+    v_building_code varchar(30);
+begin
+    select *
+    into v_CS_row
+    from departments
+    where department_name = 'Computer Science';
+
+    case
+        when v_CS_row.department_name = 'Computer Science' then
+            v_building_code := 'BLD-CS | ICT Wing';
+        when v_CS_row.department_name = 'Mathematics' then
+            v_building_code := 'BLD-MT | Science Wing';
+        when v_CS_row.department_name = 'Business' then
+            v_building_code := 'BLD-BS | Commerce Wing';
+        when v_CS_row.department_name = 'Engineering' then
+            v_building_code := 'BLD-EN | Technical Wing';
+        when v_CS_row.department_name = 'Psychology' then
+            v_building_code := 'BLD-PS | Humanities Wing';
+        else
+            v_building_code := 'BLD-GN | General Wing';
+    end case;
+
+    dbms_output.put_line('Department: ' || v_CS_row.department_name);
+    dbms_output.put_line('Building Code: ' || v_building_code);
+    dbms_output.put_line('Budget: ' || to_char(v_CS_row.budget, '999,999,999.00'));
+
+    dbms_output.put_line('Budget Status: ' || 
+        case
+            when v_CS_row.budget > 600000
+                then 'Well Funded'
+            when v_CS_row.budget between 400000 and 600000
+                then 'Adequately Funded'
+            else
+                'Underfunded'
+        end
+    );
+end;
+/
+
+
+-- D3
+declare
+    v_emp employees%rowtype;
+    v_rank_number number;
+    v_rank_title varchar(30);
+begin
+    select *
+    into v_emp
+    from employees
+    where employee_id = 14;
+
+    case
+        when v_emp.job_title = 'Full Professor' then
+            v_rank_number := 1;
+            v_rank_title := 'Senior Academic';
+        when v_emp.job_title = 'Associate Professor' then
+            v_rank_number := 2;
+            v_rank_title := 'Mild Academic';
+        when v_emp.job_title = 'Assistant Professor' then
+            v_rank_number := 3;
+            v_rank_title := 'Junior Academic';
+        when v_emp.job_title like '%Developer%' or v_emp.job_title like '%Engineer%' then
+            v_rank_number := 4;
+            v_rank_title := 'Technical Staff';
+        when v_emp.job_title like '%Admin%' or v_emp.job_title like '%Coordinator%' then
+            v_rank_number := 5;
+            v_rank_title := 'Administrative Staff';
+        else
+            v_rank_number := 6;
+            v_rank_title := 'General Staff';
+    end case;
+
+    dbms_output.put_line('Name: ' || v_emp.first_name || ' ' || v_emp.last_name);
+    dbms_output.put_line('Job Title: ' || v_emp.job_title);
+    dbms_output.put_line('Rank Number: '|| v_rank_number);
+    dbms_output.put_line('Rank Title: ' || v_rank_title);
+    dbms_output.put_line('Salary: ' || to_char(v_emp.salary, '999,999,999'));
+end;
+/
+
+
+--  ===========================================
+-- TASK E: Loops 
+-- Student: Mark Rwabuneza | ID: 28750 
+-- ============================================
+
+-- E1
