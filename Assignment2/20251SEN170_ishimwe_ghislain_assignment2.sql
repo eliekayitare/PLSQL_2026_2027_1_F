@@ -115,7 +115,7 @@ END;
 -- TASK C1: Employee Commission Checker
 -- Student: Ishimwe Ghislain | ID: 20251SEN170
 -- ===========================================
--- v_emp holds the whole row for employee_id 1 (the ID given in the task)
+-- v_emp holds the whole row for employee_id 1
 -- the IF/ELSIF/ELSE picks exactly one message; conditions are checked from top to bottom and the first true one wins
 -- NVL turns a NULL commission into 0 so the earnings calculation never returns NULL
 DECLARE
