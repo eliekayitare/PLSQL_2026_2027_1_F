@@ -422,10 +422,54 @@ end;
 
 
 -- E2
--- declare
--- begin
--- end;
--- /
+declare
+    cursor c_cs_emp is
+        select first_name || ' ' || last_name as emp_name, salary
+        from employees
+        where department = 'Computer Science';
+
+    v_rec c_cs_emp%rowtype;
+    v_total_employees number := 0;
+    v_total_salary number := 0;
+    v_high_earners number := 0;
+    v_low_earners number := 0;
+    v_max_emp_name varchar2(100);
+    v_max_salary number := 0;
+begin
+    open c_cs_emp;
+    fetch c_cs_emp into v_rec;
+
+    while c_cs_emp%found loop
+        v_total_employees := v_total_employees + 1;
+        v_total_salary := v_total_salary + v_rec.salary;
+
+        if v_rec.salary > 75000 then
+            v_high_earners := v_high_earners + 1;
+        end if;
+
+        if v_rec.salary < 65000 then
+            v_low_earners := v_low_earners + 1;
+        end if;
+
+        if v_rec.salary > v_max_salary then
+            v_max_emp_name := v_rec.emp_name;
+            v_max_salary := v_rec.salary;
+        end if;
+
+        fetch c_cs_emp into v_rec;
+    end loop;
+    close c_cs_emp;
+
+    dbms_output.put_line('===== Computer Science Salary Report =====');
+    dbms_output.put_line('Total Employees: ' || v_total_employees);
+    dbms_output.put_line('Total Salary Bill: RWF ' || TO_CHAR(v_total_salary, '999,999,999'));
+    dbms_output.put_line('Average Salary: RWF ' || TO_CHAR(ROUND(v_total_salary / v_total_employees, 2), '999,999,999'));
+    dbms_output.put_line('High Earners (>75k): ' || v_high_earners);
+    dbms_output.put_line('Low Earners (<65k): ' || v_low_earners);
+    dbms_output.put_line('Highest Paid: ' || v_max_emp_name || ' RWF ' || TO_CHAR(v_max_salary, '999,999,999'));
+    dbms_output.put_line('==========================================');
+end;
+/
 
 
 -- E3
@@ -434,7 +478,13 @@ declare
     v_gpa number;
     v_enrollments number;
     v_perf_label varchar2(40);
-    v_enroll_cnt number;
+    v_load_label varchar2(30);
+
+    v_summa_cnt     number := 0;
+    v_magna_cnt     number := 0;
+    v_cum_cnt       number := 0;
+    v_sat_cnt       number := 0;
+    v_prob_cnt      number := 0;
 begin
     for id in 1001..1010 loop
         select first_name || ' ' || last_name, gpa
@@ -450,33 +500,36 @@ begin
         case
             when v_gpa >= 3.9 then
                 v_perf_label := 'Summa Cum Laude';
+                v_summa_cnt  := v_summa_cnt + 1;
             when v_gpa >= 3.7 and v_gpa < 3.9 then
                 v_perf_label := 'Magnam Cum Laude';
+                v_magna_cnt  := v_magna_cnt + 1;
             when v_gpa >= 3.5 and v_gpa < 3.7 then
                 v_perf_label := 'Cum Laude';
+                v_cum_cnt    := v_cum_cnt + 1;
             when v_gpa >= 3.0 and v_gpa < 3.5 then
                 v_perf_label := 'Satisfactory';
+                v_sat_cnt    := v_sat_cnt + 1;
             else
-                v_perf_label := 'Error';
+                v_perf_label := 'Probatiion';
+                v_prob_cnt   := v_prob_cnt + 1;
         end case;
         
         case 
-            when v_enroll_cnt >= 4 then
+            when v_enrollments >= 4 then
                 v_load_label := 'Full Load';
-            when v_enroll_cnt >= 2 then
+            when v_enrollments >= 2 then
                 v_load_label := 'Normal Load';
             else
                 v_load_label := 'Under-enrolled';
         end case;
 
-        v_total_printed := v_total_printed + 1;
-
-        dbms_output.put_line('ID: ' || s_id || ' | ' || RPAD(v_name, 18) || ' | GPA: ' || 
-                             TO_CHAR(v_gpa, '0.0') || ' | ' || RPAD(v_perf_label, 16) || ' | ' || v_load_label);
+        dbms_output.put_line('ID: ' || id || ' | ' || rpad(v_name, 18) || ' | GPA: ' || 
+                             to_char(v_gpa, '0.0') || ' | ' || rpad(v_perf_label, 16) || ' | ' || v_load_label);
     end loop;
 
     dbms_output.put_line('----------------------------------------------------------------------');
-    dbms_output.put_line('Total Students Processed: ' || v_total_printed);
+    dbms_output.put_line('Total Students Processed: 10' );
     dbms_output.put_line('Summa Cum Laude: ' || v_summa_cnt);
     dbms_output.put_line('Magna Cum Laude: ' || v_magna_cnt);
     dbms_output.put_line('Cum Laude:       ' || v_cum_cnt);
@@ -485,12 +538,20 @@ begin
 end;
 /
 
-v_n number prompt 'Enter a number: ';
-declare
-    v_num number := &v_n;
-begin
-    for i in 1..12 loop
-        dbms_output.put_line(i || ' x ' || v_num || ' = ' || v_num * i);
-    end loop;
-end;
-/
+
+-- ===========================================
+-- TASK F: Combined Challenge
+-- Student: Mark Rwabuneza | ID: 28750 
+-- ============================================
+
+-- F1
+
+
+
+
+-- ===========================================
+-- TASK G: SQL
+-- Student: Mark Rwabuneza | ID: 28750 
+-- ============================================
+
+-- G1
