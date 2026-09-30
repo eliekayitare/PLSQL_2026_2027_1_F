@@ -473,7 +473,7 @@ begin
 
         dbms_output.put_line('ID: ' || s_id || ' | ' || RPAD(v_name, 18) || ' | GPA: ' || 
                              TO_CHAR(v_gpa, '0.0') || ' | ' || RPAD(v_perf_label, 16) || ' | ' || v_load_label);
-    END LOOP;
+    end loop;
 
     dbms_output.put_line('----------------------------------------------------------------------');
     dbms_output.put_line('Total Students Processed: ' || v_total_printed);
@@ -482,5 +482,15 @@ begin
     dbms_output.put_line('Cum Laude:       ' || v_cum_cnt);
     dbms_output.put_line('Satisfactory:    ' || v_sat_cnt);
     dbms_output.put_line('Probation:       ' || v_prob_cnt);
+end;
+/
+
+v_n number prompt 'Enter a number: ';
+declare
+    v_num number := &v_n;
+begin
+    for i in 1..12 loop
+        dbms_output.put_line(i || ' x ' || v_num || ' = ' || v_num * i);
+    end loop;
 end;
 /
