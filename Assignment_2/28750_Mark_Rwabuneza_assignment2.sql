@@ -642,3 +642,15 @@ end;
 -- ============================================
 
 -- G1
+select 
+    count(*) as total_Employees,
+    sum(salary) as total_Salary,
+    round(avg(salary), 2) as average_Salary,
+    count(case when salary > 75000 then 1 end) as high_earners,
+    count(case when salary < 65000 then 1 end) as low_earners,
+    MAX(first_name || ' ' || last_name)
+        keep (dense_rank first order by salary desc) 
+        as highest_paid_employee,
+    max(salary) as highest_salary
+from employees
+where department = 'Computer Science';
