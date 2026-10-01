@@ -23,7 +23,7 @@ To execute the queries in this repository, you need an active Oracle Database Ex
 1. Launch **Oracle SQL Developer**.
 2. Connect to your `XEPDB1` connection.
 3. Open the main assignment SQL file:
-   `20251SEN283_MPANO_BENJAMIN_ASSIGNMENT_1.sql`
+   `20251SEN283_MPANO_BENJAMIN_ASSIGNMENT2.sql`
 4. To run all queries sequentially as a script, click **Run Script** (or press `F5`).
 5. To execute individual queries line-by-line, highlight the specific query and click **Execute Statement** (or press `Ctrl + Enter` / `Cmd + Enter`).
 
