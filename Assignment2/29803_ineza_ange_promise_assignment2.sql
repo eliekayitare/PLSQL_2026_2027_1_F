@@ -79,9 +79,8 @@ BEGIN
     END IF;
 END;
 /
-
--- Task B3:Print some details using %ROWTYPE
--- Student:Ineza Ange Promise  ID:29803
+--Task B3; List details using %ROWTYPE
+--Student;Ineza Ange Promise ID:29803
 DECLARE
     v_emp EMPLOYEES%ROWTYPE;
     v_hire_year NUMBER;
@@ -90,10 +89,8 @@ BEGIN
     SELECT * INTO v_emp
     FROM EMPLOYEES
     WHERE employee_id = 22;
-
     v_hire_year := EXTRACT(YEAR FROM v_emp.hire_date);
     v_years_worked := TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12);
-
     DBMS_OUTPUT.PUT_LINE('Full Name: ' || v_emp.first_name || ' ' || v_emp.last_name);
     DBMS_OUTPUT.PUT_LINE('Department: ' || v_emp.department);
     DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_emp.salary, '999,999'));
@@ -101,5 +98,82 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('Complete Years Worked: ' || v_years_worked);
 END;
 /
+
+
+--Section C: Conditional Statements --
+-- TASK C1: Employee Commission Checker
+-- Student: Ineza ange Promise ID:29803
+DECLARE
+    v_emp EMPLOYEES%ROWTYPE;
+    v_potential_earnings NUMBER;
+BEGIN
+    SELECT * INTO v_emp FROM EMPLOYEES WHERE employee_id = 1;
+    IF v_emp.commission_pct IS NOT NULL AND v_emp.salary > 80000 THEN
+        DBMS_OUTPUT.PUT_LINE('High-value manager with commission');
+    ELSIF v_emp.commission_pct IS NOT NULL AND v_emp.salary <= 80000 THEN
+        DBMS_OUTPUT.PUT_LINE('Manager with commission, standard tier');
+    ELSIF v_emp.commission_pct IS NULL AND v_emp.salary > 90000 THEN
+        DBMS_OUTPUT.PUT_LINE('Senior employee, consider adding a commission incentive');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Standard employee profile');
+    END IF;
+    v_potential_earnings := v_emp.salary + (v_emp.salary * NVL(v_emp.commission_pct, 0));
+    DBMS_OUTPUT.PUT_LINE('Total Potential Earnings: RWF ' || TO_CHAR(v_potential_earnings, '999,999.00'));
+END;
+/
+
+-- TASK C2: Course Availability Check
+-- Student:Ineza Ange Promise ID:29803
+DECLARE
+    v_course COURSES%ROWTYPE;
+    v_enrolled NUMBER;
+    v_status VARCHAR2(100);
+BEGIN
+    SELECT * INTO v_course FROM COURSES WHERE course_id = 103;
+    SELECT COUNT(*) INTO v_enrolled 
+    FROM ENROLLMENTS 
+    WHERE course_id = v_course.course_id;
+    IF v_enrolled < (v_course.max_students * 0.5) THEN
+        v_status := 'Open, plenty of seats available';
+    ELSIF v_enrolled BETWEEN (v_course.max_students * 0.5) AND (v_course.max_students * 0.8) THEN
+        v_status := 'Filling up, limited seats';
+    ELSIF v_enrolled > (v_course.max_students * 0.8) AND v_enrolled < v_course.max_students THEN
+        v_status := 'Almost full, enroll soon';
+    ELSE
+        v_status := 'FULL, enrollment closed';
+    END IF;
+    DBMS_OUTPUT.PUT_LINE('Course: ' || v_course.course_name);
+    DBMS_OUTPUT.PUT_LINE('Max Capacity: ' || v_course.max_students);
+    DBMS_OUTPUT.PUT_LINE('Current Enrollment: ' || v_enrolled);
+    DBMS_OUTPUT.PUT_LINE('Status: ' || v_status);
+END;
+/
+
+-- TASK C3: Student Age Check
+-- Student:Ineza Ange Promise ID:29803
+DECLARE
+    v_student STUDENTS%ROWTYPE;
+    v_age NUMBER;
+    v_enroll_year NUMBER;
+BEGIN
+    SELECT * INTO v_student FROM STUDENTS WHERE student_id = 1020;
+    v_age := TRUNC(MONTHS_BETWEEN(SYSDATE, v_student.date_of_birth) / 12);
+    v_enroll_year := EXTRACT(YEAR FROM v_student.enrollment_date);
+    IF v_age < 18 THEN
+        DBMS_OUTPUT.PUT_LINE('Minor student, parental consent required');
+    ELSIF v_age BETWEEN 18 AND 25 THEN
+        DBMS_OUTPUT.PUT_LINE('Traditional student age');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Mature student, eligible for the evening program');
+    END IF;
+    IF v_enroll_year = 2023 THEN
+        DBMS_OUTPUT.PUT_LINE('First-year cohort (2023)');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Joined in ' || v_enroll_year);
+    END IF;
+END;
+/
+
+
 
 
