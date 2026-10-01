@@ -175,5 +175,95 @@ END;
 /
 
 
+--Section D: Case statements and Expressions
+
+-- TASK D1: Score to Grade Conversion
+-- Student:Ineza Ange Promise ID:29803
+DECLARE
+    v_score ENROLLMENTS.score%TYPE;
+    v_stored_grade ENROLLMENTS.grade%TYPE;
+    v_computed_grade VARCHAR2(2);
+BEGIN
+    SELECT score, grade INTO v_score, v_stored_grade
+    FROM ENROLLMENTS
+    WHERE enrollment_id = 5;
+    v_computed_grade := CASE 
+        WHEN v_score >= 90 THEN 'A'
+        WHEN v_score >= 80 THEN 'B'
+        WHEN v_score >= 70 THEN 'C'
+        WHEN v_score >= 60 THEN 'D'
+        WHEN v_score < 60  THEN 'F'
+        ELSE 'Not yet graded'
+    END;
+    IF v_stored_grade = v_computed_grade THEN
+        DBMS_OUTPUT.PUT_LINE('Grade match: YES');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Grade match: NO (stored ' || NVL(v_stored_grade, 'N/A') || ', computed ' || v_computed_grade || ')');
+    END IF;
+END;
+/
+
+-- TASK D2: Department Building Codes
+-- Student:Ineza Ange Promise ID:29803
+DECLARE
+    v_dept DEPARTMENTS%ROWTYPE;
+    v_bld_code VARCHAR2(50);
+    v_budget_status VARCHAR2(50);
+BEGIN
+    SELECT * INTO v_dept FROM DEPARTMENTS WHERE department_name = 'Computer Science';
+    CASE v_dept.department_name
+        WHEN 'Computer Science' THEN v_bld_code := 'BLD-CS | ICT Wing';
+        WHEN 'Mathematics'      THEN v_bld_code := 'BLD-MT | Science Wing';
+        WHEN 'Business'         THEN v_bld_code := 'BLD-BS | Commerce Wing';
+        WHEN 'Engineering'      THEN v_bld_code := 'BLD-EN | Technical Wing';
+        WHEN 'Psychology'       THEN v_bld_code := 'BLD-PS | Humanities Wing';
+        ELSE v_bld_code := 'BLD-GN | General Wing';
+    END CASE;
+    v_budget_status := CASE 
+        WHEN v_dept.budget > 600000 THEN 'Well Funded'
+        WHEN v_dept.budget BETWEEN 400000 AND 600000 THEN 'Adequately Funded'
+        ELSE 'Underfunded'
+    END;
+    DBMS_OUTPUT.PUT_LINE('Department: ' || v_dept.department_name);
+    DBMS_OUTPUT.PUT_LINE('Building Code: ' || v_bld_code);
+    DBMS_OUTPUT.PUT_LINE('Budget: RWF ' || TO_CHAR(v_dept.budget, '999,999') || ' (' || v_budget_status || ')');
+END;
+/
+
+-- TASK D3: Job Title Rank
+-- Student:Ineza Ange Promise ID: 29803
+DECLARE
+    v_emp EMPLOYEES%ROWTYPE;
+    v_rank_num NUMBER;
+    v_rank_title VARCHAR2(50);
+BEGIN
+    SELECT * INTO v_emp FROM EMPLOYEES WHERE employee_id = 14;
+    CASE 
+        WHEN v_emp.job_title = 'Full Professor' THEN 
+            v_rank_num := 1; v_rank_title := 'Senior Academic';
+        WHEN v_emp.job_title = 'Associate Professor' THEN 
+            v_rank_num := 2; v_rank_title := 'Mid Academic';
+        WHEN v_emp.job_title = 'Assistant Professor' THEN 
+            v_rank_num := 3; v_rank_title := 'Junior Academic';
+        WHEN v_emp.job_title LIKE '%Developer%' OR v_emp.job_title LIKE '%Engineer%' THEN 
+            v_rank_num := 4; v_rank_title := 'Technical Staff';
+        WHEN v_emp.job_title LIKE '%Admin%' OR v_emp.job_title LIKE '%Coordinator%' THEN 
+            v_rank_num := 5; v_rank_title := 'Administrative Staff';
+        ELSE 
+            v_rank_num := 6; v_rank_title := 'General Staff';
+    END CASE;
+    DBMS_OUTPUT.PUT_LINE('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name);
+    DBMS_OUTPUT.PUT_LINE('Job Title: ' || v_emp.job_title);
+    DBMS_OUTPUT.PUT_LINE('Rank: ' || v_rank_num || ' (' || v_rank_title || ')');
+    DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_emp.salary, '999,999'));
+    IF v_rank_num <= 2 AND v_emp.salary < 100000 THEN
+        DBMS_OUTPUT.PUT_LINE('Promotion eligible');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Not eligible for promotion yet');
+    END IF;
+END;
+/
+
+
 
 
