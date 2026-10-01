@@ -1,0 +1,387 @@
+-- ==========================================================================================
+-- Course    : INSY 8311 - Database Development with PL/SQL
+-- Assignment2: PL/SQL Fundamentals (Variables, Conditions and Loops)
+-- Database  : Oracle Database 21c XE (XEPDB1)
+-- Tool      : Oracle SQL Developer (VS Code Extension)
+-- ==========================================================================================
+
+
+-- ===========================================
+-- SECTION A:           SQL Recap
+-- ===========================================
+
+
+-- TASK A1
+-- ================================================
+
+
+
+
+select departments.department_name, 
+        departments.LOCATION, 
+        count(employees.department) as num_employee, 
+        NVL(sum(employees.salary),0) as total_salary_bill,
+        NVL(round(avg(employees.salary),2),0) as avg_salary,
+        (select count(*) from courses where courses.department = departments.department_name) as num_courses
+
+from DEPARTMENTS 
+left join EMPLOYEES on employees.department = departments.department_name
+group by departments.department_name, departments.location
+order by total_salary_bill desc;
+
+-- =====================================
+-- A1) B
+-- =====================================
+
+select  departments.department_name,
+        departments.budget,
+        sum(employees.salary) as total_salary_bill,
+        sum(employees.salary) - departments.budget as amount_over_budget 
+from departments 
+ join employees on employees.department = departments.department_name
+group by departments.department_name, departments.budget
+having sum(employees.salary) > departments.budget;
+
+
+-- ===========================================
+-- SECTION B:           VARIABLES
+-- ===========================================
+
+-- =====================================
+-- B1) 
+-- =====================================
+
+set serveroutput on;
+declare 
+v_course_name varchar2(200);
+v_num_credits number;
+v_date date:= date '2024-09-01';
+v_bool boolean := false;
+
+begin
+select course_name, credits into v_course_name, v_num_credits from courses where course_id = 103;
+
+
+dbms_output.put_line('Course: ' || v_course_name);
+dbms_output.put_line('Credits: ' || v_num_credits);
+dbms_output.put_line('Semester Start: ' || TO_CHAR(v_date, 'DD-MON-YY'));
+if v_num_credits >= 3 then
+    dbms_output.put_line('Heavy Course: TRUE' );
+else
+    dbms_output.put_line('Heavy Course: FALSE');
+end if;
+
+end;
+/
+
+
+
+-- =====================================
+-- B2) 
+-- =====================================
+declare 
+v_course_name courses.COURSE_NAME%TYPE;
+v_instructor courses.INSTRUCTOR%TYPE;
+v_credits courses.CREDITS%TYPE;
+v_max courses.MAX_STUDENTS%TYPE;
+
+begin
+select course_name, instructor, credits,max_students into v_course_name, v_instructor,v_credits,v_max from courses where course_id = 110;
+dbms_output.put_line('Course Name: ' || v_course_name);
+dbms_output.put_line('Instructor: ' || v_instructor);
+dbms_output.put_line('Credits: ' || v_credits);
+dbms_output.put_line('Maximum students: ' || v_max);
+
+if v_max <=  25 then
+    dbms_output.put_line('Limited seats available!');
+end if;
+end;
+/
+
+-- =====================================
+-- B3) 
+-- =====================================
+
+declare
+v_employee employees%rowtype;
+begin 
+select * into v_employee from employees where employee_id = 22;
+
+dbms_output.put_line('Full Name: ' || v_employee.first_name || ' ' || v_employee.last_name);
+dbms_output.put_line('Department: ' || v_employee.department);
+dbms_output.put_line('Salary: ' || v_employee.salary);
+dbms_output.put_line('Hire Date: ' || extract(year from v_employee.hire_date));
+dbms_output.put_line('Completed Years: ' || (extract(year from sysdate) - extract(year from v_employee.hire_date)));
+end;
+/
+
+
+
+-- ======================================================================
+-- SECTION C:           IF/ ELSIF/   ELSE Condition
+-- =======================================================================
+
+-- =====================================
+-- C1) 
+-- =====================================
+
+
+declare
+v_employee employees%rowtype;
+
+begin
+select * into v_employee from employees where employee_id =1 ;
+if v_employee.commission_pct is not null and v_employee.salary > 80000 then
+    dbms_output.put_line('High-value manager with commission');
+elsif v_employee.commission_pct is not null and v_employee.salary <= 80000 then
+    dbms_output.put_line('Manager with commission, standard tier');
+elsif v_employee.commission_pct is null and v_employee.salary > 90000 then
+    dbms_output.put_line('Senior employee, consider adding a commission incentiver');
+else
+    dbms_output.put_line('Standard employee profile');
+
+end if;
+dbms_output.put_line('Total potential earnings: ' || (v_employee.salary + (v_employee.salary * NVL(v_employee.commission_pct,0))));
+end;
+/
+
+
+
+
+-- =====================================
+-- C2) 
+-- =====================================
+
+declare
+v_course_id number := 103; 
+v_enrolled number;
+v_max number;
+v_course_name courses.COURSE_NAME%TYPE;
+
+begin
+select count(student_id) into v_enrolled from enrollments where v_course_id = enrollments.course_id;
+select course_name, max_students into v_course_name,v_max from courses where courses.course_id = v_course_id;
+
+dbms_output.put_line('Course Name: ' || v_course_name);
+dbms_output.put_line('Maximum capacity: ' || v_max);
+dbms_output.put_line('Current enrollment: ' || v_enrolled );
+
+if v_enrolled < v_max * 0.5 then
+    dbms_output.put_line('Availability status: Open, plenty of seats available');
+
+elsif v_enrolled between v_max * 0.5 and v_max * 0.8 then   
+    dbms_output.put_line('Availability status: Filling up, limited seats');
+elsif v_enrolled > v_max * 0.8 and v_enrolled < v_max then
+    dbms_output.put_line('Availability status: Almost full, enroll soon');
+elsif v_enrolled >= v_max then
+    dbms_output.put_line('Availability status: FULL, enrollment closed');
+else
+    dbms_output.put_line('Availability status: No clue');
+end if;
+
+end;
+/
+
+-- =====================================
+-- C3) 
+-- =====================================
+
+
+
+
+declare
+v_stU STUDENTS%ROWTYPE;
+v_year number ;
+begin
+select * into v_stu from students where student_id = 1020;
+v_year:= trunc(MONTHS_BETWEEN(sysdate,v_stu.date_of_birth) / 12);
+
+dbms_output.put_line('Names: ' || v_stu.first_name || ' ' || v_stu.last_name);
+dbms_output.put_line('Age: ' || v_year);
+
+if v_year < 18 then
+    dbms_output.put_line('Minor student, parental consent required');
+elsif v_year >= 18 or v_year <=25 then
+    dbms_output.put_line('Traditional student age');
+elsif v_year>25 then
+    dbms_output.put_line('Mature student, eligible for the evening program');
+end if;
+
+if extract(year from v_stu.enrollment_date) = 2023 then
+    dbms_output.put_line( 'First-year cohort (2023)');
+else
+    dbms_output.put_line('Joined in ['||extract(year from v_stu.enrollment_date) ||']');
+end if;
+
+
+end;
+/
+
+-- ======================================================================
+-- SECTION D:           CASE Statements and Expressions
+-- =======================================================================
+
+
+
+
+-- =====================================
+-- D1) 
+-- =====================================
+
+declare 
+v_enroll enrollments%rowtype;
+v_grade varchar2(20);
+begin
+
+select * into v_enroll from enrollments where enrollment_id = 5;
+case 
+    when v_enroll.score >= 90 then
+        v_grade := 'A';
+    when v_enroll.score >= 80 and v_enroll.score <= 89.99 then
+        v_grade := 'B';
+    when v_enroll.score >= 70 and v_enroll.score <= 79.99 then
+        v_grade := 'C';
+    when v_enroll.score >= 60 and v_enroll.score <= 69.99 then
+        v_grade := 'D';
+    when v_enroll.score < 60 then
+        v_grade := 'F';
+    when v_enroll.score is null then
+        v_grade := 'Not yet graded';
+    end case;
+
+    if v_enroll.grade = v_grade then
+        dbms_output.put_line('Grade math: Yes');
+    else
+        dbms_output.put_line('Grade match no (stored ' || v_enroll.grade || ', computed ' || v_grade ||')');
+    end if;
+end;
+/
+
+
+-- =====================================
+-- D2) 
+-- =====================================
+
+
+declare
+v_depar departments%rowtype;
+v_building_code varchar2(100);
+begin 
+select * into v_depar from departments where department_name = 'Computer Science';
+    case v_depar.department_name 
+        when 'Computer Science' then
+            v_building_code := 'BLD-CS | ICT Wing';
+        when 'Mathematics' then
+            v_building_code := 'BLD-MT | Science Wing';
+        when 'Business' then
+            v_building_code := 'BLD-BS | Commerce Wing';
+        when 'Engineering' then
+            v_building_code := 'BLD-EN | Technical Wing';
+        when 'Psychology' then
+            v_building_code := 'BLD-PS | Humanities Wing';
+        else 
+            v_building_code := 'BLD-GN | General Wing';
+    
+    end case;
+        dbms_output.put_line('Department: ' || v_depar.department_name);
+        dbms_output.put_line('Building Code: ' || v_building_code);
+
+    
+    case 
+        when v_depar.budget>600000 then
+            dbms_output.put_line('Budget is Well Funded');
+        when v_depar.budget between 400000 and 600000 then
+            dbms_output.put_line('Budget is Adequately Funded');
+        else 
+            dbms_output.put_line('Budget is Underfunded');
+    end case;
+    
+
+end;
+/
+
+-- =====================================
+-- D3) 
+-- =====================================
+declare
+v_emp employees%rowtype;
+v_rank_num number;
+v_rank_title varchar2(100);
+
+begin
+
+select * into v_emp from employees where employee_id = 14;
+case  
+    when v_emp.job_title='Full Professor' then
+        v_rank_num:= 1;
+        v_rank_title := 'Senior Academic';
+
+    when v_emp.job_title= 'Associate Professor' then
+        v_rank_num := 2;
+        v_rank_title := 'Mid Academic';
+
+    when v_emp.job_title= 'Assistant Professor' then
+        v_rank_num := 3;
+        v_rank_title := 'Junior Academic';
+    
+    when v_emp.job_title like '%Developer%' or v_emp.job_title like '%Engineer%' then
+        v_rank_num := 4;
+        v_rank_title := 'Technical Staff';
+
+    when v_emp.job_title like '%Admin%' or  v_emp.job_title like'%Coordinator%' then
+        v_rank_num := 5;
+        v_rank_title := 'Administrative Staff';
+    else
+        v_rank_num:= 6;
+        v_rank_title := 'General Staff';
+
+end case;
+    dbms_output.put_line('Employee Name: ' || v_emp.first_name || ' ' || v_emp.last_name);
+    dbms_output.put_line('Job Title: ' || v_emp.job_title);
+    dbms_output.put_line('Rank Number: ' || v_rank_num);
+    dbms_output.put_line('Rank Title: ' || v_rank_title);
+    dbms_output.put_line('Salary: ' || v_emp.salary);
+    if v_rank_num > 2 or v_emp.salary < 100000 then
+        dbms_output.put_line('Promotion eligible');
+    else
+        dbms_output.put_line('Not eligible for promotion yet');
+    end if;
+end;
+/
+
+
+
+-- ================================================================
+-- SECTION E:           Loops
+-- ===============================================================
+
+
+-- =====================================
+-- E1) 
+-- =====================================
+select * from courses;
+declare
+v_credit_cost number := 150000;
+v_course courses%rowtype;
+v_credit_num number :=0;
+v_start_id number := 101;
+v_total number := 0;
+begin
+loop
+    select * into v_course from courses where course_id = v_start_id;
+    v_credit_num := v_credit_num + v_course.credits;
+    v_total := v_credit_num * v_credit_cost;
+    dbms_output.put_line('Added: ' || v_course.course_name || '(' || v_course.credits  || ') | Total: ' || v_credit_num || ' credits | RWF ' || v_total);
+exit when v_credit_num >= 15;
+    v_start_id := v_start_id +1;
+end loop;
+    dbms_output.put_line('Total cost: ' || v_total);
+    dbms_output.put_line('Average cost per credit: ' || v_credit_cost);
+
+end;
+/
+
+
+-- =====================================
+-- E2) 
+-- =====================================
