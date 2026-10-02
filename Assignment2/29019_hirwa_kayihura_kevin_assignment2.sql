@@ -576,6 +576,10 @@ begin
         end if;
     end loop;
 
+    -- =================================
+    --         STEP 4
+    -- =================================
+
     dbms_output.put_line('===============================================');
     dbms_output.put_line('        EMPLOYEE PROFILE REPORT         ');
     dbms_output.put_line('       AUCA Staff Records System        ');
@@ -595,45 +599,20 @@ begin
     dbms_output.put_line('Colleagues Earning More: ' || v_count_more);
     dbms_output.put_line('===============================================');
 
-
-
-
-
 end;
 /
 
 
--- Write a single anonymous block that produces an employee profile report for
--- employee_id 5 (Tom Engineer). The block must combine the concepts 
--- from Sections B to E as follows:
--- • Step 1, Profile (5 pts): fetch the full row with %ROWTYPE, calculate years of service with
--- MONTHS_BETWEEN(SYSDATE, hire_date) / 12, and use IF/ELSIF/ELSE to classify the
--- service: under 2 years 'Probationary', 2 to 5 years 'Confirmed', over 5 years 'Senior Staff'.
--- • Step 2, Salary Analysis (5 pts): use a CASE to assign a pay grade from 1 to 5 using salary
--- ranges you design (state them in a comment). If the service is over 3 years and the salary is
--- below 85,000, print 'Raise recommended' and a proposed salary of current salary * 1.10;
--- otherwise print 'No raise due'.
--- • Step 3, Department Summary (6 pts): use a FOR loop over all employees in Tom's
--- department to count his colleagues (excluding Tom), find the highest salary in the department,
--- and count how many colleagues earn more than Tom.
--- • Step 4, Report (4 pts): print the report in the layout below, with salaries formatted with
--- thousands separators (e.g. TO_CHAR(salary, '999,999')).
--- ========================================
---  EMPLOYEE PROFILE REPORT
---  AUCA Staff Records System
--- ========================================
--- Employee: Tom Engineer (ID: 5)
--- Department: Computer Science
--- Job Title: Software Engineer
--- Hire Date: 15-SEP-19 | Years of Service: X.X
--- Service Status: X
--- ----------------------------------------
--- Salary: RWF 80,000 | Pay Grade: X
--- Raise Status: X
--- Proposed Salary: RWF X
--- ----------------------------------------
--- Dept. Colleagues: X
--- Dept. Highest Salary: RWF X
--- Colleagues Earning More: X
--- ========================================
+-- ================================================================
+-- SECTION G:           SQL
+-- ===============================================================
 
+
+
+select * from employees;
+
+select count(*) as total_employees, sum(salary) as total_salary_bill, avg(salary) as avg_salary, 
+        count(case when salary > 75000 then 1 end) as num_high_earners, 
+        count(case when salary < 65000 then 1 end) as num_low_earners,max(first_name || ' ' || last_name) keep (dense_rank first order by salary desc) as highest_paid,
+        
+         max(salary) as high_salary from employees where department = 'Computer Science';
