@@ -15,6 +15,8 @@
 | `29019_hirwa_kayihura_kevin_assignment2.pdf  | Every query and block with a screenshot of its output                                                        |
 | `README.md`                                  | This file: approach, lessons learned and challenges                                                          |
 
+As per the instructions in the assignment pdf.
+
 ## How to run
 
 1. Download oracle 21 from official websites.
