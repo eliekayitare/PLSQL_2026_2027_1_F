@@ -471,3 +471,19 @@ END;
 /
 
 
+--Section G:SQL 
+
+-- TASK G1:Salary Summary
+-- Student:Ineza Ange Promise ID:29803
+SELECT 
+    COUNT(*) AS total_employees,
+    SUM(salary) AS total_salary_bill,
+    ROUND(AVG(salary), 2) AS average_salary,
+    COUNT(CASE WHEN salary > 75000 THEN 1 END) AS high_earners,
+    COUNT(CASE WHEN salary < 65000 THEN 1 END) AS low_earners,
+    MAX(first_name || ' ' || last_name) KEEP (DENSE_RANK FIRST ORDER BY salary DESC) AS highest_paid_name,
+    MAX(salary) AS highest_salary
+FROM EMPLOYEES
+WHERE department = 'Computer Science';
+
+
