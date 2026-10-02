@@ -285,8 +285,271 @@ BEGIN
 END;
 /
 
+--Section E
+--E1. Basic LOOP: Tuition Fee Calculator.
+DECLARE
+  c_fee_per_credit CONSTANT NUMBER := 150000;
+  v_course_id      courses.course_id%TYPE := 101;
+  v_course_name    courses.course_name%TYPE;
+  v_credits        courses.credits%TYPE;
+  v_total_credits  NUMBER := 0;
+  v_total_tuition  NUMBER := 0;
+BEGIN
+  LOOP
+    SELECT course_name, credits
+    INTO   v_course_name, v_credits
+    FROM   courses
+    WHERE  course_id = v_course_id;
 
+    v_total_credits := v_total_credits + v_credits;
+    v_total_tuition := v_total_tuition + (v_credits * c_fee_per_credit);
 
+    DBMS_OUTPUT.PUT_LINE('Added: ' || v_course_name || ' (' || v_credits || ')' ||
+                         ' | Total: ' || v_total_credits || ' credits' ||
+                         ' | RWF ' || v_total_tuition);
+
+    EXIT WHEN v_total_credits >= 15;
+
+    v_course_id := v_course_id + 1;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Final total credits: ' || v_total_credits);
+  DBMS_OUTPUT.PUT_LINE('Final total tuition: RWF ' || v_total_tuition);
+  DBMS_OUTPUT.PUT_LINE('Average cost per credit: RWF ' || v_total_tuition / v_total_credits);
+END;
+/
+--E2. WHILE Loop: Department Salary Report
+DECLARE
+  CURSOR c_cs IS
+    SELECT first_name, last_name, salary
+    FROM   employees
+    WHERE  department = 'Computer Science';
+
+  v_first       employees.first_name%TYPE;
+  v_last        employees.last_name%TYPE;
+  v_salary      employees.salary%TYPE;
+
+  v_count       NUMBER := 0;
+  v_total       NUMBER := 0;
+  v_high        NUMBER := 0;
+  v_low         NUMBER := 0;
+  v_max_salary  NUMBER := 0;
+  v_max_name    VARCHAR2(100);
+  v_avg         NUMBER;
+BEGIN
+  OPEN c_cs;
+  FETCH c_cs INTO v_first, v_last, v_salary;
+
+  WHILE c_cs%FOUND LOOP
+    v_count := v_count + 1;
+    v_total := v_total + v_salary;
+
+    IF v_salary > 75000 THEN
+      v_high := v_high + 1;
+    END IF;
+
+    IF v_salary < 65000 THEN
+      v_low := v_low + 1;
+    END IF;
+
+    IF v_salary > v_max_salary THEN
+      v_max_salary := v_salary;
+      v_max_name   := v_first || ' ' || v_last;
+    END IF;
+
+    FETCH c_cs INTO v_first, v_last, v_salary;
+  END LOOP;
+
+  CLOSE c_cs;
+
+  v_avg := ROUND(v_total / v_count, 2);
+
+  DBMS_OUTPUT.PUT_LINE('===== Computer Science Salary Report =====');
+  DBMS_OUTPUT.PUT_LINE('Total Employees: ' || v_count);
+  DBMS_OUTPUT.PUT_LINE('Total Salary Bill: RWF ' || v_total);
+  DBMS_OUTPUT.PUT_LINE('Average Salary: RWF ' || v_avg);
+  DBMS_OUTPUT.PUT_LINE('High Earners (>75k): ' || v_high);
+  DBMS_OUTPUT.PUT_LINE('Low Earners (<65k): ' || v_low);
+  DBMS_OUTPUT.PUT_LINE('Highest Paid: ' || v_max_name || ' - RWF ' || v_max_salary);
+  DBMS_OUTPUT.PUT_LINE('==========================================');
+END;
+/
+--E3.FOR Loop: Academic Performance Table.
+DECLARE
+  v_name        VARCHAR2(100);
+  v_gpa         students.gpa%TYPE;
+  v_enrolled    NUMBER;
+  v_label       VARCHAR2(30);
+  v_load        VARCHAR2(20);
+
+  v_printed     NUMBER := 0;
+  v_summa       NUMBER := 0;
+  v_magna       NUMBER := 0;
+  v_cum         NUMBER := 0;
+  v_satisf      NUMBER := 0;
+  v_prob        NUMBER := 0;
+BEGIN
+  FOR i IN 1001..1010 LOOP
+
+    SELECT first_name || ' ' || last_name, gpa
+    INTO   v_name, v_gpa
+    FROM   students
+    WHERE  student_id = i;
+
+    SELECT COUNT(*)
+    INTO   v_enrolled
+    FROM   enrollments
+    WHERE  student_id = i;
+
+    v_label :=
+      CASE
+        WHEN v_gpa >= 3.9 THEN 'Summa Cum Laude'
+        WHEN v_gpa >= 3.7 THEN 'Magna Cum Laude'
+        WHEN v_gpa >= 3.5 THEN 'Cum Laude'
+        WHEN v_gpa >= 3.0 THEN 'Satisfactory'
+        ELSE 'Probation'
+      END;
+
+    v_load :=
+      CASE
+        WHEN v_enrolled <= 1 THEN 'Under-enrolled'
+        WHEN v_enrolled <= 3 THEN 'Normal Load'
+        ELSE 'Full Load'
+      END;
+
+    IF v_label = 'Summa Cum Laude' THEN
+      v_summa := v_summa + 1;
+    ELSIF v_label = 'Magna Cum Laude' THEN
+      v_magna := v_magna + 1;
+    ELSIF v_label = 'Cum Laude' THEN
+      v_cum := v_cum + 1;
+    ELSIF v_label = 'Satisfactory' THEN
+      v_satisf := v_satisf + 1;
+    ELSE
+      v_prob := v_prob + 1;
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE('ID:' || i ||
+                         ' | ' || RPAD(v_name, 15) ||
+                         ' | GPA:' || v_gpa ||
+                         ' | ' || RPAD(v_label, 16) ||
+                         ' | ' || v_load);
+
+    v_printed := v_printed + 1;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Students printed: ' || v_printed);
+  DBMS_OUTPUT.PUT_LINE('Summa Cum Laude: ' || v_summa);
+  DBMS_OUTPUT.PUT_LINE('Magna Cum Laude: ' || v_magna);
+  DBMS_OUTPUT.PUT_LINE('Cum Laude: '       || v_cum);
+  DBMS_OUTPUT.PUT_LINE('Satisfactory: '    || v_satisf);
+  DBMS_OUTPUT.PUT_LINE('Probation: '       || v_prob);
+END;
+/
+
+--Section F
+--F1.a single anonymous block that produces an employee profile report for employee_id 5 (Tom Engineer).
+DECLARE
+  v_emp          employees%ROWTYPE;
+  v_years        NUMBER;
+  v_service      VARCHAR2(20);
+  v_grade        NUMBER;
+  v_raise_status VARCHAR2(30);
+  v_proposed     VARCHAR2(20);
+  v_colleagues   NUMBER := 0;
+  v_max_salary   NUMBER := 0;
+  v_earn_more    NUMBER := 0;
+BEGIN
+  -- Step 1: Profile
+  SELECT *
+  INTO   v_emp
+  FROM   employees
+  WHERE  employee_id = 5;
+
+  v_years := MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12;
+
+  IF v_years < 2 THEN
+    v_service := 'Probationary';
+  ELSIF v_years <= 5 THEN
+    v_service := 'Confirmed';
+  ELSE
+    v_service := 'Senior Staff';
+  END IF;
+
+  -- Step 2: Salary Analysis
+  v_grade :=
+    CASE
+      WHEN v_emp.salary < 50000 THEN 1
+      WHEN v_emp.salary < 65000 THEN 2
+      WHEN v_emp.salary < 80000 THEN 3
+      WHEN v_emp.salary < 95000 THEN 4
+      ELSE 5
+    END;
+
+  IF v_years > 3 AND v_emp.salary < 85000 THEN
+    v_raise_status := 'Raise recommended';
+    v_proposed     := TO_CHAR(v_emp.salary * 1.10, 'FM999,999');
+  ELSE
+    v_raise_status := 'No raise due';
+    v_proposed     := 'N/A';
+  END IF;
+
+  -- Step 3: Department Summary
+  FOR r IN (SELECT employee_id, salary
+            FROM   employees
+            WHERE  department = v_emp.department) LOOP
+
+    IF r.salary > v_max_salary THEN
+      v_max_salary := r.salary;
+    END IF;
+
+    IF r.employee_id <> v_emp.employee_id THEN
+      v_colleagues := v_colleagues + 1;
+      IF r.salary > v_emp.salary THEN
+        v_earn_more := v_earn_more + 1;
+      END IF;
+    END IF;
+  END LOOP;
+
+  -- Step 4: Report
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('       EMPLOYEE PROFILE REPORT');
+  DBMS_OUTPUT.PUT_LINE('       AUCA Staff Records System');
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name ||
+                       ' (ID: ' || v_emp.employee_id || ')');
+  DBMS_OUTPUT.PUT_LINE('Department: ' || v_emp.department);
+  DBMS_OUTPUT.PUT_LINE('Job Title: ' || v_emp.job_title);
+  DBMS_OUTPUT.PUT_LINE('Hire Date: ' || TO_CHAR(v_emp.hire_date, 'DD-MON-YY') ||
+                       ' | Years of Service: ' || TO_CHAR(v_years, 'FM990.0'));
+  DBMS_OUTPUT.PUT_LINE('Service Status: ' || v_service);
+  DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+  DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_emp.salary, 'FM999,999') ||
+                       ' | Pay Grade: ' || v_grade);
+  DBMS_OUTPUT.PUT_LINE('Raise Status: ' || v_raise_status);
+  DBMS_OUTPUT.PUT_LINE('Proposed Salary: RWF ' || v_proposed);
+  DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+  DBMS_OUTPUT.PUT_LINE('Dept. Colleagues: ' || v_colleagues);
+  DBMS_OUTPUT.PUT_LINE('Dept. Highest Salary: RWF ' || TO_CHAR(v_max_salary, 'FM999,999'));
+  DBMS_OUTPUT.PUT_LINE('Colleagues Earning More: ' || v_earn_more);
+  DBMS_OUTPUT.PUT_LINE('========================================');
+END;
+/
+
+--Section G
+--G1. one plain SQL query (no PL/SQL) that returns the same figures as THE E2 report
+SELECT COUNT(*)                                   AS total_employees,
+       SUM(salary)                                AS total_salary_bill,
+       ROUND(AVG(salary), 2)                      AS average_salary,
+       COUNT(CASE WHEN salary > 75000 THEN 1 END) AS high_earners,
+       COUNT(CASE WHEN salary < 65000 THEN 1 END) AS low_earners,
+       MAX(first_name || ' ' || last_name)
+         KEEP (DENSE_RANK FIRST ORDER BY salary DESC) AS highest_paid_name,
+       MAX(salary)                                AS highest_paid_salary
+FROM   employees
+WHERE  department = 'Computer Science';
+
+ 
  
 
 
