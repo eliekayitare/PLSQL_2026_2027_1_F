@@ -410,4 +410,78 @@ end;
 -- Used a numeric for loop from 1001 to 1010 since the range of student ids is fixed and known up front, unlike E1 and E2 where the stopping point depends on the data. Reused the case-to-bucket-a-number pattern from the standing column in A3 of assignment 1, just twice, once for gpa and once for enrollment count.
 
 
+-- ===========================================
+-- TASK F1: Combined Challenge - Employee Profile Report
+-- Student: Guy Nkubana | ID: 29056
+-- ===========================================
+-- pay grade ranges I designed, in RWF:
+-- grade 1: salary < 50000, grade 2: 50000-64999, grade 3: 65000-79999, grade 4: 80000-94999, grade 5: 95000+
+declare
+  v_emp        employees%rowtype;
+  v_years      number;
+  v_status     varchar2(20);
+  v_grade      number;
+  v_raise      varchar2(30);
+  v_proposed   varchar2(30);
+  v_colleagues number := 0;
+  v_max_sal    number;
+  v_earn_more  number := 0;
+begin
+  select * into v_emp from employees where employee_id = 5;
+  v_years := months_between(sysdate, v_emp.hire_date) / 12;
+
+  if v_years < 2 then
+    v_status := 'Probationary';
+  elsif v_years <= 5 then
+    v_status := 'Confirmed';
+  else
+    v_status := 'Senior Staff';
+  end if;
+
+  v_grade := case
+               when v_emp.salary < 50000 then 1
+               when v_emp.salary < 65000 then 2
+               when v_emp.salary < 80000 then 3
+               when v_emp.salary < 95000 then 4
+               else 5
+             end;
+
+  if v_years > 3 and v_emp.salary < 85000 then
+    v_raise    := 'Raise recommended';
+    v_proposed := 'RWF ' || round(v_emp.salary * 1.10, 2);
+  else
+    v_raise    := 'No raise due';
+    v_proposed := 'N/A';
+  end if;
+
+  v_max_sal := v_emp.salary;
+  for r in (select salary from employees where department = v_emp.department and employee_id <> v_emp.employee_id) loop
+    v_colleagues := v_colleagues + 1;
+    if r.salary > v_max_sal then v_max_sal := r.salary; end if;
+    if r.salary > v_emp.salary then v_earn_more := v_earn_more + 1; end if;
+  end loop;
+
+  dbms_output.put_line('========================================');
+  dbms_output.put_line('EMPLOYEE PROFILE REPORT');
+  dbms_output.put_line('AUCA Staff Records System');
+  dbms_output.put_line('========================================');
+  dbms_output.put_line('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name || ' (ID: ' || v_emp.employee_id || ')');
+  dbms_output.put_line('Department: ' || v_emp.department);
+  dbms_output.put_line('Job Title: ' || v_emp.job_title);
+  dbms_output.put_line('Hire Date: ' || to_char(v_emp.hire_date,'DD-MON-YY') || ' | Years of Service: ' || round(v_years,1));
+  dbms_output.put_line('Service Status: ' || v_status);
+  dbms_output.put_line('----------------------------------------');
+  dbms_output.put_line('Salary: RWF ' || v_emp.salary || ' | Pay Grade: ' || v_grade);
+  dbms_output.put_line('Raise Status: ' || v_raise);
+  dbms_output.put_line('Proposed Salary: ' || v_proposed);
+  dbms_output.put_line('----------------------------------------');
+  dbms_output.put_line('Dept. Colleagues: ' || v_colleagues);
+  dbms_output.put_line('Dept. Highest Salary: RWF ' || v_max_sal);
+  dbms_output.put_line('Colleagues Earning More: ' || v_earn_more);
+  dbms_output.put_line('========================================');
+end;
+/
+-- Combined everything from sections B to E in one block like the task asked: %rowtype plus if/elsif for the service status, a case for the pay grade, and a for loop over a cursor-style subquery for the department summary, excluding Tom himself with employee_id <> v_emp.employee_id so he doesn't count as his own colleague or push up his own "earning more" count.
+
+
 
