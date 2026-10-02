@@ -699,3 +699,42 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('========================================');
 END;
 /
+
+
+-- TASK G1: SQL Salary Report
+
+SELECT
+    COUNT(*) AS total_employees,
+    SUM(salary) AS total_salary_bill,
+    ROUND(AVG(salary), 2) AS average_salary,
+
+    SUM(
+        CASE
+            WHEN salary > 75000 THEN 1
+            ELSE 0
+        END
+    ) AS high_earners,
+
+    SUM(
+        CASE
+            WHEN salary < 65000 THEN 1
+            ELSE 0
+        END
+    ) AS low_earners,
+
+    (
+        SELECT first_name || ' ' || last_name
+        FROM employees e2
+        WHERE e2.department = 'Computer Science'
+        ORDER BY e2.salary DESC
+        FETCH FIRST 1 ROW ONLY
+    ) AS highest_paid_employee,
+
+    (
+        SELECT MAX(salary)
+        FROM employees e3
+        WHERE e3.department = 'Computer Science'
+    ) AS highest_salary
+
+FROM employees e
+WHERE department = 'Computer Science';
