@@ -434,12 +434,12 @@ loop
     select * into v_course from courses where course_id = v_start_id;
     v_credit_num := v_credit_num + v_course.credits;
     v_total := v_credit_num * v_credit_cost;
-    dbms_output.put_line('Added: ' || v_course.course_name || '(' || v_course.credits  || ') | Total: ' || v_credit_num || ' credits | RWF ' || v_total);
+    dbms_output.put_line('Added: ' || v_course.course_name || '(' || v_course.credits  || ') | Total: ' || v_credit_num || ' credits | RWF ' || to_char(v_total,'999,999,999'));
 exit when v_credit_num >= 15;
     v_start_id := v_start_id +1;
 end loop;
-    dbms_output.put_line('Total cost: ' || v_total);
-    dbms_output.put_line('Average cost per credit: ' || v_credit_cost);
+    dbms_output.put_line('Total cost: RWF' || to_char(v_total,'999,999,999'));
+    dbms_output.put_line('Average cost per credit: RWF' || to_char(v_credit_cost,'999,999,999'));
 
 end;
 /
@@ -506,11 +506,11 @@ begin
 
 dbms_output.put_line('===== Computer Science Salary Report =====');
 dbms_output.put_line('Total Employees: ' || v_total_employees);
-dbms_output.put_line('Total Salary Bill: RWF ' || v_total_salary);
+dbms_output.put_line('Total Salary Bill: RWF ' || to_char(v_total_salary,'999,999,999'));
 dbms_output.put_line('Average Salary: RWF ' || v_total_salary / v_total_employees);
 dbms_output.put_line('High Earners (>75k): ' || v_high_earners);
 dbms_output.put_line('Low Earners (<65k): ' || v_low_earners);
-dbms_output.put_line('Highest Paid: ' || v_highest_name ||  ' - RWF ' || v_highest_salary);
+dbms_output.put_line('Highest Paid: ' || v_highest_name ||  ' - RWF ' || to_char(v_highest_salary,'999,999,999'));
 dbms_output.put_line('==========================================');
 
 end;
