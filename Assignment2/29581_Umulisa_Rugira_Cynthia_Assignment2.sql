@@ -93,10 +93,10 @@ end;
 /* =============================================================================
    TASK B2: SELECT INTO with %TYPE
    Student:Umulisa Rugira Cynthia | ID: 29581
-   Approach:
-   - Created variable types to the columns of the COURSES table using %TYPE.
-   - Queried course_id 110 into the variables using SELECT INTO.
-   - Added an IF condition to display 'Limited seats available!' if max_students <= 25.
+   Techniques:
+   ¬ Created variable types to the columns of the COURSES table using %TYPE.
+   ¬ Queried course_id 110 into the variables using SELECT INTO.
+   ¬ Added an IF condition to display 'Limited seats available!' if max_students <= 25.
    ============================================================================= 
 */
 set serveroutput on;
@@ -125,11 +125,11 @@ end;
 /* =============================================================================
        TASK B3: Full Record Fetch with %ROWTYPE
        Student:Umulisa Rugira Cynthia | ID: 29581
-       Approach:
-       - Declared a single record variable v_emp using employees%ROWTYPE.
-       - Retrieved the full row for employee_id 22.
-       - Extracted hire year using EXTRACT(YEAR FROM v_emp.hire_date).
-       - Calculated completed years of service using TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12).
+       Techniques:
+       ¬ Declared a single record variable v_emp using employees%ROWTYPE.
+       ¬ Retrieved the full row for employee_id 22.
+       ¬ Extracted hire year using EXTRACT(YEAR FROM v_emp.hire_date).
+       ¬ Calculated completed years of service using TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12).
    ============================================================================= 
 */
 
@@ -150,3 +150,132 @@ begin
     dbms_output.put_line('Years Worked at the University: '|| (extract(year from sysdate) - extract(year from  v_emp.hire_date)));
 end;
 /
+
+/* ==================================== SECTION C: IF/ ELSEIF/ ELSE ================================= */
+
+/*
+    =============================================================================
+       TASK C1: Employee Commission Checker (IF/ELSIF/ELSE)
+       Student: Umulisa Rugira Cynthia | ID: 29581
+       Techniques:
+       ¬ Fetched salary and commission_pct for employee_id 1.
+       ¬ Structured the IF/ELSIF ladder to strictly respect order and priority of conditions.
+       ¬ Computed total earnings safely with NVL(commission_pct, 0) to prevent NULL arithmetic issues.
+    ============================================================================= 
+*/
+
+set serveroutput on;
+declare
+    v_commission_pct employees.commission_pct%TYPE;
+    v_salary employees.salary%TYPE;
+begin
+    select commission_pct, salary 
+    into v_commission_pct, v_salary
+    from employees
+    where employee_id = 1;
+    
+    if v_commission_pct is not null and v_salary>80000 
+        then dbms_output.put_line('High-value manager with commission ' || '| ' ||'Potential Earning: ' ||(v_salary + (v_salary * NVL(v_commission_pct,0))));
+    elsif v_commission_pct is not null and v_salary <= 80000
+        then dbms_output.put_line('Manager with commission, standard tier ' || '| ' || 'Potential Earning: ' ||(v_salary + (v_salary * NVL(v_commission_pct,0))));
+    elsif v_commission_pct is null and v_salary > 90000
+        then dbms_output.put_line('Senior employee, consider adding a commission incentive ' || '| ' || 'Potential Earning: ' ||(v_salary + (v_salary * NVL(v_commission_pct,0))));
+    else
+         dbms_output.put_line('Standard employee profile');
+    end if;
+end;
+/
+
+/* =============================================================================
+   TASK C2: Course Availability Check
+   Student: Umulisa Rugira Cynthia | ID: 29581
+   Techniques:
+   ¬ To obtain course_name and max_students, using query course_id 103.
+   ¬ Queried the ENROLLMENTS table to count how many students are enrolled.
+   ¬ Evaluated capacity percentage tiers using an IF/ELSIF block.
+   ============================================================================= */
+
+
+set serveroutput on;
+
+declare
+
+    v_course_name courses.course_name%TYPE;
+    v_current_enrollments number;
+    v_max_students number;
+    v_status varchar2(100);
+
+begin
+    select c.course_name, count(e.student_id) as current_enrollments, c.MAX_STUDENTS as maximum_capacity, e.STATUS into v_course_name, v_current_enrollments, v_max_students, v_status
+    from ENROLLMENTS e
+    left join COURSES c
+    on e.COURSE_ID = c.COURSE_ID
+    where e.COURSE_ID = 103
+    group by c.course_name, c.MAX_STUDENTS, e.STATUS;
+
+    if(v_current_enrollments < v_max_students*0.5)
+        then v_status := 'Open, plenty of seats available';
+    elsif (v_current_enrollments <= v_max_students*0.8 and v_current_enrollments >= v_max_students*0.5)
+        then v_status := 'Filling up, limited seats';
+    elsif (v_current_enrollments > v_max_students * 0.8 and v_current_enrollments< v_max_students)
+        then v_status := 'Almost full, enroll soon';
+    elsif (v_current_enrollments >= v_max_students)
+        then v_status := 'FULL, enrollment closed';
+    end if;
+
+    DBMS_OUTPUT.PUT_LINE('Course Name: ' || v_course_name);
+    DBMS_OUTPUT.PUT_LINE('Course Name: ' || v_current_enrollments);
+    DBMS_OUTPUT.PUT_LINE('Course Name: ' || v_max_students);
+    DBMS_OUTPUT.PUT_LINE('Course Name: ' || v_status);
+end;
+/
+
+
+/*
+    =============================================================================
+        TASK C3: Student Age Check
+        Student: Umulisa Rugira Cynthia | ID: 29581
+        Techniques:
+        - Fetched date_of_birth and enrollment_date for student_id 1020.
+        - Calculated age in full years using TRUNC(MONTHS_BETWEEN(SYSDATE, date_of_birth) / 12).
+        - Evaluated student age bracket using IF/ELSIF/ELSE.
+        - Evaluated the enrollment cohort year in an independent IF statement.
+    ============================================================================= 
+*/
+
+
+declare
+
+    v_enrollment_year number;
+    v_month number;
+    v_status varchar2(100); 
+
+begin
+
+    select  extract(year from e.enrollment_date), trunc(MONTHS_BETWEEN(sysdate ,s.DATE_OF_BIRTH)/12) into  v_enrollment_year, v_month
+    from ENROLLMENTS e
+    inner join STUDENTS s
+    on e.STUDENT_ID = s.STUDENT_ID
+    where s.STUDENT_ID = 1020;
+
+
+    if(v_month<18)
+        then v_status := 'Minor student, parental consent required';
+    elsif (v_month >= 18 and v_month <= 25)
+        then v_status := 'Traditional student age';
+    elsif (v_month > 25)
+        then v_status := 'Mature student';
+    end if;
+
+    DBMS_OUTPUT.PUT_LINE('Calculated age: ' || v_month);
+    DBMS_OUTPUT.PUT_LINE(v_status);
+
+    if(v_enrollment_year = 2023)
+        then DBMS_OUTPUT.PUT_LINE('First-year cohort ('|| v_enrollment_year || ')');
+    else
+        DBMS_OUTPUT.PUT_LINE('Joined in ['|| v_enrollment_year ||']');
+    end if;
+end;    
+/
+
+
