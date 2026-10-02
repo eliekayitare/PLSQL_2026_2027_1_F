@@ -194,4 +194,100 @@ end;
 -- Kept the age check and the cohort note as two separate if blocks like the task asked, instead of folding the cohort note into the same elsif chain, so the two pieces of logic don't interfere with each other.
 
 
+-- ===========================================
+-- TASK D1: Score to Grade Conversion
+-- Student: Guy Nkubana | ID: 29056
+-- ===========================================
+declare
+  v_score    enrollments.score%type;
+  v_stored   enrollments.grade%type;
+  v_computed varchar2(20);
+begin
+  select score, grade into v_score, v_stored from enrollments where enrollment_id = 5;
+
+  case
+    when v_score is null then v_computed := 'Not yet graded';
+    when v_score >= 90 then v_computed := 'A';
+    when v_score >= 80 then v_computed := 'B';
+    when v_score >= 70 then v_computed := 'C';
+    when v_score >= 60 then v_computed := 'D';
+    else v_computed := 'F';
+  end case;
+
+  dbms_output.put_line('Computed grade: ' || v_computed);
+
+  if nvl(v_stored, 'Not yet graded') = v_computed then
+    dbms_output.put_line('Grade match: YES');
+  else
+    dbms_output.put_line('Grade match: NO (stored ' || nvl(v_stored,'NULL') || ', computed ' || v_computed || ')');
+  end if;
+end;
+/
+-- Checked v_score is null first in the searched case since a null score compared with >= would just be null, not true or false, and it would silently skip every branch. Used nvl() again on the stored grade for the same reason as C1, so a null stored grade doesn't break the comparison.
+
+-- ===========================================
+-- TASK D2: Department Building Codes
+-- Student: Guy Nkubana | ID: 29056
+-- ===========================================
+declare
+  v_dept     departments%rowtype;
+  v_building varchar2(40);
+begin
+  select * into v_dept from departments where department_name = 'Computer Science';
+
+  case v_dept.department_name
+    when 'Computer Science' then v_building := 'BLD-CS | ICT Wing';
+    when 'Mathematics'      then v_building := 'BLD-MT | Science Wing';
+    when 'Business'         then v_building := 'BLD-BS | Commerce Wing';
+    when 'Engineering'      then v_building := 'BLD-EN | Technical Wing';
+    when 'Psychology'       then v_building := 'BLD-PS | Humanities Wing';
+    else                         v_building := 'BLD-GN | General Wing';
+  end case;
+
+  dbms_output.put_line('Building: ' || v_building);
+  dbms_output.put_line('Budget status: ' ||
+    case
+      when v_dept.budget > 600000 then 'Well Funded'
+      when v_dept.budget >= 400000 then 'Adequately Funded'
+      else 'Underfunded'
+    end);
+end;
+/
+-- Used a simple case on department_name since it's just matching one column against a fixed list of values, same as the standing column in A3 of assignment 1, and a second case expression dropped straight into the put_line for the budget status instead of a separate if block.
+
+-- ===========================================
+-- TASK D3: Job Title Rank
+-- Student: Guy Nkubana | ID: 29056
+-- ===========================================
+declare
+  v_emp   employees%rowtype;
+  v_rank  number;
+  v_title varchar2(30);
+begin
+  select * into v_emp from employees where employee_id = 14;
+
+  case
+    when v_emp.job_title = 'Full Professor'      then v_rank := 1; v_title := 'Senior Academic';
+    when v_emp.job_title = 'Associate Professor' then v_rank := 2; v_title := 'Mid Academic';
+    when v_emp.job_title = 'Assistant Professor' then v_rank := 3; v_title := 'Junior Academic';
+    when v_emp.job_title like '%Developer%' or v_emp.job_title like '%Engineer%'
+                                                  then v_rank := 4; v_title := 'Technical Staff';
+    when v_emp.job_title like '%Admin%' or v_emp.job_title like '%Coordinator%'
+                                                  then v_rank := 5; v_title := 'Administrative Staff';
+    else                                               v_rank := 6; v_title := 'General Staff';
+  end case;
+
+  dbms_output.put_line('Rank: ' || v_rank || ' (' || v_title || ')');
+  dbms_output.put_line('Salary: ' || v_emp.salary);
+
+  if v_rank <= 2 and v_emp.salary < 100000 then
+    dbms_output.put_line('Promotion eligible');
+  else
+    dbms_output.put_line('Not eligible for promotion yet');
+  end if;
+end;
+/
+-- Used like with wildcards for the developer/engineer and admin/coordinator titles since those can appear as part of a longer job title, same pattern as the email domain check in A4 of assignment 1, and put the exact academic titles first so they don't accidentally get caught by a like pattern further down.
+
+
 
