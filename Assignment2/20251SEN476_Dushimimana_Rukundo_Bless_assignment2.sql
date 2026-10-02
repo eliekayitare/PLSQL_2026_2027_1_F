@@ -267,6 +267,8 @@ END;
 
 
 
+
+
 -- TASK D2: Department Building Codes
 
 DECLARE
@@ -362,5 +364,117 @@ BEGIN
     ELSE
         DBMS_OUTPUT.PUT_LINE('Not eligible for promotion yet');
     END IF;
+END;
+/
+
+
+-- TASK E1
+
+DECLARE
+    v_course_id courses.course_id%TYPE := 101;
+    v_course_name courses.course_name%TYPE;
+    v_credits courses.credits%TYPE;
+
+    v_total_credits NUMBER := 0;
+    v_total_tuition NUMBER := 0;
+    v_tuition_per_credit NUMBER := 150000;
+BEGIN
+    LOOP
+        SELECT course_name, credits
+        INTO v_course_name, v_credits
+        FROM courses
+        WHERE course_id = v_course_id;
+
+        v_total_credits := v_total_credits + v_credits;
+        v_total_tuition :=
+            v_total_tuition + (v_credits * v_tuition_per_credit);
+
+        DBMS_OUTPUT.PUT_LINE(
+            'Added: ' || v_course_name ||
+            ' (' || v_credits || ')' ||
+            ' | Total: ' || v_total_credits ||
+            ' credits | RWF ' || v_total_tuition
+        );
+
+        EXIT WHEN v_total_credits >= 15;
+
+        v_course_id := v_course_id + 1;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('Final Total Credits: ' || v_total_credits);
+    DBMS_OUTPUT.PUT_LINE(
+        'Final Tuition: RWF ' || v_total_tuition
+    );
+    DBMS_OUTPUT.PUT_LINE(
+        'Average Cost per Credit: RWF ' ||
+        ROUND(v_total_tuition / v_total_credits, 2)
+    );
+END;
+/
+
+
+
+-- TASK E2: Department Salary Report
+
+
+DECLARE
+    CURSOR c_employees IS
+        SELECT first_name, last_name, salary
+        FROM employees
+        WHERE department = 'Computer Science';
+
+    v_first_name employees.first_name%TYPE;
+    v_last_name employees.last_name%TYPE;
+    v_salary employees.salary%TYPE;
+
+    v_total_employees NUMBER := 0;
+    v_total_salary NUMBER := 0;
+    v_high_earners NUMBER := 0;
+    v_low_earners NUMBER := 0;
+
+    v_highest_salary NUMBER := 0;
+    v_highest_name VARCHAR2(100);
+BEGIN
+    OPEN c_employees;
+
+    FETCH c_employees INTO v_first_name, v_last_name, v_salary;
+
+    WHILE c_employees%FOUND LOOP
+
+        v_total_employees := v_total_employees + 1;
+        v_total_salary := v_total_salary + v_salary;
+
+        IF v_salary > 75000 THEN
+            v_high_earners := v_high_earners + 1;
+        END IF;
+
+        IF v_salary < 65000 THEN
+            v_low_earners := v_low_earners + 1;
+        END IF;
+
+        IF v_salary > v_highest_salary THEN
+            v_highest_salary := v_salary;
+            v_highest_name := v_first_name || ' ' || v_last_name;
+        END IF;
+
+        FETCH c_employees INTO v_first_name, v_last_name, v_salary;
+    END LOOP;
+
+    CLOSE c_employees;
+
+    DBMS_OUTPUT.PUT_LINE('===== Computer Science Salary Report =====');
+    DBMS_OUTPUT.PUT_LINE('Total Employees: ' || v_total_employees);
+    DBMS_OUTPUT.PUT_LINE('Total Salary Bill: RWF ' || v_total_salary);
+    DBMS_OUTPUT.PUT_LINE(
+        'Average Salary: RWF ' ||
+        ROUND(v_total_salary / v_total_employees, 2)
+    );
+    DBMS_OUTPUT.PUT_LINE('High Earners (>75k): ' || v_high_earners);
+    DBMS_OUTPUT.PUT_LINE('Low Earners (<65k): ' || v_low_earners);
+    DBMS_OUTPUT.PUT_LINE(
+        'Highest Paid: ' || v_highest_name ||
+        ' - RWF ' || v_highest_salary
+    );
+    DBMS_OUTPUT.PUT_LINE('==========================================');
 END;
 /
