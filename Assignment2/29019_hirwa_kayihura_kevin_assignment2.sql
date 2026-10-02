@@ -496,6 +496,113 @@ end loop;
 end;
 /
 
+-- ================================================================
+-- SECTION F:           Combined Challenge
+-- ===============================================================
+
+-- =====================================
+-- F1) 
+-- =====================================
+
+
+select * from employees;
+
+declare
+v_emp_tom employees%rowtype;
+v_time_service number:=0;
+v_service_status varchar2(50);
+v_grade number:=0;
+v_proposed_salary number:=0;
+v_raise_status varchar2(100);
+v_highest_salary number:=0;
+v_count_more number:=0;
+v_count_col number:=0;
+
+
+begin
+    select * into v_emp_tom from employees where employee_id = 5;
+    -- =================================
+    --         STEP 1
+    -- =================================
+    v_time_service := round(months_between(sysdate, v_emp_tom.hire_date) / 12,1);
+
+    if v_time_service < 2 then
+        v_service_status := 'Probationary';
+    elsif v_time_service >=2 and v_time_service <=5 then
+        v_service_status := 'Confirmed';
+    else
+        v_service_status := 'Senior Staff';
+    end if;
+
+    -- =================================
+    --         STEP 2
+    -- =================================
+
+    CASE 
+        WHEN v_emp_tom.salary < 50000 THEN 
+            v_grade :=1;          
+        WHEN v_emp_tom.salary < 65000 THEN 
+            v_grade :=2;
+        WHEN v_emp_tom.salary < 80000 THEN 
+            v_grade := 3;
+        WHEN v_emp_tom.salary < 95000 THEN 
+            v_grade := 4;
+        ELSE 
+            v_grade := 5; 
+    END case;
+
+    if v_time_service > 3 and v_emp_tom.salary<85000 then
+        v_raise_status := 'Raise confirmed';
+        v_proposed_salary := v_emp_tom.salary * 1.10;
+    else
+        v_raise_status := 'Raise confirmed';
+        v_proposed_salary := v_emp_tom.salary;
+
+    end if;
+
+    -- =================================
+    --         STEP 3
+    -- =================================
+
+    for emp in (select * from employees where department = v_emp_tom.department and employee_id <> v_emp_tom.employee_id) loop
+        v_count_col := v_count_col + 1;
+
+        if emp.salary > v_emp_tom.salary then
+            v_count_more := v_count_more + 1;
+        end if;
+
+        if v_highest_salary < emp.salary then
+            v_highest_salary := emp.salary;
+        end if;
+    end loop;
+
+    dbms_output.put_line('===============================================');
+    dbms_output.put_line('        EMPLOYEE PROFILE REPORT         ');
+    dbms_output.put_line('       AUCA Staff Records System        ');
+    dbms_output.put_line('===============================================');
+    dbms_output.put_line('Employee: ' || v_emp_tom.first_name || ' ' || v_emp_tom.last_name || ' (ID: ' || v_emp_tom.employee_id || ')');
+    dbms_output.put_line('Department: ' || v_emp_tom.department);
+    dbms_output.put_line('Job Title: ' || v_emp_tom.job_title);
+    dbms_output.put_line('Hire Date: ' || v_emp_tom.hire_date || ' | Years of Service: ' || v_time_service );
+    dbms_output.put_line('Service Status: ' || v_service_status);
+    dbms_output.put_line('-----------------------------------------------');
+    dbms_output.put_line('Salary: RWF' || to_char(v_emp_tom.salary, '999,999'));
+    dbms_output.put_line('Raise Status: ' || v_raise_status);
+    dbms_output.put_line('Proposed Salary: RWF ' || to_char(v_proposed_salary, '999,999'));
+    dbms_output.put_line('-----------------------------------------------');
+    dbms_output.put_line('Dept. Colleagues: '|| v_count_col);
+    dbms_output.put_line('Dept. Highest Salary: RWF ' || to_char(v_highest_salary, '999,999'));
+    dbms_output.put_line('Colleagues Earning More: ' || v_count_more);
+    dbms_output.put_line('===============================================');
+
+
+
+
+
+end;
+/
+
+
 -- Write a single anonymous block that produces an employee profile report for
 -- employee_id 5 (Tom Engineer). The block must combine the concepts 
 -- from Sections B to E as follows:
