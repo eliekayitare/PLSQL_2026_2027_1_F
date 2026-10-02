@@ -478,3 +478,224 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('==========================================');
 END;
 /
+
+-- TASK E3: Academic Performance Table
+
+
+DECLARE
+    v_first_name students.first_name%TYPE;
+    v_last_name students.last_name%TYPE;
+    v_gpa students.gpa%TYPE;
+
+    v_enrollments NUMBER;
+    v_performance VARCHAR2(30);
+    v_load VARCHAR2(30);
+
+    v_printed NUMBER := 0;
+
+    v_summa NUMBER := 0;
+    v_magna NUMBER := 0;
+    v_cum NUMBER := 0;
+    v_satisfactory NUMBER := 0;
+    v_probation NUMBER := 0;
+BEGIN
+    FOR i IN 1001..1010 LOOP
+
+        SELECT first_name, last_name, gpa
+        INTO v_first_name, v_last_name, v_gpa
+        FROM students
+        WHERE student_id = i;
+
+        SELECT COUNT(*)
+        INTO v_enrollments
+        FROM enrollments
+        WHERE student_id = i;
+
+        v_performance :=
+            CASE
+                WHEN v_gpa >= 3.9 THEN 'Summa Cum Laude'
+                WHEN v_gpa >= 3.7 THEN 'Magna Cum Laude'
+                WHEN v_gpa >= 3.5 THEN 'Cum Laude'
+                WHEN v_gpa >= 3.0 THEN 'Satisfactory'
+                ELSE 'Probation'
+            END;
+
+        v_load :=
+            CASE
+                WHEN v_enrollments <= 1 THEN 'Under-enrolled'
+                WHEN v_enrollments <= 3 THEN 'Normal Load'
+                ELSE 'Full Load'
+            END;
+
+        IF v_performance = 'Summa Cum Laude' THEN
+            v_summa := v_summa + 1;
+        ELSIF v_performance = 'Magna Cum Laude' THEN
+            v_magna := v_magna + 1;
+        ELSIF v_performance = 'Cum Laude' THEN
+            v_cum := v_cum + 1;
+        ELSIF v_performance = 'Satisfactory' THEN
+            v_satisfactory := v_satisfactory + 1;
+        ELSE
+            v_probation := v_probation + 1;
+        END IF;
+
+        v_printed := v_printed + 1;
+
+        DBMS_OUTPUT.PUT_LINE('ID:' || i ||' | ' || v_first_name || ' ' || v_last_name || ' | GPA:' || v_gpa ||' | ' || v_performance ||' | ' || v_load);
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('-------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Students Printed: ' || v_printed);
+    DBMS_OUTPUT.PUT_LINE('Summa Cum Laude: ' || v_summa);
+    DBMS_OUTPUT.PUT_LINE('Magna Cum Laude: ' || v_magna);
+    DBMS_OUTPUT.PUT_LINE('Cum Laude: ' || v_cum);
+    DBMS_OUTPUT.PUT_LINE('Satisfactory: ' || v_satisfactory);
+    DBMS_OUTPUT.PUT_LINE('Probation: ' || v_probation);
+END;
+/
+
+
+
+
+
+
+-- TASK F1: Employee Profile Report
+
+DECLARE
+    v_emp employees%ROWTYPE;
+
+    v_years_service NUMBER;
+    v_service_status VARCHAR2(30);
+
+    v_pay_grade NUMBER;
+
+    v_raise_status VARCHAR2(50);
+    v_proposed_salary NUMBER;
+
+    v_colleagues NUMBER := 0;
+    v_highest_salary NUMBER := 0;
+    v_more_than_tom NUMBER := 0;
+BEGIN
+
+    SELECT *
+    INTO v_emp
+    FROM employees
+    WHERE employee_id = 5;
+
+    v_years_service :=
+        MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12;
+
+    IF v_years_service < 2 THEN
+        v_service_status := 'Probationary';
+    ELSIF v_years_service <= 5 THEN
+        v_service_status := 'Confirmed';
+    ELSE
+        v_service_status := 'Senior Staff';
+    END IF;
+
+    v_pay_grade :=
+        CASE
+            WHEN v_emp.salary < 60000 THEN 1
+            WHEN v_emp.salary < 75000 THEN 2
+            WHEN v_emp.salary < 90000 THEN 3
+            WHEN v_emp.salary < 110000 THEN 4
+            ELSE 5
+        END;
+
+    IF v_years_service > 3 AND v_emp.salary < 85000 THEN
+        v_raise_status := 'Raise recommended';
+        v_proposed_salary := v_emp.salary * 1.10;
+    ELSE
+        v_raise_status := 'No raise due';
+        v_proposed_salary := v_emp.salary;
+    END IF;
+
+
+    FOR emp IN (
+        SELECT employee_id, salary
+        FROM employees
+        WHERE department = v_emp.department
+    )
+    LOOP
+
+        IF emp.employee_id <> v_emp.employee_id THEN
+            v_colleagues := v_colleagues + 1;
+
+            IF emp.salary > v_emp.salary THEN
+                v_more_than_tom := v_more_than_tom + 1;
+            END IF;
+        END IF;
+
+        IF emp.salary > v_highest_salary THEN
+            v_highest_salary := emp.salary;
+        END IF;
+
+    END LOOP;
+
+
+
+    DBMS_OUTPUT.PUT_LINE('========================================');
+    DBMS_OUTPUT.PUT_LINE(' EMPLOYEE PROFILE REPORT');
+    DBMS_OUTPUT.PUT_LINE(' AUCA Staff Records System');
+    DBMS_OUTPUT.PUT_LINE('========================================');
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Employee: ' ||
+        v_emp.first_name || ' ' ||
+        v_emp.last_name ||
+        ' (ID: ' || v_emp.employee_id || ')'
+    );
+
+    DBMS_OUTPUT.PUT_LINE('Department: ' || v_emp.department);
+    DBMS_OUTPUT.PUT_LINE('Job Title: ' || v_emp.job_title);
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Hire Date: ' ||
+        TO_CHAR(v_emp.hire_date, 'DD-MON-YY') ||
+        ' | Years of Service: ' ||
+        ROUND(v_years_service, 1)
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Service Status: ' || v_service_status
+    );
+
+    DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Salary: RWF ' ||
+        TO_CHAR(v_emp.salary, '999,999')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Pay Grade: ' || v_pay_grade
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Raise Status: ' || v_raise_status
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Proposed Salary: RWF ' ||
+        TO_CHAR(v_proposed_salary, '999,999')
+    );
+
+    DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Dept. Colleagues: ' || v_colleagues
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Dept. Highest Salary: RWF ' ||
+        TO_CHAR(v_highest_salary, '999,999')
+    );
+
+    DBMS_OUTPUT.PUT_LINE(
+        'Colleagues Earning More: ' ||
+        v_more_than_tom
+    );
+
+    DBMS_OUTPUT.PUT_LINE('========================================');
+END;
+/
