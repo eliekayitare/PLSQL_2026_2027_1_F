@@ -33,17 +33,17 @@ HAVING SUM(e.salary) > d.budget;
 
 DECLARE
     v_course_name  VARCHAR2(100) := 'Database Management Systems';  a course that exists in COURSES
-    v_credits      NUMBER(1)     := 4;                              -- credits between 1 and-- 5
+    v_credits      NUMBER(1)     := 4;
     v_sem_start    DATE          := DATE '2024-09-01';
     v_heavy        BOOLEAN;
 BEGIN
-    -- BOOLEAN is TRUE when credits are 3 or more
+  
     v_heavy := (v_credits >= 3);
 
     DBMS_OUTPUT.PUT_LINE('Course: ' || v_course_name);
     DBMS_OUTPUT.PUT_LINE('Credits: ' || v_credits);
     DBMS_OUTPUT.PUT_LINE('Semester Start: ' || TO_CHAR(v_sem_start, 'DD-MON-YY'));
-    -- DBMS_OUTPUT cannot print a BOOLEAN, so convert it to text with CASE
+   
     DBMS_OUTPUT.PUT_LINE('Heavy Course: ' || CASE WHEN v_heavy THEN 'TRUE' ELSE 'FALSE' END);
 END;
 /
@@ -73,7 +73,6 @@ BEGIN
     END IF;
 END;
 /
-
 
 -- TASK B3: %ROWTYPE
 
@@ -251,10 +250,8 @@ BEGIN
 END;
 /
 
--- ===========================================
 -- TASK D3: Job Title Rank (searched CASE + IF)
--- Student: Munyurangabo Manzi Sonny | ID: 20251SEN186
--- ===========================================
+
 DECLARE
     v_emp         employees%ROWTYPE;
     v_rank        NUMBER;
@@ -262,7 +259,7 @@ DECLARE
 BEGIN
     SELECT * INTO v_emp FROM employees WHERE employee_id = 14;
 
-    -- Searched CASE on job_title; LIKE handles "contains" rules
+
     CASE
         WHEN v_emp.job_title = 'Full Professor'      THEN v_rank := 1; v_rank_title := 'Senior Academic';
         WHEN v_emp.job_title = 'Associate Professor' THEN v_rank := 2; v_rank_title := 'Mid Academic';
@@ -279,7 +276,6 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('Rank: ' || v_rank || ' (' || v_rank_title || ')');
     DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_emp.salary, 'FM999,999,990'));
 
-    -- Rank 2 or better (1 or 2) and salary below 100,000
     IF v_rank <= 2 AND v_emp.salary < 100000 THEN
         DBMS_OUTPUT.PUT_LINE('Promotion eligible');
     ELSE
@@ -288,12 +284,10 @@ BEGIN
 END;
 /
 
--- ===========================================
 -- TASK E1: Basic LOOP - Tuition Fee Calculator
--- Student: Munyurangabo Manzi Sonny | ID: 20251SEN186
--- ===========================================
+
 DECLARE
-    c_rate           CONSTANT NUMBER := 150000;   -- RWF per credit
+    c_rate           CONSTANT NUMBER := 150000;   
     v_next_id        courses.course_id%TYPE := 101;
     v_id             courses.course_id%TYPE;
     v_name           courses.course_name%TYPE;
@@ -302,9 +296,9 @@ DECLARE
     v_total_tuition  NUMBER := 0;
 BEGIN
     LOOP
-        -- Next existing course_id at or after v_next_id (safe if IDs have gaps)
+
         SELECT MIN(course_id) INTO v_id FROM courses WHERE course_id >= v_next_id;
-        EXIT WHEN v_id IS NULL;                   -- no more courses
+        EXIT WHEN v_id IS NULL;
 
         SELECT course_name, credits INTO v_name, v_credits
           FROM courses WHERE course_id = v_id;
@@ -317,7 +311,7 @@ BEGIN
                              || TO_CHAR(v_total_tuition, 'FM999,999,999'));
 
         v_next_id := v_id + 1;
-        EXIT WHEN v_total_credits >= 15;          -- stop at 15 credits or more
+        EXIT WHEN v_total_credits >= 15;
     END LOOP;
 
     DBMS_OUTPUT.PUT_LINE('Final total: ' || v_total_credits || ' credits | RWF '
@@ -329,12 +323,10 @@ BEGIN
 END;
 /
 
--- ===========================================
 -- TASK E2: WHILE Loop - Department Salary Report
--- Student: Munyurangabo Manzi Sonny | ID: 20251SEN186
--- ===========================================
+
 DECLARE
-    -- Explicit cursor over Computer Science employees
+
     CURSOR c_cs IS
         SELECT first_name, last_name, salary
           FROM employees
@@ -343,13 +335,13 @@ DECLARE
     v_row        c_cs%ROWTYPE;
     v_count      NUMBER := 0;
     v_total      NUMBER := 0;
-    v_high       NUMBER := 0;   -- salary > 75,000
-    v_low        NUMBER := 0;   -- salary < 65,000
+    v_high       NUMBER := 0;   
+    v_low        NUMBER := 0;
     v_top_name   VARCHAR2(101);
     v_top_sal    NUMBER := -1;
 BEGIN
     OPEN c_cs;
-    FETCH c_cs INTO v_row;                 -- first fetch before the loop
+    FETCH c_cs INTO v_row;
     WHILE c_cs%FOUND LOOP
         v_count := v_count + 1;
         v_total := v_total + v_row.salary;
@@ -357,13 +349,13 @@ BEGIN
         IF v_row.salary > 75000 THEN v_high := v_high + 1; END IF;
         IF v_row.salary < 65000 THEN v_low  := v_low  + 1; END IF;
 
-        -- track the highest paid employee
+       
         IF v_row.salary > v_top_sal THEN
             v_top_sal  := v_row.salary;
             v_top_name := v_row.first_name || ' ' || v_row.last_name;
         END IF;
 
-        FETCH c_cs INTO v_row;             -- fetch next row at the end of each pass
+        FETCH c_cs INTO v_row;
     END LOOP;
     CLOSE c_cs;
 
@@ -382,10 +374,8 @@ BEGIN
 END;
 /
 
--- ===========================================
 -- TASK E3: FOR Loop - Academic Performance Table
--- Student: Munyurangabo Manzi Sonny | ID: 20251SEN186
--- ===========================================
+
 DECLARE
     v_name     VARCHAR2(101);
     v_gpa      students.gpa%TYPE;
@@ -394,7 +384,7 @@ DECLARE
     v_load     VARCHAR2(30);
     v_found    BOOLEAN;
     v_printed  NUMBER := 0;
-    -- one counter per performance label
+
     v_summa NUMBER := 0; v_magna NUMBER := 0; v_cum NUMBER := 0;
     v_sat   NUMBER := 0; v_prob  NUMBER := 0;
 BEGIN
@@ -405,13 +395,13 @@ BEGIN
               INTO v_name, v_gpa
               FROM students WHERE student_id = i;
         EXCEPTION
-            WHEN NO_DATA_FOUND THEN v_found := FALSE;   -- skip IDs that do not exist
+            WHEN NO_DATA_FOUND THEN v_found := FALSE;   
         END;
 
         IF v_found THEN
             SELECT COUNT(*) INTO v_enr FROM enrollments WHERE student_id = i;
 
-            -- CASE 1: performance label (and counter) from GPA
+       
             CASE
                 WHEN v_gpa >= 3.9 THEN v_label := 'Summa Cum Laude'; v_summa := v_summa + 1;
                 WHEN v_gpa >= 3.7 THEN v_label := 'Magna Cum Laude'; v_magna := v_magna + 1;
@@ -420,8 +410,7 @@ BEGIN
                 ELSE v_label := 'Probation'; v_prob := v_prob + 1;
             END CASE;
 
-            -- CASE 2: course load from enrollment count
-            CASE
+              CASE
                 WHEN v_enr <= 1 THEN v_load := 'Under-enrolled';
                 WHEN v_enr <= 3 THEN v_load := 'Normal Load';
                 ELSE v_load := 'Full Load';
@@ -442,10 +431,8 @@ BEGIN
 END;
 /
 
--- ===========================================
 -- TASK F1: Employee Profile Report (combined challenge)
--- Student: Munyurangabo Manzi Sonny | ID: 20251SEN186
--- ===========================================
+
 DECLARE
     v_emp          employees%ROWTYPE;
     v_years        NUMBER;
@@ -457,7 +444,7 @@ DECLARE
     v_max_sal      NUMBER := 0;
     v_earn_more    NUMBER := 0;
 BEGIN
-    -- STEP 1: Profile (full row with %ROWTYPE)
+   
     SELECT * INTO v_emp FROM employees WHERE employee_id = 5;
     v_years := MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12;
 
@@ -469,9 +456,8 @@ BEGIN
         v_service := 'Senior Staff';
     END IF;
 
-    -- STEP 2: Salary analysis
-    -- Pay grade ranges (my design): grade 1 < 50,000 | grade 2 < 65,000 |
-    -- grade 3 < 80,000 | grade 4 < 100,000 | grade 5 >= 100,000
+
+    
     v_grade := CASE
                    WHEN v_emp.salary < 50000  THEN 1
                    WHEN v_emp.salary < 65000  THEN 2
@@ -487,23 +473,21 @@ BEGIN
         v_raise    := 'No raise due';
         v_proposed := 'N/A';
     END IF;
-
-    -- STEP 3: Department summary with a FOR loop over the department's employees
     FOR r IN (SELECT employee_id, salary
                 FROM employees
                WHERE department = v_emp.department) LOOP
         IF r.salary > v_max_sal THEN
-            v_max_sal := r.salary;               -- highest salary in the department
+            v_max_sal := r.salary;              
         END IF;
         IF r.employee_id <> v_emp.employee_id THEN
-            v_colleagues := v_colleagues + 1;    -- colleagues exclude Tom himself
+            v_colleagues := v_colleagues + 1;
             IF r.salary > v_emp.salary THEN
-                v_earn_more := v_earn_more + 1;  -- colleagues earning more than Tom
+                v_earn_more := v_earn_more + 1;
             END IF;
         END IF;
     END LOOP;
 
-    -- STEP 4: Report
+
     DBMS_OUTPUT.PUT_LINE('========================================');
     DBMS_OUTPUT.PUT_LINE(' EMPLOYEE PROFILE REPORT');
     DBMS_OUTPUT.PUT_LINE(' AUCA Staff Records System');
@@ -528,12 +512,8 @@ BEGIN
 END;
 /
 
--- ===========================================
 -- TASK G1: Plain SQL equivalent of the E2 report
--- Student: Munyurangabo Manzi Sonny | ID: 20251SEN186
--- ===========================================
--- COUNT(CASE ...) counts only the rows matching the condition.
--- KEEP (DENSE_RANK LAST ORDER BY salary) picks the name of the highest-paid employee.
+
 SELECT COUNT(*)                         AS total_employees,
        SUM(salary)                      AS total_salary_bill,
        ROUND(AVG(salary), 2)            AS average_salary,
