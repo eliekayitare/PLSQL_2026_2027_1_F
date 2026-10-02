@@ -484,4 +484,18 @@ end;
 -- Combined everything from sections B to E in one block like the task asked: %rowtype plus if/elsif for the service status, a case for the pay grade, and a for loop over a cursor-style subquery for the department summary, excluding Tom himself with employee_id <> v_emp.employee_id so he doesn't count as his own colleague or push up his own "earning more" count.
 
 
+-- ===========================================
+-- TASK G1: SQL version of the E2 report
+-- Student: Guy Nkubana | ID: 29056
+-- ===========================================
+select count(*) as total_employees,
+sum(salary) as total_salary_bill,
+round(avg(salary),2) as average_salary,
+count(case when salary > 75000 then 1 end) as high_earners,
+count(case when salary < 65000 then 1 end) as low_earners,
+max(first_name || ' ' || last_name) keep (dense_rank first order by salary desc) as highest_paid_name,
+max(salary) as highest_salary
+from employees
+where department = 'Computer Science';
+-- Used count(case when ...) to get the high and low earner counts in the same pass instead of two separate queries, and keep (dense_rank first order by salary desc) to pull the top earner's name without a second subquery, same spirit as the single multi-aggregate query in B5 of assignment 1.
 
