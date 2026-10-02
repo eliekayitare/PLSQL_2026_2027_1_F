@@ -1,0 +1,689 @@
+SET SERVEROUTPUT ON;
+-- ===========================================
+-- TASK A1(a): Department overview (plain SQL)
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+--LEFT JOIN keeps departments that have no employees
+-- COUNT(e.employee_id) counts only real employees so an empty department gives 0
+-- COUNT(*) would wrongly give 1 because the department row itself is counted
+-- NVL turns the NULL that SUM/AVG return for empty departments into 0
+-- The course count is a correlated subquery it runs once per department row and
+-- refers to d.department_name from the outer query. Doing it as a second JOIN would multiply the employee rows
+
+--SELECT d.department_name, d.location, COUNT(e.employee_id) AS num_employees,
+-- NVL(SUM(e.salary), 0) AS total_salary_bill, NVL(ROUND(AVG(e.salary), 2), 0) AS avg_salary,
+--(SELECT COUNT(*)
+--FROM courses c
+--WHERE c.department = d.department_name) AS num_courses
+--FROM   departments d
+--LEFT JOIN employees e ON e.department = d.department_name
+--GROUP BY d.department_name, d.location
+--ORDER BY total_salary_bill DESC;
+
+-- ===========================================
+-- TASK A1(b): Departments over budget (plain SQL)
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+-- GROUP BY builds one row per department, HAVING filters the groups AFTER the
+-- SUM is calculated, WHERE cannot be used here because it runs before grouping
+
+--SELECT d.department_name, d.budget, SUM(e.salary) AS total_salary_bill,SUM(e.salary) - d.budget AS over_budget
+--FROM   departments d
+--JOIN   employees e ON e.department = d.department_name
+--GROUP BY d.department_name, d.budget
+--HAVING SUM(e.salary) > d.budget
+--ORDER BY over_budget DESC;
+
+-- ===========================================
+-- TASK B1: Variables and DBMS_OUTPUT
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+-- A comparison returns a BOOLEAN so it can be assigned directly
+-- DBMS_OUTPUT cannot print a BOOLEAN so I converted it to text first
+
+--DECLARE
+--  v_course_name VARCHAR2(100) := 'Database Management Systems'; 
+--  v_credits NUMBER(1) := 4;                             
+--  v_sem_start DATE := DATE '2024-09-01';
+--  v_is_heavy BOOLEAN;
+--  v_heavy_text VARCHAR2(5);
+--BEGIN
+--  v_is_heavy := (v_credits >= 3);
+-- 
+--  IF v_is_heavy THEN
+--    v_heavy_text := 'TRUE';
+--  ELSE
+--    v_heavy_text := 'FALSE';
+--  END IF;
+-- 
+--  DBMS_OUTPUT.PUT_LINE('Course: ' || v_course_name);
+--  DBMS_OUTPUT.PUT_LINE('Credits: ' || v_credits);
+--  DBMS_OUTPUT.PUT_LINE('Semester Start: ' || TO_CHAR(v_sem_start, 'DD-MON-YY'));
+--  DBMS_OUTPUT.PUT_LINE('Heavy Course: ' || v_heavy_text);
+--END;
+--/
+
+-- ===========================================
+-- TASK B2: SELECT INTO with %TYPE
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+-- %TYPE copies the data type of the column so it always matches the table
+
+--DECLARE
+--v_course_name courses.course_name%TYPE;
+--  v_instructor courses.instructor%TYPE;
+--  v_credits courses.credits%TYPE;
+--  v_max_students courses.max_students%TYPE;
+--BEGIN
+--  SELECT course_name, instructor, credits, max_students
+--  INTO   v_course_name, v_instructor, v_credits, v_max_students
+--  FROM   courses
+--  WHERE  course_id = 110;
+-- 
+--  DBMS_OUTPUT.PUT_LINE('Course: ' || v_course_name);
+--  DBMS_OUTPUT.PUT_LINE('Instructor: ' || v_instructor);
+--  DBMS_OUTPUT.PUT_LINE('Credits: ' || v_credits);
+--  DBMS_OUTPUT.PUT_LINE('Max Students: ' || v_max_students);
+-- 
+--  IF v_max_students <= 25 THEN
+--    DBMS_OUTPUT.PUT_LINE('Limited seats available!');
+--  END IF;
+--EXCEPTION
+--  WHEN NO_DATA_FOUND THEN
+--    DBMS_OUTPUT.PUT_LINE('Course 110 was not found');
+--END;
+--/
+
+-- ===========================================
+-- TASK B3: %ROWTYPE
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+-- TRUNC drops the decimals so only complete years are counted
+-- Created a variable v_emp that holds a whole employees row using %ROWTYPE
+
+--DECLARE
+--  v_emp employees%ROWTYPE;   
+--  v_years NUMBER;
+--BEGIN
+--  SELECT *
+--  INTO v_emp
+--  FROM employees
+--  WHERE employee_id = 22;
+-- 
+--  v_years := TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12);
+-- 
+--  DBMS_OUTPUT.PUT_LINE('Name: ' || v_emp.first_name || ' ' || v_emp.last_name);
+--  DBMS_OUTPUT.PUT_LINE('Department: ' || v_emp.department);
+--  DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_emp.salary, 'FM999,999,999'));
+--  DBMS_OUTPUT.PUT_LINE('Hire Year: ' || EXTRACT(YEAR FROM v_emp.hire_date));
+--  DBMS_OUTPUT.PUT_LINE('Complete years of service: ' || v_years);
+--EXCEPTION
+--  WHEN NO_DATA_FOUND THEN
+--    DBMS_OUTPUT.PUT_LINE('Employee 22 was not found');
+--END;
+--/
+
+
+-- ===========================================
+-- TASK C1: Employee Commission Checker (IF/ELSIF/ELSE)
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+-- IF/ELSIF/ELSE checks the four conditions in order
+-- commission_pct IS NOT NULL / IS NULL is used instead of = NULL or <> NULL
+-- because NULL can never be compared with = in SQL/PL-SQL
+-- NVL(commission_pct, 0) substitutes 0 when commission is NULL, so the earnings
+-- calculation does not become NULL
+
+--DECLARE
+--  v_emp employees%ROWTYPE;
+--BEGIN
+--  SELECT * INTO v_emp FROM employees WHERE employee_id = 1;
+-- 
+--  DBMS_OUTPUT.PUT_LINE('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name);
+--IF v_emp.commission_pct IS NOT NULL AND v_emp.salary > 80000 THEN
+--    DBMS_OUTPUT.PUT_LINE('High-value manager with commission');
+--  ELSIF v_emp.commission_pct IS NOT NULL AND v_emp.salary <= 80000 THEN
+--    DBMS_OUTPUT.PUT_LINE('Manager with commission, standard tier');
+--  ELSIF v_emp.commission_pct IS NULL AND v_emp.salary > 90000 THEN
+--    DBMS_OUTPUT.PUT_LINE('Senior employee, consider adding a commission incentive');
+--  ELSE
+--    DBMS_OUTPUT.PUT_LINE('Standard employee profile');
+--  END IF;
+-- 
+--  DBMS_OUTPUT.PUT_LINE('Total potential earnings: RWF ' ||
+--    TO_CHAR(v_emp.salary + (v_emp.salary * NVL(v_emp.commission_pct, 0)), 'FM999,999,990.00'));
+--EXCEPTION
+--  WHEN NO_DATA_FOUND THEN
+--    DBMS_OUTPUT.PUT_LINE('Employee 1 was not found');
+--END;
+--/
+
+-- ===========================================
+-- TASK C2: Course Availability Check (IF/ELSIF)
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+-- COUNT(*) on ENROLLMENTS counts how many students are currently enrolled in course 103
+-- The IF/ELSIF conditions are tested from the most full to the least
+-- Uses percentages of max_students so the numbers update automatically if the course size changes
+
+--DECLARE
+--  v_course courses%ROWTYPE;
+--  v_enrolled NUMBER;
+--  v_status VARCHAR2(50);
+--BEGIN
+--  SELECT * INTO v_course FROM courses WHERE course_id = 103;
+--
+--  SELECT COUNT(*) INTO v_enrolled
+--  FROM   enrollments
+--  WHERE  course_id = v_course.course_id;
+-- 
+--  IF v_enrolled >= v_course.max_students THEN
+--    v_status := 'FULL, enrollment closed';
+--  ELSIF v_enrolled > v_course.max_students * 0.8 THEN
+--    v_status := 'Almost full, enroll soon';
+--  ELSIF v_enrolled >= v_course.max_students * 0.5 THEN
+--    v_status := 'Filling up, limited seats';
+--  ELSE
+--    v_status := 'Open, plenty of seats available';
+--  END IF;
+-- 
+--  DBMS_OUTPUT.PUT_LINE('Course: ' || v_course.course_name);
+--  DBMS_OUTPUT.PUT_LINE('Maximum capacity: ' || v_course.max_students);
+--  DBMS_OUTPUT.PUT_LINE('Current enrollment: ' || v_enrolled);
+--  DBMS_OUTPUT.PUT_LINE('Availability: ' || v_status);
+--EXCEPTION
+--  WHEN NO_DATA_FOUND THEN
+--    DBMS_OUTPUT.PUT_LINE('Course 103 was not found');
+--END;
+--/
+
+-- ===========================================
+-- TASK C3: Student Age Check (IF/ELSIF/ELSE + separate IF)
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+-- I used MONTHS_BETWEEN(SYSDATE, date_of_birth) / 12 to convert the age gap into years
+-- TRUNC dropped the decimal so only whole years are used for the age check
+-- The first IF/ELSIF/ELSE decides the age category (minor , traditional or mature)
+-- A separate IF statement is used for the cohort check, because it is
+-- an independent decision based on enrollment year not related to the age branches
+-- EXTRACT(YEAR FROM enrollment_date) isolates the year to compare against 2023
+
+--DECLARE
+--  v_stu students%ROWTYPE;
+--  v_age NUMBER;
+--BEGIN
+--  SELECT * INTO v_stu FROM students WHERE student_id = 1020;
+-- 
+--  v_age := TRUNC(MONTHS_BETWEEN(SYSDATE, v_stu.date_of_birth) / 12);
+-- 
+--  DBMS_OUTPUT.PUT_LINE('Student: ' || v_stu.first_name || ' ' || v_stu.last_name);
+--  DBMS_OUTPUT.PUT_LINE('Age: ' || v_age);
+-- 
+--  IF v_age < 18 THEN
+--    DBMS_OUTPUT.PUT_LINE('Minor student, parental consent required');
+--  ELSIF v_age <= 25 THEN            
+--    DBMS_OUTPUT.PUT_LINE('Traditional student age');
+--  ELSE                              
+--    DBMS_OUTPUT.PUT_LINE('Mature student, eligible for the evening program');
+--  END IF;
+-- 
+--  IF EXTRACT(YEAR FROM v_stu.enrollment_date) = 2023 THEN
+--    DBMS_OUTPUT.PUT_LINE('First-year cohort (2023)');
+--  ELSE
+--    DBMS_OUTPUT.PUT_LINE('Joined in ' || EXTRACT(YEAR FROM v_stu.enrollment_date));
+--  END IF;
+--EXCEPTION
+--  WHEN NO_DATA_FOUND THEN
+--    DBMS_OUTPUT.PUT_LINE('Student 1020 was not found');
+--END;
+--/
+
+-- ===========================================
+-- TASK D1: Score to Grade Conversion (searched CASE)
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+-- I used a searched CASE statement because the conditions are ranges ie score >= 90, etc,
+-- not a match against a single fixed value, which is what a simple CASE would need
+-- The NULL check is placed FIRST because if it were applied to ELSE
+-- a NULL score would incorrectly be graded 'F' instead of 'Not yet graded'
+-- NVL(v_stored, 'Not yet graded') lets the comparison work even when the stored
+-- grade column itself is NULL
+
+--DECLARE
+--  v_score enrollments.score%TYPE;
+--  v_stored enrollments.grade%TYPE;
+--  v_computed VARCHAR2(20);
+--BEGIN
+--  SELECT score, grade INTO v_score, v_stored
+--  FROM   enrollments
+--  WHERE  enrollment_id = 5;
+-- 
+--  CASE
+--    WHEN v_score IS NULL THEN v_computed := 'Not yet graded';
+--    WHEN v_score >= 90 THEN v_computed := 'A';
+--    WHEN v_score >= 80 THEN v_computed := 'B';
+--    WHEN v_score >= 70 THEN v_computed := 'C';
+--    WHEN v_score >= 60 THEN v_computed := 'D';
+--    ELSE v_computed := 'F';
+--  END CASE;
+-- 
+--  DBMS_OUTPUT.PUT_LINE('Score: ' || NVL(TO_CHAR(v_score), 'NULL'));
+--  DBMS_OUTPUT.PUT_LINE('Stored grade: ' || NVL(v_stored, 'NULL'));
+--  DBMS_OUTPUT.PUT_LINE('Computed grade: ' || v_computed);
+-- 
+--  IF v_computed = NVL(v_stored, 'Not yet graded') THEN
+--    DBMS_OUTPUT.PUT_LINE('Grade match: YES');
+--  ELSE
+--    DBMS_OUTPUT.PUT_LINE('Grade match: NO (stored ' || NVL(v_stored, 'NULL') || ', computed ' || v_computed || ')');
+--  END IF;
+--EXCEPTION
+--  WHEN NO_DATA_FOUND THEN
+--    DBMS_OUTPUT.PUT_LINE('Enrollment 5 was not found');
+--END;
+--/
+
+-- ===========================================
+-- TASK D2: Department Building Codes (simple CASE + CASE expression)
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+-- I used a SIMPLE CASE for the building code because it matches ONE department_name against a list of fixed, exact values
+-- A CASE EXPRESSION is used for the budget status because
+-- it directly returns a value to be assigned to v_status, rather than performing an action
+-- The budget thresholds (600000, 400000) are compared using >, >=, and a final ELSE
+-- to cover every possible budget value without gaps
+
+--DECLARE
+--  v_dept departments%ROWTYPE;
+--  v_code VARCHAR2(40);
+--  v_status VARCHAR2(30);
+--BEGIN
+--  SELECT * INTO v_dept FROM departments WHERE department_name = 'Computer Science';
+-- 
+--  v_code := CASE v_dept.department_name
+--              WHEN 'Computer Science' THEN 'BLD-CS | ICT Wing'
+--              WHEN 'Mathematics'      THEN 'BLD-MT | Science Wing'
+--              WHEN 'Business'         THEN 'BLD-BS | Commerce Wing'
+--              WHEN 'Engineering'      THEN 'BLD-EN | Technical Wing'
+--              WHEN 'Psychology'       THEN 'BLD-PS | Humanities Wing'
+--              ELSE                         'BLD-GN | General Wing'
+--            END;
+-- 
+--  v_status := CASE
+--                WHEN v_dept.budget > 600000  THEN 'Well Funded'
+--                WHEN v_dept.budget >= 400000 THEN 'Adequately Funded'
+--                ELSE                              'Underfunded'
+--              END;
+-- 
+--  DBMS_OUTPUT.PUT_LINE('Department: ' || v_dept.department_name);
+--  DBMS_OUTPUT.PUT_LINE('Building code: ' || v_code);
+--  DBMS_OUTPUT.PUT_LINE('Budget: RWF ' || TO_CHAR(v_dept.budget, 'FM999,999,999'));
+--  DBMS_OUTPUT.PUT_LINE('Budget status: ' || v_status);
+--EXCEPTION
+--  WHEN NO_DATA_FOUND THEN
+--    DBMS_OUTPUT.PUT_LINE('Computer Science department was not found');
+--END;
+--/
+
+-- ===========================================
+-- TASK D3: Job Title Rank (searched CASE + IF)
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+-- I used a searched CASE here not a simple CASE because two of the rules use
+-- LIKE pattern matching ('%Developer%', '%Engineer%'), which a simple CASE cannot do
+-- Exact job title matches are checked first, then the LIKE-based rules, then a
+-- catch-all ELSE for any title that matches none of the specific rules
+-- v_rank <= 2 means rank 2 or better since rank 1 is the highest rank in this
+-- numbering scheme (lower number = more senior)
+
+--DECLARE
+--  v_emp        employees%ROWTYPE;
+--  v_rank       NUMBER;
+--  v_rank_title VARCHAR2(30);
+--BEGIN
+--  SELECT * INTO v_emp FROM employees WHERE employee_id = 14;
+-- 
+--  CASE
+--    WHEN v_emp.job_title = 'Full Professor' THEN
+--      v_rank := 1; v_rank_title := 'Senior Academic';
+--    WHEN v_emp.job_title = 'Associate Professor' THEN
+--      v_rank := 2; v_rank_title := 'Mid Academic';
+--    WHEN v_emp.job_title = 'Assistant Professor' THEN
+--      v_rank := 3; v_rank_title := 'Junior Academic';
+--    WHEN v_emp.job_title LIKE '%Developer%' OR v_emp.job_title LIKE '%Engineer%' THEN
+--      v_rank := 4; v_rank_title := 'Technical Staff';
+--    WHEN v_emp.job_title LIKE '%Admin%' OR v_emp.job_title LIKE '%Coordinator%' THEN
+--      v_rank := 5; v_rank_title := 'Administrative Staff';
+--    ELSE
+--      v_rank := 6; v_rank_title := 'General Staff';
+--  END CASE;
+-- 
+--  DBMS_OUTPUT.PUT_LINE('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name);
+--  DBMS_OUTPUT.PUT_LINE('Job title: ' || v_emp.job_title);
+--  DBMS_OUTPUT.PUT_LINE('Rank: '      || v_rank || ' - ' || v_rank_title);
+--  DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_emp.salary, 'FM999,999,999'));
+-- 
+--  IF v_rank <= 2 AND v_emp.salary < 100000 THEN
+--    DBMS_OUTPUT.PUT_LINE('Promotion eligible');
+--  ELSE
+--    DBMS_OUTPUT.PUT_LINE('Not eligible for promotion yet');
+--  END IF;
+--EXCEPTION
+--  WHEN NO_DATA_FOUND THEN
+--    DBMS_OUTPUT.PUT_LINE('Employee 14 was not found');
+--END;
+--/
+
+-- ===========================================
+-- TASK E1: Tuition Fee Calculator (basic LOOP)
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+-- MIN(course_id) and MAX(course_id) are derived from the table instead of hardcoding 101 as the starting point, so the block still works if the course IDs change
+-- The basic LOOP fetches one course per iteration, adds its credits and cost to the running totals, then prints a progress line
+-- EXIT WHEN checks two conditions: reaching 15+ credits OR running out of courses 
+-- v_course_id := v_course_id + 1 moves to the next course_id, without this line the loop would never advance and would run forever
+
+--DECLARE
+--  c_fee_per_credit CONSTANT NUMBER := 150000;   
+--  v_course_id courses.course_id%TYPE;
+--  v_last_id courses.course_id%TYPE;
+--  v_course_name courses.course_name%TYPE;
+--  v_credits courses.credits%TYPE;
+--  v_total_credits NUMBER := 0;
+--  v_total_fee NUMBER := 0;
+--BEGIN
+--  SELECT MIN(course_id), MAX(course_id) INTO v_course_id, v_last_id FROM courses;
+-- 
+--  LOOP
+--    SELECT course_name, credits
+--    INTO   v_course_name, v_credits
+--    FROM   courses
+--    WHERE  course_id = v_course_id;
+-- 
+--    v_total_credits := v_total_credits + v_credits;
+--    v_total_fee := v_total_credits * c_fee_per_credit;
+-- 
+--    DBMS_OUTPUT.PUT_LINE('Added: ' || v_course_name || ' (' || v_credits || ')' || ' | Total: ' || v_total_credits || ' credits' || ' | RWF ' || TO_CHAR(v_total_fee, 'FM999,999,999'));
+-- 
+--    EXIT WHEN v_total_credits >= 15 OR v_course_id >= v_last_id;
+-- 
+--    v_course_id := v_course_id + 1;  
+--  END LOOP;
+-- 
+--  DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+--  DBMS_OUTPUT.PUT_LINE('Final total credits: ' || v_total_credits);
+--  DBMS_OUTPUT.PUT_LINE('Final tuition: RWF ' || TO_CHAR(v_total_fee, 'FM999,999,999'));
+--  DBMS_OUTPUT.PUT_LINE('Average cost per credit: RWF ' || TO_CHAR(v_total_fee / v_total_credits, 'FM999,999,999'));
+--EXCEPTION
+--  WHEN NO_DATA_FOUND THEN
+--    DBMS_OUTPUT.PUT_LINE('A course_id is missing between the first and last course');
+--END;
+--/
+
+-- ===========================================
+-- TASK E2: Department Salary Report (WHILE loop with explicit cursor)
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+-- An explicit cursor is declared to select all Computer Science employees, since a WHILE loop needs manual control over fetching unlike a cursor FOR loop
+-- A "priming fetch" is done BEFORE the WHILE loop starts, because WHILE checks its condition (cs_cursor%FOUND) before running the loop body 
+-- Inside the loop: each employee's salary is added to the running total, then IF statements classify them as a high earner (>75000) or low earner (<65000)
+-- A second FETCH is placed at the END of the loop body to get the NEXT row, without this cs_cursor%FOUND would never become FALSE and the loop would hang
+-- v_top_salary and v_top_name are updated only when a higher salary is found, so by the end of the loop they hold the single highest-paid employee
+-- CLOSE releases the cursor's resources once all rows have been processed
+
+--DECLARE
+--  CURSOR cs_cursor IS
+--    SELECT first_name, last_name, salary
+--    FROM   employees
+--    WHERE  department = 'Computer Science'
+--    ORDER BY employee_id;
+-- 
+--  v_rec        cs_cursor%ROWTYPE;
+--  v_count      NUMBER := 0;
+--  v_total      NUMBER := 0;
+--  v_high       NUMBER := 0;
+--  v_low        NUMBER := 0;
+--  v_top_salary NUMBER := 0;
+--  v_top_name   VARCHAR2(100);
+--BEGIN
+--  OPEN cs_cursor;
+--  FETCH cs_cursor INTO v_rec;               
+-- 
+--  WHILE cs_cursor%FOUND LOOP
+--    v_count := v_count + 1;
+--    v_total := v_total + v_rec.salary;
+-- 
+--    IF v_rec.salary > 75000 THEN v_high := v_high + 1; END IF;
+--    IF v_rec.salary < 65000 THEN v_low  := v_low  + 1; END IF;
+-- 
+--    IF v_rec.salary > v_top_salary THEN
+--      v_top_salary := v_rec.salary;
+--      v_top_name   := v_rec.first_name || ' ' || v_rec.last_name;
+--    END IF;
+-- 
+--    FETCH cs_cursor INTO v_rec;            
+--  END LOOP;
+-- 
+--  CLOSE cs_cursor;
+-- 
+--  DBMS_OUTPUT.PUT_LINE('===== Computer Science Salary Report =====');
+--  DBMS_OUTPUT.PUT_LINE('Total Employees: '   || v_count);
+--  DBMS_OUTPUT.PUT_LINE('Total Salary Bill: RWF ' || TO_CHAR(v_total, 'FM999,999,999'));
+--  IF v_count > 0 THEN                       
+--    DBMS_OUTPUT.PUT_LINE('Average Salary: RWF ' ||
+--                         TO_CHAR(ROUND(v_total / v_count, 2), 'FM999,999,990.00'));
+--  END IF;
+--  DBMS_OUTPUT.PUT_LINE('High Earners (>75k): ' || v_high);
+--  DBMS_OUTPUT.PUT_LINE('Low Earners (<65k): '  || v_low);
+--  DBMS_OUTPUT.PUT_LINE('Highest Paid: ' || v_top_name || ' - RWF ' ||
+--                       TO_CHAR(v_top_salary, 'FM999,999,999'));
+--  DBMS_OUTPUT.PUT_LINE('==========================================');
+--END;
+--/
+
+-- ===========================================
+-- TASK E3: Academic Performance Table (numeric FOR loop)
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+-- The numeric FOR loop automatically counts v_id from 1001 to 1010 and increments by 1 each time, with no need to declare or increment a counter manually
+-- An inner BEGIN...EXCEPTION block wraps each student lookup, so if one student_id
+-- does not exist, that ID is skipped and the loop continues with the next one instead of the whole block stopping
+-- The first CASE expression assigns a performance label based on GPA ranges, checked from the highest threshold down so no GPA value falls through a gap
+-- The second CASE expression assigns a course-load label based on enrollment count
+-- A third CASE (matching on v_label itself) increments the correct running counter
+-- for each performance category, used later for the summary totals
+-- RPAD pads each printed value to a fixed width so the columns line up visually
+
+--DECLARE
+--  v_name VARCHAR2(100);
+--  v_gpa students.gpa%TYPE;
+--  v_enr NUMBER;
+--  v_label VARCHAR2(20);
+--  v_load VARCHAR2(20);
+--  v_printed NUMBER := 0;
+--  v_summa NUMBER := 0;
+--  v_magna  NUMBER := 0;
+--  v_cum NUMBER := 0;
+--  v_satis NUMBER := 0;
+--  v_prob NUMBER := 0;
+--BEGIN
+--  FOR v_id IN 1001..1010 LOOP
+--    BEGIN
+--      SELECT first_name || ' ' || last_name, gpa
+--      INTO   v_name, v_gpa
+--      FROM   students
+--      WHERE  student_id = v_id;
+-- 
+--      SELECT COUNT(*) INTO v_enr
+--      FROM   enrollments
+--      WHERE  student_id = v_id;
+-- 
+--      v_label := CASE
+--                   WHEN v_gpa >= 3.9 THEN 'Summa Cum Laude'
+--                   WHEN v_gpa >= 3.7 THEN 'Magna Cum Laude'
+--                   WHEN v_gpa >= 3.5 THEN 'Cum Laude'
+--                   WHEN v_gpa >= 3.0 THEN 'Satisfactory'
+--                   ELSE 'Probation'
+--                 END;
+-- 
+--      v_load := CASE
+--                  WHEN v_enr <= 1 THEN 'Under-enrolled'
+--                  WHEN v_enr <= 3 THEN 'Normal Load'
+--                  ELSE 'Full Load'
+--                END;
+-- 
+--      CASE v_label
+--        WHEN 'Summa Cum Laude' THEN v_summa := v_summa + 1;
+--        WHEN 'Magna Cum Laude' THEN v_magna := v_magna + 1;
+--        WHEN 'Cum Laude'       THEN v_cum   := v_cum   + 1;
+--        WHEN 'Satisfactory'    THEN v_satis := v_satis + 1;
+--        ELSE v_prob  := v_prob  + 1;
+--      END CASE;
+-- 
+--      v_printed := v_printed + 1;
+-- 
+--      DBMS_OUTPUT.PUT_LINE('ID:' || v_id || ' | ' || RPAD(v_name, 15) || ' | GPA:' || v_gpa || ' | ' || RPAD(v_label, 18) || ' | ' || v_load);
+--    EXCEPTION
+--      WHEN NO_DATA_FOUND THEN
+--        DBMS_OUTPUT.PUT_LINE('ID:' || v_id || ' | not found, skipped');
+--    END;
+--  END LOOP;
+-- 
+--  DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+--  DBMS_OUTPUT.PUT_LINE('Students printed: ' || v_printed);
+--  DBMS_OUTPUT.PUT_LINE('Summa Cum Laude: ' || v_summa);
+--  DBMS_OUTPUT.PUT_LINE('Magna Cum Laude: ' || v_magna);
+--  DBMS_OUTPUT.PUT_LINE('Cum Laude: ' || v_cum);
+--  DBMS_OUTPUT.PUT_LINE('Satisfactory: ' || v_satis);
+--  DBMS_OUTPUT.PUT_LINE('Probation: ' || v_prob);
+--END;
+--/
+
+-- ===========================================
+-- TASK F1: Employee Profile Report (combined challenge)
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+-- STEP 1: employees%ROWTYPE fetches the whole row in one SELECT
+-- years of service is calculated with MONTHS_BETWEEN/12, then classified with IF/ELSIF/ELSE
+-- STEP 2: a CASE expression assigns a pay grade from salary ranges I designed myself 
+-- the raise decision then combines two conditions years > 3 AND salary < 85000 with AND, so both must be true
+-- STEP 3: a FOR loop iterates over every employee in Tom's department in one pass
+-- it tracks the highest salary seen (including Tom) and using an IF that excludes
+-- Tom's own employee_id, separately counts colleagues and how many earn more than him
+-- STEP 4: TO_CHAR(salary, 'FM999,999') formats numbers with thousands separators 
+
+--DECLARE
+--  v_emp             employees%ROWTYPE;
+--  v_years           NUMBER;
+--  v_service_status  VARCHAR2(20);
+--  v_pay_grade       NUMBER;
+--  v_raise_status    VARCHAR2(30);
+--  v_proposed_salary VARCHAR2(20);
+--  v_colleagues      NUMBER := 0;
+--  v_dept_max        NUMBER := 0;
+--  v_earn_more       NUMBER := 0;
+--BEGIN
+--  SELECT * INTO v_emp FROM employees WHERE employee_id = 5;
+-- 
+--  v_years := MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12;
+-- 
+--  IF v_years < 2 THEN
+--    v_service_status := 'Probationary';
+--  ELSIF v_years <= 5 THEN                
+--    v_service_status := 'Confirmed';
+--  ELSE                                    
+--    v_service_status := 'Senior Staff';
+--  END IF;
+--
+--  v_pay_grade := CASE
+--                   WHEN v_emp.salary < 50000 THEN 1
+--                   WHEN v_emp.salary < 65000 THEN 2
+--                   WHEN v_emp.salary < 80000 THEN 3
+--                   WHEN v_emp.salary < 95000 THEN 4
+--                   ELSE                           5
+--                 END;
+-- 
+--  IF v_years > 3 AND v_emp.salary < 85000 THEN
+--    v_raise_status    := 'Raise recommended';
+--    v_proposed_salary := TO_CHAR(v_emp.salary * 1.10, 'FM999,999');
+--  ELSE
+--    v_raise_status    := 'No raise due';
+--    v_proposed_salary := 'N/A';
+--  END IF;
+--
+--  FOR rec IN (SELECT employee_id, salary
+--              FROM   employees
+--              WHERE  department = v_emp.department) LOOP
+--    IF rec.salary > v_dept_max THEN
+--      v_dept_max := rec.salary;
+--    END IF;
+-- 
+--    IF rec.employee_id <> v_emp.employee_id THEN
+--      v_colleagues := v_colleagues + 1;
+--      IF rec.salary > v_emp.salary THEN
+--        v_earn_more := v_earn_more + 1;
+--      END IF;
+--    END IF;
+--  END LOOP;
+-- 
+--  DBMS_OUTPUT.PUT_LINE('========================================');
+--  DBMS_OUTPUT.PUT_LINE('EMPLOYEE PROFILE REPORT');
+--  DBMS_OUTPUT.PUT_LINE('AUCA Staff Records System');
+--  DBMS_OUTPUT.PUT_LINE('========================================');
+--  DBMS_OUTPUT.PUT_LINE('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name ||
+--                       ' (ID: ' || v_emp.employee_id || ')');
+--  DBMS_OUTPUT.PUT_LINE('Department: ' || v_emp.department);
+--  DBMS_OUTPUT.PUT_LINE('Job Title: '  || v_emp.job_title);
+--  DBMS_OUTPUT.PUT_LINE('Hire Date: '  || TO_CHAR(v_emp.hire_date, 'DD-MON-YY') ||
+--                       ' | Years of Service: ' || TO_CHAR(ROUND(v_years, 1), 'FM990.0'));
+--  DBMS_OUTPUT.PUT_LINE('Service Status: ' || v_service_status);
+--  DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+--  DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_emp.salary, 'FM999,999') ||
+--                       ' | Pay Grade: ' || v_pay_grade);
+--  DBMS_OUTPUT.PUT_LINE('Raise Status: ' || v_raise_status);
+--  DBMS_OUTPUT.PUT_LINE('Proposed Salary: RWF ' || v_proposed_salary);
+--  DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+--  DBMS_OUTPUT.PUT_LINE('Dept. Colleagues: ' || v_colleagues);
+--  DBMS_OUTPUT.PUT_LINE('Dept. Highest Salary: RWF ' || TO_CHAR(v_dept_max, 'FM999,999'));
+--  DBMS_OUTPUT.PUT_LINE('Colleagues Earning More: ' || v_earn_more);
+--  DBMS_OUTPUT.PUT_LINE('========================================');
+--EXCEPTION
+--  WHEN NO_DATA_FOUND THEN
+--    DBMS_OUTPUT.PUT_LINE('Employee 5 was not found');
+--END;
+--/
+
+
+-- ===========================================
+-- TASK G1: One SQL query that reproduces the E2 report (plain SQL)
+-- Student: Munezero Sandra | ID: 28759
+-- ===========================================
+
+-- COUNT(CASE WHEN condition THEN 1 END) is conditional aggregation: the CASE returns
+-- NULL for rows that don't meet the condition and COUNT ignores NULLs so this counts
+-- only the matching rows (high earners or low earners) in a single pass over the table
+-- MAX(...) KEEP (DENSE_RANK FIRST ORDER BY salary DESC) returns the name that belongs
+-- specifically to the row with the highest salary, rather than just any name
+-- This entire report is produced by the database engine in one query, compared to
+-- E2's loop which processes rows one at a time in PL/SQL
+
+--SELECT COUNT(*) AS total_employees, SUM(salary) AS total_salary_bill, ROUND(AVG(salary), 2)  AS avg_salary,
+--COUNT(CASE WHEN salary > 75000 THEN 1 END) AS high_earners,
+--COUNT(CASE WHEN salary < 65000 THEN 1 END) AS low_earners,
+--MAX(first_name || ' ' || last_name) KEEP (DENSE_RANK FIRST ORDER BY salary DESC) AS highest_paid_name,
+--MAX(salary) AS highest_salary
+--FROM   employees WHERE  department = 'Computer Science';
+
