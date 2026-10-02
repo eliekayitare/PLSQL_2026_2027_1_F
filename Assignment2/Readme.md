@@ -14,4 +14,14 @@ For task B1, we declared and initialized some variables which included a boolean
 
 For task B2, we declared variable using %TYPE to make sure that they can hold the variable that will be selected into them. Uisng %TYPE ensures that your variable meets all requirement to hold the data from that particular column.
 
-For task B3, we declared a variable v_emp using %ROWTYPE in order for it to hold all the columns  data types for a single row. We then using EXTRACT() to get the year out of the whole date then we using TRUNC to know exactly hoe many full years she had worked (this removed the decimals or remaining months).  
+For task B3, we declared a variable v_emp using %ROWTYPE in order for it to hold all the columns  data types for a single row. We then using EXTRACT() to get the year out of the whole date then we using TRUNC to know exactly hoe many full years she had worked (this removed the decimals or remaining months). we also used TO_CHAR to make the output for salary look nice with comma. 
+
+
+### Section C.
+For task C1, we used ELSIF to check the commission percentage for the employee with ID:1. The ELSIF would put the employee into different categories depending on the salary and if they have commission percentage. We also calcuate the potential earning by adding the commission percentage to the salary and for those who have NULL, we used NVL to set it to 0. We again used TO_CHAR to well design the salary outputs.
+
+For task C2, we did a course availability check to see how many people have enrolled so far, then using ELSIF print a message that tell people if there is still space or not. We also used left join to find enrollment in different particular courses with course ID 103.
+
+For task C3, we declared 4 variables suing #TYPE to make sure they fit the right data type, then we used ELSIF to check the age of the student and release a particualr message. We also check the enrollment date to see whether they enrolled in 2023 or not. To calculate the age, we used the TRUNC after getting the months between current date and their date of birth then divided by 12 to get years. This TRUNC helps us to know the exact years and remove the decimal parts since another year isn't complete.
+
+
