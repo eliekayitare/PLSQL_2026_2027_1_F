@@ -3,11 +3,11 @@
 select d.department_name,d.location,COUNT(e.employee_id) AS number_of_employees ,
 NVL(SUM(e.salary),0) AS total_salary ,NVL(ROUND(AVG(e.salary),2),0) AS average_salary ,
 (select count(*) from courses c where c.department = d.department_name) AS num_courses
-from departments d left join employees e on e.department = d.department_name
+from departments d left join employees e on e.department = d.department_name 
 GROUP BY d.department_name ,d.location
 ORDER BY total_salary DESC;
 --A1(b).list only the departments whose total salary bill is greater than their budget
-select d.department_name,d.budget, SUM(e.salary) AS total_salary,
+select d.department_name,d.budget, SUM(e.salary) AS total_salary, 
 SUM(e.salary)-d.budget AS amount_over_budget
 from departments d JOIN employees e on e.department = d.department_name
 GROUP BY d.department_name,d.budget HAVING SUM(e.salary) > d.budget;
@@ -15,7 +15,7 @@ GROUP BY d.department_name,d.budget HAVING SUM(e.salary) > d.budget;
 --Section B
 --B1. an anonymous block that declares and initializes variables, then prints all four values.
 SET SERVEROUTPUT ON;
-DECLARE
+DECLARE 
  v_course_name  VARCHAR2(100) := 'Database Management Systems';
   v_credits      NUMBER(1)     := 4;
   v_start_date   DATE          := DATE '2024-09-01';
@@ -77,6 +77,103 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('Years of Service: ' || v_years);
 END;
 /
+
+--Section C
+--C1. Fetch employee_id 1 (John Manager). Using IF/ELSIF/ELSE, print  messages according to commission_pct.
+DECLARE
+  v_emp       employees%ROWTYPE;
+  v_message   VARCHAR2(100);
+  v_potential NUMBER;
+BEGIN
+  SELECT *
+  INTO   v_emp
+  FROM   employees
+  WHERE  employee_id = 1;
+
+  IF v_emp.commission_pct IS NOT NULL AND v_emp.salary > 80000 THEN
+    v_message := 'High-value manager with commission';
+  ELSIF v_emp.commission_pct IS NOT NULL AND v_emp.salary <= 80000 THEN
+    v_message := 'Manager with commission, standard tier';
+  ELSIF v_emp.commission_pct IS NULL AND v_emp.salary > 90000 THEN
+    v_message := 'Senior employee, consider adding a commission incentive';
+  ELSE
+    v_message := 'Standard employee profile';
+  END IF;
+
+  v_potential := v_emp.salary + (v_emp.salary * NVL(v_emp.commission_pct, 0));
+
+  DBMS_OUTPUT.PUT_LINE('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name);
+  DBMS_OUTPUT.PUT_LINE('Salary: ' || v_emp.salary);
+  DBMS_OUTPUT.PUT_LINE(v_message);
+  DBMS_OUTPUT.PUT_LINE('Total potential earnings: ' || v_potential);
+END;
+/
+--C2.Fetch course_id 103 (PL/SQL Programming) and count the students enrolled in it using the ENROLLMENTS table. Then use IF/ELSIF to decide its availability
+DECLARE
+  v_course_name  courses.course_name%TYPE;
+  v_max_students courses.max_students%TYPE;
+  v_enrolled     NUMBER;
+  v_status       VARCHAR2(100);
+BEGIN
+  SELECT course_name, max_students
+  INTO   v_course_name, v_max_students
+  FROM   courses
+  WHERE  course_id = 103;
+
+  SELECT COUNT(*)
+  INTO   v_enrolled
+  FROM   enrollments
+  WHERE  course_id = 103;
+
+  IF v_enrolled < v_max_students * 0.5 THEN
+    v_status := 'Open, plenty of seats available';
+  ELSIF v_enrolled <= v_max_students * 0.8 THEN
+    v_status := 'Filling up, limited seats';
+  ELSIF v_enrolled < v_max_students THEN
+    v_status := 'Almost full, enroll soon';
+  ELSE
+    v_status := 'FULL, enrollment closed';
+  END IF;
+
+  DBMS_OUTPUT.PUT_LINE('Course: ' || v_course_name);
+  DBMS_OUTPUT.PUT_LINE('Maximum capacity: ' || v_max_students);
+  DBMS_OUTPUT.PUT_LINE('Current enrollment: ' || v_enrolled);
+  DBMS_OUTPUT.PUT_LINE('Status: ' || v_status);
+END;
+/
+--C3. Fetch student_id 1020 (Tom Clark) and calculate his age in whole years 
+DECLARE
+  v_student students%ROWTYPE;
+  v_age     NUMBER;
+BEGIN
+  SELECT *
+  INTO   v_student
+  FROM   students
+  WHERE  student_id = 1020;
+
+  v_age := TRUNC(MONTHS_BETWEEN(SYSDATE, v_student.date_of_birth) / 12);
+
+  DBMS_OUTPUT.PUT_LINE('Student: ' || v_student.first_name || ' ' || v_student.last_name);
+  DBMS_OUTPUT.PUT_LINE('Age: ' || v_age);
+
+  IF v_age < 18 THEN
+    DBMS_OUTPUT.PUT_LINE('Minor student, parental consent required');
+  ELSIF v_age <= 25 THEN
+    DBMS_OUTPUT.PUT_LINE('Traditional student age');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Mature student, eligible for the evening program');
+  END IF;
+
+  IF EXTRACT(YEAR FROM v_student.enrollment_date) = 2023 THEN
+    DBMS_OUTPUT.PUT_LINE('First-year cohort (2023)');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Joined in ' || EXTRACT(YEAR FROM v_student.enrollment_date));
+  END IF;
+END;
+/
+
+
+ 
 
 
 
