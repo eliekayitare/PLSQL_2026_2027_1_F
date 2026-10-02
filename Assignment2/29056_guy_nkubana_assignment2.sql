@@ -290,4 +290,124 @@ end;
 -- Used like with wildcards for the developer/engineer and admin/coordinator titles since those can appear as part of a longer job title, same pattern as the email domain check in A4 of assignment 1, and put the exact academic titles first so they don't accidentally get caught by a like pattern further down.
 
 
+-- ===========================================
+-- TASK E1: Basic LOOP - Tuition Fee Calculator
+-- Student: Guy Nkubana | ID: 29056
+-- ===========================================
+declare
+  c_fee_per_credit constant number := 150000;
+  v_course_id      courses.course_id%type := 101;
+  v_name           courses.course_name%type;
+  v_credits        courses.credits%type;
+  v_total_credits  number := 0;
+  v_total_fee      number := 0;
+begin
+  loop
+    select course_name, credits into v_name, v_credits from courses where course_id = v_course_id;
+
+    v_total_credits := v_total_credits + v_credits;
+    v_total_fee     := v_total_credits * c_fee_per_credit;
+
+    dbms_output.put_line('Added: ' || v_name || ' (' || v_credits || ') | Total: ' || v_total_credits || ' credits | RWF ' || v_total_fee);
+
+    exit when v_total_credits >= 15;
+    v_course_id := v_course_id + 1;
+  end loop;
+
+  dbms_output.put_line('Final total: ' || v_total_credits || ' credits | RWF ' || v_total_fee);
+  dbms_output.put_line('Average cost per credit: RWF ' || round(v_total_fee / v_total_credits, 2));
+end;
+/
+-- Used a basic loop with exit when since the number of courses needed isn't known up front, it depends on when the running total reaches 15 credits, which is exactly what exit when is for instead of a fixed-count for loop.
+
+-- ===========================================
+-- TASK E2: WHILE Loop - Computer Science Salary Report
+-- Student: Guy Nkubana | ID: 29056
+-- ===========================================
+declare
+  cursor c_cs is
+    select first_name, last_name, salary from employees where department = 'Computer Science' order by salary desc;
+
+  v_first employees.first_name%type;
+  v_last  employees.last_name%type;
+  v_salary employees.salary%type;
+
+  v_count    number := 0;
+  v_total    number := 0;
+  v_high     number := 0;
+  v_low      number := 0;
+  v_top_name varchar2(100);
+  v_top_sal  number := -1;
+begin
+  open c_cs;
+  fetch c_cs into v_first, v_last, v_salary;
+
+  while c_cs%found loop
+    v_count := v_count + 1;
+    v_total := v_total + v_salary;
+
+    if v_salary > 75000 then v_high := v_high + 1; end if;
+    if v_salary < 65000 then v_low  := v_low + 1; end if;
+
+    if v_salary > v_top_sal then
+      v_top_sal  := v_salary;
+      v_top_name := v_first || ' ' || v_last;
+    end if;
+
+    fetch c_cs into v_first, v_last, v_salary;
+  end loop;
+  close c_cs;
+
+  dbms_output.put_line('===== Computer Science Salary Report =====');
+  dbms_output.put_line('Total Employees: ' || v_count);
+  dbms_output.put_line('Total Salary Bill: RWF ' || v_total);
+  dbms_output.put_line('Average Salary: RWF ' || round(v_total / v_count, 2));
+  dbms_output.put_line('High Earners (>75k): ' || v_high);
+  dbms_output.put_line('Low Earners (<65k): ' || v_low);
+  dbms_output.put_line('Highest Paid: ' || v_top_name || ' - RWF ' || v_top_sal);
+  dbms_output.put_line('==========================================');
+end;
+/
+-- Used an explicit cursor the same way I'd normally write the select, but with a priming fetch before the while loop and another fetch at the very end of the loop body, since forgetting either one either skips the first row or loops forever. The totals here should match the Computer Science row from A1(a).
+
+-- ===========================================
+-- TASK E3: FOR Loop - Academic Performance Table
+-- Student: Guy Nkubana | ID: 29056
+-- ===========================================
+declare
+  v_name    varchar2(100);
+  v_gpa     students.gpa%type;
+  v_enr     number;
+  v_label   varchar2(20);
+  v_load    varchar2(20);
+  v_printed number := 0;
+begin
+  for i in 1001..1010 loop
+    select first_name || ' ' || last_name, gpa into v_name, v_gpa from students where student_id = i;
+    select count(*) into v_enr from enrollments where student_id = i;
+
+    v_label := case
+                 when v_gpa >= 3.9 then 'Summa Cum Laude'
+                 when v_gpa >= 3.7 then 'Magna Cum Laude'
+                 when v_gpa >= 3.5 then 'Cum Laude'
+                 when v_gpa >= 3.0 then 'Satisfactory'
+                 else 'Probation'
+               end;
+
+    v_load := case
+                when v_enr <= 1 then 'Under-enrolled'
+                when v_enr <= 3 then 'Normal Load'
+                else 'Full Load'
+              end;
+
+    v_printed := v_printed + 1;
+    dbms_output.put_line('ID:' || i || ' | ' || v_name || ' | GPA:' || v_gpa || ' | ' || v_label || ' | ' || v_load);
+  end loop;
+
+  dbms_output.put_line('Students printed: ' || v_printed);
+end;
+/
+-- Used a numeric for loop from 1001 to 1010 since the range of student ids is fixed and known up front, unlike E1 and E2 where the stopping point depends on the data. Reused the case-to-bucket-a-number pattern from the standing column in A3 of assignment 1, just twice, once for gpa and once for enrollment count.
+
+
 
