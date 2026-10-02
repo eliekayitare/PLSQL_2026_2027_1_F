@@ -117,4 +117,126 @@ END;
 
 
 
+-- SECTION C: IF / ELSIF / ELSE Conditions 
+-- TASK C1: Employee Commission Checker
+-- Student: IRIBAGIZA Benitha Laura  ID: 29594
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    e_empid        EMPLOYEES.employee_id%TYPE := 1;
+    e_first_name    EMPLOYEES.first_name%TYPE;
+    e_last_name     EMPLOYEES.last_name%TYPE;
+    e_salary        EMPLOYEES.salary%TYPE;
+    e_comm_pct      EMPLOYEES.commission_pct%TYPE;
+    e_total   NUMBER;
+BEGIN 
+    SELECT first_name, last_name, salary, commission_pct
+    INTO e_first_name, e_last_name, e_salary, e_comm_pct
+    FROM EMPLOYEES
+    WHERE employee_id = e_empid;
+    e_total := e_salary + (e_salary * NVL(e_comm_pct, 0));
+    DBMS_OUTPUT.PUT_LINE('Employee: ' || e_first_name || ' ' || e_last_name);
+    DBMS_OUTPUT.PUT_LINE('Salary:  ' || TO_CHAR(e_salary));
+    DBMS_OUTPUT.PUT_LINE('Commission Pct: ' || NVL(TO_CHAR(e_comm_pct), 'None'));
+    IF e_comm_pct IS NOT NULL AND e_salary > 80000 THEN
+        DBMS_OUTPUT.PUT_LINE('Status: High-value manager with commission');
+    ELSIF e_comm_pct IS NOT NULL AND e_salary <= 80000 THEN
+        DBMS_OUTPUT.PUT_LINE('Status: Manager with commission, standard tier');
+    ELSIF e_comm_pct IS NULL AND e_salary > 90000 THEN
+        DBMS_OUTPUT.PUT_LINE('Status: Senior employee, consider adding a commission incentive');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Status: Standard employee profile');
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE('Total Earnings:  ' || TO_CHAR(e_total));
+END;
+/
+
+
+-- TASK C2: Course Availability Check
+-- Student: Iribagiza Benitha Laura  ID: 29594
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    c_courseid     COURSES.course_id%TYPE := 103;
+    c_coursename   COURSES.course_name%TYPE;
+    c_maxstudents  COURSES.max_students%TYPE;
+    c_enrolled      NUMBER;
+BEGIN
+    
+    SELECT course_name, max_students
+    INTO c_coursename, c_maxstudents
+    FROM COURSES
+    WHERE course_id = c_courseid;
+    SELECT COUNT(*)
+    INTO c_enrolled
+    FROM ENROLLMENTS
+    WHERE course_id = c_courseid;
+
+    DBMS_OUTPUT.PUT_LINE('Course: ' || c_coursename);
+    DBMS_OUTPUT.PUT_LINE('Max Capacity: ' || c_maxstudents);
+    DBMS_OUTPUT.PUT_LINE('Enrolled: ' || c_enrolled);
+
+    IF c_enrolled < (c_maxstudents * 0.5) THEN
+        DBMS_OUTPUT.PUT_LINE('Status: Open, plenty of seats available');
+    ELSIF c_enrolled BETWEEN (c_maxstudents * 0.5) AND (c_maxstudents * 0.8) THEN
+        DBMS_OUTPUT.PUT_LINE('Status: Filling up, limited seats');
+    ELSIF c_enrolled > (c_maxstudents * 0.8) AND c_enrolled < c_maxstudents THEN
+        DBMS_OUTPUT.PUT_LINE('Status: Almost full, enroll soon');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Status: FULL, enrollment closed');
+    END IF;
+END;
+/
+
+
+-- TASK C3: Student Age Check
+-- Student: Iribagiza Benitha Laura  ID: 29594
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    s_studentid    STUDENTS.student_id%TYPE := 1020;
+    s_first_name    STUDENTS.first_name%TYPE;
+    s_last_name     STUDENTS.last_name%TYPE;
+    s_dob           STUDENTS.date_of_birth%TYPE;
+    s_enr_date      STUDENTS.enrollment_date%TYPE;
+    s_age           NUMBER;
+    s_enr_year      NUMBER;
+BEGIN
+    
+    SELECT first_name, last_name, date_of_birth, enrollment_date
+    INTO s_first_name, s_last_name, s_dob, s_enr_date
+    FROM STUDENTS
+    WHERE student_id = s_studentid;
+
+    -- Calculate age in whole years
+    s_age := TRUNC(MONTHS_BETWEEN(SYSDATE, s_dob) / 12);
+    s_enr_year := EXTRACT(YEAR FROM s_enr_date);
+
+    DBMS_OUTPUT.PUT_LINE('Student: ' || s_first_name || ' ' || s_last_name);
+    DBMS_OUTPUT.PUT_LINE('Age: ' || s_age );
+
+    -- Age category classification
+    IF s_age < 18 THEN
+        DBMS_OUTPUT.PUT_LINE('Category: Minor student, parental consent required');
+    ELSIF s_age BETWEEN 18 AND 25 THEN
+        DBMS_OUTPUT.PUT_LINE('Category: Traditional student age');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Category: Mature student, eligible for the evening program');
+    END IF;
+
+    -- Secondary cohort check
+    IF s_enr_year = 2023 THEN
+        DBMS_OUTPUT.PUT_LINE('Cohort Note: First-year cohort (2023)');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Cohort Note: Joined in ' || s_enr_year);
+    END IF;
+END;
+/
+
+
+
 

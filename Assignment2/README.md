@@ -26,4 +26,13 @@ I used %ROWTYPE to get an entire row from employees into a single record structu
 ##### Challenges and lessons learned:     
 I observed that booleans cannot be directly read by DBMS_OUTPUT.PUT_LINE, it requires to change it to string first.    
 I avoided hardcoding data types by using table attributes anchoring, ensuring using %TYPE AND %ROWTYPE.     
-  
+#### Section C:  IF / ELSIF / ELSE Conditions    
+##### C1:    
+I retrieved compensation data from employee_id=1. I used NVL to handle null values when calculatin total earnings. I evaluated multiple condition branches using IF/ELSIF/ELSE based on salary and commission presence to output specific managements statuses.    
+##### C2:
+I retrieved capacity data from courses and executed COUNT * on enrollments for 103 id. I applied checks using IF/ELSIF blocks to display seat availability messages.    
+##### C3:
+I derived age in years for student with 1020 id and used TRUNC(MONTHS_BETWEEN(SYSDATE, date_of_birt)/12). I evaluated the maturity level using IF/ELSIF/ELSE and checked the enrollment year with EXTRACT(YEAR FROM enrollment_date) in anothe IF statement.    
+##### Challenges and lessons learned   
+I ensured the commission_pct checks account for NULL before performing operations    
+I used separate IF blocks where logic checks are distinct for example student age and enrollment year to make sure the outputs are independent and relevant.
