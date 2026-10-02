@@ -385,3 +385,148 @@ end;
 -- =====================================
 -- E2) 
 -- =====================================
+select * from employees;
+
+declare
+
+    cursor emp_cursor is
+        select employee_id, first_name, last_name, salary from employees
+            where department = 'Computer Science';
+    v_employee_id employees.employee_id%type;
+    v_first_name employees.first_name%type;
+    v_last_name employees.last_name%type;
+    v_salary employees.salary%type;
+
+
+
+    v_total_employees number:=0;
+    v_total_salary number:=0;
+    v_high_earners number:=0;
+    v_low_earners number:=0;
+
+    v_highest_salary number:=0;
+    v_highest_name varchar2(100);
+
+begin
+    open emp_cursor;
+    fetch emp_cursor into v_employee_id, v_first_name, v_last_name,v_salary;
+
+    while emp_cursor%found loop
+        v_total_employees := v_total_employees + 1;
+
+        v_total_salary := v_total_salary + v_salary;
+
+        if v_salary > 75000 then
+            v_high_earners:= v_high_earners + 1;
+        end if;
+
+        if v_salary < 65000 then
+            v_low_earners := v_low_earners + 1;
+        end if;
+
+        if v_salary > v_highest_salary then
+            v_highest_salary := v_salary;
+            v_highest_name := v_first_name || ' ' || v_last_name;
+        end if;
+
+        fetch emp_cursor into v_employee_id, v_first_name, v_last_name, v_salary;
+    end loop;
+
+    close emp_cursor;
+
+dbms_output.put_line('===== Computer Science Salary Report =====');
+dbms_output.put_line('Total Employees: ' || v_total_employees);
+dbms_output.put_line('Total Salary Bill: RWF ' || v_total_salary);
+dbms_output.put_line('Average Salary: RWF ' || v_total_salary / v_total_employees);
+dbms_output.put_line('High Earners (>75k): ' || v_high_earners);
+dbms_output.put_line('Low Earners (<65k): ' || v_low_earners);
+dbms_output.put_line('Highest Paid: ' || v_highest_name ||  '- RWF ' || v_highest_salary);
+-- 
+dbms_output.put_line('==========================================');
+
+end;
+/
+
+-- =====================================
+-- E3) 
+-- =====================================
+
+
+declare
+v_stu students%rowtype;
+v_count number:=0;
+v_class varchar(50);
+v_enroll varchar(50);
+
+begin 
+for i in 1001..1010  loop
+    select * into v_stu from students where student_id = i;
+    select count(*) into v_count from enrollments where student_id = i;
+
+case 
+    when v_stu.gpa >= 3.9 then
+        v_class:='Summa Cum Laude';
+
+    when v_stu.gpa >=3.7 and v_stu.gpa <=3.89 then
+        v_class:='Magna Cum Laude';
+
+    when v_stu.gpa >=3.5 and v_stu.gpa <=3.69 then
+        v_class:='Cum Laude';
+
+    when v_stu.gpa >=3.0 and v_stu.gpa <=3.49 then
+        v_class:='Satisfactory';
+    else
+        v_class:='Probation';
+end case;
+
+case 
+    when v_count>=0 and v_count <=1 then
+        v_enroll:='Under-enrolled';
+    when v_Count>=2 and v_count<=3 then
+        v_enroll:='Normal Load';
+    else
+        v_enroll:='Full Load';
+end case;
+
+dbms_output.put_line('ID:' || v_stu.student_id|| ' | ' || v_stu.first_name || ' ' || v_stu.last_name || ' | GPA: ' || v_stu.gpa|| ' | ' ||v_class || ' | ' || v_enroll);
+v_count:=0;
+
+    
+end loop;
+end;
+/
+
+-- Write a single anonymous block that produces an employee profile report for
+-- employee_id 5 (Tom Engineer). The block must combine the concepts 
+-- from Sections B to E as follows:
+-- • Step 1, Profile (5 pts): fetch the full row with %ROWTYPE, calculate years of service with
+-- MONTHS_BETWEEN(SYSDATE, hire_date) / 12, and use IF/ELSIF/ELSE to classify the
+-- service: under 2 years 'Probationary', 2 to 5 years 'Confirmed', over 5 years 'Senior Staff'.
+-- • Step 2, Salary Analysis (5 pts): use a CASE to assign a pay grade from 1 to 5 using salary
+-- ranges you design (state them in a comment). If the service is over 3 years and the salary is
+-- below 85,000, print 'Raise recommended' and a proposed salary of current salary * 1.10;
+-- otherwise print 'No raise due'.
+-- • Step 3, Department Summary (6 pts): use a FOR loop over all employees in Tom's
+-- department to count his colleagues (excluding Tom), find the highest salary in the department,
+-- and count how many colleagues earn more than Tom.
+-- • Step 4, Report (4 pts): print the report in the layout below, with salaries formatted with
+-- thousands separators (e.g. TO_CHAR(salary, '999,999')).
+-- ========================================
+--  EMPLOYEE PROFILE REPORT
+--  AUCA Staff Records System
+-- ========================================
+-- Employee: Tom Engineer (ID: 5)
+-- Department: Computer Science
+-- Job Title: Software Engineer
+-- Hire Date: 15-SEP-19 | Years of Service: X.X
+-- Service Status: X
+-- ----------------------------------------
+-- Salary: RWF 80,000 | Pay Grade: X
+-- Raise Status: X
+-- Proposed Salary: RWF X
+-- ----------------------------------------
+-- Dept. Colleagues: X
+-- Dept. Highest Salary: RWF X
+-- Colleagues Earning More: X
+-- ========================================
+
