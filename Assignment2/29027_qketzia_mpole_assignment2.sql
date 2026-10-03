@@ -75,3 +75,69 @@ EXCEPTION
 END;
 /
 
+-- ============================================
+-- TASK B2: %TYPE and Seat Check
+-- ============================================
+-- Student: Qketzia Mpole | ID: 29027
+-- ============================================
+DECLARE
+    -- %TYPE binds each variable to the column's own data type, so if the
+    -- column width or type changes in the table these follow automatically
+    -- and the block still compiles.
+    v_name       COURSES.course_name%TYPE;
+    v_instructor COURSES.instructor%TYPE;
+    v_credits    COURSES.credits%TYPE;
+    v_capacity   COURSES.max_students%TYPE;
+BEGIN
+    -- SELECT INTO moves one row of the query result into the variables.
+    SELECT course_name, instructor, credits, max_students
+    INTO v_name, v_instructor, v_credits, v_capacity
+    FROM COURSES
+    WHERE course_id = 110;
+
+    DBMS_OUTPUT.PUT_LINE('Course: ' || v_name);
+    DBMS_OUTPUT.PUT_LINE('Instructor: ' || v_instructor);
+    DBMS_OUTPUT.PUT_LINE('Credits: ' || v_credits);
+    DBMS_OUTPUT.PUT_LINE('Max Students: ' || v_capacity);
+
+    IF v_capacity <= 25 THEN
+        DBMS_OUTPUT.PUT_LINE('Limited seats available!');
+    END IF;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Task B2: no course found with course_id = 110 - skipped.');
+END;
+/
+
+-- ============================================
+-- TASK B3: %ROWTYPE and Service Calculation
+-- ============================================
+-- Student: Qketzia Mpole | ID: 29027
+-- ============================================
+DECLARE
+    -- %ROWTYPE gives one variable that mirrors the whole row, so a single
+    -- SELECT * can replace separate queries for each column.
+    v_emp_rec EMPLOYEES%ROWTYPE;
+    v_h_year  NUMBER;
+    v_service NUMBER;
+BEGIN
+    SELECT * INTO v_emp_rec
+    FROM EMPLOYEES
+    WHERE employee_id = 22;
+
+    v_h_year := EXTRACT(YEAR FROM v_emp_rec.hire_date);
+    -- MONTHS_BETWEEN returns months including the fraction, so dividing by 12
+    -- and applying TRUNC leaves only the completed years.
+    v_service := TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp_rec.hire_date) / 12);
+
+    DBMS_OUTPUT.PUT_LINE('Name: ' || v_emp_rec.first_name || ' ' || v_emp_rec.last_name);
+    DBMS_OUTPUT.PUT_LINE('Department: ' || v_emp_rec.department);
+    DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_emp_rec.salary, 'FM999,999'));
+    DBMS_OUTPUT.PUT_LINE('Hire Year: ' || v_h_year);
+    DBMS_OUTPUT.PUT_LINE('Complete Years Worked: ' || v_service);
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Task B3: no employee found with employee_id = 22 - skipped.');
+END;
+/
+
