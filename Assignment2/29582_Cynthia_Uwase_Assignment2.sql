@@ -114,3 +114,103 @@ BEGIN
 END;
 /
 
+-- TASK C1: Employee Commission Checker
+-- Student: Cynthia Uwase  ID: 29582
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_emp             EMPLOYEES%ROWTYPE;
+    v_total_potential NUMBER;
+BEGIN
+    SELECT * INTO v_emp FROM EMPLOYEES WHERE employee_id = 1;
+
+    IF v_emp.commission_pct IS NOT NULL AND v_emp.salary > 80000 THEN
+        DBMS_OUTPUT.PUT_LINE('High-value manager with commission');
+    ELSIF v_emp.commission_pct IS NOT NULL AND v_emp.salary <= 80000 THEN
+        DBMS_OUTPUT.PUT_LINE('Manager with commission, standard tier');
+    ELSIF v_emp.commission_pct IS NULL AND v_emp.salary > 90000 THEN
+        DBMS_OUTPUT.PUT_LINE('Senior employee, consider adding a commission incentive');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Standard employee profile');
+    END IF;
+
+    v_total_potential := v_emp.salary + (v_emp.salary * NVL(v_emp.commission_pct, 0));
+    DBMS_OUTPUT.PUT_LINE('Total Potential Earnings: RWF ' || TO_CHAR(v_total_potential, '999,999.00'));
+END;
+/
+
+-- TASK C2: Course Availability Check
+-- Student: Cynthia Uwase  ID: 29582
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_course_name  COURSES.course_name%TYPE;
+    v_max_students COURSES.max_students%TYPE;
+    v_enrolled     NUMBER;
+BEGIN
+    SELECT course_name, max_students 
+    INTO v_course_name, v_max_students 
+    FROM COURSES 
+    WHERE course_id = 103;
+
+    SELECT COUNT(*) 
+    INTO v_enrolled 
+    FROM ENROLLMENTS 
+    WHERE course_id = 103;
+
+    DBMS_OUTPUT.PUT_LINE('Course Name: ' || v_course_name);
+    DBMS_OUTPUT.PUT_LINE('Max Capacity: ' || v_max_students);
+    DBMS_OUTPUT.PUT_LINE('Current Enrollment: ' || v_enrolled);
+
+    IF v_enrolled < v_max_students * 0.5 THEN
+        DBMS_OUTPUT.PUT_LINE('Status: Open, plenty of seats available');
+    ELSIF v_enrolled >= v_max_students * 0.5 AND v_enrolled <= v_max_students * 0.8 THEN
+        DBMS_OUTPUT.PUT_LINE('Status: Filling up, limited seats');
+    ELSIF v_enrolled > v_max_students * 0.8 AND v_enrolled < v_max_students THEN
+        DBMS_OUTPUT.PUT_LINE('Status: Almost full, enroll soon');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Status: FULL, enrollment closed');
+    END IF;
+END;
+/
+
+-- TASK C3: Student Age and Cohort Check
+-- Student: Cynthia Uwase  ID: 29582
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_student_name VARCHAR2(100);
+    v_dob          DATE;
+    v_enroll_date  DATE;
+    v_age          NUMBER;
+    v_enroll_year  VARCHAR2(4);
+BEGIN
+    SELECT first_name || ' ' || last_name, date_of_birth, enrollment_date
+    INTO v_student_name, v_dob, v_enroll_date
+    FROM STUDENTS
+    WHERE student_id = 1020;
+
+    v_age         := TRUNC(MONTHS_BETWEEN(SYSDATE, v_dob) / 12);
+    v_enroll_year := TO_CHAR(v_enroll_date, 'YYYY');
+
+    DBMS_OUTPUT.PUT_LINE('Student: ' || v_student_name);
+    DBMS_OUTPUT.PUT_LINE('Age: ' || v_age);
+
+    IF v_age < 18 THEN
+        DBMS_OUTPUT.PUT_LINE('Minor student, parental consent required');
+    ELSIF v_age BETWEEN 18 AND 25 THEN
+        DBMS_OUTPUT.PUT_LINE('Traditional student age');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Mature student, eligible for the evening program');
+    END IF;
+
+    IF v_enroll_year = '2023' THEN
+        DBMS_OUTPUT.PUT_LINE('First-year cohort (2023)');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Joined in ' || v_enroll_year);
+    END IF;
+END;
+/
