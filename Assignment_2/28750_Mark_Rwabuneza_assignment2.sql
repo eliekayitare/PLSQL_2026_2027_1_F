@@ -82,7 +82,7 @@ begin
         v_credits,
         v_max_students
     from courses
-    where course_id = 101;
+    where course_id = 110;
 
     dbms_output.put_line('Course: ' || v_course_name);
     dbms_output.put_line('Instructor: ' || v_instructor_name);
@@ -140,11 +140,11 @@ begin
     from employees
     where employee_id = 1;
 
-    if v_commission_pct != null and v_salary > 80000 then
+    if v_commission_pct is not null and v_salary > 80000 then
         v_status_message := 'High-value manager with commission';
-    elsif v_commission_pct != null and v_salary <= 80000 then
+    elsif v_commission_pct is not null and v_salary <= 80000 then
         v_status_message := 'Manager with commission, standard tier';
-    elsif v_commission_pct != null and v_salary > 90000 then
+    elsif v_commission_pct is not null and v_salary > 90000 then
         v_status_message := 'Senior employee, consider adding a commission incentive';
     else
         v_status_message := 'Standard employee profile';
