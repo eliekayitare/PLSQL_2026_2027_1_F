@@ -627,3 +627,27 @@ END;
 
 
 
+
+--Section G: SQL
+-- TASK G1: Plain SQL Department Salary Aggregation
+-- Student: Iribagiza Benitha Laura  ID: 29594
+
+SELECT 
+    COUNT(*) AS total_employees,
+    SUM(salary) AS total_salary,
+    ROUND(AVG(salary), 2) AS average_salary,
+    COUNT(CASE WHEN salary > 75000 THEN 1 END) AS high_earners,
+    COUNT(CASE WHEN salary < 65000 THEN 1 END) AS low_earners,
+    (
+        SELECT first_name || ' ' || last_name || ' (RWF ' || TO_CHAR(salary, 'FM999,999,999') || ')'
+        FROM EMPLOYEES
+        WHERE department = 'Computer Science'
+        ORDER BY salary DESC, employee_id ASC
+        FETCH FIRST 1 ROW ONLY
+    ) AS highest_paid_employee
+FROM EMPLOYEES
+WHERE department = 'Computer Science'
+GROUP BY department;
+
+
+

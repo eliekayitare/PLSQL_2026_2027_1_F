@@ -62,6 +62,8 @@ I built an anonymous block combining variables, %ROWTYPE, IF/ELSIF/ELSE, CASE ex
 I calculated total service time using MONTHS_BETWEEN(SYSDATE, hire_date)/12 and used the total service time to assign service statuses. I also applied CASE to assign pay grades.     
 I used an explicit cursor together with a for loop to verify all members in Tom's department, removed Tom while counting his colleagues and the one with a higher salary.     
 #### Section G:     
-##### G1:  
+##### G1:
+I used pure SQL query not PL/SQL, I combines functions like COUNT, SUM and AVG, condition like CASE and subquery FETCH FIRST 1 ROW ONLY to get total employees, total salary, average salary, high earners, low earners and highest paid employees(just like in E2 but without PL/SQL).     
+  
 
 
