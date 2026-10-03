@@ -70,3 +70,46 @@ BEGIN
     END IF;
 END;
 /
+-- ===========================================
+-- TASK B2: SELECT INTO with %TYPE
+-- Student: Inema Sentama Laure | ID: 28954
+-- ===========================================
+DECLARE
+  v_name   courses.course_name%TYPE;
+  v_instr  courses.instructor%TYPE;
+  v_cred   courses.credits%TYPE;
+  v_max    courses.max_students%TYPE;
+BEGIN
+  SELECT course_name, instructor, credits, max_students
+  INTO   v_name, v_instr, v_cred, v_max
+  FROM   courses
+  WHERE  course_id = 110;
+
+  DBMS_OUTPUT.PUT_LINE('Course: '       || v_name);
+  DBMS_OUTPUT.PUT_LINE('Instructor: '   || v_instr);
+  DBMS_OUTPUT.PUT_LINE('Credits: '      || v_cred);
+  DBMS_OUTPUT.PUT_LINE('Max Students: ' || v_max);
+  IF v_max <= 25 THEN
+    DBMS_OUTPUT.PUT_LINE('Limited seats available!');
+  END IF;
+END;
+/
+-- ===========================================
+-- TASK B3: %ROWTYPE
+-- Student: Inema Sentama Laure | ID: 28954
+-- ===========================================
+DECLARE
+  v_emp   employees%ROWTYPE;   -- holds the whole row
+  v_years NUMBER;
+BEGIN
+  SELECT * INTO v_emp FROM employees WHERE employee_id = 22;
+  -- Complete years = whole months / 12, truncated
+  v_years := TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12);
+
+  DBMS_OUTPUT.PUT_LINE('Name: '       || v_emp.first_name || ' ' || v_emp.last_name);
+  DBMS_OUTPUT.PUT_LINE('Department: ' || v_emp.department);
+  DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_emp.salary, 'FM999,999,999'));
+  DBMS_OUTPUT.PUT_LINE('Hire Year: '  || EXTRACT(YEAR FROM v_emp.hire_date));
+  DBMS_OUTPUT.PUT_LINE('Complete years of service: ' || v_years);
+END;
+/
