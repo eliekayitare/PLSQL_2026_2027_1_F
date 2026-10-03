@@ -387,3 +387,183 @@ begin
     END IF;
 END;
 /
+
+
+
+
+-- SECTION E : LOOPS
+
+-- ===========================================
+-- SECTION E: Loops 
+-- Student: Elissa Tuyumvire | ID: 29736
+-- ===========================================
+
+-- E1 : Basic LOOP: Tuition Fee Calculator
+set serveroutput on;
+
+declare
+    v_course_id number := 101;
+    v_cname courses.course_name%type;
+    v_credits courses.credits%type;
+    v_total_credits number := 0;
+    v_total_tuition number := 0;
+    v_fee_per_cred  number := 150000;
+begin
+    DBMS_OUTPUT.PUT_LINE('--- Tuition Fee Calculation (Basic LOOP) ---');
+    LOOP
+        EXIT WHEN v_total_credits >= 15 OR v_course_id > 115;
+        
+begin
+    select course_name, credits
+    into v_cname, v_credits
+     from courses
+     where course_id = v_course_id;
+exception
+    when NO_DATA_FOUND then
+     v_course_id := v_course_id + 1;
+    CONTINUE;
+        end;
+
+        v_total_credits := v_total_credits + v_credits;
+        v_total_tuition := v_total_credits * v_fee_per_cred;
+
+        DBMS_OUTPUT.PUT_LINE('Added: ' || v_cname || ' (' || v_credits || ')  Total: ' || v_total_credits || ' credits | RWF ' || TO_CHAR(v_total_tuition, '999,999'));
+
+        v_course_id := v_course_id + 1;
+        EXIT WHEN v_total_credits >= 15;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Final Total Credits: ' || v_total_credits);
+    DBMS_OUTPUT.PUT_LINE('Final Total Tuition: RWF ' || TO_CHAR(v_total_tuition, '999,999'));
+    IF v_total_credits > 0 THEN
+        DBMS_OUTPUT.PUT_LINE('Average Cost per Credit: RWF ' || TO_CHAR(v_total_tuition / v_total_credits, '999,999'));
+    END IF;
+END;
+/
+
+
+-- E2 : WHILE Loop: Department Salary Report
+set serveroutput on;
+
+declare
+    cursor c_cs_emps IS
+        select first_name || ' ' || last_name AS emp_name, salary
+        from employees
+        where department = 'Computer Science';
+    
+    v_emp_rec c_cs_emps%rowtype;
+    v_total_emp number := 0;
+    v_total_salary number := 0;
+    v_high_earners number := 0;
+    v_low_earners number := 0;
+    v_highest_salary number := -1;
+    v_highest_name varchar2(100) := '';
+    v_avg_salary number := 0;
+begin
+    OPEN c_cs_emps;
+    LOOP
+        FETCH c_cs_emps INTO v_emp_rec;
+        EXIT WHEN c_cs_emps%NOTFOUND;
+
+        v_total_emp := v_total_emp + 1;
+        v_total_salary := v_total_salary + v_emp_rec.salary;
+
+        IF v_emp_rec.salary > 75000 then
+            v_high_earners := v_high_earners + 1;
+        END IF;
+
+        IF v_emp_rec.salary < 65000 then
+            v_low_earners := v_low_earners + 1;
+        END IF;
+
+        IF v_emp_rec.salary > v_highest_salary then
+            v_highest_salary := v_emp_rec.salary;
+            v_highest_name := v_emp_rec.emp_name;
+        END IF;
+    END LOOP;
+    CLOSE c_cs_emps;
+
+    IF v_total_emp > 0 then
+        v_avg_salary := v_total_salary / v_total_emp;
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE('===== Computer Science Salary Report =====');
+    DBMS_OUTPUT.PUT_LINE('Total Employees: ' || v_total_emp);
+    DBMS_OUTPUT.PUT_LINE('Total Salary Bill: RWF ' || TO_CHAR(v_total_salary, '999,999'));
+    DBMS_OUTPUT.PUT_LINE('Average Salary: RWF ' || TO_CHAR(v_avg_salary, '999,999'));
+    DBMS_OUTPUT.PUT_LINE('High Earners (>75k): ' || v_high_earners);
+    DBMS_OUTPUT.PUT_LINE('Low Earners (<65k): ' || v_low_earners);
+    DBMS_OUTPUT.PUT_LINE('Highest Paid: ' || v_highest_name || ' RWF ' || TO_CHAR(v_highest_salary, '999,999'));
+    DBMS_OUTPUT.PUT_LINE('==========================================');
+end;
+/
+
+
+-- E3 : FOR Loop: Academic Performance Table
+set serveroutput on;
+
+declare
+    v_name varchar2(100);
+    v_gpa  students.gpa%type;
+    v_enroll_count number;
+    v_perf_label varchar2(30);
+    v_load_label varchar2(30);
+    v_printed_count number := 0;
+    v_cnt_summa number := 0;
+    v_cnt_magna number := 0;
+    v_cnt_cum number := 0;
+    v_cnt_sat number := 0;
+    v_cnt_prob number := 0;
+begin
+    FOR v_id IN 1001..1010 LOOP
+        begin
+            select first_name || ' ' || last_name, NVL(gpa, 0)
+            into v_name, v_gpa
+            from students
+            where student_id = v_id;
+
+            select COUNT(*)
+            into v_enroll_count
+            from enrollments
+            where student_id = v_id;
+
+            v_perf_label := CASE
+                when v_gpa >= 3.9 then 'Summa Cum Laude'
+                when v_gpa >= 3.7 then 'Magna Cum Laude'
+                when v_gpa >= 3.5 then 'Cum Laude'
+                when v_gpa >= 3.0 then 'Satisfactory'
+                ELSE 'Probation'
+            end;
+
+            IF v_gpa >= 3.9 then v_cnt_summa := v_cnt_summa + 1;
+            ELSIF v_gpa >= 3.7 then v_cnt_magna := v_cnt_magna + 1;
+            ELSIF v_gpa >= 3.5 then v_cnt_cum := v_cnt_cum + 1;
+            ELSIF v_gpa >= 3.0 then v_cnt_sat := v_cnt_sat + 1;
+            ELSE v_cnt_prob := v_cnt_prob + 1;
+            END IF;
+
+            v_load_label := CASE
+                when v_enroll_count <= 1 then 'Under-enrolled'
+                when v_enroll_count <= 3 then 'Normal Load'
+                ELSE 'Full Load'
+            end;
+
+            v_printed_count := v_printed_count + 1;
+
+            DBMS_OUTPUT.PUT_LINE('ID:' || v_id || ' | ' || v_name || ' | GPA:' || v_gpa || ' | ' || v_perf_label || ' | ' || v_load_label);
+        EXCEPTION
+            when NO_DATA_FOUND then
+                NULL;
+        end;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Total Students Printed: ' || v_printed_count);
+    DBMS_OUTPUT.PUT_LINE('Summa Cum Laude: ' || v_cnt_summa);
+    DBMS_OUTPUT.PUT_LINE('Magna Cum Laude: ' || v_cnt_magna);
+    DBMS_OUTPUT.PUT_LINE('Cum Laude: ' || v_cnt_cum);
+    DBMS_OUTPUT.PUT_LINE('Satisfactory: ' || v_cnt_sat);
+    DBMS_OUTPUT.PUT_LINE('Probation: ' || v_cnt_prob);
+end;
+/
