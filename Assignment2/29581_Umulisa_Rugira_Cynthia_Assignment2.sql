@@ -278,4 +278,303 @@ begin
 end;    
 /
 
+/* ================= SECTION D: CASE STATEMENTS AND EXPRESSIONS ===================== */
+/* 
+    =============================================================================
+        TASK D1: Score to Grade Conversion (Searched CASE)
+        Student:Umulisa Rugira Cynthia | ID: 29581
+        Approach:
+        - Fetched score and stored grade for enrollment_id 5.
+        - Used a searched CASE statement to convert numeric score ranges to letters.
+        - Handled NULL scores first so that null evaluations do not fall through improperly.
+        - Compared computed grade against stored grade.
+    =============================================================================
+*/
+
+
+declare
+    v_score enrollments.score%type;
+    v_grade enrollments.grade%type;
+    v_letter varchar2(50);
+begin
+    select score, grade into v_score, v_grade
+    from ENROLLMENTS
+    where ENROLLMENT_ID = 5;
+
+    case
+        when v_score>= 90
+            then v_letter := 'A';
+        when v_score>=80 and v_score<90
+            then v_letter := 'B';
+        when v_score>=70 and v_score<80
+            then v_letter := 'C';
+        when v_score>=60 and v_score<70
+            then v_letter := 'D';
+        when v_score<60
+            then v_letter := 'F';
+        when v_score is null
+            then v_letter := 'Not yet graded';
+    end case;
+
+    DBMS_OUTPUT.PUT_LINE('Computed grade: ' || v_letter);
+
+    if(v_letter = v_grade)
+        then DBMS_OUTPUT.PUT_LINE('Grade match: YES');
+    else
+        DBMS_OUTPUT.PUT_LINE('Grade match: NO (stored ' || NVL(v_grade, 'NULL') || ', computed ' || v_letter || ')');
+    end if;
+end;
+/
+
+/* =============================================================================
+   TASK D2: Simple CASE & Searched CASE Expression
+   Student:Umulisa Rugira Cynthia | ID: 29581
+   Techniques:
+   - Retrieved the Computer Science row from DEPARTMENTS.
+   - Used a simple CASE statement on department_name to resolve the building code.
+   - Used an inline CASE expression directly inside DBMS_OUTPUT to categorize the budget.
+   ============================================================================= 
+*/
+
+set serveroutput on;
+declare
+    v_computer_science departments%ROWTYPE;
+    v_status varchar2(100);
+begin
+    select * into v_computer_science
+    from DEPARTMENTS
+    where department_name = 'Computer Science';
+
+    case
+        when v_computer_science.department_name = 'Computer Science'
+            then v_status := 'BLD-CS | ICT Wing';
+        when v_computer_science.department_name = 'Mathematics'
+            then v_status := 'BLD-MT | Science Wing';
+        when v_computer_science.department_name = 'Business'
+            then v_status := 'BLD-BS | Commerce Wing';
+        when v_computer_science.department_name = 'Engineering'
+            then v_status := 'BLD-EN | Technical Wing';
+        when v_computer_science.department_name = 'Psychology'
+            then v_status := 'BLD-PS | Humanities Wing';
+        else
+            v_status := 'BLD-GN | General Wing';
+    end case;
+
+    DBMS_OUTPUT.PUT_LINE('Department: ' || v_computer_science.department_name);
+    DBMS_OUTPUT.PUT_LINE('Building Code: ' || v_status);
+
+    case
+        when v_computer_science.budget > 600000
+            then DBMS_OUTPUT.PUT_LINE('Well Funded');
+        when v_computer_science.budget >= 400000 and v_computer_science.budget <= 600000
+            then DBMS_OUTPUT.PUT_LINE('Adequately Funded');
+        when v_computer_science.budget < 400000
+            then DBMS_OUTPUT.PUT_LINE('Underfunded');
+    end case;
+
+end;
+/
+
+/* =============================================================================
+   TASK D3: Job Title Rank
+   Student:Umulisa Rugira Cynthia | ID: 29581
+   Approach:
+   - Fetched employee_id 14 details which is Nina, Assistant Professor.
+   - Used a searched CASE with exact checks and LIKE operators to assign rank number and title.
+   - Checked promotion eligibility using an IF statement (rank <= 2 AND salary < 100000).
+   ============================================================================= 
+*/
+
+
+declare
+    v_row employees%ROWTYPE;
+    v_category varchar2(50);
+    v_rank number;
+begin
+    select * into v_row
+    from EMPLOYEES
+    where employee_id = 14;
+
+    case
+        when v_row.job_title = 'Full Professor'
+            then v_rank := 1; v_category := 'Senior Academic';
+        when v_row.job_title = 'Associate Professor'
+            then v_rank := 2; v_category := 'Mid Academic';
+        when v_row.job_title = 'Assistant Professor'
+            then v_rank := 3; v_category := 'Junior Academic';
+        when v_row.job_title like '%Developer%' or v_row.job_title like '%Engineer%'
+            then v_rank := 4; v_category := 'Technical Staff';
+        when v_row.job_title like '%Admin%' or v_row.job_title like '%Coordinator%'
+            then v_rank := 5; v_category := 'Administrative Staff';
+        else
+            v_rank := 6; v_category := 'General Stuff';
+    end case; 
+
+    dbms_output.put_line('Employee name: '|| v_row.first_name || ' ' || v_row.last_name);
+    dbms_output.put_line('Job Title: '|| v_row.job_title);
+    dbms_output.put_line('Rank Number: '|| v_rank);
+    dbms_output.put_line('Rank Title: '|| v_category);
+    dbms_output.put_line('Salary: '|| v_row.salary);
+
+
+    if v_rank >= 2 and v_row.salary > 100000
+        then DBMS_OUTPUT.PUT_LINE('Promotion eligible');
+    else
+        dbms_output.put_line('Not eligible for promotion yet');
+    end if;
+end;
+/
+
+-- ===========================================
+-- TASK E: Loops 
+-- Student: Umulisa Rugira Cynthia | ID: 29581 
+-- ============================================
+
+------------------------------E1----------------------------------------
+declare
+    v_id number := 101;
+    v_course courses%rowtype;
+    v_total_credits number := 0;
+    v_tuition number := 0;
+begin
+    loop
+        select *
+        into v_course
+        from courses
+        where course_id = v_id;
+
+        v_total_credits := v_total_credits + v_course.credits;
+        v_tuition := v_tuition + (v_course.credits * 150000);
+
+        dbms_output.put_line('Added: ' || v_course.course_name || 
+        ' (' || v_course.credits || ') | Total: ' || v_course.credits ||
+        ' credits | RWF ' || v_tuition);
+
+        exit when v_total_credits >= 15;
+        v_id := v_id + 1;
+    end loop;
+
+    dbms_output.put_line('----------------------------------------------------');
+    dbms_output.put_line('Final Total Credits: ' || v_total_credits);
+    dbms_output.put_line('Final Total Tuition: RWF ' || to_char(v_tuition, '999,999,999'));
+    dbms_output.put_line('Average Cost Per Credit: RWF ' || to_char(v_tuition / v_total_credits, '999,999,999'));
+end;
+/
+
+
+--------------------------------E2--------------------------------------------
+declare
+    cursor c_cs_emp is
+        select first_name || ' ' || last_name as emp_name, salary
+        from employees
+        where department = 'Computer Science';
+
+    v_rec c_cs_emp%rowtype;
+    v_total_employees number := 0;
+    v_total_salary number := 0;
+    v_high_earners number := 0;
+    v_low_earners number := 0;
+    v_max_emp_name varchar2(100);
+    v_max_salary number := 0;
+begin
+    open c_cs_emp;
+    fetch c_cs_emp into v_rec;
+
+    while c_cs_emp%found loop
+        v_total_employees := v_total_employees + 1;
+        v_total_salary := v_total_salary + v_rec.salary;
+
+        if v_rec.salary > 75000 then
+            v_high_earners := v_high_earners + 1;
+        end if;
+
+        if v_rec.salary < 65000 then
+            v_low_earners := v_low_earners + 1;
+        end if;
+
+        if v_rec.salary > v_max_salary then
+            v_max_emp_name := v_rec.emp_name;
+            v_max_salary := v_rec.salary;
+        end if;
+
+        fetch c_cs_emp into v_rec;
+    end loop;
+    close c_cs_emp;
+
+    dbms_output.put_line('===== Computer Science Salary Report =====');
+    dbms_output.put_line('Total Employees: ' || v_total_employees);
+    dbms_output.put_line('Total Salary Bill: RWF ' || TO_CHAR(v_total_salary, '999,999,999'));
+    dbms_output.put_line('Average Salary: RWF ' || TO_CHAR(ROUND(v_total_salary / v_total_employees, 2), '999,999,999'));
+    dbms_output.put_line('High Earners (>75k): ' || v_high_earners);
+    dbms_output.put_line('Low Earners (<65k): ' || v_low_earners);
+    dbms_output.put_line('Highest Paid: ' || v_max_emp_name || ' RWF ' || TO_CHAR(v_max_salary, '999,999,999'));
+    dbms_output.put_line('==========================================');
+end;
+/
+
+--------------------------------E3--------------------------------------------
+declare
+    v_name varchar2(100);
+    v_gpa number;
+    v_enrollments number;
+    v_perf_label varchar2(40);
+    v_load_label varchar2(30);
+
+    v_summa_cnt     number := 0;
+    v_magna_cnt     number := 0;
+    v_cum_cnt       number := 0;
+    v_sat_cnt       number := 0;
+    v_prob_cnt      number := 0;
+begin
+    for id in 1001..1010 loop
+        select first_name || ' ' || last_name, gpa
+        into v_name, v_gpa
+        from students
+        where student_id = id;
+
+        select count(*)
+        into v_enrollments
+        from enrollments
+        where student_id = id;
+
+        case
+            when v_gpa >= 3.9 then
+                v_perf_label := 'Summa Cum Laude';
+                v_summa_cnt  := v_summa_cnt + 1;
+            when v_gpa >= 3.7 and v_gpa < 3.9 then
+                v_perf_label := 'Magnam Cum Laude';
+                v_magna_cnt  := v_magna_cnt + 1;
+            when v_gpa >= 3.5 and v_gpa < 3.7 then
+                v_perf_label := 'Cum Laude';
+                v_cum_cnt    := v_cum_cnt + 1;
+            when v_gpa >= 3.0 and v_gpa < 3.5 then
+                v_perf_label := 'Satisfactory';
+                v_sat_cnt    := v_sat_cnt + 1;
+            else
+                v_perf_label := 'Probatiion';
+                v_prob_cnt   := v_prob_cnt + 1;
+        end case;
+
+        case 
+            when v_enrollments >= 4 then
+                v_load_label := 'Full Load';
+            when v_enrollments >= 2 then
+                v_load_label := 'Normal Load';
+            else
+                v_load_label := 'Under-enrolled';
+        end case;
+
+        dbms_output.put_line('ID: ' || id || ' | ' || rpad(v_name, 18) || ' | GPA: ' || 
+                             to_char(v_gpa, '0.0') || ' | ' || rpad(v_perf_label, 16) || ' | ' || v_load_label);
+    end loop;
+
+    dbms_output.put_line('----------------------------------------------------------------------');
+    dbms_output.put_line('Total Students Processed: 10' );
+    dbms_output.put_line('Summa Cum Laude: ' || v_summa_cnt);
+    dbms_output.put_line('Magna Cum Laude: ' || v_magna_cnt);
+    dbms_output.put_line('Cum Laude:       ' || v_cum_cnt);
+    dbms_output.put_line('Satisfactory:    ' || v_sat_cnt);
+    dbms_output.put_line('Probation:       ' || v_prob_cnt);
+end;
+/
 
