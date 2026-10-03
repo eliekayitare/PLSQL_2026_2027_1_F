@@ -1,19 +1,34 @@
 --Section A
---A1(a).Matching table departments,courses and employees showing the dept name location total and average salary
+-- ===========================================
+-- TASK A1(a): Department summary
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: LEFT JOIN to employees so empty departments still show up,
+-- and a subquery for courses so the two counts don't get mixed together.
 select d.department_name,d.location,COUNT(e.employee_id) AS number_of_employees ,
 NVL(SUM(e.salary),0) AS total_salary ,NVL(ROUND(AVG(e.salary),2),0) AS average_salary ,
 (select count(*) from courses c where c.department = d.department_name) AS num_courses
 from departments d left join employees e on e.department = d.department_name 
 GROUP BY d.department_name ,d.location
 ORDER BY total_salary DESC;
---A1(b).list only the departments whose total salary bill is greater than their budget
+-- ===========================================
+-- TASK A1(b): Departments over budget
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: group by department and use HAVING to compare the salary
+-- total with the budget, since WHERE can't see totals.
 select d.department_name,d.budget, SUM(e.salary) AS total_salary, 
 SUM(e.salary)-d.budget AS amount_over_budget
 from departments d JOIN employees e on e.department = d.department_name
 GROUP BY d.department_name,d.budget HAVING SUM(e.salary) > d.budget;
 
 --Section B
---B1. an anonymous block that declares and initializes variables, then prints all four values.
+- ===========================================
+-- TASK B1: Variables and DBMS_OUTPUT
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: pull a real course from the table, work out the BOOLEAN,
+-- then turn it into text because PUT_LINE can't print a BOOLEAN.
 SET SERVEROUTPUT ON;
 DECLARE 
  v_course_name  VARCHAR2(100) := 'Database Management Systems';
@@ -36,7 +51,12 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('Heavy Course: '   || v_heavy_text);
 END;
 /
---B2.fetch the course name, instructor, credits and max_students of course_id 110 (Machine Learning).
+-- ===========================================
+-- TASK B2: SELECT INTO with %TYPE
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: %TYPE variables so they match the columns, then SELECT INTO
+-- for course 110 and a warning if seats are 25 or fewer.
 DECLARE
   v_course_name  courses.course_name%TYPE;
   v_instructor   courses.instructor%TYPE;
@@ -58,7 +78,12 @@ BEGIN
   END IF;
 END;
 /
---B3. fetch the full row for employee_id 22 Print her full name, department, salary and hire year Then calculate and print how many complete years she has worked at the university.
+-- ===========================================
+-- TASK B3: %ROWTYPE
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: load Amy's whole row into one record, then use TRUNC so only
+-- fully completed years of service are counted.
 DECLARE
   v_emp   employees%ROWTYPE;
   v_years NUMBER;
@@ -79,7 +104,12 @@ END;
 /
 
 --Section C
---C1. Fetch employee_id 1 (John Manager). Using IF/ELSIF/ELSE, print  messages according to commission_pct.
+-- ===========================================
+-- TASK C1: Employee Commission Checker
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: one IF/ELSIF/ELSE chain so only one message prints, using
+-- IS NULL for the commission and NVL for the earnings.
 DECLARE
   v_emp       employees%ROWTYPE;
   v_message   VARCHAR2(100);
@@ -108,7 +138,12 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('Total potential earnings: ' || v_potential);
 END;
 /
---C2.Fetch course_id 103 (PL/SQL Programming) and count the students enrolled in it using the ENROLLMENTS table. Then use IF/ELSIF to decide its availability
+-- ===========================================
+-- TASK C2: Course Availability Check
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: get the course, count its enrollments with a second query,
+-- then use IF/ELSIF from the lowest fill level up.
 DECLARE
   v_course_name  courses.course_name%TYPE;
   v_max_students courses.max_students%TYPE;
@@ -141,7 +176,12 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('Status: ' || v_status);
 END;
 /
---C3. Fetch student_id 1020 (Tom Clark) and calculate his age in whole years 
+-- ===========================================
+-- TASK C3: Student Age Check
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: work out Tom's age, use one IF chain for the age group and
+-- a separate IF for the enrollment year note, as the question says. 
 DECLARE
   v_student students%ROWTYPE;
   v_age     NUMBER;
@@ -173,7 +213,12 @@ END;
 /
 
 --Section D
---D1. Fetch the score and stored grade of enrollment_id 5. Use a searched CASE statement to convert the score to a letter grade
+-- ===========================================
+-- TASK D1: Score to Grade Conversion
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: a searched CASE with the NULL check first, so a missing score
+-- doesn't turn into an F, then compare with the stored grade.
 DECLARE
   v_score          enrollments.score%TYPE;
   v_stored_grade   enrollments.grade%TYPE;
@@ -206,7 +251,13 @@ BEGIN
   END IF;
 END;
 /
---D2.Fetch the Computer Science row from DEPARTMENTS. Use a simple CASE on department_name to assign a building code
+-- ===========================================
+-- TASK D2: Department Building Codes
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: a simple CASE for the building code and a CASE inside
+-- PUT_LINE for the budget status. This needs only one Computer Science row
+-- in DEPARTMENTS (I had to delete a duplicate with ID 210 first).
 DECLARE
   v_dept          departments%ROWTYPE;
   v_building_code VARCHAR2(50);
@@ -237,7 +288,12 @@ BEGIN
     END);
 END;
 /
---D3.Fetch employee_id 14 (Nina, Assistant Professor). Use a searched CASE on job_title to assign a rank number and rank title.
+-- ===========================================
+-- TASK D3: Job Title Rank
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: a searched CASE statement, using LIKE for the grouped titles.
+-- A lower rank number is better, so "rank 2 or better" means <= 2.
 DECLARE
   v_emp        employees%ROWTYPE;
   v_rank_no    NUMBER;
@@ -286,7 +342,13 @@ END;
 /
 
 --Section E
---E1. Basic LOOP: Tuition Fee Calculator.
+-- ===========================================
+-- TASK E1: Basic LOOP - Tuition Fee Calculator
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: a basic LOOP from course 101, adding one course per round
+-- and stopping with EXIT WHEN at 15 credits. I add 1 to the course id each
+-- time, otherwise the loop would never end.
 DECLARE
   c_fee_per_credit CONSTANT NUMBER := 150000;
   v_course_id      courses.course_id%TYPE := 101;
@@ -318,7 +380,13 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('Average cost per credit: RWF ' || v_total_tuition / v_total_credits);
 END;
 /
---E2. WHILE Loop: Department Salary Report
+-- ===========================================
+-- TASK E2: WHILE Loop - Department Salary Report
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: an explicit cursor with a WHILE loop. One fetch before the
+-- loop and one at the end of each round, so it moves forward and stops when
+-- the rows run out. Totals should match A1(a).
 DECLARE
   CURSOR c_cs IS
     SELECT first_name, last_name, salary
@@ -374,7 +442,13 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('==========================================');
 END;
 /
---E3.FOR Loop: Academic Performance Table.
+-- ===========================================
+-- TASK E3: FOR Loop - Academic Performance Table
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: a FOR loop over IDs 1001 to 1010, with one query for the
+-- name and GPA, one for the enrollment count, two CASEs for the labels and
+-- some counters for the summary.
 DECLARE
   v_name        VARCHAR2(100);
   v_gpa         students.gpa%TYPE;
@@ -448,7 +522,13 @@ END;
 /
 
 --Section F
---F1.a single anonymous block that produces an employee profile report for employee_id 5 (Tom Engineer).
+-- ===========================================
+-- TASK F1: Employee Profile Report
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: one block that mixes everything from earlier: %ROWTYPE and
+-- IF/ELSIF for the profile, CASE for the pay grade, a FOR loop for the
+-- department figures, and TO_CHAR to format the report.
 DECLARE
   v_emp          employees%ROWTYPE;
   v_years        NUMBER;
@@ -537,7 +617,13 @@ END;
 /
 
 --Section G
---G1. one plain SQL query (no PL/SQL) that returns the same figures as THE E2 report
+- ===========================================
+-- TASK G1: Plain SQL version of the E2 report
+-- Student: Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- My approach: one query on the Computer Science staff. COUNT with a CASE
+-- inside counts only the matching rows, and KEEP DENSE_RANK picks the name of
+-- the top earner.
 SELECT COUNT(*)                                   AS total_employees,
        SUM(salary)                                AS total_salary_bill,
        ROUND(AVG(salary), 2)                      AS average_salary,
