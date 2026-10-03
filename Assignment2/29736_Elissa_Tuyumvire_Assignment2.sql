@@ -655,3 +655,23 @@ begin
     DBMS_OUTPUT.PUT_LINE('========================================');
 end;
 /
+
+
+
+-- SECTION G : SQL 
+
+-- ===========================================
+-- SECTION G: SQL 
+-- Student: Elissa Tuyumvire | ID: 29736
+-- ===========================================
+
+-- G1 : Plain SQL query matching E2 report for Computer Science
+select 
+    count(*) as total_employees,
+    sum(salary) as total_salary_bill,
+    round(AVG(salary), 2) as average_salary,
+    sum(CASE WHEN salary > 75000 then 1 ELSE 0 end) as high_earners_gt_75k,
+    sum(CASE WHEN salary < 65000 then 1 ELSE 0 end) as low_earners_lt_65k,
+    max(salary) as highest_salary
+from employees
+where department = 'Computer Science';
