@@ -39,3 +39,11 @@ For task E2, we used explicit cursor, first we declare it as cs_emps, then we de
 
 For task E3, we used For Loop, we initiated variables then we initialized i to start from 1001 to 1010 as the student Ids, we counted number of enrollments per student. We had 2 different Case statement to classify into perfomace label and the load label. We used variables to help count and finally printed the output.
 
+### Section F.
+
+For part 1, I initialized just 3 variables, one of them using %rowtype so i get the whole row. i calculate the number of years in service using round (1) so that i see how many extra months he has worked. Then classified his service status depending on the years served.
+For part 2, we initialized some variables to use as we classified the salary into grade of our own choice. We then checked a condition to see the years served and the salary in which we then had to recommend a salary increase of 10%.
+For part 3, we created a loop that cehcked through the same department Tom works and go through to see how many colleague he has, how many are paid more than him and who is paid the most.
+For part 4, we realized all our calculation in a nice format using the technique TO_Char I hvae been using to get commas.
+
+
