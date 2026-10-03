@@ -247,3 +247,143 @@ begin
     END IF;
 end;
 /
+
+
+
+
+
+-- SECTION D : CASE statements and Expressions
+
+-- ===========================================
+-- SECTION D: CASE Statements and Expressions 
+-- Student: Elissa Tuyumvire | ID: 29736
+-- ===========================================
+
+-- D1 : Score to Grade Conversion
+set serveroutput on;
+
+declare
+    v_score  enrollments.score%type;
+    v_stored_grade  enrollments.grade%type;
+    v_computed_grade varchar2(20);
+begin
+    -- Fetch score and stored grade for enrollment_id 5
+    select score, grade
+    into v_score, v_stored_grade
+    from enrollments
+    where enrollment_id = 5;
+
+    -- Use searched CASE statement to convert score to a letter grade
+    v_computed_grade := CASE
+        when v_score IS NULL then 'Not yet graded'
+        when v_score >= 90 then 'A'
+        when v_score >= 80 then 'B'
+        when v_score >= 70 then 'C'
+        when v_score >= 60 then 'D'
+        ELSE 'F'
+    end;
+
+    -- Print fetched and computed details
+    DBMS_OUTPUT.PUT_LINE('Enrollment ID: 5');
+    DBMS_OUTPUT.PUT_LINE('Score: ' || NVL(TO_CHAR(v_score), 'NULL'));
+    DBMS_OUTPUT.PUT_LINE('Stored Grade: ' || NVL(v_stored_grade, 'NULL'));
+    DBMS_OUTPUT.PUT_LINE('Computed Grade: ' || v_computed_grade);
+
+    -- Compare computed grade with stored grade
+    IF NVL(v_stored_grade, 'X') = NVL(v_computed_grade, 'Y') then
+        DBMS_OUTPUT.PUT_LINE('Grade match: YES');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Grade match: NO (stored ' || NVL(v_stored_grade, 'NULL') || ', computed ' || v_computed_grade || ')');
+    END IF;
+end;
+/
+
+
+-- D2 : Department Building Codes
+set serveroutput on;
+
+declare
+    v_dept_name departments.department_name%type;
+    v_budget departments.budget%type;
+    v_building varchar2(100);
+    v_budget_status varchar2(50);
+begin
+    -- Fetch the Computer Science row from departments
+    select department_name, budget
+    into v_dept_name, v_budget
+    from departments
+    where department_name = 'Computer Science';
+
+    -- Simple CASE on department_name to assign a building code
+    v_building := CASE v_dept_name
+        when 'Computer Science' then 'BLD-CS | ICT Wing'
+        when 'Mathematics' then 'BLD-MT | Science Wing'
+        when 'Business' then 'BLD-BS | Commerce Wing'
+        when 'Engineering' then 'BLD-EN | Technical Wing'
+        when 'Psychology' then 'BLD-PS | Humanities Wing'
+        ELSE 'BLD-GN | General Wing'
+    end;
+
+    -- CASE expression to evaluate budget status
+    v_budget_status := CASE
+        when v_budget > 600000 then 'Well Funded'
+        when v_budget between 400000 and 600000 then 'Adequately Funded'
+        ELSE 'Underfunded'
+    end;
+
+    -- Print department report details
+    DBMS_OUTPUT.PUT_LINE('Department: ' || v_dept_name);
+    DBMS_OUTPUT.PUT_LINE('Building Code: ' || v_building);
+    DBMS_OUTPUT.PUT_LINE('Budget: RWF ' || TO_CHAR(v_budget, '999,999'));
+    DBMS_OUTPUT.PUT_LINE('Budget Status: ' || v_budget_status);
+end;
+/
+
+
+-- D3 : Job Title Rank
+set serveroutput on;
+
+declare
+    v_emp_name varchar2(100);
+    v_job_title  employees.job_title%type;
+    v_salary employees.salary%type;
+    v_rank_num number;
+    v_rank_title varchar2(50);
+begin
+    -- Fetch details for employee_id 14 (Nina, Assistant Professor)
+    select first_name || ' ' || last_name, job_title, salary
+    into v_emp_name, v_job_title, v_salary
+    from employees
+    where employee_id = 14;
+
+    -- Searched CASE on job_title to assign rank number and rank title
+    CASE
+        when v_job_title = 'Full Professor' then
+            v_rank_num := 1; v_rank_title := 'Senior Academic';
+        when v_job_title = 'Associate Professor' then
+            v_rank_num := 2; v_rank_title := 'Mid Academic';
+        when v_job_title = 'Assistant Professor' then
+            v_rank_num := 3; v_rank_title := 'Junior Academic';
+        when v_job_title LIKE '%Developer%' OR v_job_title LIKE '%Engineer%' then
+            v_rank_num := 4; v_rank_title := 'Technical Staff';
+        when v_job_title LIKE '%Admin%' OR v_job_title LIKE '%Coordinator%' then
+            v_rank_num := 5; v_rank_title := 'Administrative Staff';
+        ELSE
+            v_rank_num := 6; v_rank_title := 'General Staff';
+    END CASE;
+
+    -- Print employee information
+    DBMS_OUTPUT.PUT_LINE('Employee Name: ' || v_emp_name);
+    DBMS_OUTPUT.PUT_LINE('Job Title: ' || v_job_title);
+    DBMS_OUTPUT.PUT_LINE('Rank Number: ' || v_rank_num);
+    DBMS_OUTPUT.PUT_LINE('Rank Title: ' || v_rank_title);
+    DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_salary, '999,999'));
+
+    -- Check promotion eligibility (Rank 2 or better means rank <= 2, and salary < 100,000)
+    IF v_rank_num <= 2 AND v_salary < 100000 then
+        DBMS_OUTPUT.PUT_LINE('Promotion Status: Promotion eligible');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Promotion Status: Not eligible for promotion yet');
+    END IF;
+END;
+/
