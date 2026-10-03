@@ -95,7 +95,7 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('Department: ' || v_emp.department);
     DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_emp.salary, '999,999'));
     DBMS_OUTPUT.PUT_LINE('Hire Year: ' || v_hire_year);
-    DBMS_OUTPUT.PUT_LINE('Complete Years Worked: ' || v_years_worked);
+    DBMS_OUTPUT.PUT_LINE('This employee worked here for ' || v_years_worked ||'years.');
 END;
 /
 
@@ -118,7 +118,7 @@ BEGIN
         DBMS_OUTPUT.PUT_LINE('Standard employee profile');
     END IF;
     v_potential_earnings := v_emp.salary + (v_emp.salary * NVL(v_emp.commission_pct, 0));
-    DBMS_OUTPUT.PUT_LINE('Total Potential Earnings: RWF ' || TO_CHAR(v_potential_earnings, '999,999.00'));
+    DBMS_OUTPUT.PUT_LINE('Total Potential Earnings= ' ||v_potential_earnings);
 END;
 /
 
@@ -332,14 +332,13 @@ BEGIN
         FETCH c_cs_emp INTO v_fname, v_lname, v_salary;
     END LOOP;
     CLOSE c_cs_emp;
-    DBMS_OUTPUT.PUT_LINE('===== Computer Science Salary Report =====');
+    DBMS_OUTPUT.PUT_LINE('Computer Science Salary Report ');
     DBMS_OUTPUT.PUT_LINE('Total Employees: ' || v_total_emp);
     DBMS_OUTPUT.PUT_LINE('Total Salary Bill: RWF ' || TO_CHAR(v_total_salary, '999,999,999'));
     DBMS_OUTPUT.PUT_LINE('Average Salary: RWF ' || TO_CHAR(ROUND(v_total_salary / NULLIF(v_total_emp, 0), 2), '999,999.00'));
     DBMS_OUTPUT.PUT_LINE('High Earners (>75k): ' || v_high_earners);
     DBMS_OUTPUT.PUT_LINE('Low Earners (<65k): ' || v_low_earners);
     DBMS_OUTPUT.PUT_LINE('Highest Paid: ' || v_highest_paid_name || ' RWF ' || TO_CHAR(v_highest_salary, '999,999'));
-    DBMS_OUTPUT.PUT_LINE('==========================================');
 END;
 /
 
@@ -485,5 +484,3 @@ SELECT
     MAX(salary) AS highest_salary
 FROM EMPLOYEES
 WHERE department = 'Computer Science';
-
-
