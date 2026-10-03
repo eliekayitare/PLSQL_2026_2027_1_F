@@ -211,15 +211,10 @@ BEGIN
     INTO s_first_name, s_last_name, s_dob, s_enr_date
     FROM STUDENTS
     WHERE student_id = s_studentid;
-
-    -- Calculate age in whole years
     s_age := TRUNC(MONTHS_BETWEEN(SYSDATE, s_dob) / 12);
     s_enr_year := EXTRACT(YEAR FROM s_enr_date);
-
     DBMS_OUTPUT.PUT_LINE('Student: ' || s_first_name || ' ' || s_last_name);
     DBMS_OUTPUT.PUT_LINE('Age: ' || s_age );
-
-    -- Age category classification
     IF s_age < 18 THEN
         DBMS_OUTPUT.PUT_LINE('Category: Minor student, parental consent required');
     ELSIF s_age BETWEEN 18 AND 25 THEN
@@ -228,7 +223,6 @@ BEGIN
         DBMS_OUTPUT.PUT_LINE('Category: Mature student, eligible for the evening program');
     END IF;
 
-    -- Secondary cohort check
     IF s_enr_year = 2023 THEN
         DBMS_OUTPUT.PUT_LINE('Cohort Note: First-year cohort (2023)');
     ELSE
@@ -236,6 +230,134 @@ BEGIN
     END IF;
 END;
 /
+
+
+
+
+-- Section D
+-- TASK D1: Score to Grade Conversion
+-- Student: Iribagiza Benitha Laura  ID: 29594
+-- Xgrade=stored grade Ygrade=computed grade
+
+SET SERVEROUTPUT ON;
+DECLARE
+    e_score        ENROLLMENTS.score%TYPE;
+    e_Xgrade ENROLLMENTS.grade%TYPE;
+    e_Ygrade   VARCHAR2(5);
+BEGIN
+    SELECT score, grade
+    INTO e_score, e_Xgrade
+    FROM ENROLLMENTS
+    WHERE enrollment_id = 5;
+    CASE
+        WHEN e_score IS NULL THEN e_Ygrade := 'Not yet graded';
+        WHEN e_score >= 90 THEN e_Ygrade := 'A';
+        WHEN e_score >= 80 THEN e_Ygrade := 'B';
+        WHEN e_score >= 70 THEN e_Ygrade := 'C';
+        WHEN e_score >= 60 THEN e_Ygrade := 'D';
+        ELSE e_Ygrade := 'F';
+    END CASE;
+    DBMS_OUTPUT.PUT_LINE('Enrollment ID: 5');
+    DBMS_OUTPUT.PUT_LINE('Score: ' || NVL(TO_CHAR(e_score), 'N/A'));
+    DBMS_OUTPUT.PUT_LINE('Stored Grade: ' || NVL(e_Xgrade, 'N/A'));
+    DBMS_OUTPUT.PUT_LINE('Computed Grade: ' || e_Ygrade);
+    IF e_Xgrade = e_Ygrade THEN
+        DBMS_OUTPUT.PUT_LINE('Grade match: YES');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Grade match: NO (stored ' || NVL(e_Xgrade, 'NULL') || ', computed ' || e_Ygrade || ')');
+    END IF;
+END;
+/
+
+
+
+-- TASK D2: Department Building Codes
+-- Student: Iribagiza Benitha Laura  ID: 29594
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    d_dept        DEPARTMENTS%ROWTYPE;
+    d_bld_code    VARCHAR2(50);
+    d_budget VARCHAR2(30);
+BEGIN
+    
+    SELECT *
+    INTO d_dept
+    FROM DEPARTMENTS
+    WHERE department_name = 'Computer Science';
+    CASE d_dept.department_name
+        WHEN 'Computer Science' THEN d_bld_code := 'BLD-CS | ICT Wing';
+        WHEN 'Mathematics'      THEN d_bld_code := 'BLD-MT | Science Wing';
+        WHEN 'Business'         THEN d_bld_code := 'BLD-BS | Commerce Wing';
+        WHEN 'Engineering'      THEN d_bld_code := 'BLD-EN | Technical Wing';
+        WHEN 'Psychology'       THEN d_bld_code := 'BLD-PS | Humanities Wing';
+        ELSE                         d_bld_code := 'BLD-GN | General Wing';
+    END CASE;
+    d_budget := CASE 
+        WHEN d_dept.budget > 600000 THEN 'Well Funded'
+        WHEN d_dept.budget >= 400000 THEN 'Adequately Funded'
+        ELSE 'Underfunded'
+    END;
+    DBMS_OUTPUT.PUT_LINE('Department: ' || d_dept.department_name);
+    DBMS_OUTPUT.PUT_LINE('Building Code: ' || d_bld_code);
+    DBMS_OUTPUT.PUT_LINE('Budget:  ' || d_dept.budget);
+    DBMS_OUTPUT.PUT_LINE('Budget Status: ' || d_budget);
+END;
+/
+
+
+-- TASK D3: Job Title Rank
+-- Student: Iribagiza Benitha Laura  ID: 29594
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    emp_id     EMPLOYEES.employee_id%TYPE := 14;
+    fullname       VARCHAR2(100);
+    jobtitle  EMPLOYEES.job_title%TYPE;
+    e_salary     EMPLOYEES.salary%TYPE;
+    e_rank   NUMBER;
+    e_rank_title VARCHAR2(50);
+BEGIN
+    
+    SELECT first_name || ' ' || last_name, job_title, salary
+    INTO fullname, jobtitle, e_salary
+    FROM EMPLOYEES
+    WHERE employee_id = emp_id;
+
+    
+    CASE 
+        WHEN jobtitle = 'Full Professor' THEN
+            e_rank := 1; e_rank_title := 'Senior Academic';
+        WHEN jobtitle = 'Associate Professor' THEN
+            e_rank := 2; e_rank_title := 'Mid Academic';
+        WHEN jobtitle = 'Assistant Professor' THEN
+            e_rank := 3; e_rank_title := 'Junior Academic';
+        WHEN jobtitle LIKE '%Developer%' OR jobtitle LIKE '%Engineer%' THEN
+            e_rank := 4; e_rank_title := 'Technical Staff';
+        WHEN jobtitle LIKE '%Admin%' OR jobtitle LIKE '%Coordinator%' THEN
+            e_rank := 5; e_rank_title := 'Administrative Staff';
+        ELSE
+            e_rank := 6; e_rank_title := 'General Staff';
+    END CASE;
+    DBMS_OUTPUT.PUT_LINE('Employee: ' || fullname);
+    DBMS_OUTPUT.PUT_LINE('Job Title: ' || jobtitle);
+    DBMS_OUTPUT.PUT_LINE('Rank Number: ' || e_rank);
+    DBMS_OUTPUT.PUT_LINE('Rank Title: ' || e_rank_title);
+    DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || e_salary);
+    IF e_rank <= 2 AND e_salary < 100000 THEN
+        DBMS_OUTPUT.PUT_LINE('Promotion Status: Promotion eligible');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Promotion Status: Not eligible for promotion yet');
+    END IF;
+END;
+/
+
+
+
+
+
 
 
 

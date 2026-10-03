@@ -35,4 +35,15 @@ I retrieved capacity data from courses and executed COUNT * on enrollments for 1
 I derived age in years for student with 1020 id and used TRUNC(MONTHS_BETWEEN(SYSDATE, date_of_birt)/12). I evaluated the maturity level using IF/ELSIF/ELSE and checked the enrollment year with EXTRACT(YEAR FROM enrollment_date) in anothe IF statement.    
 ##### Challenges and lessons learned   
 I ensured the commission_pct checks account for NULL before performing operations    
-I used separate IF blocks where logic checks are distinct for example student age and enrollment year to make sure the outputs are independent and relevant.
+I used separate IF blocks where logic checks are distinct for example student age and enrollment year to make sure the outputs are independent and relevant.    
+#### Section D:CASE Statements and Expressions    
+##### D1:     
+I retrieved the numerical score and stored letter grade for the enrollment id =5. I used CASE statement to implement score ranges to letter grades and included "not yet graded in case the score is null". I also evaluated letter grade against the stored database value.    
+##### D2:
+I fetched the department details for Computer science. I applied Case on department_name to set building and wing to respective department, and another Case statement to put budget in categories.     
+##### D3:
+I fetched employee etails of employee with id=14. I used LIKE within CASE on job_title to give numerical ranks and titles. I verified promotion eligibility with IF condition.     
+##### Challenges and lessons     
+I understood the difference between a simple case structure and a searched case statement where simple performs direct comparisons against one expression where as searched case allow logical evaluation across multiple conditions.     
+I realised that I had to handle null values or not recorded scores before the CASE to avoid errors.     
+
