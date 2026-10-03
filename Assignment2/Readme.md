@@ -31,3 +31,11 @@ For this task D2, we declared a variable v_dept using %ROWTYPE, this allows it t
 
 For task D3, we used searched CASE to assign job title and rank number. In that case we used LIKE to look for particular characters like 'Developer' within the title. Then we used an IF statement to cehck whether they are eligible for a promotion.
 
+
+### Section E.
+For task E1, we used a basic loop, where after creating variables, we fetched them row by row beginning from course_id 101. After fetching them, we were adding the cummulative total credits and cheching whether they don't exceed 15. At first we had put the condiition for checking near the end of the loop. If total credits could be 14, the code would go back and add 3 or more credits which would exceed the limit, instead we added the condition at the begining of the loop si that no more credits are added if the total would exceed 15.
+
+For task E2, we used explicit cursor, first we declare it as cs_emps, then we declared variables. In the varibales, there is v_emp-rec which is a variable that holds a complete row from the cursor. Then we Opened the cursor then we fetched. After that we did Loop with a condition 'cs_emps%FOUND' which means continue as long as there are more rows found in that cursor. We did a few calculation then ended the loop and Closed the cursor. We then produced our output together confirming the number with the output from task A1.
+
+For task E3, we used For Loop, we initiated variables then we initialized i to start from 1001 to 1010 as the student Ids, we counted number of enrollments per student. We had 2 different Case statement to classify into perfomace label and the load label. We used variables to help count and finally printed the output.
+

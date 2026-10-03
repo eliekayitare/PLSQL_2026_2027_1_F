@@ -370,3 +370,171 @@ BEGIN
     END IF;
 END;
 /
+
+
+
+-- Section E: Loops.
+
+--------------------------------------------------------------------------------
+-- TASK E1: Basic LOOP - Tuition Fee Calculator
+-- Student: Marvin    ID: 29729
+--------------------------------------------------------------------------------
+SET SERVEROUTPUT ON;
+
+DECLARE
+    cost_per_credit  NUMBER := 150000;
+    v_curr_id         courses.course_id%TYPE := 101;
+    v_course_name     courses.course_name%TYPE;
+    v_credits         courses.credits%TYPE;
+    v_total_credits   NUMBER := 0;
+    v_total_tuition   NUMBER := 0;
+BEGIN
+    LOOP
+        SELECT course_name, credits
+        INTO v_course_name, v_credits
+        FROM courses
+        WHERE course_id = v_curr_id;
+
+        -- CHECK: If adding this course exceeds 15 credits, stop immediately
+        EXIT WHEN (v_total_credits + v_credits) > 15;
+
+        v_total_credits := v_total_credits + v_credits;
+        v_total_tuition := v_total_credits * cost_per_credit;
+
+        DBMS_OUTPUT.PUT_LINE('Added: ' || v_course_name || ' (' || v_credits || ') Total: ' || 
+                             v_total_credits || ' credits | RWF ' || TO_CHAR(v_total_tuition, '999,999,999'));
+
+        EXIT WHEN v_total_credits = 15;
+        v_curr_id := v_curr_id + 1;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('====================================================');
+    DBMS_OUTPUT.PUT_LINE('Final Total Credits: ' || v_total_credits);
+    DBMS_OUTPUT.PUT_LINE('Final Total Tuition: RWF ' || TO_CHAR(v_total_tuition, '999,999,999'));
+    DBMS_OUTPUT.PUT_LINE('Average Cost per Credit: RWF ' || TO_CHAR(cost_per_credit, '999,999'));
+END;
+/
+
+--------------------------------------------------------------------------------
+-- TASK E2: WHILE Loop - Department Salary Report
+-- Student: Marvin    ID: 29729
+--------------------------------------------------------------------------------
+
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    CURSOR cs_emps IS
+        SELECT first_name || ' ' || last_name AS full_name, salary
+        FROM employees
+        WHERE department = 'Computer Science';
+        
+    v_emp_rec           cs_emps%ROWTYPE;
+    v_total_emps        NUMBER := 0;
+    v_total_salary      NUMBER := 0;
+    v_high_earners      NUMBER := 0;
+    v_low_earners       NUMBER := 0;
+    v_highest_paid_name VARCHAR2(100);
+    v_highest_salary     NUMBER := 0;
+BEGIN
+    OPEN cs_emps;
+    FETCH cs_emps INTO v_emp_rec;
+
+    WHILE cs_emps%FOUND LOOP
+        v_total_emps   := v_total_emps + 1;
+        v_total_salary := v_total_salary + v_emp_rec.salary;
+
+        IF v_emp_rec.salary > 75000 THEN
+            v_high_earners := v_high_earners + 1;
+        END IF;
+
+        IF v_emp_rec.salary < 65000 THEN
+            v_low_earners := v_low_earners + 1;
+        END IF;
+
+        IF v_emp_rec.salary > v_highest_salary THEN
+            v_highest_salary    := v_emp_rec.salary;
+            v_highest_paid_name := v_emp_rec.full_name;
+        END IF;
+
+        FETCH cs_emps INTO v_emp_rec;
+    END LOOP;
+    CLOSE cs_emps;
+
+    -- Output formatted report
+    DBMS_OUTPUT.PUT_LINE('===== Computer Science Salary Report =====');
+    DBMS_OUTPUT.PUT_LINE('Total Employees: ' || v_total_emps);
+    DBMS_OUTPUT.PUT_LINE('Total Salary Bill:' || v_total_salary);
+    IF v_total_emps > 0 THEN
+        DBMS_OUTPUT.PUT_LINE('Average Salary: RWF ' || ROUND(v_total_salary / v_total_emps, 2));
+    END IF;
+    DBMS_OUTPUT.PUT_LINE('High Earners (>75k): ' || v_high_earners);
+    DBMS_OUTPUT.PUT_LINE('Low Earners (<65k): ' || v_low_earners);
+    DBMS_OUTPUT.PUT_LINE('Highest Paid: ' || v_highest_paid_name || ' ' || v_highest_salary);
+    DBMS_OUTPUT.PUT_LINE('==========================================');
+END;
+/
+
+--------------------------------------------------------------------------------
+-- TASK E3: FOR Loop - Academic Performance Table
+-- Student: Marvin    ID: 29729
+--------------------------------------------------------------------------------
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_name              VARCHAR2(100);
+    v_gpa               students.gpa%TYPE;
+    v_enroll_count      NUMBER;
+    v_perf_label        VARCHAR2(30);
+    v_load_label        VARCHAR2(30);
+    
+    v_printed_count     NUMBER := 0;
+    v_count_summa         NUMBER := 0;
+    v_count_magna         NUMBER := 0;
+    v_count_cum           NUMBER := 0;
+    v_count_satisfactory  NUMBER := 0;
+    v_count_probation     NUMBER := 0;
+BEGIN
+    FOR i IN 1001..1010 LOOP
+        SELECT s.first_name || ' ' || s.last_name, NVL(s.gpa, 0), COUNT(e.enrollment_id)
+        INTO v_name, v_gpa, v_enroll_count
+        FROM students s
+        LEFT JOIN enrollments e ON s.student_id = e.student_id
+        WHERE s.student_id = i
+        GROUP BY s.first_name, s.last_name, s.gpa;
+
+        -- CASE 1: Performance 
+        CASE
+            WHEN v_gpa >= 3.9 THEN 
+                v_perf_label := 'Summa Cum Laude'; v_count_summa := v_count_summa + 1;
+            WHEN v_gpa >= 3.7 THEN 
+                v_perf_label := 'Magna Cum Laude'; v_count_magna := v_count_magna + 1;
+            WHEN v_gpa >= 3.5 THEN 
+                v_perf_label := 'Cum Laude';       v_count_cum := v_count_cum + 1;
+            WHEN v_gpa >= 3.0 THEN 
+                v_perf_label := 'Satisfactory';    v_count_satisfactory := v_count_satisfactory + 1;
+            ELSE 
+                v_perf_label := 'Probation';       v_count_probation := v_count_probation + 1;
+        END CASE;
+
+        -- CASE 2: Course load 
+        CASE
+            WHEN v_enroll_count <= 1 THEN v_load_label := 'Under-enrolled';
+            WHEN v_enroll_count <= 3 THEN v_load_label := 'Normal Load';
+            ELSE v_load_label := 'Full Load';
+        END CASE;
+
+        v_printed_count := v_printed_count + 1;
+
+        -- Output row format
+        DBMS_OUTPUT.PUT_LINE('ID:' || i || ' | ' || v_name || ' | GPA:' || TO_CHAR(v_gpa, '0.0') || 
+                             ' | ' || v_perf_label || ' | ' || v_load_label);
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('--------------------------------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Total Students Processed: ' || v_printed_count);
+    DBMS_OUTPUT.PUT_LINE('Summa Cum Laude: ' || v_count_summa || ' | Magna Cum Laude: ' || v_count_magna || 
+                         ' | Cum Laude: ' || v_count_cum || ' | Satisfactory: ' || v_count_satisfactory || 
+                         ' | Probation: ' || v_count_probation);
+END;
+/
