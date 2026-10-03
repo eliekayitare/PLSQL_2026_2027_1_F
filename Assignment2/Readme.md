@@ -24,4 +24,10 @@ For task C2, we did a course availability check to see how many people have enro
 
 For task C3, we declared 4 variables suing #TYPE to make sure they fit the right data type, then we used ELSIF to check the age of the student and release a particualr message. We also check the enrollment date to see whether they enrolled in 2023 or not. To calculate the age, we used the TRUNC after getting the months between current date and their date of birth then divided by 12 to get years. This TRUNC helps us to know the exact years and remove the decimal parts since another year isn't complete.
 
+### Section D.
+For task D1, we fetched the score for enrollment_id=5. Then we used CASE statement to convert the grade to a letter. After this, we would compare the computed grade, with the scored grade to see if it matched and we would display YES if matched and NO id not matched. if not matched, we output the computed grade and the stored one together.
+
+For this task D2, we declared a variable v_dept using %ROWTYPE, this allows it to stored a whole row with whatever data type in each column. We stored the row for 'Computer Science' then we used simple case to give each department a building code. After we used another case statement to determine the budget status then we gave a summarised output for the information.
+
+For task D3, we used searched CASE to assign job title and rank number. In that case we used LIKE to look for particular characters like 'Developer' within the title. Then we used an IF statement to cehck whether they are eligible for a promotion.
 
