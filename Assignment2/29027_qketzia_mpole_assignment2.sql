@@ -554,3 +554,148 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('Summa Cum Laude: ' || v_summa || ' | Magna Cum Laude: ' || v_magna || ' | Cum Laude: ' || v_cum || ' | Satisfactory: ' || v_sat || ' | Probation: ' || v_prob);
 END;
 /
+-- ============================================
+-- TASK F1: Combined Challenge - Employee Profile Report
+-- ============================================
+-- Student: Qketzia Mpole | ID: 29027
+-- ============================================
+DECLARE
+    -- Step 1 variables
+    v_profile      EMPLOYEES%ROWTYPE;
+    v_tenure_years NUMBER;
+    v_tenure_lbl   VARCHAR2(20);
+
+    -- Step 2 variables
+    v_pgrade       NUMBER;
+    v_raise_note   VARCHAR2(30);
+    v_new_salary   NUMBER;
+
+    -- Step 3 variables
+    v_colleagues   NUMBER := 0;
+    v_top_dept_sal NUMBER := 0;
+    v_higher_paid  NUMBER := 0;
+BEGIN
+    -- STEP 1: profile and service status
+    -- %ROWTYPE fetches the employee as a single record, so every column
+    -- (first_name, hire_date, salary, ...) is available without separate queries.
+    -- MONTHS_BETWEEN/12 gives years of service as a decimal (e.g. 6.8).
+    SELECT * INTO v_profile
+    FROM EMPLOYEES
+    WHERE employee_id = 5;
+
+    v_tenure_years := MONTHS_BETWEEN(SYSDATE, v_profile.hire_date) / 12;
+
+    IF v_tenure_years < 2 THEN
+        v_tenure_lbl := 'Probationary';
+    ELSIF v_tenure_years <= 5 THEN
+        v_tenure_lbl := 'Confirmed';
+    ELSE
+        v_tenure_lbl := 'Senior Staff';
+    END IF;
+
+    -- STEP 2: pay grade and raise
+    /*
+       Pay grade ranges (RWF):
+       Grade 1: below 50,000
+       Grade 2: 50,000 to 69,999
+       Grade 3: 70,000 to 89,999
+       Grade 4: 90,000 to 109,999
+       Grade 5: 110,000 and above
+    */
+    CASE
+        WHEN v_profile.salary < 50000 THEN v_pgrade := 1;
+        WHEN v_profile.salary < 70000 THEN v_pgrade := 2;
+        WHEN v_profile.salary < 90000 THEN v_pgrade := 3;
+        WHEN v_profile.salary < 110000 THEN v_pgrade := 4;
+        ELSE v_pgrade := 5;
+    END CASE;
+
+    IF v_tenure_years > 3 AND v_profile.salary < 85000 THEN
+        v_raise_note := 'Raise recommended';
+        v_new_salary := v_profile.salary * 1.10;
+    ELSE
+        v_raise_note := 'No raise due';
+        v_new_salary := v_profile.salary;
+    END IF;
+
+    -- STEP 3: loop over everyone in Tom's department
+    FOR peer IN (
+        SELECT employee_id, salary
+        FROM EMPLOYEES
+        WHERE department = v_profile.department
+    ) LOOP
+        IF peer.salary > v_top_dept_sal THEN
+            v_top_dept_sal := peer.salary;
+        END IF;
+
+        IF peer.employee_id != v_profile.employee_id THEN
+            v_colleagues := v_colleagues + 1;
+
+            IF peer.salary > v_profile.salary THEN
+                v_higher_paid := v_higher_paid + 1;
+            END IF;
+        END IF;
+    END LOOP;
+
+    -- STEP 4: print the report
+    DBMS_OUTPUT.PUT_LINE('========================================');
+    DBMS_OUTPUT.PUT_LINE('        EMPLOYEE PROFILE REPORT');
+    DBMS_OUTPUT.PUT_LINE('       AUCA Staff Records System');
+    DBMS_OUTPUT.PUT_LINE('========================================');
+    DBMS_OUTPUT.PUT_LINE('Employee: ' || v_profile.first_name || ' ' || v_profile.last_name || ' (ID: ' || v_profile.employee_id || ')');
+    DBMS_OUTPUT.PUT_LINE('Department: ' || v_profile.department);
+    DBMS_OUTPUT.PUT_LINE('Job Title: ' || v_profile.job_title);
+    DBMS_OUTPUT.PUT_LINE('Hire Date: ' || TO_CHAR(v_profile.hire_date, 'DD-MON-YY') || ' | Years of Service: ' || TO_CHAR(ROUND(v_tenure_years, 1), 'FM90.0'));
+    DBMS_OUTPUT.PUT_LINE('Service Status: ' || v_tenure_lbl);
+    DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_profile.salary, 'FM999,999') || ' | Pay Grade: ' || v_pgrade);
+    DBMS_OUTPUT.PUT_LINE('Raise Status: ' || v_raise_note);
+    DBMS_OUTPUT.PUT_LINE('Proposed Salary: RWF ' || TO_CHAR(v_new_salary, 'FM999,999'));
+    DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Dept. Colleagues: ' || v_colleagues);
+    DBMS_OUTPUT.PUT_LINE('Dept. Highest Salary: RWF ' || TO_CHAR(v_top_dept_sal, 'FM999,999'));
+    DBMS_OUTPUT.PUT_LINE('Colleagues Earning More: ' || v_higher_paid);
+    DBMS_OUTPUT.PUT_LINE('========================================');
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Task F1: no employee found with employee_id = 5 - skipped.');
+END;
+/
+
+
+-- ============================================
+-- TASK G1: Plain SQL Summary
+-- ============================================
+-- Student: Qketzia Mpole | ID: 29027
+-- ============================================
+-- Pure SQL equivalent of the E2 report, no PL/SQL. Two CTEs are combined
+-- with CROSS JOIN because the aggregate figures and the top earner are
+-- separate rows of interest: CROSS JOIN attaches the single top-earner
+-- row to the single summary row.
+WITH CS_Summary AS (
+    SELECT
+        COUNT(*) AS total_employees,
+        SUM(salary) AS total_salary_bill,
+        ROUND(AVG(salary), 2) AS avg_salary,
+        COUNT(CASE WHEN salary > 75000 THEN 1 END) AS high_earners,
+        COUNT(CASE WHEN salary < 65000 THEN 1 END) AS low_earners
+    FROM EMPLOYEES
+    WHERE department = 'Computer Science'
+),
+CS_Top_Earner AS (
+    SELECT first_name || ' ' || last_name AS highest_paid_name, salary
+    FROM EMPLOYEES
+    WHERE department = 'Computer Science'
+      AND salary = (SELECT MAX(salary) FROM EMPLOYEES WHERE department = 'Computer Science')
+      AND ROWNUM = 1
+)
+SELECT
+    s.total_employees,
+    s.total_salary_bill,
+    s.avg_salary,
+    s.high_earners,
+    s.low_earners,
+    t.highest_paid_name,
+    t.salary AS highest_paid_salary
+FROM CS_Summary s
+CROSS JOIN CS_Top_Earner t;
