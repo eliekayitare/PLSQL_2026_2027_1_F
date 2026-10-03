@@ -46,4 +46,14 @@ I fetched employee etails of employee with id=14. I used LIKE within CASE on job
 ##### Challenges and lessons     
 I understood the difference between a simple case structure and a searched case statement where simple performs direct comparisons against one expression where as searched case allow logical evaluation across multiple conditions.     
 I realised that I had to handle null values or not recorded scores before the CASE to avoid errors.     
+#### Section E: Loops 
+##### E1:
+I used a simple loop to fetch course details by their id starting from 101. I maintained a running total of credits and tuition fees (150000 per credit) and once the total credits reached 15 the loop ended.     
+##### E2:
+I used an explicit cursor together with a while loop to iterate through every employee in cmputer scirence department. I calculated the total salary bill, high earners and low earners and identified high paid employees. And I made sure what I got aligned with that of A2.    
+##### E3:     
+I used a for loop to iterate through sudent ids from 1001 to 1010. I calculated each of those student's GPA and enrollment count using case to determine their performance and course workload status.     
+##### Challenges and lessons learned:
+An explicit cursor requires OPEN and CLOSE and it also requires FETCH before entering while loop.     
+FOR loops is the simplest iteration in case of fixed range where there is no need for counter or dynamic loop exit conditions checks.     
 

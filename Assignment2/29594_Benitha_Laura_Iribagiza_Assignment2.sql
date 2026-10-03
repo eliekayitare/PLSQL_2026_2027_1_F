@@ -356,7 +356,173 @@ END;
 
 
 
+-- Section E:
+-- TASK E1: Basic LOOP - Tuition Fee Calculator
+-- Student: Iribagiza Benitha Laura  ID: 29594
 
+SET SERVEROUTPUT ON;
+
+DECLARE
+    c_courseid     COURSES.course_id%TYPE := 101;
+    c_coursename   COURSES.course_name%TYPE;
+    c_credits       COURSES.credits%TYPE;
+    
+    c_totalcredits NUMBER := 0;
+    c_totaltuition NUMBER := 0;
+    c_cost CONSTANT NUMBER := 150000;
+BEGIN
+    LOOP
+        SELECT course_name, credits
+        INTO c_coursename, c_credits
+        FROM COURSES
+        WHERE course_id = c_courseid;
+
+        c_totalcredits := c_totalcredits + c_credits;
+        c_totaltuition := c_totaltuition + (c_credits * c_cost);
+
+        DBMS_OUTPUT.PUT_LINE('Added: ' || c_coursename || ' (' || c_credits || ')' ||
+                             ' | Total: ' || c_totalcredits || ' credits | RWF ' || 
+                             TO_CHAR(c_totaltuition, 'FM999,999,999'));
+
+        EXIT WHEN c_totalcredits >= 15;
+
+        c_courseid := c_courseid + 1;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('----------------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Final Total Credits: ' || c_totalcredits);
+    DBMS_OUTPUT.PUT_LINE('Final Total Tuition: RWF ' || TO_CHAR(c_totaltuition, 'FM999,999,999'));
+    DBMS_OUTPUT.PUT_LINE('Average Cost Per Credit: RWF ' || 
+                         TO_CHAR(ROUND(c_totaltuition / c_totalcredits, 2), 'FM999,999,999.00'));
+END;
+/
+
+
+
+-- TASK E2: WHILE Loop - Department Salary Report
+-- Student: Iribagiza Benitha Laura  ID: 29594
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+   
+    CURSOR c_cs_emp IS
+        SELECT first_name || ' ' || last_name AS full_name, salary
+        FROM EMPLOYEES
+        WHERE department = 'Computer Science';
+
+    c_emp_rec       c_cs_emp%ROWTYPE;
+    c_totalemp     NUMBER := 0;
+    c_totalsalary  NUMBER := 0;
+    c_highearners  NUMBER := 0;
+    c_lowearners   NUMBER := 0;
+    c_maxsalary    NUMBER := 0;
+    c_highestpaid  VARCHAR2(100) := '';
+BEGIN
+    OPEN c_cs_emp;
+    FETCH c_cs_emp INTO c_emp_rec;
+
+    WHILE c_cs_emp%FOUND LOOP
+        c_totalemp    := c_totalemp + 1;
+        c_totalsalary := c_totalsalary + c_emp_rec.salary;
+
+        -- Count high/low earners
+        IF c_emp_rec.salary > 75000 THEN
+            c_highearners := c_highearners + 1;
+        END IF;
+
+        IF c_emp_rec.salary < 65000 THEN
+            c_lowearners := c_lowearners + 1;
+        END IF;
+        
+        IF c_emp_rec.salary > c_maxsalary THEN
+            c_maxsalary   := c_emp_rec.salary;
+            c_highestpaid := c_emp_rec.full_name;
+        END IF;
+
+        FETCH c_cs_emp INTO c_emp_rec;
+    END LOOP;
+
+    CLOSE c_cs_emp;
+
+    DBMS_OUTPUT.PUT_LINE('===== Computer Science Salary Report =====');
+    DBMS_OUTPUT.PUT_LINE('Total Employees: ' || c_totalemp);
+    DBMS_OUTPUT.PUT_LINE('Total Salary Bill: RWF ' || TO_CHAR(c_totalsalary, 'FM999,999,999'));
+    DBMS_OUTPUT.PUT_LINE('Average Salary: RWF ' || TO_CHAR(ROUND(c_totalsalary / NULLIF(c_totalemp, 0), 2), 'FM999,999,999.00'));
+    DBMS_OUTPUT.PUT_LINE('High Earners (>75k): ' || c_highearners);
+    DBMS_OUTPUT.PUT_LINE('Low Earners (<65k): ' || c_lowearners);
+    DBMS_OUTPUT.PUT_LINE('Highest Paid: ' || c_highestpaid || ' RWF ' || TO_CHAR(c_maxsalary, 'FM999,999,999'));
+    DBMS_OUTPUT.PUT_LINE('==========================================');
+END;
+/
+
+
+
+-- TASK E3: FOR Loop - Academic Performance Table
+-- Student: Iribagiza Benitha Laura  ID: 29594
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    s_name              VARCHAR2(100);
+    s_gpa               STUDENTS.gpa%TYPE;
+    s_enrollments     NUMBER;
+    s_label        VARCHAR2(30);
+    s_loadlabel        VARCHAR2(30);
+    
+    s_students_printed  NUMBER := 0;
+    s_summa_count       NUMBER := 0;
+    s_magna_count       NUMBER := 0;
+    s_cum_count         NUMBER := 0;
+    s_satis_count       NUMBER := 0;
+    s_probation_count   NUMBER := 0;
+BEGIN
+    FOR i IN 1001..1010 LOOP
+    
+        SELECT first_name || ' ' || last_name, gpa
+        INTO s_name, s_gpa
+        FROM STUDENTS
+        WHERE student_id = i;
+
+        SELECT COUNT(*)
+        INTO s_enrollments
+        FROM ENROLLMENTS
+        WHERE student_id = i;
+
+        CASE 
+            WHEN s_gpa >= 3.9 THEN 
+                s_label := 'Summa Cum Laude'; s_summa_count := s_summa_count + 1;
+            WHEN s_gpa >= 3.7 THEN 
+                s_label := 'Magna Cum Laude'; s_magna_count := s_magna_count + 1;
+            WHEN s_gpa >= 3.5 THEN 
+                s_label := 'Cum Laude';       s_cum_count := s_cum_count + 1;
+            WHEN s_gpa >= 3.0 THEN 
+                s_label := 'Satisfactory';    s_satis_count := s_satis_count + 1;
+            ELSE 
+                s_label := 'Probation';       s_probation_count := s_probation_count + 1;
+        END CASE;
+
+        CASE 
+            WHEN s_enrollments <= 1 THEN s_loadlabel := 'Under-enrolled';
+            WHEN s_enrollments <= 3 THEN s_loadlabel := 'Normal Load';
+            ELSE                         s_loadlabel := 'Full Load';
+        END CASE;
+
+        DBMS_OUTPUT.PUT_LINE('ID:' || i || ' | ' || s_name || ' | GPA:' || TO_CHAR(s_gpa, '0.0') || 
+                             ' | ' || s_label || ' | ' || s_loadlabel);
+
+        s_students_printed := s_students_printed + 1;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('----------------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Total Students Processed: ' || s_students_printed);
+    DBMS_OUTPUT.PUT_LINE('Summa Cum Laude: ' || s_summa_count);
+    DBMS_OUTPUT.PUT_LINE('Magna Cum Laude: ' || s_magna_count);
+    DBMS_OUTPUT.PUT_LINE('Cum Laude: ' || s_cum_count);
+    DBMS_OUTPUT.PUT_LINE('Satisfactory: ' || s_satis_count);
+    DBMS_OUTPUT.PUT_LINE('Probation: ' || s_probation_count);
+END;
+/
 
 
 
