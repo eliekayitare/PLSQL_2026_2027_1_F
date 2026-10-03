@@ -255,3 +255,130 @@ END;
 /
 
 
+-- ============================================
+-- TASK D1: Score to Grade Conversion
+-- ============================================
+-- Student: Qketzia Mpole | ID: 29027
+-- ============================================
+DECLARE
+    v_raw_score  ENROLLMENTS.score%TYPE;
+    v_db_grade   ENROLLMENTS.grade%TYPE;
+    v_calc_grade VARCHAR2(20);
+BEGIN
+    SELECT score, grade INTO v_raw_score, v_db_grade
+    FROM ENROLLMENTS WHERE enrollment_id = 5;
+
+    -- Searched CASE: no expression after CASE, just tested conditions.
+    -- The NULL test has to come first, because every other comparison
+    -- against a NULL score evaluates to UNKNOWN and would fall through.
+    CASE
+        WHEN v_raw_score IS NULL THEN v_calc_grade := 'Not yet graded';
+        WHEN v_raw_score >= 90 THEN v_calc_grade := 'A';
+        WHEN v_raw_score >= 80 THEN v_calc_grade := 'B';
+        WHEN v_raw_score >= 70 THEN v_calc_grade := 'C';
+        WHEN v_raw_score >= 60 THEN v_calc_grade := 'D';
+        ELSE v_calc_grade := 'F';
+    END CASE;
+
+    IF v_db_grade = v_calc_grade
+       OR (v_db_grade IS NULL AND v_calc_grade = 'Not yet graded') THEN
+        DBMS_OUTPUT.PUT_LINE('Grade match: YES');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Grade match: NO (stored ' || NVL(v_db_grade, 'NULL') || ', computed ' || v_calc_grade || ')');
+    END IF;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Task D1: no enrollment found with enrollment_id = 5 - skipped.');
+END;
+/
+
+-- ============================================
+-- TASK D2: Department Building Codes
+-- ============================================
+-- Student: Qketzia Mpole | ID: 29027
+-- ============================================
+DECLARE
+    v_dept_info DEPARTMENTS%ROWTYPE;
+    v_bld_tag   VARCHAR2(50);
+    v_funding   VARCHAR2(30);
+BEGIN
+    SELECT * INTO v_dept_info
+    FROM DEPARTMENTS
+    WHERE department_name = 'Computer Science';
+
+    -- Simple CASE: the selector is department_name and each WHEN compares
+    -- it for equality against a literal.
+    CASE v_dept_info.department_name
+        WHEN 'Computer Science' THEN v_bld_tag := 'BLD-CS | ICT Wing';
+        WHEN 'Mathematics'      THEN v_bld_tag := 'BLD-MT | Science Wing';
+        WHEN 'Business'         THEN v_bld_tag := 'BLD-BS | Commerce Wing';
+        WHEN 'Engineering'      THEN v_bld_tag := 'BLD-EN | Technical Wing';
+        WHEN 'Psychology'       THEN v_bld_tag := 'BLD-PS | Humanities Wing';
+        ELSE                         v_bld_tag := 'BLD-GN | General Wing';
+    END CASE;
+
+    -- CASE expression: evaluated immediately and the result is stored
+    -- in v_funding. Ranges, so it has to be a searched CASE.
+    v_funding := CASE
+        WHEN v_dept_info.budget > 600000 THEN 'Well Funded'
+        WHEN v_dept_info.budget BETWEEN 400000 AND 600000 THEN 'Adequately Funded'
+        ELSE 'Underfunded'
+    END;
+
+    DBMS_OUTPUT.PUT_LINE('Department: ' || v_dept_info.department_name);
+    DBMS_OUTPUT.PUT_LINE('Building Code: ' || v_bld_tag);
+    DBMS_OUTPUT.PUT_LINE('Budget: RWF ' || TO_CHAR(v_dept_info.budget, 'FM999,999,999'));
+    DBMS_OUTPUT.PUT_LINE('Budget Status: ' || v_funding);
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Task D2: department ''Computer Science'' not found - skipped.');
+END;
+/
+
+-- ============================================
+-- TASK D3: Job Title Rank
+-- ============================================
+-- Student: Qketzia Mpole | ID: 29027
+-- ============================================
+DECLARE
+    v_staff_rec EMPLOYEES%ROWTYPE;
+    v_rank_num  NUMBER;
+    v_rank_lbl  VARCHAR2(30);
+BEGIN
+    SELECT * INTO v_staff_rec FROM EMPLOYEES WHERE employee_id = 14;
+
+    -- Searched CASE again, but the last two branches cannot use equality
+    -- because the requirement is "any title containing" those words,
+    -- so LIKE with % wildcards is used.
+    CASE
+        WHEN v_staff_rec.job_title = 'Full Professor' THEN
+            v_rank_num := 1; v_rank_lbl := 'Senior Academic';
+        WHEN v_staff_rec.job_title = 'Associate Professor' THEN
+            v_rank_num := 2; v_rank_lbl := 'Mid Academic';
+        WHEN v_staff_rec.job_title = 'Assistant Professor' THEN
+            v_rank_num := 3; v_rank_lbl := 'Junior Academic';
+        WHEN v_staff_rec.job_title LIKE '%Developer%' OR v_staff_rec.job_title LIKE '%Engineer%' THEN
+            v_rank_num := 4; v_rank_lbl := 'Technical Staff';
+        WHEN v_staff_rec.job_title LIKE '%Admin%' OR v_staff_rec.job_title LIKE '%Coordinator%' THEN
+            v_rank_num := 5; v_rank_lbl := 'Administrative Staff';
+        ELSE
+            v_rank_num := 6; v_rank_lbl := 'General Staff';
+    END CASE;
+
+    DBMS_OUTPUT.PUT_LINE('Name: ' || v_staff_rec.first_name || ' ' || v_staff_rec.last_name);
+    DBMS_OUTPUT.PUT_LINE('Job Title: ' || v_staff_rec.job_title);
+    DBMS_OUTPUT.PUT_LINE('Rank: ' || v_rank_num || ' (' || v_rank_lbl || ')');
+    DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_staff_rec.salary, 'FM999,999'));
+
+    IF v_rank_num <= 2 AND v_staff_rec.salary < 100000 THEN
+        DBMS_OUTPUT.PUT_LINE('Promotion eligible');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Not eligible for promotion yet');
+    END IF;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Task D3: no employee found with employee_id = 14 - skipped.');
+END;
+/
+
+
