@@ -56,4 +56,12 @@ I used a for loop to iterate through sudent ids from 1001 to 1010. I calculated 
 ##### Challenges and lessons learned:
 An explicit cursor requires OPEN and CLOSE and it also requires FETCH before entering while loop.     
 FOR loops is the simplest iteration in case of fixed range where there is no need for counter or dynamic loop exit conditions checks.     
+#### Section F: Combined challenge     
+##### F1:    
+I built an anonymous block combining variables, %ROWTYPE, IF/ELSIF/ELSE, CASE expressions and cursor driven loop to generate a profile report for employee Tom Engineer with an employee id of 5.     
+I calculated total service time using MONTHS_BETWEEN(SYSDATE, hire_date)/12 and used the total service time to assign service statuses. I also applied CASE to assign pay grades.     
+I used an explicit cursor together with a for loop to verify all members in Tom's department, removed Tom while counting his colleagues and the one with a higher salary.     
+#### Section G:     
+##### G1:  
+
 

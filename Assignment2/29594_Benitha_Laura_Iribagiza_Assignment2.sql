@@ -526,5 +526,104 @@ END;
 
 
 
+-- SECTION F: Combined Challenge
+-- TASK F1: Employee Profile Report
+-- Student: Iribagiza Benitha Laura  ID: 29594
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    
+    e_emp               EMPLOYEES%ROWTYPE;
+    e_years_service     NUMBER;
+    e_service_status    VARCHAR2(30);
+    
+    
+    e_pay_grade         NUMBER;
+    e_raise_status      VARCHAR2(30);
+    e_proposed_salary   NUMBER;
+    
+    
+    e_colleagues_count  NUMBER := 0;
+    e_dept_max_salary   NUMBER := 0;
+    e_earning_more      NUMBER := 0;
+    
+    -- Cursor to iterate over colleagues in Tom's department
+    CURSOR c_dept_colleagues IS
+        SELECT employee_id, salary
+        FROM EMPLOYEES
+        WHERE department = e_emp.department;
+
+BEGIN
+    -- STEP 1: Profile Retrieval & Service Calculation
+    SELECT *
+    INTO e_emp
+    FROM EMPLOYEES
+    WHERE employee_id = 5;
+
+    e_years_service := MONTHS_BETWEEN(SYSDATE, e_emp.hire_date) / 12;
+
+    IF e_years_service < 2 THEN
+        e_service_status := 'Probationary';
+    ELSIF e_years_service BETWEEN 2 AND 5 THEN
+        e_service_status := 'Confirmed';
+    ELSE
+        e_service_status := 'Senior Staff';
+    END IF;
+
+    -- STEP 2: Salary Analysis & Pay Grade Classification
+    e_pay_grade := CASE 
+        WHEN e_emp.salary > 100000 THEN 1
+        WHEN e_emp.salary >= 80000 THEN 2
+        WHEN e_emp.salary >= 65000 THEN 3
+        WHEN e_emp.salary >= 50000 THEN 4
+        ELSE 5
+    END;
+
+    IF e_years_service > 3 AND e_emp.salary < 85000 THEN
+        e_raise_status := 'Raise recommended';
+        e_proposed_salary := e_emp.salary * 1.10;
+    ELSE
+        e_raise_status := 'No raise due';
+        e_proposed_salary := e_emp.salary;
+    END IF;
+
+    -- STEP 3: Department Summary via FOR Loop
+    FOR r IN c_dept_colleagues LOOP
+        -- Exclude Tom from colleague count
+        IF r.employee_id != e_emp.employee_id THEN
+            e_colleagues_count := e_colleagues_count + 1;
+            
+            IF r.salary > e_emp.salary THEN
+                e_earning_more := e_earning_more + 1;
+            END IF;
+        END IF;
+
+        -- Track highest salary in the entire department
+        IF r.salary > e_dept_max_salary THEN
+            e_dept_max_salary := r.salary;
+        END IF;
+    END LOOP;
+
+    -- STEP 4: Print Formatted Profile Report
+    DBMS_OUTPUT.PUT_LINE('========================================');
+    DBMS_OUTPUT.PUT_LINE('EMPLOYEE PROFILE REPORT');
+    DBMS_OUTPUT.PUT_LINE('AUCA Staff Records System');
+    DBMS_OUTPUT.PUT_LINE('========================================');
+    DBMS_OUTPUT.PUT_LINE('Employee: ' || e_emp.first_name || ' ' || e_emp.last_name || ' (ID: ' || e_emp.employee_id || ')');
+    DBMS_OUTPUT.PUT_LINE('Department: ' || e_emp.department);
+    DBMS_OUTPUT.PUT_LINE('Job Title: ' || e_emp.job_title);
+    DBMS_OUTPUT.PUT_LINE('Hire Date: ' || TO_CHAR(e_emp.hire_date, 'DD-MON-YY') || ' Years of Service: ' || TO_CHAR(ROUND(e_years_service, 1), 'FM990.0'));
+    DBMS_OUTPUT.PUT_LINE('Service Status: ' || e_service_status);
+    DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(e_emp.salary, 'FM999,999') || ' | Pay Grade: ' || e_pay_grade);
+    DBMS_OUTPUT.PUT_LINE('Raise Status: ' || e_raise_status);
+    DBMS_OUTPUT.PUT_LINE('Proposed Salary: RWF ' || TO_CHAR(e_proposed_salary, 'FM999,999'));
+    DBMS_OUTPUT.PUT_LINE('Dept. Colleagues: ' || e_colleagues_count);
+    DBMS_OUTPUT.PUT_LINE('Dept. Highest Salary: RWF ' || TO_CHAR(e_dept_max_salary, 'FM999,999'));
+    DBMS_OUTPUT.PUT_LINE('Colleagues Earning More: ' || e_earning_more);
+    DBMS_OUTPUT.PUT_LINE('========================================');
+END;
+/
+
 
 
