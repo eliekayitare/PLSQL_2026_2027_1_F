@@ -327,3 +327,131 @@ begin
     END IF;
 END;
 /
+-- Section E: Loops
+-- Names: Niyokwizigirwa Carmel | ID: 29559
+-- ============================================
+-- E1: Basic LOOP - Tuition Fee Calculator
+-- Names: Niyokwizigirwa Carmel | ID: 29559
+-- ===========================================
+set serveroutput on;
+declare
+    c_courseid     COURSES.course_id%TYPE := 101;
+    c_coursename   COURSES.course_name%TYPE;
+    c_credits       COURSES.credits%TYPE;
+    c_totalcredits NUMBER := 0;
+    c_totaltuition NUMBER := 0;
+    c_cost CONSTANT NUMBER := 150000;
+begin
+    LOOP
+        select course_name, credits
+        into c_coursename, c_credits
+        from COURSES
+        where course_id = c_courseid;
+        c_totalcredits := c_totalcredits + c_credits;
+        c_totaltuition := c_totaltuition + (c_credits * c_cost);
+        dbms_output.put_line('Added: ' || c_coursename || ' (' || c_credits || ')' ||
+        ' | Total: ' || c_totalcredits || ' credits | RWF ' ||  TO_CHAR(c_totaltuition, 'FM999,999,999'));
+
+        EXIT WHEN c_totalcredits >= 15;
+        c_courseid := c_courseid + 1;
+    END LOOP;
+    dbms_output.put_line('================================================');
+    dbms_output.put_line('Final Total Credits: ' || c_totalcredits);
+    dbms_output.put_line('Final Total Tuition: RWF ' || TO_CHAR(c_totaltuition, 'FM999,999,999'));
+    dbms_output.put_line('Average Cost Per Credit: RWF ' || TO_CHAR(ROUND(c_totaltuition / c_totalcredits, 2), 'FM999,999,999.00'));
+end;
+/
+-- E2: WHILE Loop Department Salary Report
+-- Names: Niyokwizigirwa Carmel | ID: 29559
+-- ==================================
+set serveroutput on;
+declare
+    CURSOR c_emp IS 
+        select first_name, last_name, salary 
+        from EMPLOYEES 
+        where department = 'Computer Science';
+    v_emp_rec      c_emp%ROWTYPE;
+    v_total_emp    NUMBER := 0;
+    v_total_salary NUMBER := 0;
+    v_high_earners NUMBER := 0;
+    v_low_earners  NUMBER := 0;
+    v_max_salary   NUMBER := 0;
+    v_highest_name VARCHAR2(100);
+begin
+    OPEN c_emp;
+    FETCH c_emp INTO v_emp_rec;
+    WHILE c_emp%FOUND LOOP
+        v_total_emp := v_total_emp + 1;
+        v_total_salary := v_total_salary + v_emp_rec.salary;
+        IF v_emp_rec.salary > 75000 THEN
+            v_high_earners := v_high_earners + 1;
+        END IF;
+        IF v_emp_rec.salary < 65000 THEN
+            v_low_earners := v_low_earners + 1;
+        END IF;
+        IF v_emp_rec.salary > v_max_salary THEN
+            v_max_salary := v_emp_rec.salary;
+            v_highest_name := v_emp_rec.first_name || ' ' || v_emp_rec.last_name;
+        END IF;
+        FETCH c_emp INTO v_emp_rec;
+    END LOOP;
+    CLOSE c_emp;
+    dbms_output.put_line('===== Computer Science Salary Report =====');
+    dbms_output.put_line('Total Employees: ' || v_total_emp);
+    dbms_output.put_line('Total Salary Bill: RWF ' || TO_CHAR(v_total_salary, '999,999,999'));
+    dbms_output.put_line('Average Salary: RWF ' || TO_CHAR(ROUND(v_total_salary / NULLIF(v_total_emp, 0), 2), '999,999.00'));
+    dbms_output.put_line('High Earners (>75k): ' || v_high_earners);
+    dbms_output.put_line('Low Earners (<65k): ' || v_low_earners);
+    dbms_output.put_line('Highest Paid: ' || v_highest_name || ' RWF ' || TO_CHAR(v_max_salary, '999,999'));
+    dbms_output.put_line('=========================================');
+end;
+/
+
+
+-- E3: FOR Loop Academic Performance Table
+-- Names: Niyokwizigirwa Carmel | ID: 29559
+-- ==================================
+set serveroutput on;
+declare
+    v_name         VARCHAR2(100);
+    v_gpa          STUDENTS.gpa%TYPE;
+    v_enroll_cnt   NUMBER;
+    v_perf_label   VARCHAR2(30);
+    v_load_label   VARCHAR2(30);
+    
+    v_printed_cnt  NUMBER := 0;
+    v_summa_cnt    NUMBER := 0;
+    v_magna_cnt    NUMBER := 0;
+    v_cum_cnt      NUMBER := 0;
+    v_satis_cnt    NUMBER := 0;
+    v_prob_cnt     NUMBER := 0;
+begin
+    FOR i IN 1001..1010 LOOP
+        select first_name || ' ' || last_name, gpa 
+        into v_name, v_gpa
+        from STUDENTS 
+        where student_id = i;
+        select COUNT(*) into v_enroll_cnt
+        from ENROLLMENTS
+        where student_id = i;
+        CASE 
+            WHEN v_gpa >= 3.9 THEN v_perf_label := 'Summa Cum Laude'; v_summa_cnt := v_summa_cnt + 1;
+            WHEN v_gpa >= 3.7 THEN v_perf_label := 'Magna Cum Laude'; v_magna_cnt := v_magna_cnt + 1;
+            WHEN v_gpa >= 3.5 THEN v_perf_label := 'Cum Laude';       v_cum_cnt   := v_cum_cnt + 1;
+            WHEN v_gpa >= 3.0 THEN v_perf_label := 'Satisfactory';    v_satis_cnt := v_satis_cnt + 1;
+            ELSE                   v_perf_label := 'Probation';       v_prob_cnt  := v_prob_cnt + 1;
+        END CASE;
+        CASE 
+            WHEN v_enroll_cnt <= 1 THEN v_load_label := 'Under-enrolled';
+            WHEN v_enroll_cnt <= 3 THEN v_load_label := 'Normal Load';
+            ELSE                        v_load_label := 'Full Load';
+        END CASE;
+        dbms_output.put_line('ID:' || i || ' | ' || RPAD(v_name, 18) || ' | GPA:' || TO_CHAR(v_gpa, '0.0') || ' | ' || RPAD(v_perf_label, 17) || ' | ' || v_load_label);
+        v_printed_cnt := v_printed_cnt + 1;
+    END LOOP;
+    dbms_output.put_line('----------------------------------------------------------------------');
+    dbms_output.put_line('Total Students Processed: ' || v_printed_cnt);
+    dbms_output.put_line('Summa Cum Laude: ' || v_summa_cnt || ' | Magna Cum Laude: ' || v_magna_cnt || 
+  ' | Cum Laude: ' || v_cum_cnt || ' | Satisfactory: ' || v_satis_cnt || ' | Probation: ' || v_prob_cnt);
+end;
+/
