@@ -197,3 +197,65 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
 END;
 /
+
+
+
+DECLARE
+    CURSOR c_dept_emps IS
+        SELECT employee_id, first_name, last_name, salary
+        FROM employees
+        WHERE UPPER(department) = 'IT'
+        ORDER BY salary DESC;
+
+    v_count  NUMBER := 0;
+    v_total  NUMBER := 0;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('IT DEPARTMENT EMPLOYEES');
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+
+    FOR r_emp IN c_dept_emps LOOP
+        v_count := v_count + 1;
+        v_total := v_total + r_emp.salary;
+        
+        DBMS_OUTPUT.PUT_LINE(RPAD(r_emp.first_name || ' ' || r_emp.last_name, 25) || 
+                             ' | Salary: $' || TO_CHAR(r_emp.salary, '999,999.00'));
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Total Employees Processed : ' || v_count);
+    DBMS_OUTPUT.PUT_LINE('Total Salary Expense      : $' || TO_CHAR(v_total, '999,999.00'));
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+END;
+/
+
+DECLARE
+    CURSOR c_emp_by_dept(p_dept_name VARCHAR2) IS
+        SELECT employee_id, first_name, last_name, salary
+        FROM employees
+        WHERE UPPER(department) = UPPER(p_dept_name);
+
+    v_emp_id     employees.employee_id%TYPE;
+    v_first_name employees.first_name%TYPE;
+    v_last_name  employees.last_name%TYPE;
+    v_salary     employees.salary%TYPE;
+    v_target     VARCHAR2(30) := 'Sales';
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('FETCHING EMPLOYEES FOR: ' || UPPER(v_target));
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+
+    OPEN c_emp_by_dept(v_target);
+    LOOP
+        FETCH c_emp_by_dept INTO v_emp_id, v_first_name, v_last_name, v_salary;
+        EXIT WHEN c_emp_by_dept%NOTFOUND;
+
+        DBMS_OUTPUT.PUT_LINE('ID: ' || v_emp_id || ' | ' || 
+                             RPAD(v_first_name || ' ' || v_last_name, 20) || 
+                             ' | $' || TO_CHAR(v_salary, '999,999.00'));
+    END LOOP;
+    CLOSE c_emp_by_dept;
+
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+END;
+/
