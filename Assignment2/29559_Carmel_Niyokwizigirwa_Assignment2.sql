@@ -499,7 +499,6 @@ begin
         v_proposed_salary := v_tom.salary;
     END IF;
     FOR rec IN (SELECT employee_id, salary FROM EMPLOYEES WHERE department = v_tom.department) LOOP
-        -- Highest salary tracking
         IF rec.salary > v_highest_dept_sal THEN
             v_highest_dept_sal := rec.salary;
         END IF;
