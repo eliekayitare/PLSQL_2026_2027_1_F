@@ -2,12 +2,16 @@
 Sharangabo Marvin Joseph  
 ID: 29729  
 Branch: 29729_marvin_sharangabo_assignment2.
+
 ## Introduction.
 This readme file is going to explain the process of how the assignment was done. The assignment was to create a clone of the class repository 'eliekayitare/PLSQL_2026_2027_1_F' to a local workspace.
 
 From the default branch, I created a branch 29729_marvin_sharangabo_assignment2. Inside this branch, I created Assignment2 directory to store all required files: The main sql file 29729_marvin_sharangabo_assignment2.sql'. The PDF report (29729_marvin_sharangabo_assignment2.pdf). The documentation README.md.
 
 ### Section A.
+For this task we had two parts, Part A we summarised every department, counted the number of employees, find total salaries and average salary then courses per department using simple SQL.
+For Part B, we check to see whihc departments has bigger total salary than budget.
+what we observed is that, Joining the Employee and Courses tables diresctly to Departments table in just one query creates cartesian product betweeen the Employees and Courses for each department.This means every Employee row would duplicate on every Course row, making COUNT() and SUM() to be multiplied. Instead now we used subquery for Course count to isolate the dataset.
 
 ### Section B.
 For task B1, we declared and initialized some variables which included a boolean variable that we converted to a text using IF/ELSE in order to give it as an output. Discovered that Boolean variables need to be converted into text before giving them as output.
@@ -46,4 +50,8 @@ For part 2, we initialized some variables to use as we classified the salary int
 For part 3, we created a loop that cehcked through the same department Tom works and go through to see how many colleague he has, how many are paid more than him and who is paid the most.
 For part 4, we realized all our calculation in a nice format using the technique TO_Char I hvae been using to get commas.
 
+### Section G.
+For the task in this Section, we used simple SQL commands to try and give the output for task E2. We used Select inorder to display. we created subqueries to select the particular data we want and used aggregates to Count and to Sum. we also used Case statement to help count number of high earners and low earners.
+
+I personally prefer using simple SQL to do the task because it is faster, cleaner, and requires less code.
 

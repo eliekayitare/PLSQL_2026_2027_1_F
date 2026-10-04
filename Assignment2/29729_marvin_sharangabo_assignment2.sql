@@ -545,7 +545,7 @@ END;
 
 --------------------------------------------------------------------------------
 -- TASK F1: Employee Profile Report
--- Student: Marvin    ID: [Your Student ID]
+-- Student: Marvin    ID: 29729
 --------------------------------------------------------------------------------
 SET SERVEROUTPUT ON;
 
@@ -639,3 +639,29 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('========================================');
 END;
 /
+
+
+-- Section G. SQL query to give E2 results.
+
+-- TASK G1: Plain SQL Equivalent to Task E2
+-- Student: Marvin    ID: 29729 
+select 
+    total_employees,
+    total_salary_bill,
+    average_salary,
+    high_earners,
+    low_earners,
+    (select first_name ||' '||last_name from employees 
+    where department='Computer Science' and salary = highest_pay)
+     as Highest_paid_employee,
+    highest_pay
+    from ( select 
+            count(employee_id) as total_employees,
+            sum(salary) as total_salary_bill,
+            round(avg(salary),2) as average_salary,
+            sum(case  when salary>75000 then 1  else 0 end) as high_earners,
+            sum(case  when salary <65000 then 1 else 0 end) as low_earners,
+            max(salary) as highest_pay
+        from employees
+        where department = 'Computer Science'
+);
