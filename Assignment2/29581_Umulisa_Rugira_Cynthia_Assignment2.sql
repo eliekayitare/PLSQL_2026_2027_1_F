@@ -160,40 +160,35 @@ end;
    Student: Umulisa Rugira Cynthia | ID: 29581
    ============================================================================= */
 
-set serveroutput on;
-
 declare
-
-    v_course_name courses.course_name%TYPE;
-    v_current_enrollments number;
-    v_max_students number;
-    v_status varchar2(100);
+v_course_id number := 103; 
+v_enrolled number;
+v_max courses.max_students%TYPE;
+v_course_name courses.COURSE_NAME%TYPE;
 
 begin
-    select c.course_name, count(e.student_id) as current_enrollments, c.MAX_STUDENTS as maximum_capacity, e.STATUS into v_course_name, v_current_enrollments, v_max_students, v_status
-    from ENROLLMENTS e
-    left join COURSES c
-    on e.COURSE_ID = c.COURSE_ID
-    where e.COURSE_ID = 103
-    group by c.course_name, c.MAX_STUDENTS, e.STATUS;
+select count(student_id) into v_enrolled from enrollments where v_course_id = enrollments.course_id;
+select course_name, max_students into v_course_name,v_max from courses where courses.course_id = v_course_id;
 
-    if(v_current_enrollments < v_max_students*0.5)
-        then v_status := 'Open, plenty of seats available';
-    elsif (v_current_enrollments <= v_max_students*0.8 and v_current_enrollments >= v_max_students*0.5)
-        then v_status := 'Filling up, limited seats';
-    elsif (v_current_enrollments > v_max_students * 0.8 and v_current_enrollments< v_max_students)
-        then v_status := 'Almost full, enroll soon';
-    elsif (v_current_enrollments >= v_max_students)
-        then v_status := 'FULL, enrollment closed';
-    end if;
+dbms_output.put_line('Course Name: ' || v_course_name);
+dbms_output.put_line('Maximum capacity: ' || v_max);
+dbms_output.put_line('Current enrollment: ' || v_enrolled );
 
-    DBMS_OUTPUT.PUT_LINE('Course Name: ' || v_course_name);
-    DBMS_OUTPUT.PUT_LINE('Course Name: ' || v_current_enrollments);
-    DBMS_OUTPUT.PUT_LINE('Course Name: ' || v_max_students);
-    DBMS_OUTPUT.PUT_LINE('Course Name: ' || v_status);
+if v_enrolled < v_max * 0.5 then
+    dbms_output.put_line('Availability status: Open, plenty of seats available');
+
+elsif v_enrolled between v_max * 0.5 and v_max * 0.8 then   
+    dbms_output.put_line('Availability status: Filling up, limited seats');
+elsif v_enrolled > v_max * 0.8 and v_enrolled < v_max then
+    dbms_output.put_line('Availability status: Almost full, enroll soon');
+elsif v_enrolled >= v_max then
+    dbms_output.put_line('Availability status: FULL, enrollment closed');
+else
+    dbms_output.put_line('Availability status: No clue');
+end if;
+
 end;
 /
-
 
 /*
     =============================================================================
@@ -412,51 +407,32 @@ end;
 -- ============================================
 
 declare
-    cursor c_cs_emp is
-        select first_name || ' ' || last_name as emp_name, salary
-        from employees
-        where department = 'Computer Science';
+v_course_id number := 103; 
+v_enrolled number;
+v_max courses.max_students%TYPE;
+v_course_name courses.COURSE_NAME%TYPE;
 
-    v_rec c_cs_emp%rowtype;
-    v_total_employees number := 0;
-    v_total_salary number := 0;
-    v_high_earners number := 0;
-    v_low_earners number := 0;
-    v_max_emp_name varchar2(100);
-    v_max_salary number := 0;
 begin
-    open c_cs_emp;
-    fetch c_cs_emp into v_rec;
+select count(student_id) into v_enrolled from enrollments where v_course_id = enrollments.course_id;
+select course_name, max_students into v_course_name,v_max from courses where courses.course_id = v_course_id;
 
-    while c_cs_emp%found loop
-        v_total_employees := v_total_employees + 1;
-        v_total_salary := v_total_salary + v_rec.salary;
+dbms_output.put_line('Course Name: ' || v_course_name);
+dbms_output.put_line('Maximum capacity: ' || v_max);
+dbms_output.put_line('Current enrollment: ' || v_enrolled );
 
-        if v_rec.salary > 75000 then
-            v_high_earners := v_high_earners + 1;
-        end if;
+if v_enrolled < v_max * 0.5 then
+    dbms_output.put_line('Availability status: Open, plenty of seats available');
 
-        if v_rec.salary < 65000 then
-            v_low_earners := v_low_earners + 1;
-        end if;
+elsif v_enrolled between v_max * 0.5 and v_max * 0.8 then   
+    dbms_output.put_line('Availability status: Filling up, limited seats');
+elsif v_enrolled > v_max * 0.8 and v_enrolled < v_max then
+    dbms_output.put_line('Availability status: Almost full, enroll soon');
+elsif v_enrolled >= v_max then
+    dbms_output.put_line('Availability status: FULL, enrollment closed');
+else
+    dbms_output.put_line('Availability status: No clue');
+end if;
 
-        if v_rec.salary > v_max_salary then
-            v_max_emp_name := v_rec.emp_name;
-            v_max_salary := v_rec.salary;
-        end if;
-
-        fetch c_cs_emp into v_rec;
-    end loop;
-    close c_cs_emp;
-
-    dbms_output.put_line('===== Computer Science Salary Report =====');
-    dbms_output.put_line('Total Employees: ' || v_total_employees);
-    dbms_output.put_line('Total Salary Bill: RWF ' || TO_CHAR(v_total_salary, '999,999,999'));
-    dbms_output.put_line('Average Salary: RWF ' || TO_CHAR(ROUND(v_total_salary / v_total_employees, 2), '999,999,999'));
-    dbms_output.put_line('High Earners (>75k): ' || v_high_earners);
-    dbms_output.put_line('Low Earners (<65k): ' || v_low_earners);
-    dbms_output.put_line('Highest Paid: ' || v_max_emp_name || ' RWF ' || TO_CHAR(v_max_salary, '999,999,999'));
-    dbms_output.put_line('==========================================');
 end;
 /
  -- ===========================================
