@@ -249,3 +249,34 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('Budget: ' || v_branch.annual_budget || ' (' || v_level || ')');
 END;
 /
+-- 4C. Role grouping with LIKE patterns, then a promotion-review flag.
+DECLARE
+  v_person staff%ROWTYPE;
+  v_level  NUMBER;
+  v_group  VARCHAR2(30);
+BEGIN
+  SELECT * INTO v_person FROM staff WHERE staff_id = 6;
+
+  CASE
+    WHEN v_person.role_title LIKE '%Manager%' OR v_person.role_title LIKE '%Head%' THEN
+      v_level := 1; v_group := 'Management';
+    WHEN v_person.role_title LIKE '%IT%' THEN
+      v_level := 2; v_group := 'Technical';
+    WHEN v_person.role_title = 'Cataloguer' THEN
+      v_level := 3; v_group := 'Specialist';
+    ELSE
+      v_level := 4; v_group := 'Front desk';
+  END CASE;
+
+  DBMS_OUTPUT.PUT_LINE(v_person.first_name || ' ' || v_person.last_name || ' - ' || v_person.role_title);
+  DBMS_OUTPUT.PUT_LINE('Group: ' || v_group || ' (level ' || v_level || ')');
+
+  IF v_level IN (2, 3) AND v_person.monthly_pay < 700000 THEN
+    DBMS_OUTPUT.PUT_LINE('Flag: candidate for pay review');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Flag: none');
+  END IF;
+END;
+/
+
+
