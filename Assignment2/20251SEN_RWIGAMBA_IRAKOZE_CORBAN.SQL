@@ -427,3 +427,106 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('Probation: '       || v_prob);
 END;
 /
+- ===========================================
+-- TASK F1: Employee Profile Report (combined challenge)
+-- Student: Rwigamba Irakoze Corban | ID: 2021sen254
+-- ===========================================
+-- so this query combines concepts we saw which include: %ROWTYPE, IF/ELSIF/ELSE, CASE, FOR LOOP, and DBMS_OUTPUT
+--so the variable with %ROWTYPE holds a whole row of employees and then the number
+-- of complete years worked is calculated by using months between now and hire date
+-- if elseif and else statements are used to determine the services status when the condition is met a message 
+--is displayed and then the pay grade is determined by using case statement
+--for loop goes through emplooyees in same department and counts the number of colleagues,
+-- the number of colleagues earning more and the highest salary in the department
+
+
+DECLARE
+  v_emp        employees%ROWTYPE;
+  v_years      NUMBER;
+  v_service    VARCHAR2(20);
+  v_grade      NUMBER;
+  v_raise      VARCHAR2(30);
+  v_proposed   VARCHAR2(20);
+  v_colleagues NUMBER := 0;
+  v_dept_max   NUMBER := 0;
+  v_earn_more  NUMBER := 0;
+BEGIN
+  
+  SELECT * INTO v_emp FROM employees WHERE employee_id = 5;
+  v_years := MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12;
+  IF v_years < 2 THEN
+    v_service := 'Probationary';
+  ELSIF v_years <= 5 THEN
+    v_service := 'Confirmed';
+  ELSE
+    v_service := 'Senior Staff';
+  END IF;
+  v_grade := CASE
+ WHEN v_emp.salary < 50000 THEN 1
+ WHEN v_emp.salary < 65000 THEN 2
+ WHEN v_emp.salary < 80000 THEN 3
+WHEN v_emp.salary < 95000 THEN 4
+ ELSE 5
+END;
+ 
+  IF v_years > 3 AND v_emp.salary < 85000 THEN
+  v_raise    := 'Raise recommended';
+  v_proposed := TO_CHAR(v_emp.salary * 1.10, 'FM999,999');
+  ELSE
+    v_raise    := 'No raise due';
+    v_proposed := 'N/A';
+  END IF;
+  FOR r IN (SELECT employee_id, salary
+            FROM   employees
+            WHERE  department = v_emp.department) LOOP
+    IF r.employee_id <> v_emp.employee_id THEN
+      v_colleagues := v_colleagues + 1;             
+      IF r.salary > v_emp.salary THEN
+        v_earn_more := v_earn_more + 1;             
+      END IF;
+    END IF;
+    IF r.salary > v_dept_max THEN
+      v_dept_max := r.salary;                        
+    END IF;
+  END LOOP;
+ 
+  -- STEP 4: report
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE(' EMPLOYEE PROFILE REPORT');
+  DBMS_OUTPUT.PUT_LINE(' AUCA Staff Records System');
+  DBMS_OUTPUT.PUT_LINE('========================================');
+  DBMS_OUTPUT.PUT_LINE('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name || ' (ID: ' || v_emp.employee_id || ')');
+  DBMS_OUTPUT.PUT_LINE('Department: ' || v_emp.department);
+  DBMS_OUTPUT.PUT_LINE('Job Title: ' || v_emp.job_title);
+  DBMS_OUTPUT.PUT_LINE('Hire Date: ' || TO_CHAR(v_emp.hire_date, 'DD-MON-YY') || ' | Years of Service: ' || TO_CHAR(v_years, 'FM990.0'));
+  DBMS_OUTPUT.PUT_LINE('Service Status: ' || v_service);
+  DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+  DBMS_OUTPUT.PUT_LINE('Salary: RWF ' || TO_CHAR(v_emp.salary, 'FM999,999') ||  ' | Pay Grade: ' || v_grade);
+  DBMS_OUTPUT.PUT_LINE('Raise Status: ' || v_raise);
+  DBMS_OUTPUT.PUT_LINE('Proposed Salary: RWF ' || v_proposed);
+  DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+  DBMS_OUTPUT.PUT_LINE('Dept. Colleagues: ' || v_colleagues);
+  DBMS_OUTPUT.PUT_LINE('Dept. Highest Salary: RWF ' || TO_CHAR(v_dept_max, 'FM999,999'));
+  DBMS_OUTPUT.PUT_LINE('Colleagues Earning More: ' || v_earn_more);
+  DBMS_OUTPUT.PUT_LINE('========================================');
+END;
+/
+ 
+ ==========================================
+-- TASK G1: Same figures as E2 in one plain SQL query
+-- Student: Rwigamba Irakoze Corban | ID: 2021sen254
+-- ===========================================
+--one plain SQL query gives the same figures as the E2 report
+-- COUNT(CASE ... END) counts only the rows where the condition is true
+-- KEEP (DENSE_RANK LAST ORDER BY salary) returns the name of the highest-paid employee
+-- no loop and no PL/SQL so the database does the work in a single pass
+SELECT COUNT(*)                                                  AS total_employees,
+       SUM(salary)                                               AS total_salary_bill,
+       ROUND(AVG(salary), 2)                                     AS avg_salary,
+       COUNT(CASE WHEN salary > 75000 THEN 1 END)                AS high_earners,
+       COUNT(CASE WHEN salary < 65000 THEN 1 END)                AS low_earners,
+       MAX(first_name || ' ' || last_name)
+         KEEP (DENSE_RANK LAST ORDER BY salary)                  AS highest_paid_name,
+       MAX(salary)                                               AS highest_salary
+FROM   employees
+WHERE  department = 'Computer Science';
