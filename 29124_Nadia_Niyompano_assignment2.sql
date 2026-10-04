@@ -1,0 +1,551 @@
+SET SERVEROUTPUT ON;
+--
+--TASK A1(a): Department Summary
+--Student: Nadia Niyompano ID: 29124
+--
+--select d.department_name, d.location,count(e.employee_id) as num_employees,
+--NVL(SUM(e.salary), 0) as total_salary_bill,
+--NVL(ROUND(AVG(e.salary), 2), 0) as avg_salary,(select count(*)
+--from courses c where c.department = d.department_name) as num_courses
+--from departments d
+--left join employees e on e.department = d.department_name
+--group by d.department_name, d.location
+--order by total_salary_bill DESC;
+--
+--TASK A1(b) : Departments over budget 
+--Student: Nadia Niyompano ID: 29124
+--
+--select d.department_name, d.budget,
+--SUM(e.salary)as total_salary_bill,
+--SUM(e.salary) - d.budget as over_budget
+--from departments d
+--join  employees e on e.department = d.department_name
+--group by d.department_name, d.budget
+--HAVING SUM(e.salary) > d.budget
+--order by over_budget DESC;
+--
+--TASK B1: Variables and DBMS_OUTPUT
+--Student: Nadia Niyompano ID: 29124
+--
+--declare
+--v_course_name VARCHAR2(100) := 'Database Management Systems'; 
+--v_credits  NUMBER(1) := 4;                            
+--v_sem_start  DATE := DATE '2024-09-01';
+--v_is_heavy  BOOLEAN;
+--v_heavy_text  VARCHAR2(5);
+--begin
+--
+--v_is_heavy := (v_credits >= 3);
+--if v_is_heavy then
+--    v_heavy_text := 'TRUE';
+--else
+--    v_heavy_text := 'FALSE';
+--end if;
+--
+--dbms_output.put_line('Course: '  || v_course_name);
+--dbms_output.put_line('Credits: ' || v_credits);
+--dbms_output.put_line('Semester Start: ' || TO_CHAR(v_sem_start, 'DD-MON-YY'));
+--dbms_output.put_line('Heavy Course: ' || v_heavy_text);
+--end;
+--/
+--
+--TASK B2:SELECT INTO with %TYPE
+--Student: Nadia Niyompano ID: 29124
+--declare
+--v_course_name courses.course_name%type;
+--v_instructor  courses.instructor%type;
+--v_credits courses.credits%type;
+--v_max_students courses.max_students%type;
+--begin
+--select course_name, instructor, credits, max_students
+--into  v_course_name, v_instructor, v_credits, v_max_students
+--from  courses
+--where  course_id = 110;
+--
+--dbms_output.put_line('Course: '  || v_course_name);
+--dbms_output.put_line('Instructor: '  || v_instructor);
+--dbms_output.put_line('Credits: '  || v_credits);
+--dbms_output.put_line('Max Students: ' || v_max_students);
+--
+--if v_max_students <= 25 then
+--dbms_output.put_line('Limited seats available!');
+--end if;
+--exception
+--when no_data_found then
+--dbms_output.put_line('Course 110 was not found');
+--end;
+--/
+--
+--TASK B3:%ROWTYPE
+--Student: Nadia Niyompano ID: 29124
+--declare
+--v_emp   employees%ROWTYPE;   
+--v_years NUMBER;
+--begin
+--select * into  v_emp from  employees where employee_id = 22;
+--
+--v_years := TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12);
+--dbms_output.put_line('Name: ' || v_emp.first_name || ' ' || v_emp.last_name);
+--dbms_output.put_line('Department: ' || v_emp.department);
+--dbms_output.put_line('Salary: RWF ' || TO_CHAR(v_emp.salary, 'FM999,999,999'));
+--dbms_output.put_line('Hire Year: ' || EXTRACT(YEAR FROM v_emp.hire_date));
+--dbms_output.put_line('Complete years of service: ' || v_years);
+--exception
+--when no_data_found then
+--dbms_output.put_line('Employee 22 was not found');
+--end;
+--/
+--
+--TASK C1:Employee Commission Checker 
+--Student: Nadia Niyompano ID: 29124
+--declare
+--v_emp employees%ROWTYPE;
+--begin
+--select * into v_emp from employees where employee_id = 1;
+--
+-- dbms_output.put_line('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name);
+--
+--if v_emp.commission_pct IS NOT NULL AND v_emp.salary > 80000 then
+--dbms_output.put_line('High-value manager with commission');
+--elsif v_emp.commission_pct IS NOT NULL AND v_emp.salary <= 80000 then
+--dbms_output.put_line('Manager with commission, standard tier');
+--elsif v_emp.commission_pct IS NULL AND v_emp.salary > 90000 then
+--dbms_output.put_line('Senior employee, consider adding a commission incentive');
+--else
+--dbms_output.put_line('Standard employee profile');
+--end if;
+--
+--  -- NVL replaces a NULL commission by 0 so the arithmetic does not become NULL
+--dbms_output.put_line('Total potential earnings: RWF ' ||
+--    TO_CHAR(v_emp.salary + (v_emp.salary * NVL(v_emp.commission_pct, 0)), 'FM999,999,990.00'));
+--exception when no_data_found then
+--dbms_output.put_line('Employee 1 was not found');
+--end;
+--/
+--
+--TASK C2: Course Availability Check (IF/ELSIF)
+--Student: Nadia Niyompano ID: 29124
+--declare
+--v_course  courses%ROWTYPE;
+--v_enrolled NUMBER;
+--v_status   VARCHAR2(50);
+--begin
+--select * into v_course from courses where course_id = 103;
+--select count(*) into v_enrolled from  enrollments
+--where course_id = v_course.course_id;
+--
+--if v_enrolled >= v_course.max_students then
+--v_status := 'FULL, enrollment closed';
+--elsif v_enrolled > v_course.max_students * 0.8 then
+-- v_status := 'Almost full, enroll soon';
+--elsif v_enrolled >= v_course.max_students * 0.5 then
+--    v_status := 'Filling up, limited seats';
+--else
+--v_status := 'Open, plenty of seats available';
+--end if;
+--dbms_output.put_line('Course: ' || v_course.course_name);
+--dbms_output.put_line('Maximum capacity: ' || v_course.max_students);
+--dbms_output.put_line('Current enrollment: ' || v_enrolled);
+--dbms_output.put_line('Availability: '  || v_status);
+--exception
+--when no_data_found then
+--dbms_output.put_line('Course 103 was not found');
+--end;
+--/
+--
+--TASK C3: Student Age Check
+--Student: Nadia Niyompano ID: 29124
+--declare
+--v_stu students%ROWTYPE;
+--v_age NUMBER;
+--begin
+--select * into v_stu from students where student_id = 1020;
+--v_age := TRUNC(MONTHS_BETWEEN(SYSDATE, v_stu.date_of_birth) / 12);
+--
+--dbms_output.put_line('Student: ' || v_stu.first_name || ' ' || v_stu.last_name);
+--dbms_output.put_line('Age: ' || v_age);
+--
+--if v_age < 18 then
+--dbms_output.put_line('Minor student, parental consent required');
+--elsif v_age <= 25 then           
+--dbms_output.put_line('Traditional student age');
+--else                              
+--dbms_output.put_line('Mature student, eligible for the evening program');
+--end if;
+--
+--if EXTRACT(YEAR FROM v_stu.enrollment_date) = 2023 THEN
+--dbms_output.put_line('First-year cohort (2023)');
+--else
+--dbms_output.put_line('Joined in ' || EXTRACT(YEAR FROM v_stu.enrollment_date));
+--end if;
+--exception
+--when no_data_found then
+--dbms_output.put_line('Student 1020 was not found');
+--end;
+--/
+--
+--TASK D1: Score to Grade Conversion
+--Student: Nadia Niyompano ID: 29124
+--declare
+--v_score  enrollments.score%type;
+--v_stored enrollments.grade%type;
+--v_computed VARCHAR2(20);
+--begin
+--select score, grade into v_score, v_stored from enrollments
+--where enrollment_id = 5;
+--
+--CASE
+--   when v_score IS NULL then v_computed := 'Not yet graded';
+--   when v_score >= 90  then v_computed := 'A';
+--   when v_score >= 80  then v_computed := 'B';
+--   when v_score >= 70  then v_computed := 'C';
+--   when v_score >= 60   then v_computed := 'D';
+--   else                     
+--   v_computed := 'F';
+-- end case;
+--
+--dbms_output.put_line('Score: ' || NVL(TO_CHAR(v_score), 'NULL'));
+--dbms_output.put_line('Stored grade: ' || NVL(v_stored, 'NULL'));
+--dbms_output.put_line('Computed grade: ' || v_computed);
+--
+--if v_computed = NVL(v_stored, 'Not yet graded') then
+--dbms_output.put_line('Grade match: YES');
+--else
+--dbms_output.put_line('Grade match: NO (stored ' || NVL(v_stored, 'NULL') ||
+--                         ', computed ' || v_computed || ')');
+--end if;
+--Exception
+--when no_data_found then
+--dbms_output.put_line('Enrollment 5 was not found');
+--end;
+--/
+--
+--TASK D2: Department Building Codes
+--Student: Nadia Niyompano ID: 29124
+--declare
+-- v_dept   departments%ROWTYPE;
+--  v_code  VARCHAR2(40);
+--  v_status VARCHAR2(30);
+--begin
+--select * into v_dept from departments where department_name = 'Computer Science';
+--
+--  v_code := CASE v_dept.department_name
+--             when 'Computer Science' then 'BLD-CS | ICT Wing'
+--             when 'Mathematics'  then 'BLD-MT | Science Wing'
+--             when 'Business'   then 'BLD-BS | Commerce Wing'
+--             when 'Engineering'  then'BLD-EN | Technical Wing'
+--             when 'Psychology'   then 'BLD-PS | Humanities Wing'
+--            else                        
+--            'BLD-GN | General Wing'
+--           end;
+--
+--  v_status := CASE
+--             when v_dept.budget > 600000  then 'Well Funded'
+--             when v_dept.budget >= 400000 then'Adequately Funded'
+--            else                             'Underfunded'
+--            end;
+--
+--dbms_output.put_line('Department: '  || v_dept.department_name);
+--dbms_output.put_line('Building code: ' || v_code);
+--dbms_output.put_line('Budget: RWF ' || TO_CHAR(v_dept.budget, 'FM999,999,999'));
+--dbms_output.put_line('Budget status: '  || v_status);
+--exception
+--when no_data_found then
+--dbms_output.put_line('Computer Science department was not found');
+--end;
+--/
+--
+--TASK D3:Job Title Rank
+--Student: Nadia Niyompano ID: 29124
+--declare
+--v_emp employees%ROWTYPE;
+--v_rank  NUMBER;
+--v_rank_title VARCHAR2(30);
+--begin
+--SELECT * INTO v_emp FROM employees WHERE employee_id = 14;
+--
+--  CASE
+--    WHEN v_emp.job_title = 'Full Professor' then
+--      v_rank := 1; v_rank_title := 'Senior Academic';
+--    WHEN v_emp.job_title = 'Associate Professor' then
+--      v_rank := 2; v_rank_title := 'Mid Academic';
+--    WHEN v_emp.job_title = 'Assistant Professor'then
+--      v_rank := 3; v_rank_title := 'Junior Academic';
+--    WHEN v_emp.job_title LIKE '%Developer%' OR v_emp.job_title LIKE '%Engineer%' then
+--      v_rank := 4; v_rank_title := 'Technical Staff';
+--    WHEN v_emp.job_title LIKE '%Admin%' OR v_emp.job_title LIKE '%Coordinator%' THEN
+--      v_rank := 5; v_rank_title := 'Administrative Staff';
+--    ELSE
+--      v_rank := 6; v_rank_title := 'General Staff';
+--  END CASE;
+--
+--dbms_output.put_line('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name);
+--dbms_output.put_line('Job title: ' || v_emp.job_title);
+--dbms_output.put_line('Rank: '      || v_rank || ' - ' || v_rank_title);
+--dbms_output.put_line('Salary: RWF ' || TO_CHAR(v_emp.salary, 'FM999,999,999'));
+--
+--if v_rank <= 2 AND v_emp.salary < 100000 THEN
+--dbms_output.put_line('Promotion eligible');
+--else
+--dbms_output.put_line('Not eligible for promotion yet');
+--end if;
+--exception
+--when no_data_found then
+--dbms_output.put_line('Employee 14 was not found');
+--end;
+--/
+--
+--TASK E1:Tuition Fee Calculator 
+--Student: Nadia Niyompano ID: 29124
+--declare
+-- c_fee_per_credit CONSTANT NUMBER := 150000;   
+-- v_course_id  courses.course_id%TYPE;
+-- v_last_id  courses.course_id%TYPE;
+-- v_course_name  courses.course_name%TYPE;
+-- v_credits  courses.credits%TYPE;
+-- v_total_credits  NUMBER := 0;
+-- v_total_fee  NUMBER := 0;
+--begin
+--select MIN(course_id), MAX(course_id) into v_course_id, v_last_id from courses;
+--loop
+--select course_name, credits into  v_course_name, v_credits
+--from courses where course_id = v_course_id;
+--
+--v_total_credits := v_total_credits + v_credits;
+--v_total_fee  := v_total_credits * c_fee_per_credit;
+--
+--dbms_output.put_line('Added: ' || v_course_name || ' (' || v_credits || ')' ||
+--                         ' | Total: ' || v_total_credits || ' credits' ||
+--                         ' | RWF ' || TO_CHAR(v_total_fee, 'FM999,999,999'));
+--
+--exit WHEN v_total_credits >= 15 OR v_course_id >= v_last_id;
+--
+-- v_course_id := v_course_id + 1; 
+--end loop;
+--
+--dbms_output.put_line('============================');
+--dbms_output.put_line('Final total credits: ' || v_total_credits);
+--dbms_output.put_line('Final tuition: RWF ' || TO_CHAR(v_total_fee, 'FM999,999,999'));
+--dbms_output.put_line('Average cost per credit: RWF ' ||
+--                       TO_CHAR(v_total_fee / v_total_credits, 'FM999,999,999'));
+--EXCEPTION
+--  WHEN NO_DATA_FOUND THEN
+--dbms_output.put_line('A course_id is missing between the first and last course');
+--end;
+--/
+--
+--TASK E2: Department Salary Report 
+--Student: Nadia Niyompano ID: 29124
+--declare
+-- CURSOR cs_cursor is
+--select first_name, last_name, salary from  employees
+--where  department = 'Computer Science' order by employee_id;
+--
+--v_rec cs_cursor%ROWTYPE;
+--v_count NUMBER := 0;
+--v_total NUMBER := 0;
+--v_high  NUMBER := 0;
+--v_low NUMBER := 0;
+--v_top_salary NUMBER := 0;
+--v_top_name VARCHAR2(100);
+--begin
+--open cs_cursor;
+--fetch cs_cursor into v_rec;           
+--
+--while cs_cursor%FOUND loop
+--    v_count := v_count + 1;
+--    v_total := v_total + v_rec.salary;
+--
+--if v_rec.salary > 75000 then v_high := v_high + 1; 
+--end if;
+--if v_rec.salary < 65000 then v_low  := v_low  + 1;
+--end if;
+--
+--if v_rec.salary > v_top_salary then v_top_salary := v_rec.salary;
+--      v_top_name := v_rec.first_name || ' ' || v_rec.last_name;
+--end if;
+--
+--fetch cs_cursor into v_rec;            
+--end loop;
+--
+--close cs_cursor;
+--
+--dbms_output.put_line('Computer Science Salary Report ');
+--dbms_output.put_line('Total Employees: '   || v_count);
+--dbms_output.put_line('Total Salary Bill: RWF ' || TO_CHAR(v_total, 'FM999,999,999'));
+--if v_count > 0 then                     
+--dbms_output.put_line('Average Salary: RWF ' ||
+--                         TO_CHAR(ROUND(v_total / v_count, 2), 'FM999,999,990.00'));
+--end if;
+--dbms_output.put_line('High Earners (>75k): ' || v_high);
+--dbms_output.put_line('Low Earners (<65k): '  || v_low);
+--dbms_output.put_line('Highest Paid: ' || v_top_name || ' - RWF ' ||
+--                       TO_CHAR(v_top_salary, 'FM999,999,999'));
+--dbms_output.put_line('==========================================');
+--end;
+--/
+--
+--TASK E3:  Academic Performance Table
+--Student: Nadia Niyompano ID: 29124
+--declare
+--v_name VARCHAR2(100);
+--v_gpa  students.gpa%TYPE;
+--v_enr NUMBER;
+--v_label VARCHAR2(20);
+--v_load  VARCHAR2(20);
+--v_printed NUMBER := 0;
+--v_summa  NUMBER := 0;
+--v_magna NUMBER := 0;
+--v_cum NUMBER := 0;
+--v_satis NUMBER := 0;
+--v_prob  NUMBER := 0;
+--begin
+--for v_id IN 1001..1010 loop
+-- begin
+--select first_name || ' ' || last_name, gpa into  v_name, v_gpa
+--from  students where  student_id = v_id;
+--
+--select count(*) into v_enr from  enrollments where student_id = v_id;
+-- v_label := CASE
+--                   WHEN v_gpa >= 3.9 then 'Summa Cum Laude'
+--                   WHEN v_gpa >= 3.7 then 'Magna Cum Laude'
+--                   WHEN v_gpa >= 3.5 then 'Cum Laude'
+--                   WHEN v_gpa >= 3.0 then 'Satisfactory'
+--                   else               
+--                   'Probation'
+--                 END;
+--
+--v_load := CASE
+--               when v_enr <= 1 then'Under-enrolled'
+--               when v_enr <= 3 then 'Normal Load'
+--                else             
+--                'Full Load'
+--               end;
+-- CASE v_label
+--    when 'Summa Cum Laude' then v_summa := v_summa + 1;
+--    when 'Magna Cum Laude' then v_magna := v_magna + 1;
+--     when'Cum Laude'  then v_cum   := v_cum   + 1;
+--     when 'Satisfactory'    then v_satis := v_satis + 1;
+--      else                     
+--      v_prob  := v_prob  + 1;
+--     end case;
+-- v_printed := v_printed + 1;
+--
+--dbms_output.put_line('ID:' || v_id || ' | ' || RPAD(v_name, 15) ||
+--                           ' | GPA:' || v_gpa || ' | ' || RPAD(v_label, 18) ||
+--                           ' | ' || v_load);
+--exception
+--WHEN NO_DATA_FOUND THEN
+--dbms_output.put_line('ID:' || v_id || ' | not found, skipped');
+--end;
+--end loop;
+--
+--dbms_output.put_line('=========================');
+--dbms_output.put_line('Students printed: ' || v_printed);
+--dbms_output.put_line('Summa Cum Laude: ' || v_summa);
+--dbms_output.put_line('Magna Cum Laude: ' || v_magna);
+--dbms_output.put_line('Cum Laude: '  || v_cum);
+--dbms_output.put_line('Satisfactory: ' || v_satis);
+--dbms_output.put_line('Probation: ' || v_prob);
+--end;
+--/
+--
+--TASK F1: Employee Profile Report 
+--Student: Nadia Niyompano ID: 29124
+--declare
+--v_emp  employees%ROWTYPE;
+--  v_years NUMBER;
+--  v_service_status VARCHAR2(20);
+--  v_pay_grade NUMBER;
+--  v_raise_status VARCHAR2(30);
+--  v_proposed_salary VARCHAR2(20);
+--  v_colleagues NUMBER := 0;
+--  v_dept_max NUMBER := 0;
+--  v_earn_more NUMBER := 0;
+--begin
+----   STEP 1: Profile 
+--select * into v_emp from employees where employee_id = 5;
+--
+--v_years := MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12;
+--
+--if v_years < 2 then
+--    v_service_status := 'Probationary';
+--elsif v_years <= 5 then                -- 2 to 5 years
+--    v_service_status := 'Confirmed';
+--else                                    -- over 5 years
+--    v_service_status := 'Senior Staff';
+--end if;
+---- STEP 2: Salary analysis
+--  v_pay_grade := CASE
+--                   WHEN v_emp.salary < 50000 then 1
+--                   WHEN v_emp.salary < 65000 then 2
+--                   WHEN v_emp.salary < 80000 then 3
+--                   when v_emp.salary < 95000 then 4
+--                  else                         
+--                  5
+--                end;
+--
+--if v_years > 3 AND v_emp.salary < 85000 then
+--   v_raise_status    := 'Raise recommended';
+--    v_proposed_salary := TO_CHAR(v_emp.salary * 1.10, 'FM999,999');
+--else
+--    v_raise_status    := 'No raise due';
+--    v_proposed_salary := 'N/A';
+--end if;
+----STEP 3: Department summary (FOR loop over Tom's department)
+--for rec IN (SELECT employee_id, salary
+-- from   employees
+--  where  department = v_emp.department) loop
+--if rec.salary > v_dept_max then
+--      v_dept_max := rec.salary;
+--end if;
+--
+--if rec.employee_id <> v_emp.employee_id then
+--      v_colleagues := v_colleagues + 1;
+-- if rec.salary > v_emp.salary then
+--        v_earn_more := v_earn_more + 1;
+--   end if;
+--end if;
+--end loop;
+--
+----   STEP 4: Report 
+--dbms_output.put_line('========================================');
+--dbms_output.put_line('EMPLOYEE PROFILE REPORT');
+--dbms_output.put_line('AUCA Staff Records System');
+--dbms_output.put_line('========================================');
+--dbms_output.put_line('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name ||
+--                       ' (ID: ' || v_emp.employee_id || ')');
+--dbms_output.put_line('Department: ' || v_emp.department);
+--dbms_output.put_line('Job Title: '  || v_emp.job_title);
+--dbms_output.put_line('Hire Date: '  || TO_CHAR(v_emp.hire_date, 'DD-MON-YY') ||
+--                       ' | Years of Service: ' || TO_CHAR(ROUND(v_years, 1), 'FM990.0'));
+--dbms_output.put_line('Service Status: ' || v_service_status);
+--dbms_output.put_line('================================');
+--dbms_output.put_line('Salary: RWF ' || TO_CHAR(v_emp.salary, 'FM999,999') ||
+--                       ' | Pay Grade: ' || v_pay_grade);
+--dbms_output.put_line('Raise Status: ' || v_raise_status);
+--dbms_output.put_line('Proposed Salary: RWF ' || v_proposed_salary);
+--dbms_output.put_line('================================');
+--dbms_output.put_line('Dept. Colleagues: ' || v_colleagues);
+--dbms_output.put_line('Dept. Highest Salary: RWF ' || TO_CHAR(v_dept_max, 'FM999,999'));
+--dbms_output.put_line('Colleagues Earning More: ' || v_earn_more);
+--dbms_output.put_line('========================================');
+--EXCEPTION
+--  WHEN NO_DATA_FOUND THEN
+--dbms_output.put_line('Employee 5 was not found');
+--END;
+--/
+--
+--TASK G1: One SQL query that reproduces the E2 report (plain SQL)
+--Student: Nadia Niyompano ID: 29124
+--
+--select count(*) as total_employees,
+--SUM(salary)  as total_salary_bill,
+--ROUND(AVG(salary), 2) as avg_salary,
+--COUNT(CASE WHEN salary > 75000 THEN 1 END) as high_earners,
+--COUNT(CASE WHEN salary < 65000 THEN 1 END) as low_earners,
+--MAX(first_name || ' ' || last_name)
+--KEEP (DENSE_RANK FIRST ORDER BY salary DESC) AS highest_paid_name,
+--MAX(salary)  as highest_salary
+--FROM   employees
+--WHERE  department = 'Computer Science';
