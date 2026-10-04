@@ -5,7 +5,7 @@
 
 ## Overview
 
-`library_plsql_tasks.sql` is an Oracle SQL / PL/SQL script built around a small city library network. It revisits core SQL queries and PL/SQL programming: variables, decision logic, loops, cursors and a combined report.
+`KARURANGA_Davy_Karl_29197_PL_SQL_assignment2.sql` is an Oracle SQL / PL/SQL script built around a small city library network. It revisits core SQL queries and PL/SQL programming: variables, decision logic, loops, cursors and a combined report.
 
 The script assumes the tables below already exist and contain data. It does not create tables or insert rows.
 
@@ -30,7 +30,7 @@ Notes on the data:
 1. Connect to your Oracle database (SQL*Plus, SQL Developer, or another client).
 2. Make sure the five tables above exist and have data.
 3. Run the script:
-   - **SQL*Plus:** `@library_plsql_tasks.sql`
+   - **SQL*Plus:** `@KARURANGA_Davy_Karl_29197_PL_SQL_assignment2.sql`
    - **SQL Developer:** open the file and press **F5** (Run Script)
 4. `SET SERVEROUTPUT ON;` at the top of the file enables `DBMS_OUTPUT`, so each block prints its results.
 
