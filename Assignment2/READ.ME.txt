@@ -1,7 +1,5 @@
 # PL/SQL Assignment 2
 
-This assignment uses SQL and PL/SQL on a university database with departments, employees, courses, enrollments and students. Each task in the PDF has a short explanation of the approach and a screenshot of the code and its output.
-
 ## What is inside the assignment
 
 **Section A (SQL queries):** A1 shows a report for every department with its employee count, total salary, average salary and number of courses. A2 lists only the departments whose salary total is higher than their budget.
