@@ -208,7 +208,7 @@ select count(student_id) into v_enrolled from enrollments where v_course_id = en
 select course_name, max_students into v_course_name,v_max from courses where courses.course_id = v_course_id;
 
 dbms_output.put_line('Course Name: ' || v_course_name);
-dbms_output.put_line('Maximum capacity: ' || v_max);
+dbms_output.put_line('Maximum Capacity: ' || v_max);
 dbms_output.put_line('Current enrollment: ' || v_enrolled );
 
 if v_enrolled < v_max * 0.5 then
@@ -246,7 +246,7 @@ begin
 select * into v_stu from students where student_id = 1020;
 v_year:= trunc(MONTHS_BETWEEN(sysdate,v_stu.date_of_birth) / 12);
 
-dbms_output.put_line('Names: ' || v_stu.first_name || ' ' || v_stu.last_name);
+dbms_output.put_line('Student Name: ' || v_stu.first_name || ' ' || v_stu.last_name);
 dbms_output.put_line('Age: ' || v_year);
 
 if v_year < 18 then
@@ -302,7 +302,7 @@ case
     end case;
 
     if v_enroll.grade = v_grade then
-        dbms_output.put_line('Grade math: YES');
+        dbms_output.put_line('Grade match: YES');
     else
         dbms_output.put_line('Grade match: NO (stored ' || v_enroll.grade || ', computed ' || v_grade ||')');
     end if;
@@ -385,11 +385,11 @@ case
         v_rank_num := 3;
         v_rank_title := 'Junior Academic';
     
-    when v_emp.job_title like '%Developer%' and v_emp.job_title like '%Engineer%' then
+    when v_emp.job_title like '%Developer%' or v_emp.job_title like '%Engineer%' then
         v_rank_num := 4;
         v_rank_title := 'Technical Staff';
 
-    when v_emp.job_title like '%Admin%' and  v_emp.job_title like'%Coordinator%' then
+    when v_emp.job_title like '%Admin%' or  v_emp.job_title like'%Coordinator%' then
         v_rank_num := 5;
         v_rank_title := 'Administrative Staff';
     else
@@ -401,7 +401,7 @@ end case;
     dbms_output.put_line('Job Title: ' || v_emp.job_title);
     dbms_output.put_line('Rank Number: ' || v_rank_num);
     dbms_output.put_line('Rank Title: ' || v_rank_title);
-    dbms_output.put_line('Salary: ' || v_emp.salary);
+    dbms_output.put_line('Salary: ' || to_char(v_emp.salary,'999,999'));
     if v_rank_num > 2 and v_emp.salary < 100000 then
         dbms_output.put_line('Promotion eligible');
     else
@@ -433,8 +433,8 @@ begin
 loop
     select * into v_course from courses where course_id = v_start_id;
     v_credit_num := v_credit_num + v_course.credits;
-    v_total := v_credit_num * v_credit_cost;
-    dbms_output.put_line('Added: ' || v_course.course_name || '(' || v_course.credits  || ') | Total: ' || v_credit_num || ' credits | RWF ' || to_char(v_total,'999,999,999'));
+    v_total := v_total + (v_course.credits * v_credit_cost);
+    dbms_output.put_line('Added: ' || v_course.course_name || ' (' || v_course.credits  || ') | Total: ' || v_credit_num || ' credits | RWF ' || to_char(v_total,'999,999,999'));
 exit when v_credit_num >= 15;
     v_start_id := v_start_id +1;
 end loop;
@@ -555,17 +555,17 @@ case
         v_class:='Summa Cum Laude';
         v_summa_count := v_summa_count +1;
 
-    when v_stu.gpa >=3.7 and v_stu.gpa <=3.89 then
+    when v_stu.gpa >=3.7 and v_stu.gpa <3.9 then
         v_class:='Magna Cum Laude';
         v_magna_count := v_magna_count +1;
 
 
-    when v_stu.gpa >=3.5 and v_stu.gpa <=3.69 then
+    when v_stu.gpa >=3.5 and v_stu.gpa <3.7 then
         v_class:='Cum Laude';
         v_cum_count := v_cum_count +1;
 
 
-    when v_stu.gpa >=3.0 and v_stu.gpa <=3.49 then
+    when v_stu.gpa >=3.0 and v_stu.gpa <3.5 then
         v_class:='Satisfactory';
         v_satisfactory_count := v_satisfactory_count +1;
 
@@ -662,7 +662,7 @@ begin
         v_raise_status := 'Raise recommended';
         v_proposed_salary := v_emp_tom.salary * 1.10;
     else
-        v_raise_status := 'Raise confirmed';
+        v_raise_status := 'No raise due';
         v_proposed_salary := v_emp_tom.salary;
 
     end if;
@@ -697,7 +697,7 @@ begin
     dbms_output.put_line('Hire Date: ' || v_emp_tom.hire_date || ' | Years of Service: ' || v_time_service );
     dbms_output.put_line('Service Status: ' || v_service_status);
     dbms_output.put_line('-----------------------------------------------');
-    dbms_output.put_line('Salary: RWF' || to_char(v_emp_tom.salary, '999,999'));
+    dbms_output.put_line('Salary: RWF' || to_char(v_emp_tom.salary, '999,999') || ' Pay Grade: ' || v_grade);
     dbms_output.put_line('Raise Status: ' || v_raise_status);
     dbms_output.put_line('Proposed Salary: RWF ' || to_char(v_proposed_salary, '999,999'));
     dbms_output.put_line('-----------------------------------------------');
