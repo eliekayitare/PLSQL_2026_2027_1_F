@@ -15,6 +15,35 @@ I worked with the existing AUCA database schema containing Students, Courses,
 Enrollments, Employees, and Departments. I tested the SQL and PL/SQL blocks
 against my database and checked the output produced by each task.
 
+### Required Tools to run the project
+- Oracle Database (XE instance with pluggable database `XEPDB1`)
+- SQL Client:
+  - **Visual Studio Code** with the **Oracle Developer Tools for VS Code (SQL and PL/SQL)** extension, OR
+  - **Oracle SQL Developer (Desktop)**
+
+### Connection Parameters
+- **Hostname:** `localhost`
+- **Port:** `1521`
+- **Service Name:** `XEPDB1`
+- **Username:** `lecturer`
+- **Password:** `AUCA2025`
+
+---
+
+### Step 1: Running the Assignment Script
+
+#### Option A: Inside Visual Studio Code
+1. Open the project folder in VS Code.
+2. Ensure the Oracle Database Extension is connected to `XEPDB1` as user `lecturer`.
+3. Open `Assignment2/28750_Mark_Rwabuneza_Assignment2.sql`.
+4. Run queries selectively via `Ctrl + Enter` (Windows/Linux) or `Cmd + Enter` (macOS) to view live results in the Results Grid.
+
+#### Option B: Inside Oracle SQL Developer
+1. Launch SQL Developer and connect using the `lecturer_xepdb1` profile.
+2. Select **File > Open** and load the `.sql` script.
+3. Highlight any query block and press `Ctrl + Enter`.
+4. To run all tasks continuously as a batch script, press `F5` (**Run Script**).
+
 ## Approach Used
 
 ### Section A — SQL Recap
