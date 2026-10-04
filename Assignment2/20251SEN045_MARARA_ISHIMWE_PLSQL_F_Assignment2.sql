@@ -115,8 +115,111 @@ dbms_output.put_line('Complete years at the university: ' || v_years);
 end;
 /
 
+/*
+ TASK C1: Employee Commission Checker
+ Student: MARARA Ishimwe | ID: 20251SEN045
+*/
 
+/* classify employee 1 by commission and salary, then show potential earnings */
+declare
+v_emp employees%rowtype;
+v_earnings number;
+begin
+select * into v_emp from employees where employee_id = 1;
+dbms_output.put_line('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name);
 
+/* only one branch runs, so exactly one message is printed */
 
+if v_emp.commission_pct is not null and v_emp.salary > 80000 then
+dbms_output.put_line('High-value manager with commission');
+elsif v_emp.commission_pct is not null and v_emp.salary <= 80000 then
+dbms_output.put_line('Manager with commission, standard tier');
+elsif v_emp.commission_pct is null and v_emp.salary > 90000 then
+dbms_output.put_line('Senior employee, consider adding a commission incentive');
+else
+dbms_output.put_line('Standard employee profile');
+end if;
 
+/* nvl replaces a null commission with 0 so the arithmetic does not return null */
 
+v_earnings := v_emp.salary + (v_emp.salary * nvl(v_emp.commission_pct, 0));
+dbms_output.put_line('Total potential earnings: RWF ' || to_char(v_earnings, 'fm999,999,999.00'));
+end;
+/
+
+/*
+ TASK C2: Course Availability Check
+ Student: MARARA Ishimwe | ID: 20251SEN045
+*/
+
+/* count enrollments for course 103 and decide how full the course is */
+
+declare
+v_name courses.course_name%type;
+v_max courses.max_students%type;
+v_enrolled number;
+v_status varchar2(50);
+begin
+select course_name, max_students into v_name, v_max
+from courses where course_id = 103;
+
+/* count(*) returns the number of enrolled students */
+
+select count(*) into v_enrolled
+from enrollments where course_id = 103;
+
+/* the most restrictive condition is tested first */
+
+if v_enrolled >= v_max then
+v_status := 'FULL, enrollment closed';
+elsif v_enrolled > v_max * 0.8 then
+v_status := 'Almost full, enroll soon';
+elsif v_enrolled >= v_max * 0.5 then
+v_status := 'Filling up, limited seats';
+else
+v_status := 'Open, plenty of seats available';
+end if;
+dbms_output.put_line('Course: ' || v_name);
+dbms_output.put_line('Maximum capacity: ' || v_max);
+dbms_output.put_line('Current enrollment: ' || v_enrolled);
+dbms_output.put_line('Status: ' || v_status);
+end;
+/
+
+/*
+ TASK C3: Student Age Check
+ Student: MARARA Ishimwe | ID: 20251SEN045
+*/
+
+/* calculate the age of student 1020 and print age and cohort messages */
+
+declare
+v_stu students%rowtype;
+v_age number;
+begin
+select * into v_stu from students where student_id = 1020;
+
+/* age in whole years */
+
+v_age := trunc(months_between(sysdate, v_stu.date_of_birth) / 12);
+dbms_output.put_line('Student: ' || v_stu.first_name || ' ' || v_stu.last_name);
+dbms_output.put_line('Age: ' || v_age);
+if v_age < 18 then
+dbms_output.put_line('Minor student, parental consent required');
+elsif v_age <= 25 then
+dbms_output.put_line('Traditional student age');
+else
+dbms_output.put_line('Mature student, eligible for the evening program');
+end if;
+
+/* separate if for the enrollment year */
+
+if extract(year from v_stu.enrollment_date) = 2023 then
+dbms_output.put_line('First-year cohort (2023)');
+else
+dbms_output.put_line('Joined in ' || extract(year from v_stu.enrollment_date));
+end if;
+end;
+/
+
+/*
