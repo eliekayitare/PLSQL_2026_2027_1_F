@@ -396,5 +396,53 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('Pay <  450k    : ' || v_low);
   DBMS_OUTPUT.PUT_LINE('Top earner     : ' || v_top_name || ' (RWF ' || TO_CHAR(v_top_pay, '999,999') || ')');
 END;
+/
+
+-- 5C. Numeric FOR loop over member ids. Each pass looks up the member,
+--     counts their loans, labels them, and tallies the labels.
+DECLARE
+  v_name       members.full_name%TYPE;
+  v_fines      members.fines_due%TYPE;
+  v_loan_count NUMBER;
+  v_fine_label VARCHAR2(30);
+  v_activity   VARCHAR2(30);
+
+  v_clear      NUMBER := 0;
+  v_minor      NUMBER := 0;
+  v_serious    NUMBER := 0;
+BEGIN
+  FOR v_id IN 1..6 LOOP
+    SELECT full_name, fines_due
+      INTO v_name, v_fines
+      FROM members
+     WHERE member_id = v_id;
+
+    SELECT COUNT(*) INTO v_loan_count FROM loans WHERE member_id = v_id;
+
+    v_fine_label := CASE
+                      WHEN v_fines = 0    THEN 'Clear'
+                      WHEN v_fines < 2000 THEN 'Minor fines'
+                      ELSE 'Serious fines'
+                    END;
+
+    v_activity := CASE
+                    WHEN v_loan_count = 0 THEN 'Inactive'
+                    WHEN v_loan_count <= 2 THEN 'Occasional'
+                    ELSE 'Frequent'
+                  END;
+
+    DBMS_OUTPUT.PUT_LINE('#' || v_id || ' ' || RPAD(v_name, 22) || ' | fines ' ||
+                         LPAD(v_fines, 5) || ' | ' || RPAD(v_fine_label, 13) || ' | ' || v_activity);
+
+    CASE v_fine_label
+      WHEN 'Clear'         THEN v_clear   := v_clear + 1;
+      WHEN 'Minor fines'   THEN v_minor   := v_minor + 1;
+      WHEN 'Serious fines' THEN v_serious := v_serious + 1;
+    END CASE;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Clear: ' || v_clear || ' | Minor: ' || v_minor || ' | Serious: ' || v_serious);
+END;
+/
 
 
