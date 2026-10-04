@@ -259,3 +259,61 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
 END;
 /
+
+DECLARE
+    v_emp_id       employees.employee_id%TYPE := 9999;
+    v_first_name   employees.first_name%TYPE;
+    v_last_name    employees.last_name%TYPE;
+    v_salary       employees.salary%TYPE;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('TESTING PREDEFINED EXCEPTIONS');
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+
+    SELECT first_name, last_name, salary
+    INTO v_first_name, v_last_name, v_salary
+    FROM employees
+    WHERE employee_id = v_emp_id;
+
+    DBMS_OUTPUT.PUT_LINE('Employee: ' || v_first_name || ' ' || v_last_name);
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('ERROR: No employee found with ID ' || v_emp_id);
+    WHEN TOO_MANY_ROWS THEN
+        DBMS_OUTPUT.PUT_LINE('ERROR: Query returned multiple rows instead of a single record.');
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('UNEXPECTED ERROR: ' || SQLERRM);
+END;
+/
+
+DECLARE
+    v_emp_id       employees.employee_id%TYPE := 101;
+    v_new_salary   NUMBER(10, 2) := 1500;
+    v_min_salary   CONSTANT NUMBER(10, 2) := 2500;
+
+    e_below_min_wage EXCEPTION;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('TESTING USER-DEFINED EXCEPTION');
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+
+    IF v_new_salary < v_min_salary THEN
+        RAISE e_below_min_wage;
+    END IF;
+
+    UPDATE employees
+    SET salary = v_new_salary
+    WHERE employee_id = v_emp_id;
+
+    DBMS_OUTPUT.PUT_LINE('Salary successfully updated to: $' || v_new_salary);
+
+EXCEPTION
+    WHEN e_below_min_wage THEN
+        RAISE_APPLICATION_ERROR(-20001, 'Salary validation failed: Proposed salary $' || 
+                                TO_CHAR(v_new_salary) || ' is below minimum threshold of $' || 
+                                TO_CHAR(v_min_salary));
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('ERROR: ' || SQLERRM);
+END;
+/
