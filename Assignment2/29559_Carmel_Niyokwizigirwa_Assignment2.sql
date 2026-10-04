@@ -114,3 +114,106 @@ begin
     dbms_output.put_line('Complete Years Worked: ' || v_years);
 end;
 /
+-- Section C:  IF / ELSIF / ELSE Conditions
+-- Names: Niyokwizigirwa Carmel | ID: 29559
+-- ============================================
+-- C1.  Employee Commission Checker
+-- ------------------------------------------
+set serveroutput on;
+declare
+    e_empid        EMPLOYEES.employee_id%TYPE := 1;
+    e_first_name    EMPLOYEES.first_name%TYPE;
+    e_last_name     EMPLOYEES.last_name%TYPE;
+    e_salary        EMPLOYEES.salary%TYPE;
+    e_comm_pct      EMPLOYEES.commission_pct%TYPE;
+    e_total   NUMBER;
+begin 
+    select first_name, last_name, salary, commission_pct
+    into e_first_name, e_last_name, e_salary, e_comm_pct
+    from EMPLOYEES
+    where employee_id = e_empid;
+    e_total := e_salary + (e_salary * NVL(e_comm_pct, 0));
+    dbms_output.put_line('Employee: ' || e_first_name || ' ' || e_last_name);
+    dbms_output.put_line('Salary:  ' || TO_CHAR(e_salary));
+    dbms_output.put_line('Commission Pct: ' || NVL(TO_CHAR(e_comm_pct), 'None'));
+    IF e_comm_pct IS NOT NULL AND e_salary > 80000 THEN
+        dbms_output.put_line('Status: High-value manager with commission');
+    ELSIF e_comm_pct IS NOT NULL AND e_salary <= 80000 THEN
+        dbms_output.put_line('Status: Manager with commission, standard tier');
+    ELSIF e_comm_pct IS NULL AND e_salary > 90000 THEN
+        dbms_output.put_line('Status: Senior employee, consider adding a commission incentive');
+    ELSE
+        dbms_output.put_line('Status: Standard employee profile');
+    END IF;
+    dbms_output.put_line('Total Earnings:  ' || TO_CHAR(e_total));
+end;
+/
+-- ===========================================
+-- C2: Course Availability Check
+-- Names: Niyokwizigirwa Carmel | ID: 29559
+-- ===========================================
+set serveroutput on;
+declare
+    v_course_name courses.course_name%TYPE;
+    v_max         courses.max_students%TYPE;
+    v_enrolled    NUMBER;
+    v_status      VARCHAR2(60);
+begin
+    select course_name, max_students
+      into v_course_name, v_max
+      from courses
+     where course_id = 103;
+    select count(*)
+      into v_enrolled
+      from enrollments
+     where course_id = 103;
+    IF v_enrolled < v_max * 0.5 THEN
+        v_status := 'Open, plenty of seats available';
+    ELSIF v_enrolled <= v_max * 0.8 THEN
+        v_status := 'Filling up, limited seats';
+    ELSIF v_enrolled < v_max THEN
+        v_status := 'Almost full, enroll soon';
+    ELSE
+        v_status := 'FULL, enrollment closed';
+    END IF;
+    dbms_output.put_line('Course: ' || v_course_name);
+    dbms_output.put_line('Maximum Capacity: ' || v_max);
+    dbms_output.put_line('Current Enrollment: ' || v_enrolled);
+    dbms_output.put_line('Availability Status: ' || v_status);
+end;
+/
+-- ===========================================
+-- C3: Student Age Check
+-- Names: Niyokwizigirwa Carmel | ID: 29559
+-- ===========================================
+set serveroutput on;
+declare
+    v_first_name            students.first_name%TYPE;
+    v_last_name       students.last_name%TYPE;
+    v_dob             students.date_of_birth%TYPE;
+    v_enrollment_date students.enrollment_date%TYPE;
+    v_age             NUMBER;
+    v_join_year       NUMBER;
+begin
+    select first_name, last_name as full_name, date_of_birth, enrollment_date
+      into v_first_name, v_last_name, v_dob, v_enrollment_date
+      from students
+     where student_id = 1020;
+    v_age := TRUNC(MONTHS_BETWEEN(SYSDATE, v_dob) / 12);
+    v_join_year := EXTRACT(YEAR FROM v_enrollment_date);
+    dbms_output.put_line('Student: ' || v_first_name || ' ' || v_last_name);
+    dbms_output.put_line('Age: ' || v_age);
+    IF v_age < 18 THEN
+        dbms_output.put_line('Minor student, parental consent required');
+    ELSIF v_age <= 25 THEN
+        dbms_output.put_line('Traditional student age');
+    ELSE
+        dbms_output.put_line('Mature student, eligible for the evening program');
+    END IF;
+    IF v_join_year = 2023 THEN
+        dbms_output.put_line('First-year cohort (2023)');
+    ELSE
+        dbms_output.put_line('Joined in ' || v_join_year);
+    END IF;
+end;
+/
