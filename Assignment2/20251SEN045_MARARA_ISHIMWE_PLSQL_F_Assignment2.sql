@@ -223,3 +223,118 @@ end;
 /
 
 /*
+TASK D1: Score to Grade Conversion
+Student: MARARA Ishimwe | ID: 20251SEN045
+*/
+
+/* convert the score of enrollment 5 to a letter with a searched case statement */
+
+declare
+v_score enrollments.score%type;
+v_stored enrollments.grade%type;
+v_computed varchar2(20);
+begin
+select score, grade into v_score, v_stored
+from enrollments where enrollment_id = 5;
+
+/* null is tested first because comparing null with numbers is never true */
+
+case
+when v_score is null then v_computed := 'Not yet graded';
+when v_score >= 90 then v_computed := 'A';
+when v_score >= 80 then v_computed := 'B';
+when v_score >= 70 then v_computed := 'C';
+when v_score >= 60 then v_computed := 'D';
+else v_computed := 'F';
+end case;
+dbms_output.put_line('Score: ' || nvl(to_char(v_score), 'NULL'));
+dbms_output.put_line('Computed grade: ' || v_computed);
+
+/* compare the computed grade with the stored grade */
+
+if nvl(v_stored, 'none') = v_computed then
+dbms_output.put_line('Grade match: YES');
+else
+dbms_output.put_line('Grade match: NO (stored ' || nvl(v_stored, 'NULL') || ', computed ' || v_computed || ')');
+end if;
+end;
+/
+
+/*
+ TASK D2: Department Building Codes
+ Student: MARARA Ishimwe | ID: 20251SEN045
+*/
+
+/* use a simple case for the building code and a case expression for budget status */
+
+declare
+v_dept departments%rowtype;
+v_building varchar2(50);
+begin
+select * into v_dept from departments where department_name = 'Computer Science';
+
+/* simple case compares one value against several constants */
+
+case v_dept.department_name
+when 'Computer Science' then v_building := 'BLD-CS | ICT Wing';
+when 'Mathematics' then v_building := 'BLD-MT | Science Wing';
+when 'Business' then v_building := 'BLD-BS | Commerce Wing';
+when 'Engineering' then v_building := 'BLD-EN | Technical Wing';
+when 'Psychology' then v_building := 'BLD-PS | Humanities Wing';
+else v_building := 'BLD-GN | General Wing';
+end case;
+dbms_output.put_line('Department: ' || v_dept.department_name);
+dbms_output.put_line('Building: ' || v_building);
+
+/* case expression placed directly inside put_line */
+
+dbms_output.put_line('Budget: RWF ' || to_char(v_dept.budget, 'fm999,999,999') || ' - ' ||
+case
+when v_dept.budget > 600000 then 'Well Funded'
+when v_dept.budget >= 400000 then 'Adequately Funded'
+else 'Underfunded'
+end);
+end;
+/
+
+/*
+ TASK D3: Job Title Rank
+ Student: MARARA Ishimwe | ID: 20251SEN045
+*/
+
+/* assign a rank number and title to employee 14 using a searched case on job_title */
+declare
+v_emp employees%rowtype;
+v_rank number;
+v_rank_title varchar2(30);
+begin
+select * into v_emp from employees where employee_id = 14;
+
+/* like with % is used for titles that merely contain a word */
+case
+when v_emp.job_title = 'Full Professor' then
+v_rank := 1; v_rank_title := 'Senior Academic';
+when v_emp.job_title = 'Associate Professor' then
+v_rank := 2; v_rank_title := 'Mid Academic';
+when v_emp.job_title = 'Assistant Professor' then
+v_rank := 3; v_rank_title := 'Junior Academic';
+when v_emp.job_title like '%Developer%' or v_emp.job_title like '%Engineer%' then
+v_rank := 4; v_rank_title := 'Technical Staff';
+when v_emp.job_title like '%Admin%' or v_emp.job_title like '%Coordinator%' then
+v_rank := 5; v_rank_title := 'Administrative Staff';
+else
+v_rank := 6; v_rank_title := 'General Staff';
+end case;
+dbms_output.put_line('Employee: ' || v_emp.first_name || ' ' || v_emp.last_name);
+dbms_output.put_line('Job Title: ' || v_emp.job_title);
+dbms_output.put_line('Rank: ' || v_rank || ' - ' || v_rank_title);
+dbms_output.put_line('Salary: RWF ' || to_char(v_emp.salary, 'fm999,999,999'));
+/* rank 2 or better means rank 1 or 2 */
+if v_rank <= 2 and v_emp.salary < 100000 then
+dbms_output.put_line('Promotion eligible');
+else
+dbms_output.put_line('Not eligible for promotion yet');
+end if;
+end;
+/
+
