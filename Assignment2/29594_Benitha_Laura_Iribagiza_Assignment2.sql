@@ -547,15 +547,12 @@ DECLARE
     e_colleagues_count  NUMBER := 0;
     e_dept_max_salary   NUMBER := 0;
     e_earning_more      NUMBER := 0;
-    
-    -- Cursor to iterate over colleagues in Tom's department
     CURSOR c_dept_colleagues IS
         SELECT employee_id, salary
         FROM EMPLOYEES
         WHERE department = e_emp.department;
 
 BEGIN
-    -- STEP 1: Profile Retrieval & Service Calculation
     SELECT *
     INTO e_emp
     FROM EMPLOYEES
@@ -570,8 +567,6 @@ BEGIN
     ELSE
         e_service_status := 'Senior Staff';
     END IF;
-
-    -- STEP 2: Salary Analysis & Pay Grade Classification
     e_pay_grade := CASE 
         WHEN e_emp.salary > 100000 THEN 1
         WHEN e_emp.salary >= 80000 THEN 2
@@ -587,10 +582,7 @@ BEGIN
         e_raise_status := 'No raise due';
         e_proposed_salary := e_emp.salary;
     END IF;
-
-    -- STEP 3: Department Summary via FOR Loop
     FOR r IN c_dept_colleagues LOOP
-        -- Exclude Tom from colleague count
         IF r.employee_id != e_emp.employee_id THEN
             e_colleagues_count := e_colleagues_count + 1;
             
@@ -598,14 +590,10 @@ BEGIN
                 e_earning_more := e_earning_more + 1;
             END IF;
         END IF;
-
-        -- Track highest salary in the entire department
         IF r.salary > e_dept_max_salary THEN
             e_dept_max_salary := r.salary;
         END IF;
     END LOOP;
-
-    -- STEP 4: Print Formatted Profile Report
     DBMS_OUTPUT.PUT_LINE('========================================');
     DBMS_OUTPUT.PUT_LINE('EMPLOYEE PROFILE REPORT');
     DBMS_OUTPUT.PUT_LINE('AUCA Staff Records System');
