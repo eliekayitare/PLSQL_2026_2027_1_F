@@ -511,5 +511,24 @@ BEGIN
 END;
 /
 
+/* =====================================================================
+   SECTION 7 - THE SAME RESULT WITH PLAIN SQL
+   Section 5B needed a cursor, a loop and several counters. Pure SQL
+   produces the same Kimironko figures in one statement.
+   ===================================================================== */
+
+SELECT b.branch_name,
+       COUNT(*)                                          AS staff_count,
+       SUM(s.monthly_pay)                                AS monthly_bill,
+       ROUND(AVG(s.monthly_pay), 2)                      AS avg_pay,
+       SUM(CASE WHEN s.monthly_pay >= 600000 THEN 1 ELSE 0 END) AS pay_600k_plus,
+       SUM(CASE WHEN s.monthly_pay <  450000 THEN 1 ELSE 0 END) AS pay_under_450k,
+       MAX(s.monthly_pay)                                AS top_pay,
+       MAX(s.first_name || ' ' || s.last_name)
+         KEEP (DENSE_RANK FIRST ORDER BY s.monthly_pay DESC) AS top_earner
+FROM   staff s
+JOIN   branches b ON b.branch_id = s.branch_id
+WHERE  b.branch_name = 'Kimironko Branch'
+GROUP  BY b.branch_name;
 
 
