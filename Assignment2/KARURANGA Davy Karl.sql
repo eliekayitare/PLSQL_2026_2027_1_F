@@ -151,3 +151,29 @@ BEGIN
   END IF;
 END;
 /
+-- 3C. Member age group, plus a check on when the member joined.
+DECLARE
+  v_member members%ROWTYPE;
+  v_age    NUMBER;
+BEGIN
+  SELECT * INTO v_member FROM members WHERE member_id = 3;
+
+  v_age := TRUNC(MONTHS_BETWEEN(SYSDATE, v_member.birth_date) / 12);
+
+  DBMS_OUTPUT.PUT_LINE('Member: ' || v_member.full_name || ' (age ' || v_age || ')');
+
+  IF v_age < 16 THEN
+    DBMS_OUTPUT.PUT_LINE('Junior card - guardian signature needed');
+  ELSIF v_age < 60 THEN
+    DBMS_OUTPUT.PUT_LINE('Standard adult card');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Senior card - reduced fines apply');
+  END IF;
+
+  IF EXTRACT(YEAR FROM v_member.joined_on) = 2024 THEN
+    DBMS_OUTPUT.PUT_LINE('Joined in the 2024 sign-up drive');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Joined in ' || EXTRACT(YEAR FROM v_member.joined_on));
+  END IF;
+END;
+/
