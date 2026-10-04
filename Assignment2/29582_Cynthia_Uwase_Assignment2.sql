@@ -569,3 +569,18 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('========================================');
 END;
 /
+
+-- TASK G1: Plain SQL Summary for Computer Science
+-- Student: Cynthia Uwase  ID: 29582
+
+SELECT 
+    COUNT(*) AS total_employees,
+    SUM(salary) AS total_salary_bill,
+    ROUND(AVG(salary), 2) AS average_salary,
+    SUM(CASE WHEN salary > 75000 THEN 1 ELSE 0 END) AS high_earners,
+    SUM(CASE WHEN salary < 65000 THEN 1 ELSE 0 END) AS low_earners,
+    MAX(salary) AS highest_salary
+FROM 
+    EMPLOYEES
+WHERE 
+    department = 'Computer Science';
