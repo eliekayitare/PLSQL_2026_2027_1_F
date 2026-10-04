@@ -2,8 +2,8 @@
 
 - **Student:** Hirwa Elysee
 - **Student ID:** 29058
-- **Branch:** 29058_hirwa_elysee_assignment2
-- **Course:** Database Development with PL/SQL (INSY 8311)
+- **Branch:** 29058_HIRWA_Elysee_assignment2
+- **Course:** Database Development with PL/SQL
 
 ---
 
@@ -45,3 +45,4 @@ Test the connection first, then connect[cite: 4].
 3. Make sure server output is enabled by running:
    ```sql
    SET SERVEROUTPUT ON;
+   ```
