@@ -2,16 +2,8 @@
      TASK A1: Department Summary Query
      Student: Umulisa Rugira Cynthia | ID: 29581
     ===========================================
-    Techniques:
-    ¬ To ensure that departments without employees (like English) still appear in the results, 
-      I utilized an LEFT JOIN from DEPARTMENTS to EMPLOYEES.
-    ¬ Instead of directly joining COURSES, I utilized a correlated scalar subquery for course counts.
-      For departments that have both, adding COURSES on top of EMPLOYEES would result in a Cartesian product
-       that would distort both COUNT and SUM computations by multiplying the employee rows by the course rows.
-    ¬ Using NVL, NULL counts and salary sums were converted to 0, and the total salary bill was arranged in 
-      descending order.
-    ============================================================================= */   
 
+*/  
     
 select d.department_name,
     d.location,
@@ -33,11 +25,6 @@ order by nvl(sum(e.salary),0) desc;
     =============================================================================
        TASK A1 (b): Excessive Spending by Departments Query
          Student: Umulisa Rugira Cynthia | ID: 29581
-      Techniques:
-       ¬ Categorized by department name and budget after joining DEPARTMENTS with EMPLOYEES.
-       ¬To identify departments that spend more on wages than their budgeted amount, groups were filtered 
-       using HAVING SUM(e.salary) > dp.budget.
-       ¬SUM(e.salary)-dp.budget was used to calculate the difference.
    =============================================================================
 */
 
@@ -56,11 +43,6 @@ having sum(e.salary) > dp.budget;
 /* =============================================================================
        TASK B1: Variables and DBMS_OUTPUT
        Student: Umulisa Rugira Cynthia | ID: 29581
-      Techniques:
-       ¬ Declared variables for a boolean, the course name, credits, and the start date of the semester.
-       ¬ The boolean expression (v_credits >= 3) was tested.
-       ¬ Since native BOOLEAN types are not directly supported by DBMS_OUTPUT.PUT_LINE, I converted TRUE/FALSE 
-       into a string for printing using a fast conditional expression.
    ============================================================================= 
 */
        
@@ -93,10 +75,6 @@ end;
 /* =============================================================================
    TASK B2: SELECT INTO with %TYPE
    Student:Umulisa Rugira Cynthia | ID: 29581
-   Techniques:
-   ¬ Created variable types to the columns of the COURSES table using %TYPE.
-   ¬ Queried course_id 110 into the variables using SELECT INTO.
-   ¬ Added an IF condition to display 'Limited seats available!' if max_students <= 25.
    ============================================================================= 
 */
 set serveroutput on;
@@ -125,11 +103,6 @@ end;
 /* =============================================================================
        TASK B3: Full Record Fetch with %ROWTYPE
        Student:Umulisa Rugira Cynthia | ID: 29581
-       Techniques:
-       ¬ Declared a single record variable v_emp using employees%ROWTYPE.
-       ¬ Retrieved the full row for employee_id 22.
-       ¬ Extracted hire year using EXTRACT(YEAR FROM v_emp.hire_date).
-       ¬ Calculated completed years of service using TRUNC(MONTHS_BETWEEN(SYSDATE, v_emp.hire_date) / 12).
    ============================================================================= 
 */
 
@@ -157,10 +130,6 @@ end;
     =============================================================================
        TASK C1: Employee Commission Checker (IF/ELSIF/ELSE)
        Student: Umulisa Rugira Cynthia | ID: 29581
-       Techniques:
-       ¬ Fetched salary and commission_pct for employee_id 1.
-       ¬ Structured the IF/ELSIF ladder to strictly respect order and priority of conditions.
-       ¬ Computed total earnings safely with NVL(commission_pct, 0) to prevent NULL arithmetic issues.
     ============================================================================= 
 */
 
@@ -189,12 +158,7 @@ end;
 /* =============================================================================
    TASK C2: Course Availability Check
    Student: Umulisa Rugira Cynthia | ID: 29581
-   Techniques:
-   ¬ To obtain course_name and max_students, using query course_id 103.
-   ¬ Queried the ENROLLMENTS table to count how many students are enrolled.
-   ¬ Evaluated capacity percentage tiers using an IF/ELSIF block.
    ============================================================================= */
-
 
 set serveroutput on;
 
@@ -235,11 +199,6 @@ end;
     =============================================================================
         TASK C3: Student Age Check
         Student: Umulisa Rugira Cynthia | ID: 29581
-        Techniques:
-        - Fetched date_of_birth and enrollment_date for student_id 1020.
-        - Calculated age in full years using TRUNC(MONTHS_BETWEEN(SYSDATE, date_of_birth) / 12).
-        - Evaluated student age bracket using IF/ELSIF/ELSE.
-        - Evaluated the enrollment cohort year in an independent IF statement.
     ============================================================================= 
 */
 
@@ -283,11 +242,6 @@ end;
     =============================================================================
         TASK D1: Score to Grade Conversion (Searched CASE)
         Student:Umulisa Rugira Cynthia | ID: 29581
-        Approach:
-        - Fetched score and stored grade for enrollment_id 5.
-        - Used a searched CASE statement to convert numeric score ranges to letters.
-        - Handled NULL scores first so that null evaluations do not fall through improperly.
-        - Compared computed grade against stored grade.
     =============================================================================
 */
 
@@ -329,10 +283,6 @@ end;
 /* =============================================================================
    TASK D2: Simple CASE & Searched CASE Expression
    Student:Umulisa Rugira Cynthia | ID: 29581
-   Techniques:
-   - Retrieved the Computer Science row from DEPARTMENTS.
-   - Used a simple CASE statement on department_name to resolve the building code.
-   - Used an inline CASE expression directly inside DBMS_OUTPUT to categorize the budget.
    ============================================================================= 
 */
 
@@ -378,10 +328,6 @@ end;
 /* =============================================================================
    TASK D3: Job Title Rank
    Student:Umulisa Rugira Cynthia | ID: 29581
-  Techniques:
-   Fetched employee_id 14 details which is Nina, Assistant Professor.
-   The rank number and title were assigned using a searched CASE with precise checks and LIKE operators.
-   used an IF statement to verify promotion eligibility (rank <= 2 AND salary < 100000).
    ============================================================================= 
 */
 
@@ -426,11 +372,10 @@ end;
 /
 
 -- ===========================================
--- TASK E: Loops 
+-- TASK E1: Basic LOOP: Tuition Fee Calculator. 
 -- Student: Umulisa Rugira Cynthia | ID: 29581 
 -- ============================================
 
-------------------------------E1----------------------------------------
 declare
     v_id number := 101;
     v_course courses%rowtype;
@@ -461,8 +406,11 @@ begin
 end;
 /
 
+-- ===========================================
+-- TASK E2: WHILE Loop/Department Salary Report.
+-- Student: Umulisa Rugira Cynthia | ID: 29581 
+-- ============================================
 
---------------------------------E2--------------------------------------------
 declare
     cursor c_cs_emp is
         select first_name || ' ' || last_name as emp_name, salary
@@ -511,8 +459,11 @@ begin
     dbms_output.put_line('==========================================');
 end;
 /
+ -- ===========================================
+-- TASK E3: Academic Performance Table/For Loop
+-- Student: Umulisa Rugira Cynthia | ID: 29581 
+-- ============================================
 
---------------------------------E3--------------------------------------------
 declare
     v_name varchar2(100);
     v_gpa number;
@@ -581,16 +532,15 @@ end;
 
 -- ===========================================
 -- TASK F: Combined Challenge
--- Student: Mark Rwabuneza | ID: 28750 
+-- Student: Umulisa Rugira Cynthia | ID: 29581
 -- ============================================
 
--- F1
 declare
     v_emp employees%rowtype;
     v_service_years number;
     v_service_class varchar2(30);
-    v_salary_grade varchar(1);
-    v_raise_status varchar(20);
+    v_salary_grade varchar2(1);
+    v_raise_status varchar2(20);
     v_proposed_salary number;
     v_dept_max_salary number := 0;
     v_dept_count number := 0;
@@ -611,25 +561,28 @@ begin
         v_service_class := 'Senior Staff';
     end if;
 
+    /*
     -- used salary grades
-    -- 5 : greater or equal to 90,000
-    -- 4 : between 90,000 and 75,000
-    -- 3 : between 75,000 and 60,000
-    -- 2 : between 60,000 and 50,000
-    -- 1 : less than 50,000
-    case
-        when v_emp.salary >= 90000 then
-            v_salary_grade := '5';
-        when v_emp.salary < 90000 and v_emp.salary >= 75000 then
-            v_salary_grade := '4';
-        when v_emp.salary < 75000 and v_emp.salary >= 60000 then
-            v_salary_grade := '3';
-        when v_emp.salary < 60000 and v_emp.salary >= 50000 then
-            v_salary_grade := '2';
-        else
-            v_salary_grade := '1';
-    end case;
+    0 - 20,000       : Grade 1
+    20,001 - 40,000  : Grade 2
+    40,001 - 60,000  : Grade 3
+    60,001 - 85,000  : Grade 4
+    Above 85,000     : Grade 5
+*/
 
+CASE
+    WHEN v_emp.salary <= 20000 THEN
+        v_salary_grade := '1';
+    WHEN v_emp.salary > 20000 AND v_emp.salary <= 40000 THEN
+        v_salary_grade := '2';
+    WHEN v_emp.salary > 40000 AND v_emp.salary <= 60000 THEN
+        v_salary_grade := '3';
+    WHEN v_emp.salary > 60000 AND v_emp.salary <= 85000 THEN
+        v_salary_grade := '4';
+    ELSE
+        v_salary_grade := '5';
+END CASE;
+   
     if v_service_years > 3 and v_emp.salary < 85000 then
         v_raise_status := 'Raise recommended';
         v_proposed_salary := v_emp.salary * 1.10;
@@ -673,3 +626,40 @@ begin
     dbms_output.put_line('========================================');
 end;
 /
+
+
+
+-- ===========================================
+-- TASK G: SQL
+-- Student: Umulisa Rugira Cynthia | ID: 29581
+-- ============================================
+
+select 
+    total_employees,
+    total_salary_bill,
+    average_salary,
+    high_earners,
+    low_earners,
+    (select first_name ||' '||last_name from employees where department='Computer Science' and
+     salary = highest_paid) as highest_paid_employee, highest_paid
+    from (
+        select 
+            count(employee_id) as total_employees,
+            sum(salary) as total_salary_bill,
+            round(avg(salary),2) as average_salary,
+            sum(
+                case
+                when salary>75000 then 1
+                else 0
+                end
+                ) as high_earners,
+            sum(
+                case
+                when salary <65000 then 1
+                else 0
+            end) as low_earners,
+            max(salary) as highest_paid
+        from employees
+        where department = 'Computer Science'
+);
+
