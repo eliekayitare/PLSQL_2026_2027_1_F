@@ -444,5 +444,72 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('Clear: ' || v_clear || ' | Minor: ' || v_minor || ' | Serious: ' || v_serious);
 END;
 /
+/* =====================================================================
+   SECTION 6 - COMBINED CHALLENGE: MEMBER ACTIVITY REPORT
+   ===================================================================== */
+
+DECLARE
+  v_member       members%ROWTYPE;
+  v_total_loans  NUMBER;
+  v_open_loans   NUMBER;
+  v_overdue      NUMBER;
+  v_avg_rating   NUMBER;
+  v_tenure_years NUMBER;
+  v_tier         VARCHAR2(20);
+  v_fine_note    VARCHAR2(60);
+  v_higher_fines NUMBER := 0;   -- members who owe more than this one
+BEGIN
+  SELECT * INTO v_member FROM members WHERE member_id = 4;
+
+  -- One query gathers all loan figures for the member.
+  SELECT COUNT(*),
+         COUNT(CASE WHEN returned_date IS NULL THEN 1 END),
+         COUNT(CASE WHEN returned_date IS NULL AND due_date < TRUNC(SYSDATE) THEN 1 END),
+         ROUND(AVG(rating), 1)
+    INTO v_total_loans, v_open_loans, v_overdue, v_avg_rating
+    FROM loans
+   WHERE member_id = v_member.member_id;
+
+  v_tenure_years := MONTHS_BETWEEN(SYSDATE, v_member.joined_on) / 12;
+
+  IF v_tenure_years < 1 THEN
+    v_tier := 'New';
+  ELSIF v_tenure_years < 4 THEN
+    v_tier := 'Regular';
+  ELSE
+    v_tier := 'Veteran';
+  END IF;
+
+  v_fine_note := CASE
+                   WHEN v_member.fines_due >= 4000 THEN 'Borrowing suspended until paid'
+                   WHEN v_member.fines_due > 0     THEN 'Reminder to be sent'
+                   ELSE 'No action needed'
+                 END;
+
+  FOR other IN (SELECT member_id, fines_due FROM members
+                 WHERE member_id <> v_member.member_id) LOOP
+    IF other.fines_due > v_member.fines_due THEN
+      v_higher_fines := v_higher_fines + 1;
+    END IF;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('==========================================');
+  DBMS_OUTPUT.PUT_LINE('  MEMBER ACTIVITY REPORT');
+  DBMS_OUTPUT.PUT_LINE('==========================================');
+  DBMS_OUTPUT.PUT_LINE('Member      : ' || v_member.full_name || ' (ID ' || v_member.member_id || ')');
+  DBMS_OUTPUT.PUT_LINE('Joined      : ' || TO_CHAR(v_member.joined_on, 'DD-Mon-YYYY') ||
+                       ' (' || ROUND(v_tenure_years, 1) || ' yrs, ' || v_tier || ')');
+  DBMS_OUTPUT.PUT_LINE('------------------------------------------');
+  DBMS_OUTPUT.PUT_LINE('Loans total : ' || v_total_loans);
+  DBMS_OUTPUT.PUT_LINE('Still out   : ' || v_open_loans || ' (overdue: ' || v_overdue || ')');
+  DBMS_OUTPUT.PUT_LINE('Avg rating  : ' || NVL(TO_CHAR(v_avg_rating), 'n/a'));
+  DBMS_OUTPUT.PUT_LINE('------------------------------------------');
+  DBMS_OUTPUT.PUT_LINE('Fines due   : RWF ' || TO_CHAR(v_member.fines_due, '999,999'));
+  DBMS_OUTPUT.PUT_LINE('Action      : ' || v_fine_note);
+  DBMS_OUTPUT.PUT_LINE('Owing more  : ' || v_higher_fines || ' other member(s)');
+  DBMS_OUTPUT.PUT_LINE('==========================================');
+END;
+/
+
 
 
