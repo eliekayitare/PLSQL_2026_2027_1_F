@@ -527,3 +527,27 @@ begin
     dbms_output.put_line('========================================');
 end;
 /
+
+-- Section G: SQL
+-- Names: Niyokwizigirwa Carmel | ID: 29559
+-- ============================================
+-- G1: SQL Validation of E2
+--Names: Niyokwizigirwa Carmel | ID: 29559
+-- ==============================================
+
+select 
+    COUNT(*) as total_employees,
+    SUM(salary) as total_salary,
+    ROUND(AVG(salary), 2) as average_salary,
+    COUNT(CASE WHEN salary > 75000 THEN 1 END) as high_earners,
+    COUNT(CASE WHEN salary < 65000 THEN 1 END) as low_earners,
+    (
+        select first_name || ' ' || last_name || ' (RWF ' || TO_CHAR(salary, 'FM999,999,999') || ')'
+        from EMPLOYEES
+        where department = 'Computer Science'
+        order by salary DESC, employee_id ASC
+        fetch first 1 row only
+    ) as highest_paid_employee
+from EMPLOYEES
+where department = 'Computer Science'
+group by department;
