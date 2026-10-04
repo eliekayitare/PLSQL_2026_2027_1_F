@@ -1,0 +1,132 @@
+SET SERVEROUTPUT ON;
+
+-- ============================================================================
+-- COURSE: INSY 8311 - Database Development with PL/SQL
+-- ASSIGNMENT 2: PL/SQL Fundamentals
+-- STUDENT: Chance Irene Irakoze | ID: 28345
+-- ============================================================================
+
+
+-- Task A1(a)
+SELECT 
+    d.department_name,
+    d.location,
+    COUNT(e.employee_id) AS total_employees,
+    NVL(SUM(e.salary), 0) AS total_salary_bill,
+    NVL(ROUND(AVG(e.salary), 2), 0) AS avg_salary,
+    (SELECT COUNT(*) 
+     FROM courses c 
+     WHERE c.department = d.department_name) AS total_courses
+FROM departments d
+LEFT JOIN employees e ON d.department_name = e.department
+GROUP BY d.department_name, d.location
+ORDER BY total_salary_bill DESC;
+
+
+-- Task A1(b)
+SELECT 
+    d.department_name,
+    d.budget,
+    SUM(e.salary) AS total_salary_bill,
+    (SUM(e.salary) - d.budget) AS amount_over_budget
+FROM departments d
+JOIN employees e ON d.department_name = e.department
+GROUP BY d.department_name, d.budget
+HAVING SUM(e.salary) > d.budget;
+
+-- Task B1(a)
+DECLARE
+    v_emp_id       employees.employee_id%TYPE := 101;
+    v_first_name   employees.first_name%TYPE;
+    v_last_name    employees.last_name%TYPE;
+    v_salary       employees.salary%TYPE;
+    v_bonus        NUMBER(10, 2);
+    v_total_pay    NUMBER(10, 2);
+BEGIN
+    SELECT first_name, last_name, salary
+    INTO v_first_name, v_last_name, v_salary
+    FROM employees
+    WHERE employee_id = v_emp_id;
+
+    v_bonus := v_salary * 0.10;
+    v_total_pay := v_salary + v_bonus;
+
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('EMPLOYEE COMPENSATION DETAILS');
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Employee ID   : ' || v_emp_id);
+    DBMS_OUTPUT.PUT_LINE('Full Name     : ' || v_first_name || ' ' || v_last_name);
+    DBMS_OUTPUT.PUT_LINE('Base Salary   : $' || TO_CHAR(v_salary, '999,999.00'));
+    DBMS_OUTPUT.PUT_LINE('Bonus (10%)   : $' || TO_CHAR(v_bonus, '999,999.00'));
+    DBMS_OUTPUT.PUT_LINE('Total Pay     : $' || TO_CHAR(v_total_pay, '999,999.00'));
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+END;
+/
+
+
+-- Task B1(b)
+DECLARE
+    v_dept_rec departments%ROWTYPE;
+BEGIN
+    SELECT *
+    INTO v_dept_rec
+    FROM departments
+    WHERE ROWNUM = 1;
+
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('DEPARTMENT RECORD DETAILS');
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Department    : ' || v_dept_rec.department_name);
+    DBMS_OUTPUT.PUT_LINE('Location      : ' || v_dept_rec.location);
+    DBMS_OUTPUT.PUT_LINE('Budget        : $' || TO_CHAR(v_dept_rec.budget, '999,999.00'));
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+END;
+/
+-- Task B1(a)
+DECLARE
+    v_emp_id       employees.employee_id%TYPE := 101;
+    v_first_name   employees.first_name%TYPE;
+    v_last_name    employees.last_name%TYPE;
+    v_salary       employees.salary%TYPE;
+    v_bonus        NUMBER(10, 2);
+    v_total_pay    NUMBER(10, 2);
+BEGIN
+    SELECT first_name, last_name, salary
+    INTO v_first_name, v_last_name, v_salary
+    FROM employees
+    WHERE employee_id = v_emp_id;
+
+    v_bonus := v_salary * 0.10;
+    v_total_pay := v_salary + v_bonus;
+
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('EMPLOYEE COMPENSATION DETAILS');
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Employee ID   : ' || v_emp_id);
+    DBMS_OUTPUT.PUT_LINE('Full Name     : ' || v_first_name || ' ' || v_last_name);
+    DBMS_OUTPUT.PUT_LINE('Base Salary   : $' || TO_CHAR(v_salary, '999,999.00'));
+    DBMS_OUTPUT.PUT_LINE('Bonus (10%)   : $' || TO_CHAR(v_bonus, '999,999.00'));
+    DBMS_OUTPUT.PUT_LINE('Total Pay     : $' || TO_CHAR(v_total_pay, '999,999.00'));
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+END;
+/
+
+
+-- Task B1(b)
+DECLARE
+    v_dept_rec departments%ROWTYPE;
+BEGIN
+    SELECT *
+    INTO v_dept_rec
+    FROM departments
+    WHERE ROWNUM = 1;
+
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('DEPARTMENT RECORD DETAILS');
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Department    : ' || v_dept_rec.department_name);
+    DBMS_OUTPUT.PUT_LINE('Location      : ' || v_dept_rec.location);
+    DBMS_OUTPUT.PUT_LINE('Budget        : $' || TO_CHAR(v_dept_rec.budget, '999,999.00'));
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+END;
+/
