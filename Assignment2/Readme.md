@@ -4,6 +4,8 @@ Name:  Uwase Cynthia
 
 Student ID: 29582
 
+Branch:29582_Cynthia_Uwase_Assignment2
+
 # Introduction
 
 This assignment was on PL/SQL fundamentals including variables, conditions, CASE statements, loops, and the use of SQL inside PL/SQL anonymous blocks.
