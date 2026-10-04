@@ -616,6 +616,22 @@ dbms_output.put_line('========================================');
 end;
 /
 
+/*
+TASK G1: Plain SQL version of the E2 report
+Student: MARARA Ishimwe | ID: 20251SEN045
+*/
+
+/* one plain sql query returning the same figures as the e2 report */
+select count(*) as total_employees,
+sum(salary) as total_salary_bill,
+round(avg(salary), 2) as average_salary,
+sum(case when salary > 75000 then 1 else 0 end) as high_earners,
+sum(case when salary < 65000 then 1 else 0 end) as low_earners,
+max(first_name || ' ' || last_name) keep (dense_rank first order by salary desc) as highest_paid_name,
+max(salary) as highest_paid_salary
+from employees
+where department = 'Computer Science';
+
 
 
 
