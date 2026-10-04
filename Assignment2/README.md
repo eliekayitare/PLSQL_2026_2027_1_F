@@ -34,7 +34,7 @@ Open SQL Developer or VS Code and connect with these details:
 | **Username** | `lecturer` |
 | **Password** | `AUCA2025` |
 
-Test the connection first, then connect[cite: 4].
+Test the connection first, then connect.
 
 ---
 
