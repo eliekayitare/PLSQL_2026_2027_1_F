@@ -6,85 +6,92 @@
 - **Database:** Oracle Database 21c XE (pluggable database `XEPDB1`), user `lecturer`
 - **Tool:** Oracle SQL Developer (the Oracle SQL Developer extension for VS Code also works)
 
+## Overview
+
+`28820_Lorie_Altessa_UGANJE_Assignment2.sql` is an Oracle SQL / PL/SQL script built on the AUCA university schema from Assignment 1 (students, courses, enrollments, employees and departments). It covers core SQL aggregation and PL/SQL fundamentals: variables, `%TYPE` / `%ROWTYPE`, IF and CASE logic, loops, cursors and a combined report.
+
+The script assumes the tables below already exist and contain data. It does not create tables or insert rows.
+
 ## Files
 
 | File | Description |
 |---|---|
 | `28820_Lorie_Altessa_UGANJE_Assignment2.sql` | All answers (Sections A–G), one commented block per task |
 | `28820_Lorie_Altessa_UGANJE_Assignment2.pdf` | Report with every query/block and a screenshot of its output |
-| `README.md` | This file — how to run the blocks |
+| `README.md` | This file |
 
-## How to Run the PL/SQL Blocks
+## Required Tables
 
-### Step 1 — Install the requirements
-1. Install **Oracle Database 21c XE** and make sure the database service is running.
-2. Install **Oracle SQL Developer** (or VS Code with the **Oracle SQL Developer extension**).
-
-### Step 2 — Get the files
-```bash
-git clone https://github.com/eliekayitare/PLSQL_2026_2027_1_F.git
-cd PLSQL_2026_2027_1_F
-git checkout 28820_lorie_altessa_uganje_assignment2
-```
-The SQL file is in the `Assignment2/` folder.
-
-### Step 3 — Connect to the database
-Create a new connection in SQL Developer with:
-
-| Setting | Value |
+| Table | Columns used by the script |
 |---|---|
-| Hostname | `localhost` |
-| Port | `1521` |
-| Service name | `XEPDB1` |
-| Username / Password | `lecturer` (the schema that owns the assignment tables) |
+| `students` | student_id, first_name, last_name, date_of_birth, enrollment_date, gpa |
+| `courses` | course_id, course_name, instructor, credits, max_students, department |
+| `enrollments` | enrollment_id, student_id, course_id, score, grade |
+| `employees` | employee_id, first_name, last_name, department, job_title, salary, commission_pct, hire_date |
+| `departments` | department_id, department_name, location, budget |
 
-Click **Test**, then **Connect**.
+Notes on the data:
 
-### Step 4 — Check the tables exist (do this first)
-The assignment file **does not create any tables**. It uses the same 5 tables as Assignment 1, created by the setup script provided with the course:
+- `commission_pct` is `NULL` for employees who do not earn a commission.
+- `score` and `grade` can be `NULL` for enrollments that have not been graded yet.
+- `employees.department` and `courses.department` hold the department **name**, which is how they link to `departments.department_name`.
 
-| Table | Used in |
+## How to Run
+
+1. Connect to `XEPDB1` as `lecturer` (hostname `localhost`, port `1521`) in SQL Developer.
+2. Make sure the five tables above exist and have data (they are created by the setup script used in Assignment 1).
+3. Get the file:
+   ```bash
+   git clone https://github.com/eliekayitare/PLSQL_2026_2027_1_F.git
+   cd PLSQL_2026_2027_1_F
+   git checkout 28820_lorie_altessa_uganje_assignment2
+   ```
+4. Run the script:
+   - **SQL Developer:** open `Assignment2/28820_Lorie_Altessa_UGANJE_Assignment2.sql` and press **F5** (Run Script).
+   - **One task only:** select the block from `DECLARE` down to and including its closing `/`, then press **F5**.
+   - **SQL\*Plus:** `@28820_Lorie_Altessa_UGANJE_Assignment2.sql`
+5. `SET SERVEROUTPUT ON;` at the top of the file enables `DBMS_OUTPUT`, so each block prints its results.
+
+## Contents
+
+| Section | Topic | What it does |
+|---|---|---|
+| A1(a) | Aggregation | Per-department employee count, salary bill, average salary and course count |
+| A1(b) | `HAVING` | Departments whose total salary bill is over budget |
+| B1 | Variables | Course name and credits, a date and a boolean converted to text |
+| B2 | `%TYPE` | Course details and a "limited seats" warning |
+| B3 | `%ROWTYPE` | Employee profile with complete years worked |
+| C1 | IF / ELSIF | Commission check and total potential earnings |
+| C2 | IF / ELSIF | Course availability from current enrollment vs capacity |
+| C3 | IF / ELSIF | Student age group and enrollment cohort |
+| D1 | Searched `CASE` | Score to grade conversion, compared with the stored grade |
+| D2 | Simple `CASE` | Department building code and budget status |
+| D3 | `CASE` with `LIKE` | Job title rank and promotion eligibility |
+| E1 | Basic `LOOP` | Tuition calculator that adds courses until 15 credits, using `EXIT WHEN` |
+| E2 | `WHILE` + cursor | Computer Science salary report |
+| E3 | `FOR` loop | Academic performance table for students 1001–1010, with tallies |
+| F1 | Combined report | Employee profile report using several earlier techniques |
+| G1 | Plain SQL | The E2 report rewritten as a single query |
+
+## Things to Check Before Running
+
+- **Row IDs:** several blocks look up fixed IDs (course 102, 103 and 110; employee 1, 5, 14 and 22; student 1020; enrollment 5; department `Computer Science`). If one of those rows is missing, you will get `ORA-01403: no data found`. Change the ID to one that exists.
+- **Loop in E1:** this block reads courses starting at ID 101 and stops once 15 credits is reached, or at the last course. It needs consecutive course IDs, and will raise `NO_DATA_FOUND` if there is a gap.
+- **Missing students in E3:** IDs between 1001 and 1010 that do not exist are skipped, not reported as errors.
+- **Date logic:** ages and years of service (B3, C3, F1) are compared to today's date (`SYSDATE`), so results change over time.
+- **Assignment 1 changes:** if Assignment 1 Section E (salary `UPDATE`, `DELETE`) was run on the same schema, some figures can differ from the sample output in the brief. Rerun the setup script to reset the tables.
+- **No data changes:** the script only reads data. It has no `INSERT`, `UPDATE`, `DELETE`, `COMMIT` or DDL, so it is safe to run many times.
+- **Currency:** amounts are labelled RWF in the output.
+
+## Troubleshooting
+
+| Problem | Likely cause |
 |---|---|
-| `STUDENTS` | C3, E3 |
-| `COURSES` | A1, B1, B2, C2, E1 |
-| `ENROLLMENTS` | C2, D1, E3 |
-| `EMPLOYEES` | A1, B3, C1, D3, E2, F1, G1 |
-| `DEPARTMENTS` | A1, D2, E2 |
-
-Check that the tables are there:
-```sql
-SELECT COUNT(*) FROM students;     -- expected 50
-SELECT COUNT(*) FROM employees;    -- expected 40
-```
-
-### Step 5 — Turn on server output
-Every PL/SQL block prints its result with `DBMS_OUTPUT.PUT_LINE`, and nothing is shown unless server output is on. The first line of the file already does this:
-```sql
-SET SERVEROUTPUT ON;
-```
-Run it once per session before running any block.
-
-### Step 6 — Open and run the assignment file
-1. Open `Assignment2/28820_Lorie_Altessa_UGANJE_Assignment2.sql` in the SQL worksheet connected in Step 3.
-2. Choose one of these:
-   - **Run the whole file:** press **F5** (Run Script). All results appear in the Script Output tab.
-   - **Run one task:** select the whole block, from `DECLARE` down to and including the closing `/`, then press **F5**. Section A and G1 are plain SQL queries, so for those you can put the cursor inside the query and press **Ctrl + Enter**.
-3. Run the sections **in order (A → G)**. Each task is labelled in the file (for example, `TASK B2: SELECT INTO with %TYPE`).
-
-### Step 7 — Data changes
-None. Every task only **reads** data (`SELECT`, `SELECT INTO`, cursors). The file contains no `INSERT`, `UPDATE`, `DELETE`, `COMMIT` or DDL, so it is safe to run as many times as you like.
-
-> **Note:** Assignment 1 Section E changes data (E2 raises Engineering salaries, E3 deletes rows). If it was run on the same schema, some figures here can differ from the sample output in the brief. Run the setup script again to reset the tables.
-
-### Step 8 — Check your results
-Your output should match the screenshots in the PDF report. Some quick consistency checks:
-
-| Check | What should match |
-|---|---|
-| E2 vs A1(a) | E2's employee count and total salary bill equal the Computer Science row of A1(a) |
-| G1 vs E2 | G1 returns the same totals, average, high/low earner counts and highest-paid employee as E2 |
-| E1 | The loop stops at the first course that brings the total to 15 credits or more |
-| A1(b) | Returns no rows if no department's salary bill is over its budget — this is correct, not an error |
+| `ORA-00942: table or view does not exist` | A required table is missing, or you are connected as a different user than `lecturer` |
+| `ORA-00904: invalid identifier` | A column name does not match the expected one |
+| `ORA-01403: no data found` | A hard-coded ID does not exist in your data |
+| No output printed | `SET SERVEROUTPUT ON;` was not run, or the client is not showing the output pane |
+| A1(b) returns no rows | Not an error: no department's salary bill is over its budget |
 
 <!--
   ============================================================
