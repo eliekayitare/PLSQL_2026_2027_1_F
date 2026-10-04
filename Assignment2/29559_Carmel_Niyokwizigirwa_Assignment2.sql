@@ -217,3 +217,113 @@ begin
     END IF;
 end;
 /
+-- Section D: CASE Statements and Expressions
+-- Names: Niyokwizigirwa Carmel | ID: 29559
+-- ============================================
+
+-- D1: Score to Grade Conversion
+-- Names: Niyokwizigirwa Carmel | ID: 29559
+-- ------------------------------------------
+set serveroutput on;
+declare
+    e_score        ENROLLMENTS.score%TYPE;
+    e_Xgrade ENROLLMENTS.grade%TYPE;
+    e_Ygrade   VARCHAR2(5);
+begin
+    select score, grade
+    into e_score, e_Xgrade
+    from ENROLLMENTS
+    where enrollment_id = 5;
+    CASE
+        WHEN e_score IS NULL THEN e_Ygrade := 'Not yet graded';
+        WHEN e_score >= 90 THEN e_Ygrade := 'A';
+        WHEN e_score >= 80 THEN e_Ygrade := 'B';
+        WHEN e_score >= 70 THEN e_Ygrade := 'C';
+        WHEN e_score >= 60 THEN e_Ygrade := 'D';
+        ELSE e_Ygrade := 'F';
+    END CASE;
+    dbms_output.put_line('Enrollment ID: 5');
+    dbms_output.put_line('Score: ' || NVL(TO_CHAR(e_score), 'N/A'));
+    dbms_output.put_line('Stored Grade: ' || NVL(e_Xgrade, 'N/A'));
+    dbms_output.put_line('Computed Grade: ' || e_Ygrade);
+    IF e_Xgrade = e_Ygrade THEN
+        dbms_output.put_line('Grade match: YES');
+    ELSE
+        dbms_output.put_line('Grade match: NO (stored ' || NVL(e_Xgrade, 'NULL') || ', computed ' || e_Ygrade || ')');
+    END IF;
+end;
+/
+-- ===========================================
+-- D2: Department Building Codes
+-- Names: Niyokwizigirwa Carmel | ID: 29559
+-- ===========================================
+set serveroutput on;
+declare
+    d_dept        DEPARTMENTS%ROWTYPE;
+    d_bld_code    VARCHAR2(50);
+    d_budget VARCHAR2(30);
+begin
+    select *into d_dept from DEPARTMENTS
+    where department_name = 'Computer Science';
+    CASE d_dept.department_name
+        WHEN 'Computer Science' THEN d_bld_code := 'BLD-CS | ICT Wing';
+        WHEN 'Mathematics'      THEN d_bld_code := 'BLD-MT | Science Wing';
+        WHEN 'Business'         THEN d_bld_code := 'BLD-BS | Commerce Wing';
+        WHEN 'Engineering'      THEN d_bld_code := 'BLD-EN | Technical Wing';
+        WHEN 'Psychology'       THEN d_bld_code := 'BLD-PS | Humanities Wing';
+        ELSE                         d_bld_code := 'BLD-GN | General Wing';
+    END CASE;
+    d_budget := CASE 
+        WHEN d_dept.budget > 600000 THEN 'Well Funded'
+        WHEN d_dept.budget >= 400000 THEN 'Adequately Funded'
+        ELSE 'Underfunded'
+    END;
+    dbms_output.put_line('Department: ' || d_dept.department_name);
+    dbms_output.put_line('Building Code: ' || d_bld_code);
+    dbms_output.put_line('Budget:  ' || d_dept.budget);
+    dbms_output.put_line('Budget Status: ' || d_budget);
+END;
+/
+-- ===========================================
+-- D3: Job Title Rank
+-- Names: Niyokwizigirwa Carmel | ID: 29559
+-- ===========================================
+set serveroutput on;
+declare
+    emp_id     EMPLOYEES.employee_id%TYPE := 14;
+    fullname       VARCHAR2(100);
+    jobtitle  EMPLOYEES.job_title%TYPE;
+    e_salary     EMPLOYEES.salary%TYPE;
+    e_rank   NUMBER;
+    e_rank_title VARCHAR2(50);
+begin
+    select first_name || ' ' || last_name, job_title, salary
+    into fullname, jobtitle, e_salary
+    from EMPLOYEES
+    where employee_id = emp_id;
+    CASE 
+        WHEN jobtitle = 'Full Professor' THEN
+            e_rank := 1; e_rank_title := 'Senior Academic';
+        WHEN jobtitle = 'Associate Professor' THEN
+            e_rank := 2; e_rank_title := 'Mid Academic';
+        WHEN jobtitle = 'Assistant Professor' THEN
+            e_rank := 3; e_rank_title := 'Junior Academic';
+        WHEN jobtitle LIKE '%Developer%' OR jobtitle LIKE '%Engineer%' THEN
+            e_rank := 4; e_rank_title := 'Technical Staff';
+        WHEN jobtitle LIKE '%Admin%' OR jobtitle LIKE '%Coordinator%' THEN
+            e_rank := 5; e_rank_title := 'Administrative Staff';
+        ELSE
+            e_rank := 6; e_rank_title := 'General Staff';
+    END CASE;
+    dbms_output.put_line('Employee: ' || fullname);
+    dbms_output.put_line('Job Title: ' || jobtitle);
+    dbms_output.put_line('Rank Number: ' || e_rank);
+    dbms_output.put_line('Rank Title: ' || e_rank_title);
+    dbms_output.put_line('Salary: RWF ' || e_salary);
+    IF e_rank <= 2 AND e_salary < 100000 THEN
+        dbms_output.put_line('Promotion Status: Promotion eligible');
+    ELSE
+        dbms_output.put_line('Promotion Status: Not eligible for promotion yet');
+    END IF;
+END;
+/
