@@ -279,4 +279,122 @@ BEGIN
 END;
 /
 
+-- 4C. Role grouping with LIKE patterns, then a promotion-review flag.
+DECLARE
+  v_person staff%ROWTYPE;
+  v_level  NUMBER;
+  v_group  VARCHAR2(30);
+BEGIN
+  SELECT * INTO v_person FROM staff WHERE staff_id = 6;
+
+  CASE
+    WHEN v_person.role_title LIKE '%Manager%' OR v_person.role_title LIKE '%Head%' THEN
+      v_level := 1; v_group := 'Management';
+    WHEN v_person.role_title LIKE '%IT%' THEN
+      v_level := 2; v_group := 'Technical';
+    WHEN v_person.role_title = 'Cataloguer' THEN
+      v_level := 3; v_group := 'Specialist';
+    ELSE
+      v_level := 4; v_group := 'Front desk';
+  END CASE;
+
+  DBMS_OUTPUT.PUT_LINE(v_person.first_name || ' ' || v_person.last_name || ' - ' || v_person.role_title);
+  DBMS_OUTPUT.PUT_LINE('Group: ' || v_group || ' (level ' || v_level || ')');
+
+  IF v_level IN (2, 3) AND v_person.monthly_pay < 700000 THEN
+    DBMS_OUTPUT.PUT_LINE('Flag: candidate for pay review');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Flag: none');
+  END IF;
+END;
+/
+
+
+/* =====================================================================
+   SECTION 5 - LOOPS
+   ===================================================================== */
+
+-- 5A. Basic LOOP: keep adding books (starting at id 101) until the
+--     combined page count reaches 1000, then EXIT.
+DECLARE
+  c_pages_per_hour CONSTANT NUMBER := 40;
+  v_book_id     NUMBER := 101;
+  v_title       books.title%TYPE;
+  v_pages       books.pages%TYPE;
+  v_total_pages NUMBER := 0;
+  v_books_added NUMBER := 0;
+BEGIN
+  LOOP
+    SELECT title, pages INTO v_title, v_pages
+      FROM books
+     WHERE book_id = v_book_id;
+
+    v_total_pages := v_total_pages + v_pages;
+    v_books_added := v_books_added + 1;
+
+    DBMS_OUTPUT.PUT_LINE('+ ' || v_title || ' (' || v_pages || ' pp) -> running total ' || v_total_pages);
+
+    EXIT WHEN v_total_pages >= 1000;
+    v_book_id := v_book_id + 1;
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Books in reading list : ' || v_books_added);
+  DBMS_OUTPUT.PUT_LINE('Total pages           : ' || v_total_pages);
+  DBMS_OUTPUT.PUT_LINE('Estimated reading time: ' || ROUND(v_total_pages / c_pages_per_hour, 1) || ' hours');
+END;
+/
+
+-- 5B. WHILE loop over an explicit cursor with a parameter (branch id).
+--     The first FETCH happens before the loop; the loop repeats while
+--     the cursor still returns rows.
+DECLARE
+  CURSOR c_branch_staff (p_branch NUMBER) IS
+    SELECT first_name, last_name, monthly_pay
+      FROM staff
+     WHERE branch_id = p_branch;
+
+  v_first    staff.first_name%TYPE;
+  v_last     staff.last_name%TYPE;
+  v_pay      staff.monthly_pay%TYPE;
+
+  v_count    NUMBER := 0;
+  v_bill     NUMBER := 0;
+  v_high     NUMBER := 0;   -- pay of 600,000 or more
+  v_low      NUMBER := 0;   -- pay below 450,000
+  v_top_pay  NUMBER := 0;
+  v_top_name VARCHAR2(60);
+BEGIN
+  OPEN c_branch_staff(2);
+  FETCH c_branch_staff INTO v_first, v_last, v_pay;
+
+  WHILE c_branch_staff%FOUND LOOP
+    v_count := v_count + 1;
+    v_bill  := v_bill + v_pay;
+
+    IF v_pay >= 600000 THEN
+      v_high := v_high + 1;
+    ELSIF v_pay < 450000 THEN
+      v_low := v_low + 1;
+    END IF;
+
+    IF v_pay > v_top_pay THEN
+      v_top_pay  := v_pay;
+      v_top_name := v_first || ' ' || v_last;
+    END IF;
+
+    FETCH c_branch_staff INTO v_first, v_last, v_pay;
+  END LOOP;
+  CLOSE c_branch_staff;
+
+  DBMS_OUTPUT.PUT_LINE('--- Kimironko Branch payroll ---');
+  DBMS_OUTPUT.PUT_LINE('Staff          : ' || v_count);
+  DBMS_OUTPUT.PUT_LINE('Monthly bill   : RWF ' || TO_CHAR(v_bill, '999,999,999'));
+  IF v_count > 0 THEN
+    DBMS_OUTPUT.PUT_LINE('Average pay    : RWF ' || TO_CHAR(ROUND(v_bill / v_count, 2), '999,999,999.99'));
+  END IF;
+  DBMS_OUTPUT.PUT_LINE('Pay >= 600k    : ' || v_high);
+  DBMS_OUTPUT.PUT_LINE('Pay <  450k    : ' || v_low);
+  DBMS_OUTPUT.PUT_LINE('Top earner     : ' || v_top_name || ' (RWF ' || TO_CHAR(v_top_pay, '999,999') || ')');
+END;
+
 
