@@ -61,6 +61,10 @@ case when v_heavy_course then 'TRUE' else 'FALSE' end);
 
 end;
 /
+-- ===========================================
+-- TASK B2: Anchored Data Types and Single-row SELECT INTO
+-- Student: JURU Jean Lionel | ID: 20251SEN182
+-- ===========================================
 
 -- This section uses anchored data types and a single-row select into to read course values.alter
 -- It validates the retrieved now and prints a short status message based on capacity.
@@ -89,6 +93,10 @@ end if;
 
 end;
 /
+-- ===========================================
+-- Task B3: using %ROWTYPE and date arithmetic
+-- Student: JURU Jean Lionel | ID: 20251SEN182
+-- ===========================================
 -- This block fetches an entire employee record and calculates years of service from the hire date.
 -- The approach combines ROWTYPE data access with date arithmetic and output formatting.
 
