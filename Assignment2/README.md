@@ -15,7 +15,7 @@
 | `29019_hirwa_kayihura_kevin_assignment2.pdf`  | Every query and block with a screenshot of its output                                                        |
 | `README.md`                                  | This file: approach, lessons learned and challenges                                                          |
 
-As per the instructions in the assignment pdf. As well I only put `set serveroutput on`, only once as it propagates through out the whole file. SO yeah.
+As per the instructions in the assignment pdf. As well I only put `set serveroutput on`, once as it propagates through out the whole file. SO yeah.
 
 ## How to run
 
