@@ -78,3 +78,76 @@ BEGIN
   END IF;
 END;
 /
+-- 2C. %ROWTYPE grabs a whole row. Years of service use MONTHS_BETWEEN / 12
+--     and TRUNC to drop the fraction.
+DECLARE
+  v_person staff%ROWTYPE;
+  v_years  NUMBER;
+BEGIN
+  SELECT * INTO v_person FROM staff WHERE staff_id = 4;
+
+  v_years := TRUNC(MONTHS_BETWEEN(SYSDATE, v_person.hire_date) / 12);
+
+  DBMS_OUTPUT.PUT_LINE('Name       : ' || v_person.first_name || ' ' || v_person.last_name);
+  DBMS_OUTPUT.PUT_LINE('Role       : ' || v_person.role_title);
+  DBMS_OUTPUT.PUT_LINE('Monthly pay: ' || v_person.monthly_pay);
+  DBMS_OUTPUT.PUT_LINE('Hired in   : ' || EXTRACT(YEAR FROM v_person.hire_date));
+  DBMS_OUTPUT.PUT_LINE('Service    : ' || v_years || ' years');
+END;
+/
+
+
+/* =====================================================================
+   SECTION 3 - CONDITIONAL LOGIC (IF / ELSIF)
+   ===================================================================== */
+
+-- 3A. Bonus eligibility check for one staff member.
+DECLARE
+  v_person staff%ROWTYPE;
+  v_total  NUMBER;
+BEGIN
+  SELECT * INTO v_person FROM staff WHERE staff_id = 1;
+
+  IF v_person.bonus_rate IS NOT NULL AND v_person.monthly_pay >= 800000 THEN
+    DBMS_OUTPUT.PUT_LINE('Senior staff on the bonus scheme');
+  ELSIF v_person.bonus_rate IS NOT NULL THEN
+    DBMS_OUTPUT.PUT_LINE('On the bonus scheme, standard level');
+  ELSIF v_person.monthly_pay >= 600000 THEN
+    DBMS_OUTPUT.PUT_LINE('No bonus yet - worth reviewing');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Standard package');
+  END IF;
+
+  v_total := v_person.monthly_pay * (1 + NVL(v_person.bonus_rate, 0));
+  DBMS_OUTPUT.PUT_LINE('Monthly pay incl. bonus: ' || v_total);
+END;
+/
+
+-- 3B. How full is a book? Copies on loan = loans with no return date.
+DECLARE
+  v_book    books%ROWTYPE;
+  v_on_loan NUMBER;
+  v_free    NUMBER;
+BEGIN
+  SELECT * INTO v_book FROM books WHERE book_id = 103;
+
+  SELECT COUNT(*) INTO v_on_loan
+    FROM loans
+   WHERE book_id = 103 AND returned_date IS NULL;
+
+  v_free := v_book.copies_total - v_on_loan;
+
+  DBMS_OUTPUT.PUT_LINE('Title      : ' || v_book.title);
+  DBMS_OUTPUT.PUT_LINE('Copies     : ' || v_book.copies_total);
+  DBMS_OUTPUT.PUT_LINE('Out on loan: ' || v_on_loan);
+  DBMS_OUTPUT.PUT_LINE('Available  : ' || v_free);
+
+  IF v_free = 0 THEN
+    DBMS_OUTPUT.PUT_LINE('Status: none available - place a reservation');
+  ELSIF v_free < v_book.copies_total * 0.5 THEN
+    DBMS_OUTPUT.PUT_LINE('Status: running low');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Status: plenty of copies');
+  END IF;
+END;
+/
