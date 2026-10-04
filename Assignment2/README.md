@@ -12,10 +12,10 @@
 | File                                         | Content                                                                                                      |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `29019_hirwa_kayihura_kevin_assignment2.sql` | All queries (tasks A1 to G1), each starting with the required comment header followed by a short explanation |
-| `29019_hirwa_kayihura_kevin_assignment2.pdf  | Every query and block with a screenshot of its output                                                        |
+| `29019_hirwa_kayihura_kevin_assignment2.pdf`  | Every query and block with a screenshot of its output                                                        |
 | `README.md`                                  | This file: approach, lessons learned and challenges                                                          |
 
-As per the instructions in the assignment pdf.
+As per the instructions in the assignment pdf. As well I only put `set serveroutput on`, only once as it propagates through out the whole file. SO yeah.
 
 ## How to run
 
