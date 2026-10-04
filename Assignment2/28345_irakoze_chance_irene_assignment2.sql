@@ -130,3 +130,70 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
 END;
 /
+
+
+DECLARE
+    v_emp_id       employees.employee_id%TYPE := 102;
+    v_first_name   employees.first_name%TYPE;
+    v_last_name    employees.last_name%TYPE;
+    v_salary       employees.salary%TYPE;
+    v_tier         VARCHAR2(30);
+BEGIN
+    SELECT first_name, last_name, salary
+    INTO v_first_name, v_last_name, v_salary
+    FROM employees
+    WHERE employee_id = v_emp_id;
+
+    IF v_salary >= 10000 THEN
+        v_tier := 'Executive Level';
+    ELSIF v_salary >= 7000 THEN
+        v_tier := 'Senior Level';
+    ELSIF v_salary >= 4000 THEN
+        v_tier := 'Mid Level';
+    ELSE
+        v_tier := 'Entry Level';
+    END IF;
+
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('EMPLOYEE SALARY CLASSIFICATION');
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Employee   : ' || v_first_name || ' ' || v_last_name);
+    DBMS_OUTPUT.PUT_LINE('Salary     : $' || TO_CHAR(v_salary, '999,999.00'));
+    DBMS_OUTPUT.PUT_LINE('Category   : ' || v_tier);
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+END;
+/
+
+DECLARE
+    v_emp_id       employees.employee_id%TYPE := 101;
+    v_first_name   employees.first_name%TYPE;
+    v_dept         employees.department%TYPE;
+    v_salary       employees.salary%TYPE;
+    v_rate         NUMBER(4, 2);
+    v_bonus        NUMBER(10, 2);
+BEGIN
+    SELECT first_name, department, salary
+    INTO v_first_name, v_dept, v_salary
+    FROM employees
+    WHERE employee_id = v_emp_id;
+
+    v_rate := CASE UPPER(v_dept)
+        WHEN 'EXECUTIVE' THEN 0.20
+        WHEN 'IT'        THEN 0.15
+        WHEN 'FINANCE'   THEN 0.12
+        WHEN 'SALES'     THEN 0.10
+        ELSE 0.05
+    END;
+
+    v_bonus := v_salary * v_rate;
+
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('DEPARTMENT BONUS ALLOCATION');
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Employee   : ' || v_first_name);
+    DBMS_OUTPUT.PUT_LINE('Department : ' || v_dept);
+    DBMS_OUTPUT.PUT_LINE('Bonus Rate : ' || (v_rate * 100) || '%');
+    DBMS_OUTPUT.PUT_LINE('Bonus Amt  : $' || TO_CHAR(v_bonus, '999,999.00'));
+    DBMS_OUTPUT.PUT_LINE('-------------------------------------------');
+END;
+/
