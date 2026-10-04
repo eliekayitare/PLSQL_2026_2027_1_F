@@ -10,7 +10,6 @@ SET SERVEROUTPUT ON;
 
 -- ===========================================
 -- TASK A1(a): Department summary (plain SQL)
--- Student: Lorie Altessa UGANJE | ID: 28820
 -- ===========================================
 -- LEFT JOIN keeps every department, even one with no employees
 -- (COUNT(e.employee_id) then gives 0, and NVL turns the NULL SUM/AVG into 0).
@@ -31,7 +30,6 @@ ORDER BY total_salary_bill DESC;
 
 -- ===========================================
 -- TASK A1(b): Departments over budget (plain SQL)
--- Student: Lorie Altessa UGANJE | ID: 28820
 -- ===========================================
 -- GROUP BY collapses each department's employees into one row; HAVING then
 -- keeps only the groups whose SUM(salary) is larger than the budget.
@@ -51,7 +49,6 @@ ORDER BY amount_over_budget DESC;
 
 -- ===========================================
 -- TASK B1: Variables and DBMS_OUTPUT
--- Student: Lorie Altessa UGANJE | ID: 28820
 -- ===========================================
 -- The four variables use the exact types the task asks for.
 -- The course name and credits are read from COURSES (course 102) with
@@ -82,7 +79,6 @@ END;
 
 -- ===========================================
 -- TASK B2: SELECT INTO with %TYPE
--- Student: Lorie Altessa UGANJE | ID: 28820
 -- ===========================================
 -- Each variable is anchored to its column with %TYPE, so if a column's
 -- size or type changes in the table, the block still compiles.
@@ -112,7 +108,6 @@ END;
 
 -- ===========================================
 -- TASK B3: %ROWTYPE
--- Student: Lorie Altessa UGANJE | ID: 28820
 -- ===========================================
 -- employees%ROWTYPE creates one record with a field for every column,
 -- so SELECT * INTO fills the whole row in one statement.
@@ -179,7 +174,6 @@ END;
 
 -- ===========================================
 -- TASK C2: Course Availability Check
--- Student: Lorie Altessa UGANJE | ID: 28820
 -- ===========================================
 -- The capacity comes from COURSES and the head-count is counted live from
 -- ENROLLMENTS (COUNT returns 0, never NO_DATA_FOUND, if nobody enrolled).
@@ -220,7 +214,6 @@ END;
 
 -- ===========================================
 -- TASK C3: Student Age Check
--- Student: Lorie Altessa UGANJE | ID: 28820
 -- ===========================================
 -- MONTHS_BETWEEN / 12 gives the age in (fractional) years; TRUNC keeps
 -- only completed years. The first IF classifies the age group; a second,
@@ -263,7 +256,6 @@ END;
 
 -- ===========================================
 -- TASK D1: Score to Grade Conversion
--- Student: Lorie Altessa UGANJE | ID: 28820
 -- ===========================================
 -- A searched CASE statement tests a full condition in each WHEN.
 -- The NULL check comes first; then the thresholds go from high to low, so
@@ -305,7 +297,6 @@ END;
 
 -- ===========================================
 -- TASK D2: Department Building Codes
--- Student: Lorie Altessa UGANJE | ID: 28820
 -- ===========================================
 -- A simple CASE compares one value (department_name) against a list of
 -- constants. The budget status uses a CASE *expression* that returns a
@@ -347,7 +338,6 @@ END;
 
 -- ===========================================
 -- TASK D3: Job Title Rank
--- Student: Lorie Altessa UGANJE | ID: 28820
 -- ===========================================
 -- A searched CASE lets each WHEN use a different test: exact matches for
 -- the professor titles, and LIKE '%...%' for "title contains" rules.
@@ -446,7 +436,6 @@ END;
 
 -- ===========================================
 -- TASK E2: WHILE Loop - Department Salary Report
--- Student: Lorie Altessa UGANJE | ID: 28820
 -- ===========================================
 -- An explicit cursor selects every Computer Science employee. The first
 -- FETCH happens before the loop; WHILE c_cs%FOUND keeps looping as long as
@@ -713,7 +702,6 @@ END;
 
 -- ===========================================
 -- TASK G1: E2 figures in one plain SQL query
--- Student: Lorie Altessa UGANJE | ID: 28820
 -- ===========================================
 -- Conditional aggregation: COUNT(CASE WHEN ... THEN 1 END) counts only the
 -- rows where the CASE is not NULL, so one pass gives both earner counts.
