@@ -177,3 +177,75 @@ BEGIN
   END IF;
 END;
 /
+/* =====================================================================
+   SECTION 4 - CASE LOGIC
+   ===================================================================== */
+
+-- 4A. Searched CASE turns a rating into a label; nested IFs derive
+--     the loan status from the due and return dates.
+DECLARE
+  v_rating   loans.rating%TYPE;
+  v_due      loans.due_date%TYPE;
+  v_returned loans.returned_date%TYPE;
+  v_label    VARCHAR2(30);
+  v_status   VARCHAR2(30);
+BEGIN
+  SELECT rating, due_date, returned_date
+    INTO v_rating, v_due, v_returned
+    FROM loans
+   WHERE loan_id = 6;
+
+  CASE
+    WHEN v_rating IS NULL THEN v_label := 'Not rated';
+    WHEN v_rating = 5     THEN v_label := 'Excellent';
+    WHEN v_rating = 4     THEN v_label := 'Good';
+    WHEN v_rating = 3     THEN v_label := 'Average';
+    ELSE                       v_label := 'Poor';
+  END CASE;
+
+  IF v_returned IS NULL THEN
+    IF v_due < TRUNC(SYSDATE) THEN
+      v_status := 'Overdue';
+    ELSE
+      v_status := 'Still on loan';
+    END IF;
+  ELSE
+    IF v_returned > v_due THEN
+      v_status := 'Returned late';
+    ELSE
+      v_status := 'Returned on time';
+    END IF;
+  END IF;
+
+  DBMS_OUTPUT.PUT_LINE('Rating: ' || NVL(TO_CHAR(v_rating), 'none') || ' -> ' || v_label);
+  DBMS_OUTPUT.PUT_LINE('Loan status: ' || v_status);
+END;
+/
+
+-- 4B. Simple CASE as a lookup (branch -> shelf zone) and a searched
+--     CASE expression for the budget level.
+DECLARE
+  v_branch branches%ROWTYPE;
+  v_zone   VARCHAR2(40);
+  v_level  VARCHAR2(30);
+BEGIN
+  SELECT * INTO v_branch FROM branches WHERE branch_name = 'Kimironko Branch';
+
+  v_zone := CASE v_branch.branch_name
+              WHEN 'Central Library'  THEN 'ZONE-A | Main Hall'
+              WHEN 'Kimironko Branch' THEN 'ZONE-B | Tech Corner'
+              WHEN 'Remera Branch'    THEN 'ZONE-C | Reading Garden'
+              ELSE 'ZONE-X | Unassigned'
+            END;
+
+  v_level := CASE
+               WHEN v_branch.annual_budget >= 20000000 THEN 'Large budget'
+               WHEN v_branch.annual_budget >= 10000000 THEN 'Medium budget'
+               ELSE 'Small budget'
+             END;
+
+  DBMS_OUTPUT.PUT_LINE('Branch: ' || v_branch.branch_name);
+  DBMS_OUTPUT.PUT_LINE('Zone  : ' || v_zone);
+  DBMS_OUTPUT.PUT_LINE('Budget: ' || v_branch.annual_budget || ' (' || v_level || ')');
+END;
+/
