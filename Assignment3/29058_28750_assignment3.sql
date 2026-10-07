@@ -82,3 +82,87 @@ begin
         dbms_output.put_line('High Demand Courses (>=50%):     ' || v_high_demand);
 end;
 /
+
+
+-- ===========================================
+-- Section C:  Explicit Cursors and Cursor Attributes
+-- Student 1: Elysee HIRWA | ID: 29058
+-- Student 2: Mark RWABUNEZA | ID: 28750
+-- =========================================== 
+
+-- C1
+declare
+    cursor v_cursor is
+        select
+            student_id,
+            first_name || ' ' || last_name as full_name,
+            email,
+            gpa
+        from students
+        where enrollment_date = date '2024-09-01'
+        order by gpa desc;
+    
+    v_rec v_cursor%rowtype;
+    v_total_students number:= 0;
+    v_avg_gpa number:= 0;
+begin
+    open v_cursor;
+    loop
+        fetch v_cursor into v_rec;
+        exit when v_cursor%notfound;
+        v_total_students := v_total_students + 1;
+        v_avg_gpa := v_avg_gpa + v_rec.gpa;
+        dbms_output.put_line(v_total_students || '. ' || v_rec.full_name || ' (' || v_rec.student_id || ') | ' || 
+                             v_rec.email || ' | GPA ' || to_char(v_rec.gpa, 'FM990.00'));
+    end loop;
+    close v_cursor;
+    if v_total_students > 0 then
+        v_avg_gpa := v_avg_gpa / v_total_students;
+        dbms_output.put_line('----------------------------------------------------');
+        dbms_output.put_line('Total Students in Cohort: ' || v_total_students);
+        dbms_output.put_line('Cohort Average GPA:       ' || to_char(v_avg_gpa, 'FM990.00'));
+    end if;
+end;
+/
+
+
+-- C2
+declare
+    cursor v_cursor is
+        select *
+        from employees
+        order by salary desc;
+    v_rec v_cursor%rowtype;
+begin
+    if v_cursor%isopen then
+        dbms_output.put_line('Cursor is OPEN');
+    else
+        dbms_output.put_line('Cursor is CLOSED');
+    end if;
+
+    open v_cursor;
+
+    if v_cursor%isopen then
+        dbms_output.put_line('Cursor is OPEN');
+    else
+        dbms_output.put_line('Cursor is CLOSED');
+    end if;
+
+    loop
+        fetch v_cursor into v_rec;
+        exit when v_cursor%notfound;
+        if v_cursor%rowcount <= 5 then
+            dbms_output.put_line('Highest Paid Employee: ' || v_rec.first_name || ' ' || v_rec.last_name || 
+                                 ' | Salary: ' || to_char(v_rec.salary, 'FM$999,999.00'));
+        end if;
+    end loop;
+    dbms_output.put_line('Row Count: ' || v_cursor%rowcount);
+    close v_cursor;
+
+    if v_cursor%isopen then
+        dbms_output.put_line('Cursor is OPEN');
+    else
+        dbms_output.put_line('Cursor is CLOSED');
+    end if;
+end;
+/
