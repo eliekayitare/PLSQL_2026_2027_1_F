@@ -106,9 +106,96 @@ begin
         dbms_output.put_line('Enrollment removed');
     end if;
     rollback;
+    dbms_output.put_line('Changes rolled back');
+
 end;
 /
 
-select * from enrollments where student_id = 1050;
+-- Section C: Explicit cursors
+-- C1
+
+declare
+
+    cursor sept_cohort is
+        select * from students where enrollment_date = date '2024-09-01' order by gpa desc, student_id;
+
+    v_stu students%rowtype;
+    v_count number:=0;
+    v_gpa_count number:=0;
+begin
+    open sept_cohort;
+    loop
+        fetch sept_cohort into v_stu;
+        exit when sept_cohort%notfound;
+
+        v_count:= v_count +1;
+        v_gpa_count := v_gpa_count + v_stu.gpa;
+
+
+        dbms_output.put_line(v_count ||'. '|| v_stu.first_name || ' ' || v_stu.last_name || ' | ' 
+                        || v_stu.student_id || ' | ' || v_stu.email || ' | GPA '|| v_stu.gpa);
+    end loop;
+    close sept_cohort;
+
+    dbms_output.put_line('Total Number of students: ' || v_count);
+    dbms_output.put_line('Cohorts average GPA: ' || round(v_gpa_count / v_count,2));
+end;
+/
+
+-- C2
+declare
+    cursor emp_salary is    
+        select * from employees order by salary desc;
+    v_emp employees%rowtype;
+begin
+    if emp_salary%isopen then
+        dbms_output.put_line('Cursor state before opening: OPEN');
+    else
+        dbms_output.put_line('Cursor state before opening: Closed');
+    end if;
+
+    open emp_salary;
+    if emp_salary%isopen then
+        dbms_output.put_line('Cursor state after opening: OPEN');
+    else
+        dbms_output.put_line('Cursor state after opening: Closed');
+    end if;
+
+    loop 
+        fetch emp_salary into v_emp;
+        exit when emp_salary%notfound;
+
+        dbms_output.put_line(emp_salary%rowcount ||' '|| v_emp.first_name || ' ' || v_emp.last_name);
+        exit when emp_salary%rowcount = 5;
+    end loop;
+    dbms_output.put_line('ROWCOUNT after loop: ' || emp_salary%ROWCOUNT);
+    close emp_salary;
+
+    if emp_salary%isopen then
+        dbms_output.put_line('Cursor state after closing: OPEN');
+    else
+        dbms_output.put_line('Cursor state after closing: Closed');
+    end if;
+
+end;
+/
+
+
+-- Section D: Cursor for loop, with cursor parameters
+-- D1
 select * from students;
 select * from courses;
+select * from enrollments;
+
+declare
+    cursor cursor_courses(p_course_id number) is
+        select students.first_name || ' '|| students.last_name as full_name, 
+                enrollments.grade, enrollments.score 
+                from enrollments 
+                join enrollments.student_id = students.student_id
+                where enrollments.course_id = p_course_id
+                order by enrollments.score desc;
+begin
+    
+end;
+/
