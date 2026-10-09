@@ -166,3 +166,74 @@ begin
     end if;
 end;
 /
+
+
+-- ===========================================
+-- Section E:  Cursor Variables
+-- Student 1: Elysee HIRWA | ID: 29058
+-- Student 2: Mark RWABUNEZA | ID: 28750
+-- =========================================== 
+
+
+-- E1
+declare
+    type ref_cursor is record (
+        student_id students.student_id%type,
+        full_name varchar2(100),
+        gpa students.gpa%type,
+        enrollment_date students.enrollment_date%type
+    );
+    v_cursor sys_refcursor;
+    v_record ref_cursor;
+    v_report varchar2(30):= 'HONOURS';
+begin
+    if v_report = 'HONOURS' then
+        open v_cursor for
+            select
+                student_id,
+                first_name || ' ' || last_name as full_name,
+                gpa,
+                enrollment_date
+            from students
+            where gpa >= 3.7
+            order by gpa desc;
+    elsif v_report = 'PROBATION' then
+        open v_cursor for
+            select
+                student_id,
+                first_name || ' ' || last_name as full_name,
+                gpa,
+                enrollment_date
+            from students
+            where gpa < 3.0
+            order by gpa asc;
+    elsif v_report = 'NEW_INTAKE' then
+        open v_cursor for
+            select
+                student_id,
+                first_name || ' ' || last_name as full_name,
+                gpa,
+                enrollment_date
+            from students
+            where enrollment_date >= date '2024-09-01'
+            order by enrollment_date desc;
+    else
+        dbms_output.put_line('Unknown report type.');
+    end if;
+
+    if v_cursor%isopen then
+        dbms_output.put_line('======================================================================');
+        dbms_output.put_line('REPORT: ' || v_report);
+        dbms_output.put_line('======================================================================');
+        loop
+            fetch v_cursor into v_record;
+            exit when v_cursor%notfound;
+            dbms_output.put_line(v_record.student_id || ' | ' || v_record.full_name || 
+                                 ' | GPA: ' || to_char(v_record.gpa, 'FM990.00') || 
+                                 ' | Enrollment Date: ' || to_char(v_record.enrollment_date, 'YYYY-MM-DD'));
+        end loop;
+        dbms_output.put_line('----------------------------------------------------------------------');
+        dbms_output.put_line('Total Rows Processed (%ROWCOUNT): ' || v_cursor%rowcount);
+        close v_cursor;
+    end if;
+end;
