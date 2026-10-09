@@ -183,19 +183,102 @@ end;
 
 -- Section D: Cursor for loop, with cursor parameters
 -- D1
-select * from students;
-select * from courses;
-select * from enrollments;
+
 
 declare
+    v_total_stu number:=0;
+    v_num_graded number:=0;
+    v_score_graded number:=0;
     cursor cursor_courses(p_course_id number) is
         select students.first_name || ' '|| students.last_name as full_name, 
                 enrollments.grade, enrollments.score 
                 from enrollments 
-                join enrollments.student_id = students.student_id
+                join students on enrollments.student_id = students.student_id
                 where enrollments.course_id = p_course_id
                 order by enrollments.score desc;
 begin
-    
+    for course in (select course_id, course_name from courses where course_id in(101,103,110)) loop
+        dbms_output.put_line('==============START======================');
+
+        dbms_output.put_line('Course Name: '|| course.course_name || '  Course ID: ' || course.course_id);
+
+        for v_stu in cursor_courses(course.course_id) loop
+            v_total_stu:=  v_total_stu+1;
+
+            if v_stu.score is null then
+                dbms_output.put_line(v_stu.full_name || ' Not yet graded');
+            else
+                v_num_graded := v_num_graded + 1;
+                v_score_graded := v_score_graded + v_stu.score;
+                dbms_output.put_line('Name: ' || v_stu.full_name || ' | score: ' || v_stu.score 
+                                    || ' | grade ' || v_stu.grade);
+            end if;
+
+        end loop;
+
+        if v_total_stu = 0 then
+            dbms_output.put_line('No students enrolled');
+        else 
+            dbms_output.put_line('Students: ' || v_total_stu || ' | Graded: ' 
+                                || v_num_graded || ' Average: ' || round(v_score_graded/v_num_graded,2));
+        end if;
+
+        dbms_output.put_line('==============end======================');
+    end loop;
 end;
 /
+
+-- D2
+
+declare
+avg_salary number:=0;
+salary number:=0;
+row_count number:= 0;
+begin
+    for depart in (select department_name from departments) loop
+        for empDepart in (select salary from employees where department = depart.department_name) loop
+            salary := salary + empDepart.salary;
+            row_count:= row_count + 1;
+        end loop;
+            avg_salary := salary / row_count;
+            dbms_output.put_line( 'Average salary in '|| depart.department_name || '  is '|| round(avg_salary,2));
+    end loop;
+end;
+/
+
+
+
+
+declare 
+    cursor cursor_avg(p_department varchar2, p_min_salary number) is
+        select first_name || ' ' || last_name as full_name, salary, job_title from employees
+            where department = p_department and salary > p_min_salary;
+
+    v_staff_count number;
+    avg_salary number;
+    v_num_department number:=0;
+    total_employees number:= 0;
+begin
+    for depart in (select department_name from departments) loop    
+
+        select count(*), avg(salary) into v_staff_count, avg_salary from employees where department = depart.department_name;
+        dbms_output.put_line('=================================START=============================================');
+        if v_staff_count <>0 then
+            dbms_output.put_line('Average salary: ' || round(avg_salary,2) || ' rwf in ' || depart.department_name);
+            v_num_department :=0;
+
+            for emp in cursor_avg(depart.department_name, avg_salary) loop
+                v_num_department := v_num_department + 1;
+                total_employees := total_employees + 1;
+                dbms_output.put_line(emp.full_name ||' | ' ||emp.salary || ' rwf |  and  ' || round(emp.salary - avg_salary,1) || ' above average  ' || ' | Title: | ' || emp.job_title);
+            end loop;
+        else 
+            dbms_output.put_line('No staff in (' ||depart.department_name || ') department');
+        end if;
+        dbms_output.put_line('=================================END=============================================');
+
+    end loop;
+    dbms_output.put_line('Total employees listed acrooss all departments: ' || total_employees);
+end;
+/
+
