@@ -123,6 +123,106 @@ ROLLBACK;
 END;
 /
 
+--Section C:
+-- ===========================================
+-- TASK C1: Explicit Cursor with OPEN-FETCH-CLOSE and %ROWTYPE
+-- Students: Nkubana Guy | ID: 29056
+--           Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- We pull the students who joined on 2024-09-01, best GPA first,
+-- and print them as a numbered list. While looping, we keep a
+-- count and a running GPA sum, so the average comes out without AVG.
+
+
+set serveroutput on; 
+DECLARE
+CURSOR c_students IS
+select student_id,first_name||' '||last_name AS Full_name,
+email,gpa
+FROM students
+WHERE 
+students.enrollment_date = DATE '2024-09-01'
+ORDER BY gpa DESC;
+r_students c_students%ROWTYPE;
+v_count NUMBER :=0;
+v_total_gpa NUMBER :=0;
+v_avg_gpa NUMBER;
+BEGIN
+OPEN c_students;
+LOOP
+FETCH c_students INTO r_students;
+EXIT WHEN c_students%NOTFOUND;
+v_count := v_count+1;
+v_total_gpa := v_total_gpa+r_students.gpa;
+dbms_output.put_line(v_count|| '.' || r_students.full_name ||
+'('||r_students.student_id||') |' ||r_students.email|| '| GPA'|| TO_CHAR(r_students.gpa ,'FM990.0'));
+END LOOP;
+CLOSE c_students;
+IF v_count > 0 THEN
+v_avg_gpa := ROUND(v_total_gpa/v_count ,1);
+ELSE
+v_avg_gpa := 0;
+END IF;
+dbms_output.put_line('Total students:'||v_count);
+dbms_output.put_line('Average gpa:'|| TO_CHAR(v_avg_gpa, 'FM990.0'));
+END;
+/
+
+-- ===========================================
+-- TASK C2: Explicit Cursor Attributes (%ISOPEN, %ROWCOUNT)
+-- Students: Nkubana Guy | ID: 29056
+--           Kalisa Jedidia | ID: 29565
+-- ===========================================
+-- We read employees from highest salary down and print the top 5.
+-- The cursor state is printed before OPEN, after OPEN and after CLOSE.
+-- %ROWCOUNT numbers each line and stops the loop, so no counter is needed.
+set serveroutput on;
+DECLARE
+CURSOR c_employees IS
+SELECT employee_id,
+first_name || ' ' || last_name AS full_name,
+salary
+FROM   employees
+ORDER  BY salary DESC;
+r_employee  c_employees%ROWTYPE;
+BEGIN
+DBMS_OUTPUT.PUT_LINE('State before OPEN: ' ||
+CASE WHEN c_employees%ISOPEN THEN 'OPEN' ELSE 'CLOSED' END);
+OPEN c_employees;
+DBMS_OUTPUT.PUT_LINE('State after OPEN: ' ||
+CASE WHEN c_employees%ISOPEN THEN 'OPEN' ELSE 'CLOSED' END);
+LOOP
+FETCH c_employees INTO r_employee;
+EXIT WHEN c_employees%NOTFOUND;   
+DBMS_OUTPUT.PUT_LINE(c_employees%ROWCOUNT || '. ' || r_employee.full_name ||
+' (' || r_employee.employee_id || ') | Salary ' ||r_employee.salary);
+EXIT WHEN c_employees%ROWCOUNT = 5;
+END LOOP;
+DBMS_OUTPUT.PUT_LINE('Rows fetched (%ROWCOUNT): ' || c_employees%ROWCOUNT);
+CLOSE c_employees;
+DBMS_OUTPUT.PUT_LINE('State after CLOSE: ' ||
+CASE WHEN c_employees%ISOPEN THEN 'OPEN' ELSE 'CLOSED' END);
+
+-- %ROWCOUNT after the loop is not the number of employees in the table
+    --  because it only counts the rows this cursor has fetched so far. We
+      --stopped the loop after the 5th fetch, so it shows 5 no matter how many
+      --employees exist. The cursor never read the remaining rows. 
+END;
+/
+
+
+
+
+
+
+
+
+
+
+
+
+select * from students;
+
 
 
 
