@@ -209,6 +209,56 @@ CASE WHEN c_employees%ISOPEN THEN 'OPEN' ELSE 'CLOSED' END);
       --employees exist. The cursor never read the remaining rows. 
 END;
 /
+--Section D:
+
+
+
+
+set serveroutput on;
+DECLARE
+CURSOR std_cur(p_course_id NUMBER) IS
+select s.first_name||' '||s.last_name AS full_names,
+e.grade,e.score from students s JOIN enrollments e
+ON s.student_id = e.student_id 
+WHERE e.course_id = p_course_id 
+ORDER BY e.score DESC NULLS LAST;
+v_total NUMBER:=0;
+v_graded NUMBER:=0;
+v_sum  NUMBER:=0;
+BEGIN
+FOR c IN 
+(select course_id,course_name
+from courses WHERE course_id IN(101,103,110)
+ORDER BY course_id)
+LOOP
+v_total :=0;
+v_graded :=0;
+v_sum :=0;
+dbms_output.put_line (c.course_name);
+For rec IN std_cur(c.course_id) LOOP
+v_total := v_total+1;
+IF rec.score IS NULL THEN
+dbms_output.put_line(rec.full_names ||'Not graded');
+ELSE
+dbms_output.put_line(rec.full_names || ':Score' || rec.score || ':grade' || rec.grade);
+v_graded := v_graded + 1;
+v_sum := v_sum + rec.score;
+END IF;
+END LOOP;
+IF v_total = 0 THEN
+dbms_output.put_line('No students enrolled');
+ELSIF v_graded = 0 THEN
+dbms_output.put_line('Number of students:' ||v_total);
+dbms_output.put_line('Number graded:' ||v_graded);
+dbms_output.put_line('Average Score N/A:');
+ELSE
+dbms_output.put_line('Number of students:' ||v_total);
+dbms_output.put_line('Number graded:' ||v_graded);
+dbms_output.put_line('Average Score:'|| ROUND(v_sum/v_graded,2));
+END IF;
+END LOOP;
+END;
+/
 
 
 
@@ -218,10 +268,61 @@ END;
 
 
 
+set serveroutput on;
+
+DECLARE
+
+CURSOR emp_cur (p_department VARCHAR2, p_min_salary NUMBER) IS
+SELECT first_name || ' ' || last_name AS full_name,salary
+FROM employees
+WHERE department = p_department
+AND salary > p_min_salary
+ORDER BY salary DESC;
+
+v_count NUMBER := 0;   
+v_avg NUMBER;        
+v_dept_listed NUMBER := 0;   
+v_total NUMBER := 0; 
+BEGIN
+FOR d IN (SELECT  department_name
+FROM   departments
+ORDER BY department_name) LOOP
+    v_dept_listed := 0;   
+DBMS_OUTPUT.PUT_LINE( d.department_name );
+SELECT COUNT(*), AVG(salary)
+INTO v_count, v_avg
+FROM employees
+WHERE department = d.department_name;
+IF v_count = 0 THEN
+DBMS_OUTPUT.PUT_LINE('No staff in this department');
+ELSE
+DBMS_OUTPUT.PUT_LINE('Average salary: ' || ROUND(v_avg, 2));
+FOR emp IN emp_cur(d.department_name, v_avg) LOOP
+v_dept_listed := v_dept_listed + 1;
+v_total := v_total + 1;
+DBMS_OUTPUT.PUT_LINE(emp.full_name ||
+' - Salary: ' || emp.salary ||
+' - Above average by: ' || ROUND(emp.salary - v_avg, 2));
+END LOOP;
+IF v_dept_listed = 0 THEN
+DBMS_OUTPUT.PUT_LINE('No employees earn above the average');
+END IF;
+END IF;
+DBMS_OUTPUT.PUT_LINE('');
+END LOOP;
+DBMS_OUTPUT.PUT_LINE('Total employees listed: ' || v_total);
+END;
+/
+
+
+select * from departments;
 
 
 
-select * from students;
+
+
+
+select * from enrollments;
 
 
 
