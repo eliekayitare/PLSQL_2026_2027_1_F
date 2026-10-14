@@ -83,6 +83,50 @@ begin
 end;
 /
 
+-- ===========================================
+-- Section B: Implicit Cursors
+-- Student 1: Elysee HIRWA | ID: 29058
+-- Student 2: Mark RWABUNEZA | ID: 28750
+-- =========================================== 
+
+-- B1
+set serveroutput on;
+begin
+    update ENROLLMENTS set status = 'Completed'
+    where GRADE is not null and course_id in (select course_id from courses where department = 'Mathematics');
+
+    if sql%found then
+        DBMS_OUTPUT.put_line(sql%ROWCOUNT ||' (s) marked as Completed');
+    else 
+        dbms_output.put_line('No enrollments');
+    end if;
+    rollback;
+    dbms_output.put_line('Changes are rolled back');
+end;
+/
+
+-- B2
+-- SQL%isopen: is always false because it's managed by oracle meaning that it opens when an sql statement executes
+-- and automatically closes when the executions finishes and the moment plsql reaches the line of code it's already closed 
+-- and always remains false
+
+set serveroutput on;
+declare
+    v_student_id students.student_id%type := 1050; 
+    v_course_id courses.course_id%type := 999;
+begin
+    delete from ENROLLMENTS where student_id = v_student_id and course_id = v_course_id;
+
+    if sql%notfound then 
+        DBMS_OUTPUT.put_line('No enrollment found for student '|| v_student_id ||' in course '||v_course_id);
+    else
+        DBMS_OUTPUT.put_line('Enrollment removed');
+    end if;
+
+    rollback;
+    DBMS_OUTPUT.put_line('Changes are rolled back do not worry');
+end;
+/
 
 -- ===========================================
 -- Section C:  Explicit Cursors and Cursor Attributes
@@ -167,6 +211,121 @@ begin
 end;
 /
 
+-- ===========================================
+-- Section D: Cursor FOR Loops and Cursor with Parameters
+-- Student 1: Elysee HIRWA | ID: 29058
+-- Student 2: Mark RWABUNEZA | ID: 28750
+-- =========================================== 
+
+-- D1
+
+set serveroutput on;
+declare
+    cursor cursor_courses(p_course_id number) is
+        select s.first_name || ' ' || s.last_name as full_name,
+               e.score, 
+               e.grade
+        from students s 
+        inner join enrollments e on s.student_id = e.student_id
+        where e.course_id = p_course_id
+        order by e.score desc nulls last;
+
+    v_course_name     courses.course_name%TYPE;
+    v_total_student   number;
+    v_graded_student  number;
+    v_total_score     number;
+    v_avg_score       number;
+begin
+    for details in (select course_id from courses where course_id in (101, 103, 110) order by course_id) loop
+        
+        select course_name 
+        into v_course_name 
+        from courses
+        where course_id = details.course_id;
+
+        dbms_output.put_line('Course Roster: ' || v_course_name || ' with ID: ' || details.course_id);
+
+        v_total_student  := 0;
+        v_graded_student := 0;
+        v_total_score    := 0;
+
+        for student in cursor_courses(details.course_id) loop
+            v_total_student := v_total_student + 1;
+
+            if student.score is not null then 
+                v_graded_student := v_graded_student + 1;
+                v_total_score    := v_total_score + student.score;
+
+                dbms_output.put_line('Student Name: ' || student.full_name || ' | Score: ' || student.score || ' | Grade: ' || student.grade);
+            else 
+                dbms_output.put_line('Student Name: ' || student.full_name || ' | Score: Not graded | Grade: -');
+            end if;
+        end loop;
+
+        if v_total_student = 0 then
+            dbms_output.put_line('No students enrolled');
+        else
+            if v_graded_student > 0 then
+                v_avg_score := round(v_total_score / v_graded_student, 1);
+            else
+                v_avg_score := 0;
+            end if;
+        
+            dbms_output.put_line('Enrolled: ' || v_total_student || ' | Graded: ' || v_graded_student || ' | Average Score: ' || v_avg_score);
+        end if;
+        
+        dbms_output.put_line('');
+    end loop;
+end;
+
+-- D2
+
+set serveroutput on;
+
+declare
+    cursor outer_cursor is
+        select department
+        from EMPLOYEES 
+        group by department;
+    
+    cursor inner_cursor(p_department varchar2, p_min_salary number) is
+        select * from EMPLOYEES
+        where department = p_department and salary > p_min_salary;
+
+    v_average_salary number := 0;
+    v_dept_staff number;
+    v_difference number;
+    v_above_avg number;
+    v_total number :=0;
+begin
+
+    for outer in outer_cursor loop
+
+        select count(*),round(avg(salary),1) into v_dept_staff,v_average_salary from employees where department = outer.department;
+
+        if(v_dept_staff = 0) then dbms_output.put_line('No staff in this department');
+
+        else
+            v_above_avg := 0;
+
+            for inner in inner_cursor(outer.department,v_average_salary) loop
+                v_total := v_total +1;
+
+                v_above_avg := v_above_avg +1;
+
+                dbms_output.put_line('Employee FullNames '|| inner.first_name || ' ' || inner.last_name|| ' Far above average salary '|| (inner.salary - v_average_salary));
+            end loop;
+
+            if(v_above_avg = 0)
+                then 
+                dbms_output.put_line('No employees in earning more than average in department '|| outer.department);
+            end if;
+        end if;
+    end loop;
+        dbms_output.put_line('Total number of employees across all departments '||v_total);
+end;
+/
+
 
 -- ===========================================
 -- Section E:  Cursor Variables
@@ -239,6 +398,57 @@ begin
 end;
 /
 
+-- ===========================================
+-- Section F:  FOR UPDATE and WHERE CURRENT OF
+-- Student 1: Elysee HIRWA | ID: 29058
+-- Student 2: Mark RWABUNEZA | ID: 28750
+-- =========================================== 
+
+-- for update prevents concurrent transactions from modifying
+--  or deleting the selected rows (lost updates) while our cursor evaluates and updates them.
+
+set serveroutput on;
+
+declare
+    cursor cur_curve is 
+        select student_id, score, grade
+        from ENROLLMENTS
+        where course_id = 101
+        and score < 80
+        for update of score, grade;
+    
+    v_new_score enrollments.score%TYPE;
+    v_new_grade enrollments.grade%TYPE;
+    v_count number:=0;
+begin
+
+    for r in cur_curve loop 
+        v_new_score := r.score + 3;
+
+        if v_new_score >= 80 then 
+            v_new_grade := 'B';
+        elsif v_new_score >= 70 then 
+            v_new_grade := 'C';
+        elsif v_new_score >= 60 then
+            v_new_grade := 'D';
+        else
+            v_new_grade := 'F';
+        end if;
+
+        update ENROLLMENTS
+        set score = v_new_score, grade = v_new_grade
+        where current of cur_curve;
+
+        v_count := v_count +1;
+        dbms_output.put_line('Student '|| r.student_id||':  '|| r.score ||' ('||r.grade || ') -> '|| v_new_score || ' ('|| v_new_grade||') ');
+    end loop;
+
+    dbms_output.put_line('Total enrollments: '|| v_count);
+
+    rollback;
+    dbms_output.put_line('changes rolled back');
+end;
+/
 
 -- ===========================================
 -- Section G:  Combined challenge
