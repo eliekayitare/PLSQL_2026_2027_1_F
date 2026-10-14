@@ -282,3 +282,94 @@ begin
 end;
 /
 
+-- Section E: Cursor variables
+-- E1
+
+
+declare
+    class_gpa sys_refcursor;
+    v_report varchar2(50):='HONOURS'; 
+
+    v_student_id  students.student_id%type;
+    v_full_name   varchar2(101);
+    v_gpa         students.gpa%type;
+    v_enrollment_date students.enrollment_date%type;
+begin
+    if v_report = 'HONOURS' then
+        open class_gpa for 
+            select student_id, first_name || ' ' || last_name as full_name, gpa, enrollment_date from students where gpa>=3.7 order by gpa desc;
+    elsif v_report= 'PROBATION' then
+        open class_gpa for
+            select student_id, first_name || ' ' || last_name as full_name, gpa, enrollment_date from students where gpa<3.0 order by gpa ;
+    elsif v_report = 'NEW_INTAKE' then
+        open class_gpa for
+            select student_id, first_name || ' ' || last_name as full_name, gpa, enrollment_date from students where enrollment_date >= date '2024-09-01' order by enrollment_date desc;
+    else
+        dbms_output.put_line('Uknown report type');
+    end if;
+
+
+    
+    loop
+        fetch class_gpa into v_student_id,v_full_name,v_gpa,v_enrollment_date;
+        exit when class_gpa%notfound;
+        
+        dbms_output.put_line(v_student_id || ' | ' || v_full_name || ' | ' || v_gpa || ' | ' || v_enrollment_date);
+
+    end loop;
+    close class_gpa;
+end;
+/
+
+-- Section F: Cursor variables
+-- F1
+
+
+select * from enrollments;
+
+declare
+    v_count number:=0;
+    v_new_grade enrollments.grade%type;
+    v_new_score enrollments.score%type;
+
+    cursor enrollments_grade is
+        select * from enrollments where score < 80 and course_id=101 for update of score nowait;
+
+begin
+    for enroll in enrollments_grade loop
+
+        v_count:=v_count+1;
+        v_new_score := enroll.score + 3;
+
+        case 
+            when v_new_score >= 90 then
+                v_new_grade:='A';
+            when v_new_score >= 80 then
+                v_new_grade:= 'B';
+            when v_new_score >= 70 then
+                v_new_grade:= 'C';
+            when v_new_score >= 60 then
+                v_new_grade:= 'D';
+            else
+                v_new_grade:= 'F';
+        end case;
+
+
+        update enrollments
+        set score = v_new_score,
+        grade = v_new_grade
+        where current of enrollments_grade;
+
+
+        dbms_output.put_line('Student ' || enroll.student_id || ': '||enroll.score || ' ('|| enroll.grade || ')  -> ' || v_new_score || ' ('|| v_new_grade || ')');
+    end loop;
+
+    dbms_output.put_line('Number of enrollments curved: ' || v_count);
+
+    rollback;
+    dbms_output.put_line('Changes rolledback');
+end;
+/
+
+-- Section G: Combined challenge
+-- G1
