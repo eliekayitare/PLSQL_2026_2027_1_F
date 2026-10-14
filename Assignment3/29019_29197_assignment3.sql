@@ -305,9 +305,10 @@ end;
 -- =======================================================
 
 
+
 declare
     class_gpa sys_refcursor;
-    v_report varchar2(50):='HONOURS'; 
+    v_report varchar2(50):='INVALID'; 
     -- To get all four cases, we change v_report to eitehr HONOURS, PROBATION, NEW_INTAKE or anoterh thing, which was documented in the report 
 
     v_student_id  students.student_id%type;
@@ -328,7 +329,7 @@ begin
         dbms_output.put_line('Uknown report type');
     end if;
 
-    
+    if class_gpa%ISOPEN then
     loop
         fetch class_gpa into v_student_id,v_full_name,v_gpa,v_enrollment_date;
         exit when class_gpa%notfound;
@@ -338,6 +339,7 @@ begin
     dbms_output.put_line('Rows fetched: ' || class_gpa%rowcount || ' From '||v_report);
 
     close class_gpa;
+    END IF;
 end;
 /
 
