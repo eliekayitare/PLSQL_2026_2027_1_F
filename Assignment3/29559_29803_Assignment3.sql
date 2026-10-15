@@ -93,3 +93,37 @@ update enrollments set status = 'Completed' where course_id in (select course_id
 
 end;
 /
+-- Task B2: SQL%NOTFOUND
+-- ID: 29559  | ID: 29803 
+-- =========================================
+
+declare
+    v_student_id enrollments.student_id%TYPE := 1050;
+    v_course_id  enrollments.course_id%TYPE := 999;
+begin
+    delete from enrollments
+    where student_id = v_student_id and course_id = v_course_id;
+    if SQL%NOTFOUND then
+        dbms_output.put_line('No enrollment found for student ' || v_student_id || ' in course ' || v_course_id);
+    else
+        dbms_output.put_line('Enrollment removed');
+    end if;
+    rollback;
+    dbms_output.put_line('Changes rolled back');
+end;
+/
+declare
+    v_student_id enrollments.student_id%TYPE := 1050;
+    v_course_id  enrollments.course_id%TYPE := 105;
+begin
+    delete from enrollments
+    where student_id = v_student_id and course_id = v_course_id;
+    if SQL%NOTFOUND then
+        dbms_output.put_line('No enrollment found for student ' || v_student_id || ' in course ' || v_course_id);
+    else
+        dbms_output.put_line('Enrollment removed');
+    end if;
+    rollback;
+    dbms_output.put_line('Changes rolled back');
+end;
+/
