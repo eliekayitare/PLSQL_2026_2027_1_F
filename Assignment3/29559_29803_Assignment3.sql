@@ -201,3 +201,78 @@ begin
     end if;
 end;
 /
+
+-- Section D: Cursor FOR Loops and Cursors with Parameters
+
+-- Task D1:  Course Roster.
+-- ID: 29559  | ID: 29803
+-- =========================================
+set serveroutput on
+declare
+    v_total_student number:=0;
+    v_num_graded number:=0;
+    v_score_graded number:=0;
+    cursor cur_courses(p_course_id number) is
+        select s.first_name || ' '|| s.last_name as full_name, 
+                e.grade, e.score 
+                from enrollments e
+                join students s on e.student_id = s.student_id
+                where e.course_id = p_course_id
+                order by e.score desc;
+begin
+    for course in (select course_id, course_name from courses where course_id in(101,103,110)) loop
+        dbms_output.put_line('====================================');
+        dbms_output.put_line('Course Name: '|| course.course_name || '  Course ID: ' || course.course_id);
+        for v_student in cur_courses(course.course_id) loop
+            v_total_student:=  v_total_student+1;
+            if v_student.score is null then
+                dbms_output.put_line(v_student.full_name || ' Not yet graded');
+            else
+                v_num_graded := v_num_graded + 1;
+                v_score_graded := v_score_graded + v_student.score;
+                dbms_output.put_line('Name: ' || v_student.full_name || ' | score: ' || v_student.score || ' | grade ' || v_student.grade);
+            end if;
+        end loop;
+        if v_total_student = 0 then
+            dbms_output.put_line('No students enrolled');
+        else 
+            dbms_output.put_line('Students: ' || v_total_student || ' | Graded: '  || v_num_graded || ' Average: ' || round(v_score_graded/v_num_graded,2));
+        end if;
+        dbms_output.put_line('====================================');
+    end loop;
+end;
+/
+
+-- Task D2:  Cursor Variables
+-- ID: 29559  | ID: 29803
+-- =========================================
+set serveroutput on
+declare 
+    cursor cur_avg(p_department varchar2, p_min_salary number) is
+        select first_name || ' ' || last_name as full_name, salary, job_title from employees where department = p_department and salary > p_min_salary;
+    v_staff_count number;
+    avg_salary number;
+    v_num_department number:=0;
+    total_employees number:= 0;
+begin
+    for depart in (select department_name from departments) loop    
+        select count(*), avg(salary) into v_staff_count, avg_salary from employees where department = depart.department_name;
+        dbms_output.put_line('-------------------------------------------');
+        if v_staff_count <>0 then
+            dbms_output.put_line('Average salary: ' || round(avg_salary,2) || ' rwf in ' || depart.department_name);
+            v_num_department :=0;
+
+            for emp in cur_avg(depart.department_name, avg_salary) loop
+                v_num_department := v_num_department + 1;
+                total_employees := total_employees + 1;
+                dbms_output.put_line(emp.full_name ||' | ' ||emp.salary || ' rwf |  and  ' || round(emp.salary - avg_salary,1) || ' above average  ' || ' | Title: | ' || emp.job_title);
+            end loop;
+        else 
+            dbms_output.put_line('No staff in (' ||depart.department_name || ') department');
+        end if;
+        dbms_output.put_line('-------------------------------------------');
+
+    end loop;
+    dbms_output.put_line('Total employees listed acrooss all departments: ' || total_employees);
+end;
+/
