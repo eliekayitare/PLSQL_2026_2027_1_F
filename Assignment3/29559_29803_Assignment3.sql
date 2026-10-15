@@ -276,3 +276,47 @@ begin
     dbms_output.put_line('Total employees listed acrooss all departments: ' || total_employees);
 end;
 /
+
+-- Section E: Exception Handling
+
+-- Task E1:  Exception Handling with RAISE_APPLICATION_ERROR
+-- ID: 29559  | ID: 29803
+-- =========================================
+set serveroutput on
+declare
+    v_grad           sys_refcursor;
+    v_report       varchar2(30) := 'HONOURS'; -- Options: 'HONOURS', 'PROBATION', 'NEW_INTAKE', 'UNKNOWN'
+    v_student_id   STUDENTS.student_id%TYPE;
+    v_full_name    varchar2(100);
+    v_gpa          STUDENTS.gpa%TYPE;
+    v_enroll_date  STUDENTS.enrollment_date%TYPE;
+    v_row_counter  number := 0;
+begin
+    dbms_output.put_line('----------------------------------------');
+    dbms_output.put_line('Generating Report Type: ' || v_report);
+    dbms_output.put_line('----------------------------------------');
+    if v_report = 'HONOURS' then
+        open v_grad for 
+   select student_id, first_name || ' ' || last_name, gpa, enrollment_date from STUDENTS where gpa >= 3.7 order by gpa DESC;           
+  elsif v_report = 'PROBATION' then
+  open v_grad for
+   select student_id, first_name || ' ' || last_name, gpa, enrollment_date from STUDENTS where gpa < 3.0 order by gpa asc;        
+    elsif v_report = 'NEW_INTAKE' then
+    open v_grad for
+    select student_id, first_name || ' ' || last_name, gpa, enrollment_date from STUDENTS where enrollment_date >= DATE '2024-09-01' order by enrollment_date DESC;
+    else
+        dbms_output.put_line('Unknown report type');
+        return;
+    end if;
+    loop
+        fetch v_grad into v_student_id, v_full_name, v_gpa, v_enroll_date;
+        exit when v_grad%NOTFOUND;
+        
+        v_row_counter := v_row_counter + 1;
+        dbms_output.put_line(v_row_counter || '. ID: ' || v_student_id || ' | ' || RPAD(v_full_name, 18) ||  ' | GPA: ' || NVL(TO_CHAR(v_gpa, '999.9'), 'N/A') ||  ' | Enrolled: ' || TO_CHAR(v_enroll_date, 'DD-MON-YYYY'));
+    end loop;
+    dbms_output.put_line('--------------------------------------------------');
+    dbms_output.put_line('Total Rows Printed via %ROWCOUNT: ' || v_grad%ROWCOUNT);   
+    close v_grad;
+end;
+/
