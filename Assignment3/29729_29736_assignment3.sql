@@ -150,3 +150,93 @@ END;
 /
 
 
+
+
+-- =========================================================================
+-- SECTION C: Explicit Cursors and Cursor Attributes
+-- =========================================================================
+
+-- ==========================================
+-- TASK C1: OPEN, FETCH, CLOSE with %ROWTYPE
+-- Student: Elissa & Marvin  ID: 29729 & 29736
+-- ==========================================
+-- Explanation: Declare an explicit cursor with %ROWTYPE record storage for the 
+-- 2024-09-01 cohort, looping through records to display a numbered list and compute average GPA.
+DECLARE
+    CURSOR c_cohort IS
+        SELECT student_id, first_name || ' ' || last_name AS full_name, email, gpa
+        FROM students
+        WHERE enrollment_date = DATE '2024-09-01'
+        ORDER BY gpa DESC;
+        
+    c_student   c_cohort%ROWTYPE;
+    v_count     NUMBER := 0;
+    v_total_gpa NUMBER := 0;
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('2024-09-01 Cohort Students:');
+    OPEN c_cohort;
+    LOOP
+        FETCH c_cohort INTO c_student;
+        EXIT WHEN c_cohort%NOTFOUND;
+        
+        v_count := v_count + 1;
+        v_total_gpa := v_total_gpa + c_student.gpa;
+        
+        DBMS_OUTPUT.PUT_LINE(v_count || '. ' || c_student.full_name || ' (' || c_student.student_id || ') | ' || 
+                             c_student.email || ' | GPA ' || c_student.gpa);
+    END LOOP;
+    CLOSE c_cohort;
+    
+    DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+    DBMS_OUTPUT.PUT_LINE('Total Students: ' || v_count);
+    DBMS_OUTPUT.PUT_LINE('Cohort Average GPA: ' || ROUND(v_total_gpa / v_count, 2));
+
+END;
+/
+
+
+-- ==========================================
+-- TASK C2: Cursor Attributes
+-- Student: Elissa & Marvin  ID: 29729 & 29736
+-- ==========================================
+-- Explanation: Evaluates explicit cursor %ISOPEN states at different stages 
+-- and uses %ROWCOUNT to control fetching the top 5 earners 
+-- %ROWCOUNT after the loop reflects total rows fetched/processed, not the total table count.
+DECLARE
+    CURSOR c_emp IS
+        SELECT first_name || ' ' || last_name AS name, salary
+        FROM employees
+        ORDER BY salary DESC;
+        
+    v_emp c_emp%ROWTYPE;
+BEGIN
+    -- Check state before opening
+    IF c_emp%ISOPEN THEN DBMS_OUTPUT.PUT_LINE('OPEN');
+     ELSE DBMS_OUTPUT.PUT_LINE('CLOSED'); 
+     END IF;
+    
+    OPEN c_emp;
+    
+    -- Check state after opening
+    IF c_emp%ISOPEN THEN DBMS_OUTPUT.PUT_LINE('OPEN');
+     ELSE DBMS_OUTPUT.PUT_LINE('CLOSED'); 
+     END IF;
+    
+    LOOP
+        FETCH c_emp INTO v_emp;
+        EXIT WHEN c_emp%NOTFOUND OR c_emp%ROWCOUNT > 5;
+        DBMS_OUTPUT.PUT_LINE(c_emp%ROWCOUNT || '. ' || v_emp.name || ' ' || v_emp.salary);
+    END LOOP;
+    
+    DBMS_OUTPUT.PUT_LINE('Rowcount after loop: ' || c_emp%ROWCOUNT);
+    CLOSE c_emp;
+    
+    -- Check state after closing
+    IF NOT c_emp%ISOPEN THEN DBMS_OUTPUT.PUT_LINE('CLOSED (After Close)');
+     END IF;
+END;
+/
+
+
+
+
