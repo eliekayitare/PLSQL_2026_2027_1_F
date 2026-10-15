@@ -243,7 +243,7 @@ begin
 end;
 /
 
--- Task D2:  Cursor Variables
+-- Task D2: Staff Above Their Department Average.
 -- ID: 29559  | ID: 29803
 -- =========================================
 set serveroutput on
@@ -277,9 +277,9 @@ begin
 end;
 /
 
--- Section E: Exception Handling
+-- Section E:Cursor Variables
 
--- Task E1:  Exception Handling with RAISE_APPLICATION_ERROR
+-- Task E1: One Cursor, Three Reports.
 -- ID: 29559  | ID: 29803
 -- =========================================
 set serveroutput on
@@ -320,3 +320,46 @@ begin
     close v_grad;
 end;
 /
+
+-- Section F: FOR UPDATE and WHERE CURRENT OF
+
+-- Task F1: Score Curve for Introduction to Programming. 
+-- ID: 29559  | ID: 29803
+-- =========================================
+set serveroutput on
+declare
+    v_count number:=0;
+    v_new_grade enrollments.grade%type;
+    v_new_score enrollments.score%type;
+    cursor e_grade is
+        select * from enrollments where score < 80 and course_id=101 for update of score, grade;
+begin
+    for enroll in e_grade loop
+        v_count:=v_count+1;
+        v_new_score := least(enroll.score + 3,100);
+        case 
+            when v_new_score >= 90 then
+                v_new_grade:='A';
+            when v_new_score >= 80 then
+                v_new_grade:= 'B';
+            when v_new_score >= 70 then
+                v_new_grade:= 'C';
+            when v_new_score >= 60 then
+                v_new_grade:= 'D';
+            else
+                v_new_grade:= 'F';
+        end case;
+
+        update enrollments
+        set score = v_new_score,
+        grade = v_new_grade
+        where current of e_grade;
+        dbms_output.put_line('Student ' || enroll.student_id || ': '||enroll.score || ' ('|| enroll.grade || ')  ------- ' || v_new_score || ' ('|| v_new_grade || ')');
+    end loop;
+
+    dbms_output.put_line('Number of enrollments curved: ' || v_count);
+
+    rollback;
+    dbms_output.put_line('Changes rolledback');
+    end;
+    /
