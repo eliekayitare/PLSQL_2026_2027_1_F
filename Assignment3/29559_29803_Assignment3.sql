@@ -4,7 +4,6 @@
 -- =============================================
 
 -- Section A: Recap of Previous Chapter
-
 --Task A1: SQL Query for Graded Students
 -- ID: 29559  | ID: 29803
 -- =========================================
@@ -125,5 +124,80 @@ begin
     end if;
     rollback;
     dbms_output.put_line('Changes rolled back');
+end;
+/
+
+-- Section C: Explicit Cursors and Cursor Attributes
+
+-- Task C1: OPEN, FETCH, CLOSE with %ROWTYPE. 
+-- ID: 29559  | ID: 29803
+-- =========================================
+
+set serveroutput on
+declare
+    cursor cur_cohort is
+        select student_id, first_name || ' ' || last_name AS full_name, email, gpa from STUDENTS where enrollment_date = DATE '2024-09-01' order by gpa desc;        
+    v_student  cur_cohort%ROWTYPE;
+    v_count  NUMBER := 0;
+    v_sum_gpa  NUMBER := 0;
+begin
+    dbms_output.put_line('Cohort Students (Enrolled on 2024-09-01):');
+    dbms_output.put_line('--------------------------------------------------');
+    open cur_cohort;
+    loop
+        fetch cur_cohort into v_student;
+        exit when cur_cohort%NOTFOUND;
+        
+        v_count := v_count + 1;
+        v_sum_gpa := v_sum_gpa + NVL(v_student.gpa, 0);
+        
+        dbms_output.put_line(v_count || '. ' || v_student.full_name || ' (' || v_student.student_id || ') | ' || 
+                             v_student.email || ' | GPA ' || TO_CHAR(v_student.gpa, '999.9'));
+    end loop;
+     close cur_cohort;
+
+    dbms_output.put_line('--------------------------------------------------');
+    dbms_output.put_line('Total Students in Cohort: ' || v_count);
+    if v_count > 0 then
+        dbms_output.put_line('Cohort Average GPA: ' || ROUND(v_sum_gpa / v_count, 2));
+    else
+        dbms_output.put_line('Cohort Average GPA: 0.00');
+    end if;
+end;
+/
+
+-- Task C2:  Cursor Attributes. 
+-- ID: 29559  | ID: 29803
+-- =========================================
+set serveroutput on
+declare
+    cursor cur_emp is
+        select * from employees order by salary desc;
+    
+    v_emp employees%ROWTYPE;
+begin
+    if cur_emp%ISOPEN then
+        dbms_output.put_line('Cursor State Before Open: OPEN');
+    else
+        dbms_output.put_line('Cursor State Before Open: CLOSED');
+    end if;
+    open cur_emp;
+    if cur_emp%ISOPEN then
+        dbms_output.put_line('Cursor State After Open: OPEN');
+    else
+        dbms_output.put_line('Cursor State After Open: CLOSED');
+    end if;
+    loop
+        fetch cur_emp into v_emp;
+        exit when cur_emp%NOTFOUND OR cur_emp%ROWCOUNT > 5;
+      dbms_output.put_line(cur_emp%ROWCOUNT || ' ' || v_emp.first_name || ' ' || v_emp.last_name || ' | Salary: ' || v_emp.salary);
+    end loop ;
+    dbms_output.put_line('Value of %ROWCOUNT after loop: ' || cur_emp%ROWCOUNT);
+    close cur_emp;
+    if cur_emp%ISOPEN then
+        dbms_output.put_line('Cursor State After Close: OPEN');
+    else
+        dbms_output.put_line('Cursor State After Close: CLOSED');
+    end if;
 end;
 /
