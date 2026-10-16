@@ -71,3 +71,35 @@ EXCEPTION
         DBMS_OUTPUT.PUT_LINE('A course ID from 101 to 115 was not found.');
 END;
 /
+
+
+
+
+
+
+-- ===========================================
+-- TASK B1: SQL%ROWCOUNT and SQL%FOUND
+-- COMMIT would permanently save the update; ROLLBACK restores the original data.
+-- Student 1: Dushimimana Rukundo Bless | ID: 20251SEN476
+-- Student 2: Nurssah Ufitinema | ID: 29584
+-- ===========================================
+BEGIN
+    UPDATE enrollments
+    SET status = 'Completed'
+    WHERE score IS NOT NULL
+      AND course_id IN (
+          SELECT course_id
+          FROM courses
+          WHERE department = 'Mathematics'
+      );
+
+    IF SQL%FOUND THEN
+        DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT || ' enrollment(s) marked as Completed');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('No enrollments updated');
+    END IF;
+
+    ROLLBACK;
+    DBMS_OUTPUT.PUT_LINE('Changes rolled back');
+END;
+/
