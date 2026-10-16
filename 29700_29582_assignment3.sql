@@ -238,6 +238,70 @@ END;
 /
 
 -- =====================================================================
+-- TASK D1: Course Roster with Parameterized Cursor
+-- Students: Nyakare Shania | Id: 29700
+-- Students: Uwase Cynthia | Id: 29582
+-- =====================================================================
+SET SERVEROUTPUT ON;
+
+DECLARE
+    CURSOR c_roster (p_course_id NUMBER) IS
+        SELECT s.first_name || ' ' || s.last_name AS full_name, e.score, e.grade
+        FROM ENROLLMENTS e
+        JOIN STUDENTS s ON e.student_id = s.student_id
+        WHERE e.course_id = p_course_id
+        ORDER BY e.score DESC NULLS LAST;
+        
+    v_course_name COURSES.course_name%TYPE;
+    v_total NUMBER;
+    v_graded NUMBER;
+    v_sum NUMBER;
+    v_avg NUMBER;
+    v_has_students BOOLEAN;
+    
+    TYPE t_list IS TABLE OF NUMBER;
+    v_courses t_list := t_list(101, 103, 110);
+BEGIN
+    FOR i IN 1..v_courses.COUNT LOOP
+        BEGIN
+            SELECT course_name INTO v_course_name FROM COURSES WHERE course_id = v_courses(i);
+        EXCEPTION WHEN NO_DATA_FOUND THEN v_course_name := 'Unknown'; END;
+        
+        DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+        DBMS_OUTPUT.PUT_LINE('Course: ' || v_course_name || ' (ID: ' || v_courses(i) || ')');
+        DBMS_OUTPUT.PUT_LINE('----------------------------------------');
+        
+        v_total := 0; v_graded := 0; v_sum := 0; v_has_students := FALSE;
+        
+        FOR r IN c_roster(v_courses(i)) LOOP
+            v_has_students := TRUE;
+            v_total := v_total + 1;
+            IF r.score IS NOT NULL THEN
+                v_graded := v_graded + 1;
+                v_sum := v_sum + r.score;
+                DBMS_OUTPUT.PUT_LINE('- ' || r.full_name || ' | Score: ' || r.score || ' | Grade: ' || r.grade);
+            ELSE
+                DBMS_OUTPUT.PUT_LINE('- ' || r.full_name || ' | Score: Not graded | Grade: -');
+            END IF;
+        END LOOP;
+        
+        IF NOT v_has_students THEN
+            DBMS_OUTPUT.PUT_LINE('No students enrolled');
+        ELSE
+            IF v_graded > 0 THEN
+                v_avg := ROUND(v_sum / v_graded, 2);
+            ELSE
+                v_avg := 0;
+            END IF;
+            DBMS_OUTPUT.PUT_LINE('Total: ' || v_total || ' | Graded: ' || v_graded || ' | Avg: ' || v_avg);
+        END IF;
+        DBMS_OUTPUT.PUT_LINE(CHR(10));
+    END LOOP;
+END;
+/
+
+
+-- =====================================================================
 -- TASK D2: Staff Above Their Department Average
 -- Students: Nyakare Shania | Id: 29700
 -- Students: Uwase Cynthia | Id: 29582
