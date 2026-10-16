@@ -33,3 +33,7 @@ Open the file Rena_INGABIRE_Urujeni_20251SEN244_assignment1.sql
 Review the SQL statements.
 
 Execute the required queries in SQL Developer.
+
+**Challenges**
+Some queries where hard to think of and long in writing but it was fine as we kept going we realised things.
+Time frame for both people on the group with different schedules.
