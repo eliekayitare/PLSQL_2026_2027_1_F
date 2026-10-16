@@ -254,3 +254,48 @@ BEGIN
     END LOOP;
 END;
 /
+
+
+
+-- ===========================================
+-- TASK D2: Employees Above Their Department Average
+-- Student 1: Dushimimana Rukundo Bless | ID: 20251SEN476
+-- Student 2: Nurssah Ufitinema | ID: 29584
+-- ===========================================
+DECLARE
+    CURSOR c_departments IS
+        SELECT department_id, department_name
+        FROM departments
+        ORDER BY department_id;
+    CURSOR c_above_average(p_department departments.department_name%TYPE,
+                           p_min_salary employees.salary%TYPE) IS
+        SELECT employee_id, first_name, last_name, salary
+        FROM employees
+        WHERE department = p_department
+          AND salary > p_min_salary
+        ORDER BY salary DESC;
+    v_average_salary employees.salary%TYPE;
+    v_staff_count NUMBER;
+    v_total_listed NUMBER := 0;
+BEGIN
+    FOR d IN c_departments LOOP
+        SELECT AVG(salary), COUNT(*)
+        INTO v_average_salary, v_staff_count
+        FROM employees
+        WHERE department = d.department_name;
+
+        DBMS_OUTPUT.PUT_LINE('Department: ' || d.department_name);
+        IF v_staff_count = 0 THEN
+            DBMS_OUTPUT.PUT_LINE('No staff in this department');
+        ELSE
+            FOR e IN c_above_average(d.department_name, v_average_salary) LOOP
+                DBMS_OUTPUT.PUT_LINE(e.first_name || ' ' || e.last_name ||
+                    ' | Salary: ' || e.salary || ' | Above average by: ' ||
+                    ROUND(e.salary - v_average_salary, 2));
+                v_total_listed := v_total_listed + 1;
+            END LOOP;
+        END IF;
+    END LOOP;
+    DBMS_OUTPUT.PUT_LINE('Total employees listed: ' || v_total_listed);
+END;
+/
