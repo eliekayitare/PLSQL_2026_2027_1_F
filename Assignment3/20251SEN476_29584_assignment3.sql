@@ -149,3 +149,47 @@ END;
 /
 
 
+-- ===========================================
+-- TASK C2: Cursor Attributes and Top Five Earners
+-- %ROWCOUNT is five here because the loop deliberately stops after fetching five rows, not because the table has only five employees.
+-- Student 1: Dushimimana Rukundo Bless | ID: 20251SEN476
+-- Student 2: Nurssah Ufitinema | ID: 29584
+-- ===========================================
+DECLARE
+    CURSOR c_employees IS
+        SELECT employee_id, first_name, last_name, salary
+        FROM employees
+        ORDER BY salary DESC;
+    v_employee c_employees%ROWTYPE;
+BEGIN
+    IF c_employees%ISOPEN THEN
+        DBMS_OUTPUT.PUT_LINE('Cursor is open before OPEN');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Cursor is closed before OPEN');
+    END IF;
+
+    OPEN c_employees;
+    IF c_employees%ISOPEN THEN
+        DBMS_OUTPUT.PUT_LINE('Cursor is open after OPEN');
+    END IF;
+
+    LOOP
+        EXIT WHEN c_employees%ROWCOUNT = 5;
+        FETCH c_employees INTO v_employee;
+        EXIT WHEN c_employees%NOTFOUND;
+        DBMS_OUTPUT.PUT_LINE(c_employees%ROWCOUNT || '. ' || v_employee.first_name ||
+            ' ' || v_employee.last_name || ' | Salary: ' || v_employee.salary);
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('Rows fetched: ' || c_employees%ROWCOUNT);
+    CLOSE c_employees;
+    DBMS_OUTPUT.PUT_LINE('Cursor is open after CLOSE: ' ||
+        CASE WHEN c_employees%ISOPEN THEN 'TRUE' ELSE 'FALSE' END);
+EXCEPTION
+    WHEN OTHERS THEN
+        IF c_employees%ISOPEN THEN
+            CLOSE c_employees;
+        END IF;
+        RAISE;
+END;
+/
