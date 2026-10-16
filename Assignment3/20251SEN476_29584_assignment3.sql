@@ -365,3 +365,46 @@ EXCEPTION
         RAISE;
 END;
 /
+
+
+-- ===========================================
+-- TASK F1: FOR UPDATE and WHERE CURRENT OF
+-- FOR UPDATE locks the selected rows against conflicting updates; COMMIT or ROLLBACK releases the row locks.
+-- Student 1: Dushimimana Rukundo Bless | ID: 20251SEN476
+-- Student 2: Nurssah Ufitinema | ID: 29584
+-- ===========================================
+DECLARE
+    CURSOR c_curve IS
+        SELECT enrollment_id, student_id, score, grade
+        FROM enrollments
+        WHERE course_id = 101
+          AND score IS NOT NULL
+          AND score < 80
+        FOR UPDATE OF score, grade;
+    v_new_score enrollments.score%TYPE;
+    v_new_grade enrollments.grade%TYPE;
+    v_count NUMBER := 0;
+BEGIN
+    FOR r IN c_curve LOOP
+        v_new_score := LEAST(r.score + 3, 100);
+        v_new_grade := CASE
+                           WHEN v_new_score >= 90 THEN 'A'
+                           WHEN v_new_score >= 80 THEN 'B'
+                           WHEN v_new_score >= 70 THEN 'C'
+                           WHEN v_new_score >= 60 THEN 'D'
+                           ELSE 'F'
+                       END;
+
+        UPDATE enrollments
+        SET score = v_new_score, grade = v_new_grade
+        WHERE CURRENT OF c_curve;
+
+        DBMS_OUTPUT.PUT_LINE('Student ' || r.student_id || ': ' || r.score ||
+            ' (' || r.grade || ') -> ' || v_new_score || ' (' || v_new_grade || ')');
+        v_count := v_count + 1;
+    END LOOP;
+
+    DBMS_OUTPUT.PUT_LINE('Enrollments curved: ' || v_count);
+    ROLLBACK;
+END;
+/
