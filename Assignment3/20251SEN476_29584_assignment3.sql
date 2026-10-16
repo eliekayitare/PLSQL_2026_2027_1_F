@@ -299,3 +299,69 @@ BEGIN
     DBMS_OUTPUT.PUT_LINE('Total employees listed: ' || v_total_listed);
 END;
 /
+
+
+
+
+-- ===========================================
+-- TASK E1: SYS_REFCURSOR for Four Report Cases
+-- Student 1: Dushimimana Rukundo Bless | ID: 20251SEN476
+-- Student 2: Nurssah Ufitinema | ID: 29584
+-- ===========================================
+DECLARE
+    v_cursor SYS_REFCURSOR;
+    v_report VARCHAR2(20);
+    v_student_id students.student_id%TYPE;
+    v_full_name VARCHAR2(200);
+    v_gpa students.gpa%TYPE;
+    v_enrollment_date students.enrollment_date%TYPE;
+    v_rows NUMBER;
+BEGIN
+    FOR i IN 1..4 LOOP
+        CASE i
+            WHEN 1 THEN v_report := 'HONOURS';
+            WHEN 2 THEN v_report := 'PROBATION';
+            WHEN 3 THEN v_report := 'NEW_INTAKE';
+            ELSE v_report := 'UNKNOWN';
+        END CASE;
+
+        DBMS_OUTPUT.PUT_LINE('Report: ' || v_report);
+        IF v_report = 'HONOURS' THEN
+            OPEN v_cursor FOR
+                SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+                FROM students WHERE gpa >= 3.7 ORDER BY gpa DESC;
+        ELSIF v_report = 'PROBATION' THEN
+            OPEN v_cursor FOR
+                SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+                FROM students WHERE gpa < 3.0 ORDER BY gpa ASC;
+        ELSIF v_report = 'NEW_INTAKE' THEN
+            OPEN v_cursor FOR
+                SELECT student_id, first_name || ' ' || last_name, gpa, enrollment_date
+                FROM students WHERE enrollment_date >= DATE '2024-09-01'
+                ORDER BY enrollment_date DESC;
+        ELSE
+            DBMS_OUTPUT.PUT_LINE('Unknown report type');
+        END IF;
+
+        IF v_report IN ('HONOURS', 'PROBATION', 'NEW_INTAKE') THEN
+            v_rows := 0;
+            LOOP
+                FETCH v_cursor INTO v_student_id, v_full_name, v_gpa, v_enrollment_date;
+                EXIT WHEN v_cursor%NOTFOUND;
+                v_rows := v_rows + 1;
+                DBMS_OUTPUT.PUT_LINE(v_student_id || ' | ' || v_full_name ||
+                    ' | GPA: ' || NVL(TO_CHAR(v_gpa), 'N/A') ||
+                    ' | Enrolled: ' || TO_CHAR(v_enrollment_date, 'YYYY-MM-DD'));
+            END LOOP;
+            DBMS_OUTPUT.PUT_LINE('Rows: ' || v_cursor%ROWCOUNT);
+            CLOSE v_cursor;
+        END IF;
+    END LOOP;
+EXCEPTION
+    WHEN OTHERS THEN
+        IF v_cursor%ISOPEN THEN
+            CLOSE v_cursor;
+        END IF;
+        RAISE;
+END;
+/
