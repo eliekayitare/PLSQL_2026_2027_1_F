@@ -105,5 +105,47 @@ END;
 /
 
 
+-- ===========================================
+-- TASK C1: Explicit Cursor with OPEN-FETCH-CLOSE and %ROWTYPE
+-- Student 1: Dushimimana Rukundo Bless | ID: 20251SEN476
+-- Student 2: Nurssah Ufitinema | ID: 29584
+-- ===========================================
+DECLARE
+    CURSOR c_cohort IS
+        SELECT student_id, first_name || ' ' || last_name AS full_name, email, gpa
+        FROM students
+        WHERE enrollment_date = DATE '2024-09-01'
+        ORDER BY gpa DESC;
+    v_student c_cohort%ROWTYPE;
+    v_count NUMBER := 0;
+    v_gpa_total NUMBER := 0;
+BEGIN
+    OPEN c_cohort;
+    LOOP
+        FETCH c_cohort INTO v_student;
+        EXIT WHEN c_cohort%NOTFOUND;
+
+        v_count := v_count + 1;
+        v_gpa_total := v_gpa_total + NVL(v_student.gpa, 0);
+        DBMS_OUTPUT.PUT_LINE(v_count || '. ' || v_student.full_name || ' (' ||
+            v_student.student_id || ') | ' || v_student.email || ' | GPA ' ||
+            TO_CHAR(v_student.gpa, 'FM0.0'));
+    END LOOP;
+    CLOSE c_cohort;
+
+    DBMS_OUTPUT.PUT_LINE('Total students: ' || v_count);
+    IF v_count > 0 THEN
+        DBMS_OUTPUT.PUT_LINE('Cohort average GPA: ' || ROUND(v_gpa_total / v_count, 1));
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Cohort average GPA: 0');
+    END IF;
+EXCEPTION
+    WHEN OTHERS THEN
+        IF c_cohort%ISOPEN THEN
+            CLOSE c_cohort;
+        END IF;
+        RAISE;
+END;
+/
 
 
