@@ -1,7 +1,9 @@
 Assignment 3: Cursors and Advanced Data Processing (Group Assignment)
 
-Names: Nyakare Shania | Id: 29700
-Names: Uwase Cynthia | Id: 29582
+Students: 
+- Nyakare Shania | Id: 29700
+- Uwase Cynthia | Id: 29582
+
 Branch: 29700_29582_assignment3
 Course: INSY 8311 - Database Development with PL/SQL
 
