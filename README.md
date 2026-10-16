@@ -5,7 +5,8 @@ Students:
 - Uwase Cynthia | Id: 29582
 
 Branch: 29700_29582_assignment3
-Course: INSY 8311 - Database Development with PL/SQL
+
+Course: Database Development with PL/SQL
 
 Overview:
 
