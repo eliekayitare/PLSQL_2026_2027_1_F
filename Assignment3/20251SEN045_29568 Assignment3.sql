@@ -448,3 +448,112 @@ dbms_output.put_line('enrollments curved: ' || v_count);
 rollback;
 end;
 /
+
+
+-- ===========================================
+-- TASK G1: Computer Science course performance report
+-- ID: 20251SEN045_29568
+-- ===========================================
+
+set serveroutput on;
+
+-- report on every computer science course using an explicit outer cursor and a parameterized inner cursor
+declare
+cursor c_course is
+select course_id, course_code, course_name, instructor, max_students
+from courses
+where department = 'Computer Science'
+order by course_code;
+r_course c_course%rowtype;
+cursor c_enr(p_course_id enrollments.course_id%type) is
+select s.first_name || ' ' || s.last_name as full_name, e.score
+from enrollments e
+join students s on s.student_id = e.student_id
+where e.course_id = p_course_id
+order by s.last_name, s.first_name;
+v_enrolled number;
+v_graded number;
+v_sum number;
+v_min number;
+v_max number;
+v_avg number;
+v_label varchar2(20);
+v_names varchar2(4000);
+v_below number;
+v_courses number := 0;
+v_below_total number := 0;
+v_best_avg number;
+v_best_code courses.course_code%type;
+begin
+open c_course;
+loop
+fetch c_course into r_course;
+exit when c_course%notfound;
+v_courses := v_courses + 1;
+v_enrolled := 0;
+v_graded := 0;
+v_sum := 0;
+v_min := null;
+v_max := null;
+v_avg := null;
+v_names := null;
+v_below := 0;
+-- first pass: count, sum, min and max, the average is not known until every row has been read
+for r in c_enr(r_course.course_id) loop
+v_enrolled := v_enrolled + 1;
+if r.score is not null then
+v_graded := v_graded + 1;
+v_sum := v_sum + r.score;
+if v_min is null or r.score < v_min then
+v_min := r.score;
+end if;
+if v_max is null or r.score > v_max then
+v_max := r.score;
+end if;
+end if;
+end loop;
+if v_graded > 0 then
+v_avg := v_sum / v_graded;
+end if;
+v_label := case
+when v_graded = 0 then 'No results yet'
+when v_avg >= 85 then 'Strong'
+when v_avg >= 75 then 'Satisfactory'
+else 'Needs Attention'
+end;
+-- second pass: the same cursor is run again, now that the average is known, to find who scored below it
+if v_graded > 0 then
+for r in c_enr(r_course.course_id) loop
+if r.score is not null and r.score < v_avg then
+v_below := v_below + 1;
+v_names := v_names || case when v_names is null then '' else ', ' end || r.full_name;
+end if;
+end loop;
+end if;
+v_below_total := v_below_total + v_below;
+if v_avg is not null and (v_best_avg is null or v_avg > v_best_avg) then
+v_best_avg := v_avg;
+v_best_code := r_course.course_code;
+end if;
+dbms_output.put_line('course: ' || r_course.course_code || ' - ' || r_course.course_name);
+dbms_output.put_line('instructor: ' || r_course.instructor);
+dbms_output.put_line('enrolled: ' || v_enrolled || ' of ' || r_course.max_students || ' | graded: ' || v_graded);
+if v_graded > 0 then
+dbms_output.put_line('min: ' || v_min || ' | max: ' || v_max || ' | average: ' || round(v_avg, 2));
+else
+dbms_output.put_line('min: n/a | max: n/a | average: n/a');
+end if;
+dbms_output.put_line('label: ' || v_label);
+dbms_output.put_line('below average: ' || nvl(v_names, 'none'));
+dbms_output.put_line('');
+end loop;
+close c_course;
+dbms_output.put_line('courses processed: ' || v_courses);
+if v_best_code is not null then
+dbms_output.put_line('highest average: ' || v_best_code || ' (' || round(v_best_avg, 2) || ')');
+else
+dbms_output.put_line('highest average: n/a');
+end if;
+dbms_output.put_line('below-average students found: ' || v_below_total);
+end;
+/
