@@ -399,3 +399,52 @@ close v_cur;
 end if;
 end;
 /
+
+
+-- ===========================================
+-- TASK F1: Score curve for Introduction to Programming (course 101)
+-- ID: 20251SEN045_29568
+-- ===========================================
+
+set serveroutput on;
+
+-- add 3 points (max 100) to every graded score below 80 in course 101, recalculate the grade, then undo it
+-- for update locks the selected rows so no other session can change or delete them while we curve them,
+-- which protects against lost updates (another session overwriting our change, or us overwriting theirs);
+-- the locks are held until the transaction ends and are released by the commit or rollback, not by closing the cursor
+declare
+cursor c_curve is
+select student_id, score, grade
+from enrollments
+where course_id = 101
+and score is not null
+and score < 80
+for update of score, grade;
+v_new_score enrollments.score%type;
+v_new_grade enrollments.grade%type;
+v_count number := 0;
+begin
+for r in c_curve loop
+-- least keeps the curved score from going above 100
+v_new_score := least(r.score + 3, 100);
+-- grade scale from assignment 2
+v_new_grade := case
+when v_new_score >= 90 then 'A'
+when v_new_score >= 80 then 'B'
+when v_new_score >= 70 then 'C'
+when v_new_score >= 60 then 'D'
+else 'F'
+end;
+-- where current of updates exactly the row just fetched, no key lookup needed
+update enrollments
+set score = v_new_score,
+grade = v_new_grade
+where current of c_curve;
+v_count := v_count + 1;
+dbms_output.put_line('Student ' || r.student_id || ': ' || to_char(r.score, 'FM990.0') || ' (' || r.grade || ') -> ' || to_char(v_new_score, 'FM990.0') || ' (' || v_new_grade || ')');
+end loop;
+dbms_output.put_line('enrollments curved: ' || v_count);
+-- rollback undoes the curve and releases the row locks
+rollback;
+end;
+/
