@@ -297,15 +297,6 @@ end;
 -- ID: 20251SEN045_29568
 -- ===========================================
 
--- ===========================================
--- TASK D2: Staff above their department average, nested cursors
--- ID: 20251SEN045_29568
--- ===========================================
-
--- ===========================================
--- TASK D2: Staff above their department average, nested cursors
--- ID: 20251SEN045_29568
--- ===========================================
 
 set serveroutput on;
 
@@ -357,3 +348,54 @@ end;
 
 
 
+-- ===========================================
+-- TASK E1: One cursor variable, three reports
+-- ID: 20251SEN045_29568
+-- ===========================================
+
+set serveroutput on;
+
+-- open one sys_refcursor for a different query per report type, then print the rows with one common loop
+declare
+v_report varchar2(20) := 'HONOURS';
+v_cur sys_refcursor;
+v_id students.student_id%type;
+v_name varchar2(100);
+v_gpa students.gpa%type;
+v_date students.enrollment_date%type;
+begin
+if v_report = 'HONOURS' then
+open v_cur for
+select student_id, first_name || ' ' || last_name, gpa, enrollment_date
+from students
+where gpa >= 3.7
+order by gpa desc;
+elsif v_report = 'PROBATION' then
+open v_cur for
+select student_id, first_name || ' ' || last_name, gpa, enrollment_date
+from students
+where gpa < 3.0
+order by gpa asc;
+elsif v_report = 'NEW_INTAKE' then
+open v_cur for
+select student_id, first_name || ' ' || last_name, gpa, enrollment_date
+from students
+where enrollment_date >= date '2024-09-01'
+order by enrollment_date desc;
+else
+dbms_output.put_line('Unknown report type');
+end if;
+-- the unknown case never opens the cursor, so everything that touches it must be guarded by %isopen
+if v_cur%isopen then
+dbms_output.put_line('report: ' || v_report);
+loop
+fetch v_cur into v_id, v_name, v_gpa, v_date;
+exit when v_cur%notfound;
+dbms_output.put_line(v_cur%rowcount || '. ' || v_name || ' (' || v_id || ') | GPA ' || to_char(v_gpa, 'FM0.00') || ' | enrolled ' || to_char(v_date, 'YYYY-MM-DD'));
+end loop;
+-- %rowcount must be read before close, after close it raises invalid_cursor
+dbms_output.put_line('rows returned: ' || v_cur%rowcount);
+close v_cur;
+end if;
+end;
+/
