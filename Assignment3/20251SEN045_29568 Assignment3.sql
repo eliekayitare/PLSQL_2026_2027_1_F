@@ -236,3 +236,124 @@ dbms_output.put_line('cursor state: closed');
 end if;
 end;
 /
+
+-- ===========================================
+-- TASK D1: Course roster with a parameterized cursor
+-- ID: 20251SEN045_29568
+-- ===========================================
+
+set serveroutput on;
+
+-- print a roster for courses 101, 103 and 110 using one cursor with a parameter and a cursor for loop
+declare
+-- nulls last puts ungraded students at the bottom of each roster
+cursor c_roster(p_course_id enrollments.course_id%type) is
+select s.first_name || ' ' || s.last_name as full_name, e.score, e.grade
+from enrollments e
+join students s on s.student_id = e.student_id
+where e.course_id = p_course_id
+order by e.score desc nulls last;
+v_ids sys.odcinumberlist := sys.odcinumberlist(101, 103, 110);
+v_name courses.course_name%type;
+v_total number;
+v_graded number;
+v_sum number;
+begin
+for i in 1..v_ids.count loop
+select course_name into v_name from courses where course_id = v_ids(i);
+dbms_output.put_line('course: ' || v_name || ' (' || v_ids(i) || ')');
+v_total := 0;
+v_graded := 0;
+v_sum := 0;
+-- the cursor for loop opens, fetches and closes the cursor by itself, and the parameter is passed in the call
+for r in c_roster(v_ids(i)) loop
+v_total := v_total + 1;
+if r.score is null then
+dbms_output.put_line(v_total || '. ' || r.full_name || ' | Not graded');
+else
+v_graded := v_graded + 1;
+v_sum := v_sum + r.score;
+dbms_output.put_line(v_total || '. ' || r.full_name || ' | score ' || r.score || ' | grade ' || r.grade);
+end if;
+end loop;
+if v_total = 0 then
+dbms_output.put_line('No students enrolled');
+else
+dbms_output.put_line('students: ' || v_total || ' | graded: ' || v_graded);
+-- the average only uses graded scores, and it is guarded in case nobody is graded
+if v_graded > 0 then
+dbms_output.put_line('average score: ' || round(v_sum / v_graded, 1));
+else
+dbms_output.put_line('average score: n/a');
+end if;
+end if;
+dbms_output.put_line('');
+end loop;
+end;
+/
+
+-- ===========================================
+-- TASK D2: Staff above their department average, nested cursors
+-- ID: 20251SEN045_29568
+-- ===========================================
+
+-- ===========================================
+-- TASK D2: Staff above their department average, nested cursors
+-- ID: 20251SEN045_29568
+-- ===========================================
+
+-- ===========================================
+-- TASK D2: Staff above their department average, nested cursors
+-- ID: 20251SEN045_29568
+-- ===========================================
+
+set serveroutput on;
+
+-- goal: for each department, list the employees earning more than that department's average salary
+declare
+cursor c_dept is
+select department_name -- check
+from departments
+order by department_name;
+-- two parameters: the department and the minimum salary (the department average is passed in)
+cursor c_staff(p_department employees.department%type, p_min_salary employees.salary%type) is -- check
+select first_name || ' ' || last_name as full_name, salary
+from employees
+where department = p_department -- check
+and salary > p_min_salary
+order by salary desc;
+v_avg number;
+v_headcount number;
+v_listed number;
+v_grand_total number := 0;
+begin
+for d in c_dept loop
+dbms_output.put_line('department: ' || d.department_name);
+-- headcount and average in one query; avg is null when the department has no staff
+select count(*), avg(salary) into v_headcount, v_avg
+from employees
+where department = d.department_name; -- check
+if v_headcount = 0 then
+dbms_output.put_line('No staff in this department');
+else
+dbms_output.put_line('average salary: ' || round(v_avg, 2));
+v_listed := 0;
+-- the unrounded average is passed so that the comparison is exact
+for e in c_staff(d.department_name, v_avg) loop
+v_listed := v_listed + 1;
+dbms_output.put_line(v_listed || '. ' || e.full_name || ' | salary ' || e.salary || ' | above average by ' || round(e.salary - v_avg, 2));
+end loop;
+-- a department with staff can still have nobody above its average
+if v_listed = 0 then
+dbms_output.put_line('No employees above the average');
+end if;
+v_grand_total := v_grand_total + v_listed;
+end if;
+dbms_output.put_line('');
+end loop;
+dbms_output.put_line('total employees listed: ' || v_grand_total);
+end;
+/
+
+
+
