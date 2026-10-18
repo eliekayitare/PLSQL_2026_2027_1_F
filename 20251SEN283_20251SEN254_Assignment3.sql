@@ -126,6 +126,7 @@ else
 dbms_output.put_line('No enrollments updated');
 end if;
 
+-- ROLLBACK restores the lab data; COMMIT would make this update permanent.
 rollback;
 dbms_output.put_line('Changed rolled back');
 
@@ -175,6 +176,7 @@ else
 DBMS_OUTPUT.PUT_LINE('Enrollment removed');
 end if;
 
+-- ROLLBACK restores the lab data; COMMIT would make this delete permanent.
 rollback;
 
 
@@ -198,6 +200,7 @@ else
 DBMS_OUTPUT.PUT_LINE('Enrollment removed');
 end if;
 
+-- ROLLBACK restores the lab data; COMMIT would make this delete permanent.
 rollback;
 
 
@@ -771,6 +774,7 @@ begin
     end loop;
 DBMS_OUTPUT.PUT_LINE('Enrollments curved: ' || v_curved);
 
+-- ROLLBACK restores the lab scores; COMMIT would make the adjusted scores permanent.
 rollback;
 
 DBMS_OUTPUT.PUT_LINE('Changes rolled back');
@@ -792,7 +796,6 @@ exception
 
 end;
 /
-
 
 
 
