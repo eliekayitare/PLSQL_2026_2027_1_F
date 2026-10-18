@@ -1,0 +1,64 @@
+29549_20251SEN126 
+SHEJA SANDRA
+INGABIRE ALICIA
+ Prerequisites
+- Oracle XE, XEPDB1, user `lecturer`
+- Tables STUDENTS, COURSES, ENROLLMENTS, EMPLOYEES, DEPARTMENTS loaded with the lab data
+- Run `SET SERVEROUTPUT ON` first
+
+ How to run
+1. [How you connected, e.g. SQL Developer worksheet]
+2. [How you ran the file or each block, and what `/` does]
+
+A1. Student ranking. A single SQL query that joins students to their enrollments and
+groups the scores by student. It shows each student's number of graded courses, average
+score and highest score, and keeps only those averaging 85 or more. Students are ranked
+by average, and ties share a rank. Ungraded courses are ignored so they do not lower the
+average. 28 students qualify.
+A2. Course demand report. A PL/SQL loop that goes through courses 101 to 115 and
+compares the number of enrolled students to each course's maximum. Based on how full
+the course is, it is labeled Low, Moderate or High demand, and the block prints a count for
+each label. Most courses are Low demand (11), four are Moderate and none are High.
+Section B: Implicit cursors
+Oracle creates an implicit cursor automatically for every UPDATE or DELETE . These tasks
+use its built-in checks to see what a statement did.
+B1. Updating enrollments. Marks graded Mathematics enrollments as Completed, then
+uses SQL%FOUND and SQL%ROWCOUNT to report whether anything changed and how many
+rows. 8 rows were updated, then the change was rolled back.
+B2. Deleting an enrollment. Tries to delete one student's enrollment and uses
+SQL%NOTFOUND to report the result. It is run twice on purpose: once with a course that does
+not exist (nothing found) and once with a course that does (row removed). SQL%ISOPEN is
+not used because it is always false for implicit cursors.
+Section C: Explicit cursors
+An explicit cursor is declared by the programmer and read one row at a time.C1. Student cohort list. A cursor lists students who enrolled on 2024-09-01, highest GPA
+first, and prints them as a numbered list while totaling their GPAs. Empty GPAs are treated
+as zero so they do not break the total.
+C2. Cursor attributes. Shows how %ISOPEN and %ROWCOUNT behave as a cursor is opened,
+read and closed. It lists the five highest-paid employees and stops after five rows.
+Section D: Parameterized cursors
+A parameterized cursor takes an input, so one cursor can be reused instead of repeating the
+same query.
+D1. Course roster. One cursor takes a course ID and returns that course's students with
+their score and grade. It is reused for each course and prints the number of students, the
+number graded and the average score. Students without a score show as "Not graded" and
+are left out of the average.
+D2. Department salary report. Works out each department's average salary, then passes
+it to a cursor that lists only the employees earning above it, with the amount above average.
+Departments with no staff, like English, print a message instead. In total, 22 employees are
+listed.
+Section E: REF cursor
+E1. Honours report. Uses a cursor variable ( SYS_REFCURSOR ) that can be pointed at
+different queries. A variable holds the report name, 'HONOURS' , and the block opens the
+matching query and prints the results. This makes it easy to add other reports later without
+changing the printing code. 17 students are listed, from GPA 3.90 down to 3.70.
+Section F: Locking rows
+F1. Grade curve. Selects course 101 enrollments scoring below 80 and adds 3 points to
+each, capped at 100, then recalculates the letter grade. The cursor uses FOR UPDATE so the
+rows are locked while they are changed. 2 enrollments were curved, then the change was
+rolled back.
+Section G: Final report
+G1. Computer Science course performance. A summary report that pulls the earlier ideas
+together. For each Computer Science course it prints the instructor, enrollment against
+capacity, number graded, lowest, highest and average score, a performance label (Strong orSatisfactory), and the students who scored below the average. It ends with totals: 10
+courses, the best average (CS501 Machine Learning, 93.75) and 27 below-average
+students.
