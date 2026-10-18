@@ -243,8 +243,8 @@ end;
 -- ===========================================
 -- Cursor c_emp: returns every employee ordered by salary, highest first.
 -- rec c_emp%ROWTYPE: one record variable that matches the cursor's columns.
--- %ISOPEN: checked three times — before OPEN (FALSE), after OPEN (TRUE)
--- and after CLOSE (FALSE) — to show the cursor's state at each stage.
+-- %ISOPEN: checked three times - before OPEN (FALSE), after OPEN (TRUE)
+-- and after CLOSE (FALSE) - to show the cursor's state at each stage.
 -- FETCH: pulls one row at a time; %ROWCOUNT automatically counts how many
 -- rows have been fetched so far, so it is used both to number each line
 -- and to stop the loop after 5 rows.
@@ -390,8 +390,8 @@ end;
 -- departments table, one department per pass.
 -- SELECT INTO with AVG: calculates the average salary of the current
 -- department before opening the inner cursor; the result is passed to it.
--- Inner cursor c_above_avg: takes two parameters — the department name
--- and the minimum salary — and returns the employees of that department
+-- Inner cursor c_above_avg: takes two parameters - the department name
+-- and the minimum salary - and returns the employees of that department
 -- earning more than that minimum, highest first.
 -- IF v_avg is null: a department with no staff has no average at all, so
 -- we print 'No staff in this department' and skip the inner cursor.
