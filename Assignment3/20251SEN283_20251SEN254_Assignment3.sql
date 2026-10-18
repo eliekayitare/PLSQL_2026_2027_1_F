@@ -50,7 +50,7 @@ v_high_count number := 0;
 
 begin
 
-for v_course_id in 101..105 loop
+for v_course_id in 101..115 loop
 -- Get the course details and count its enrollments before calculating the fill rate.
 select course_code, credits, max_students
 into v_course_code, v_credits, v_max_students
