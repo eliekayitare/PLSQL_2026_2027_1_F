@@ -351,6 +351,7 @@ exit when c_employees%rowcount >= 5;
 end loop;
 
 
+-- The loop stops after five fetches, so %ROWCOUNT counts those fetched rows, not every employee in the table.
 DBMS_OUTPUT.PUT_LINE('Row count after fetch: ' || c_employees%rowcount);
 
 close c_employees;
