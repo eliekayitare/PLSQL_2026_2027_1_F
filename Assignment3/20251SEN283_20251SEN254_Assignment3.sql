@@ -280,6 +280,12 @@ else
 dbms_output.put_line('Average GPA: N/A (no students in this cohort)');
 end if;
 
+exception
+    when others then
+        if c_cohort%isopen then
+            close c_cohort;
+        end if;
+        raise;
 
 end;
 /
@@ -365,6 +371,12 @@ else
 DBMS_OUTPUT.PUT_LINE('Conter state after close is Closed');
 end if;
 
+exception
+    when others then
+        if c_employees%isopen then
+            close c_employees;
+        end if;
+        raise;
 
 
 end;
@@ -909,9 +921,9 @@ begin
 
         v_label := 
             case 
-                when v_avg = 0 then 'Not results yet'
-                when v_avg = 85 then 'Strong'
-                when v_avg = 75 then 'Satisfactory'
+                when v_avg is null then 'No results yet'
+                when v_avg >= 85 then 'Strong'
+                when v_avg >= 75 then 'Satisfactory'
                 else 'Needs Attention'
             end;
 
