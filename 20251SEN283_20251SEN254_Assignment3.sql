@@ -3,6 +3,7 @@
 -- Student: Mpano Benjamin & Rwigamaba Irakoze Corban | ID: 20251SEN254 & 20251SEN283
 -- ===========================================
 
+-- Combine each student's graded results to compare averages, highest scores, and ranks.
 select 
 s.first_name || ' ' || s.last_name as fullname,
 count(e.enrollment_id) as graded_courses,
@@ -35,6 +36,7 @@ order by score_rank;
 -- Student: Mpano Benjamin & Rwigamaba Irakoze Corban | ID: 20251SEN254 & 20251SEN283
 -- ===========================================
 
+-- Check the selected courses one by one and classify how full each course is.
 declare
 v_course_code courses.course_code%type;
 v_credits courses.credits%type;
@@ -49,6 +51,7 @@ v_high_count number := 0;
 begin
 
 for v_course_id in 101..105 loop
+-- Get the course details and count its enrollments before calculating the fill rate.
 select course_code, credits, max_students
 into v_course_code, v_credits, v_max_students
 from courses
@@ -59,6 +62,7 @@ from enrollments
 where course_id = v_course_id;
 
 v_fill_rate := round(v_enrolled / v_max_students * 100, 1);
+-- Use the fill rate to choose a demand label, then count the course under that label.
 v_label := 
     case 
         when v_fill_rate < 20 then 'Low Demand'
@@ -103,6 +107,7 @@ end;
 -- Student: Mpano Benjamin & Rwigamaba Irakoze Corban | ID: 20251SEN254 & 20251SEN283
 -- ===========================================
 
+-- Update scored enrollments in Mathematics courses and report whether rows changed.
 begin 
 
 update ENROLLMENTS
@@ -154,6 +159,8 @@ end;
 
 
 
+-- Try deleting two sample enrollments to show how SQL%NOTFOUND detects a missing row.
+-- Each delete is rolled back so the examples leave no permanent change.
 declare
 v_course_id enrollments.COURSE_ID%TYPE := 999;
 v_student_id enrollments.STUDENT_ID%TYPE := 1050;
@@ -227,6 +234,7 @@ end;
 -- TASK C1: Explicit Cursor with OPEN-FETCH-CLOSE
 -- Student: Mpano Benjamin & Rwigamaba Irakoze Corban | ID: 20251SEN254 & 20251SEN283
 -- ===========================================
+-- List the target cohort in GPA order and total their GPAs while fetching each student.
 declare 
 
 cursor c_cohort is
@@ -247,6 +255,7 @@ begin
 
 open c_cohort;
 
+-- Fetch and print rows until the cursor has no more students.
 loop
 fetch c_cohort into v_student;
 exit when c_cohort%notfound;
@@ -305,6 +314,7 @@ end;
 -- Student: Mpano Benjamin & Rwigamaba Irakoze Corban | ID: 20251SEN254 & 20251SEN283
 -- ===========================================
 
+-- Check the cursor's state as it opens and closes, and stop fetching after five employees.
 declare
 
 cursor c_employees is
@@ -388,6 +398,7 @@ end;
 -- Student: Mpano Benjamin & Rwigamaba Irakoze Corban | ID: 20251SEN254 & 20251SEN283
 -- ===========================================
 
+-- Process each chosen course, using its ID to list and summarize its students.
 declare 
 
 -- -- this cursor will help in the later code to print the course name before the list of top students enrolled in that course
@@ -412,6 +423,7 @@ v_score_total number;
 begin
 
 for c in c_courses loop
+    -- Start fresh totals for this course.
     v_students := 0;
     v_graded := 0;
     v_score_total := 0;
@@ -419,6 +431,7 @@ for c in c_courses loop
     dbms_output.put_line('==== ' || c.course_name || ' (' || c.course_id || ') ======'  );
 
     for s in c_students_of_course(c.course_id) loop
+        -- Count every enrollment, but include only scored students in the average.
         v_students := v_students + 1;
         if s.score is null then
             dbms_output.put_line(s.full_name || ' | Not graded');
@@ -502,6 +515,7 @@ end;
 -- Student: Mpano Benjamin & Rwigamaba Irakoze Corban | ID: 20251SEN254 & 20251SEN283
 -- ===========================================
 
+-- Find each department's average salary, then list and count employees earning more.
 declare 
 
 cursor c_departments is 
@@ -526,6 +540,7 @@ for d in c_departments loop
     DBMS_OUTPUT.PUT_LINE('--- ' || d.department_name || ' ---');
     select avg(salary) into v_avg_salary from employees where DEPARTMENT=d.department_name;
 
+    -- A department with no employees has no average salary to compare against.
     if v_avg_salary is null then 
         DBMS_OUTPUT.PUT_LINE('No staff in this department ');
     else
@@ -601,6 +616,7 @@ end;
 -- Student: Mpano Benjamin & Rwigamaba Irakoze Corban | ID: 20251SEN254 & 20251SEN283
 -- ===========================================
 
+-- Choose one student report, open a shared ref cursor for its query, then print its rows.
 
 
 
@@ -621,6 +637,7 @@ begin
 
 DBMS_OUTPUT.PUT_LINE('===== Report: ' || v_report || ' =====');
 
+-- The report name selects which query supplies rows to the same cursor.
 if v_report = 'HONOURS' then
     open v_cursor for 
         select student_id, first_name || ' ' || last_name, gpa, enrollment_date
@@ -645,6 +662,7 @@ end if;
 
 
 if v_cursor%isopen then
+    -- Fetch the selected report's rows and close the cursor when finished.
     loop 
         fetch v_cursor into v_student_id, v_full_name, v_gpa, v_enrollment_date;
         exit when v_cursor%notfound;
@@ -659,6 +677,7 @@ end if;
 
 exception
     when others then
+        -- Close the cursor if an error occurs, then let the error reach the caller.
         if v_cursor%isopen then
             close v_cursor;
         end if;
@@ -709,6 +728,7 @@ end;
 -- Student: Mpano Benjamin & Rwigamaba Irakoze Corban | ID: 20251SEN254 & 20251SEN283
 -- ===========================================
 
+-- Add three points to low scores in course 101, recalculate grades, and roll back the trial.
 
 declare
 
@@ -726,7 +746,9 @@ declare
     v_curved number := 0;
 
 begin
+    -- Lock qualifying rows so each score can be updated safely through the cursor.
     for r in c_curve loop
+        -- Cap the adjusted score at 100 before assigning its new letter grade.
         v_new_score := LEAST(r.score + 3, 100);
 
         v_new_grade := 
@@ -803,6 +825,7 @@ end;
 -- Student: Mpano Benjamin & Rwigamaba Irakoze Corban | ID: 20251SEN254 & 20251SEN283
 -- ===========================================
 
+-- Summarize each Computer Science course, identify below-average students, and track the top average.
 
 
 declare
@@ -841,6 +864,7 @@ declare
 begin
     open c_cs_courses;
 
+    -- Process courses one by one and reset course-specific totals for each one.
     loop 
         fetch c_cs_courses into v_course;
         exit when c_cs_courses%notfound;
@@ -855,6 +879,7 @@ begin
         v_below := 0;
 
 
+        -- Use scored enrollments for score statistics; keep all rows in the enrollment count.
         for r in c_enrollments(v_course.course_id) loop
             v_enrolled := v_enrolled + 1;
             if r.score is not null then
@@ -871,6 +896,7 @@ begin
         end loop;
 
 
+        -- Calculate the average only when at least one enrollment has a score.
         if v_graded > 0 then 
             v_avg := v_total / v_graded;
         else
@@ -899,6 +925,7 @@ begin
         END IF;
         DBMS_OUTPUT.PUT_LINE('Label: ' || v_label);
 
+        -- Make a second pass to list students whose scores are below this course's average.
         if v_graded > 0 then 
             DBMS_OUTPUT.PUT_LINE('Students below the course average: ');
         for r in c_enrollments(v_course.course_id) loop
@@ -914,6 +941,7 @@ begin
 
         v_total_below := v_total_below + v_below;
 
+        -- Keep the course with the highest average seen so far.
         if v_best_avg is null or v_avg > v_best_avg then
             v_best_avg := v_avg;
             v_best_code := v_course.course_code;
@@ -938,6 +966,7 @@ begin
 
 exception
     when others then 
+    -- Release the course cursor if an error interrupts processing.
     IF c_cs_courses%ISOPEN THEN
             CLOSE c_cs_courses;
         END IF;
