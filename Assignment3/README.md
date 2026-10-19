@@ -1,61 +1,96 @@
 # Assignment 3: Cursors and Advanced Data Processing
 
-- **Group:** Lorie Altessa UGANJE (28820) and INEMA SENTAMA Laure (28954)
+- **Students:** UGANJE Lorie Altessa — 28820 | INEMA SENTAMA Laure — 28954
 - **Course:** INSY 8311 – Database Development with PL/SQL
 - **Branch:** `28820_28954_assignment3`
-- **Database:** Oracle Database 21c XE, pluggable database `XEPDB1`, user `lecturer`
-- **Tool:** Oracle SQL Developer (SQL\*Plus also works)
+- **Database:** Oracle Database 21c XE (`XEPDB1`), user `lecturer`
+- **Tool:** Oracle SQL Developer extension for VS Code
 
 ## Files
 
 | File | Description |
 |---|---|
-| `28820_28954_assignment3.sql` | All answers (Sections A–G), one commented block per task |
-| `28820_28954_assignment3.pdf` | Report: every query/block, a screenshot of its output, approach, lessons and challenges |
-| `README.md` | This file |
+| `28820_28954_assignment3.sql` | All answers (Sections A–G) |
+| `28820-28954_Assignment3_report.pdf` | Report with code, output screenshots and explanations |
+| `README.md` | How to run the script |
 
-## Tables Used
+## How to Run
 
-| Table | Columns used |
+### Step 1 — Install
+
+- Oracle Database 21c XE (service running)
+- VS Code with the Oracle SQL Developer extension
+
+### Step 2 — Get the files
+
+```bash
+git clone https://github.com/eliekayitare/PLSQL_2026_2027_1_F.git
+cd PLSQL_2026_2027_1_F
+git checkout 28820_28954_assignment3
+```
+
+### Step 3 — Connect
+
+| Setting | Value |
 |---|---|
-| `students` | student_id, first_name, last_name, email, gpa, enrollment_date |
-| `courses` | course_id, course_code, course_name, department, instructor, credits, max_students |
-| `enrollments` | student_id, course_id, score, grade, status |
-| `employees` | first_name, last_name, department, salary |
-| `departments` | department_name |
+| Hostname | `localhost` |
+| Port | `1521` |
+| Service name | `XEPDB1` |
+| Username | `lecturer` |
 
-`courses.department` and `employees.department` hold the department **name**, which is how they link to `departments.department_name`.
+Click **Test**, then **Connect**.
 
-## How to Run the Script
+### Step 4 — Check the data
 
-1. Open SQL Developer and connect to `XEPDB1` as `lecturer` (host `localhost`, port `1521`, service name `XEPDB1`).
-2. Check that the five tables exist and have data from the Assignment 1 setup script.
-3. Get the file from the class repository:
-   ```bash
-   git clone https://github.com/eliekayitare/PLSQL_2026_2027_1_F.git
-   cd PLSQL_2026_2027_1_F
-   git checkout 28820_28954_assignment3
-   ```
-4. Open `Assignment3/28820_28954_assignment3.sql`.
-5. Run the whole file with **F5** (Run Script). `SET SERVEROUTPUT ON;` at the top turns on `DBMS_OUTPUT`, so each block prints its result in the Script Output panel.
-6. To run one task only, select that block from `DECLARE` (or `BEGIN`) down to and including its closing `/`, then press **F5**. Run `SET SERVEROUTPUT ON;` first if it is a new session.
-7. In SQL\*Plus: `@28820_28954_assignment3.sql`.
+The script uses the five tables from the Assignment 1 setup script: `students`, `courses`, `enrollments`, `employees`, `departments`.
 
-The blocks that change data (B1, both B2 runs and F1) end with `ROLLBACK`, so running the file leaves the data exactly as it was. Running the whole script twice gives the same output both times.
+```sql
+SELECT COUNT(*) FROM students;     -- 50
+SELECT COUNT(*) FROM courses;      -- 15
+SELECT COUNT(*) FROM enrollments;  -- 70 on our database (brief says 75)
+```
 
-## Task Answers Required in the README
+### Step 5 — Run the file
 
-**A1:** the query returned **28 students** with an average score of 85 or above (ranked from Opal Turner, 95.0, down to Amy King and Leo Jackson, tied at rank 27 with 85.0).
+Open `Assignment3/28820_28954_assignment3.sql`, then:
 
-**A2:** [Rewrite in your own words. Points to cover: the FOR loop runs two SELECT INTO statements on every pass (one for the course row, one COUNT on enrollments), so 15 courses mean 30 separate trips to the SQL engine. One cursor whose query joins COURSES to ENROLLMENTS with GROUP BY returns all 15 rows in a single query, and a cursor FOR loop could then process those rows.]
+- **Whole file:** press **F5**. Output appears in **Script Output**.
+- **One task:** select the block from `DECLARE` to its closing `/` and press **F5**. Run `SET SERVEROUTPUT ON;` first in a new session.
+
+### Step 6 — Blocks that change data
+
+| Task | Statement | Effect |
+|---|---|---|
+| B1 | `UPDATE` | Marks graded Mathematics enrollments `Completed` |
+| B2 | `DELETE` | Deletes student 1050's enrollment (course 999, then 105) |
+| F1 | `FOR UPDATE` + `WHERE CURRENT OF` | Adds 3 to course 101 scores below 80 |
+
+Each ends with `ROLLBACK`, so the data is unchanged and reruns give the same output.
+
+### Step 7 — Check results
+
+| Task | Expected result |
+|---|---|
+| A1 | 28 students (Opal Turner, 95.0, rank 1) |
+| B2 run 1 | `No enrollment found for student 1050 in course 999` |
+| B2 run 2 | `Enrollment removed` |
+| C2 | `%ROWCOUNT after loop: 5` |
+| E1 run 4 | `Unknown report type` |
+| F1 | Students 1008 and 1046 curved, then rolled back |
+
+## Task Answers
+
+**A1:** 28 students have an average of 85 or above, from Opal Turner (95.0) down to Amy King and Leo Jackson (tied rank 27, 85.0).
+
+**A2:** [In your own words: the loop runs 2 SELECT INTO per course (30 queries for 15 courses); one cursor joining COURSES and ENROLLMENTS with GROUP BY would do it in a single query.]
 
 ## Notes on the Data
 
-- On our database, ENROLLMENTS has **70 rows** (the brief says 75). All results above come from that data.
-- The F1 example in the brief shows student 1040. In our data, student 1040 is not enrolled in course 101, so the curve changes students 1008 and 1046 instead.
-- Some `courses.instructor` values contain a line-feed character between "Dr." and the surname. G1 replaces it with a space so each name prints on one line.
-- E1 is the same block run four times, once for each value of `v_report` (`HONOURS`, `PROBATION`, `NEW_INTAKE`, and the unknown value `ALUMNI`), so each case has its own output.
+- ENROLLMENTS has 70 rows, not 75.
+- Student 1040 (F1 example in the brief) is not in course 101, so F1 curves students 1008 and 1046.
+- Some instructor names contain a line feed; G1 replaces it with a space.
+- E1 runs four times: `HONOURS`, `PROBATION`, `NEW_INTAKE` and the unknown value `ALUMNI`.
 
 ## Testing Steps
 
-[Describe what you did yourselves, for example: how you checked the A1 count against a manual query, what you checked after the ROLLBACK blocks, and anything that failed the first time and how you fixed it.]
+[Describe how you tested the script and checked the ROLLBACK blocks.]
