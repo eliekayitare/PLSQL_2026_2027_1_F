@@ -91,6 +91,3 @@ Each ends with `ROLLBACK`, so the data is unchanged and reruns give the same out
 - Some instructor names contain a line feed; G1 replaces it with a space.
 - E1 runs four times: `HONOURS`, `PROBATION`, `NEW_INTAKE` and the unknown value `ALUMNI`.
 
-## Testing Steps
-
-[Describe how you tested the script and checked the ROLLBACK blocks.]
