@@ -5,6 +5,12 @@
 -- None of these functions changes data (no insert, update, delete, commit or rollback)
 -- ===========================================================
 set serveroutput on
+set linesize 200
+set pagesize 100
+column student_name   format a20
+column course_code    format a11
+column letter_grade   format a12
+column can_enroll_110 format a20
 
 -- ===========================================================
 -- FUNCTION 1: fn_letter_grade (rule R6)
