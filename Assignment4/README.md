@@ -1,8 +1,6 @@
 # Assignment 4: The AUCA Registrar Module
 
-**Student:** Ishimwe Ghislain | **ID:** 20251SEN170
-**Course:** INSY 8311 Database Development with PL/SQL | **Lecturer:** Elie Kayitare
-**Branch:** `20251SEN170_ishimwe_ghislain_assignment4`
+Ishimwe Ghislain (20251SEN170), INSY 8311 Database Development with PL/SQL
 
 ## What is in this folder
 
@@ -17,7 +15,7 @@
 
 ## How to run
 
-Run the files in order, from 01 to 05, with F5 in SQL Developer (user LECTURER, XEPDB1). `01` can be run again, because it drops the old log table and sequence first. `05` ends with ROLLBACK, so it can also be run again with the same results.
+Run the files in order, from 01 to 05, with F5 in SQL Developer. `01` can be run again, because it drops the old log table and sequence first. `05` ends with ROLLBACK, so it can also be run again with the same results.
 
 No function or procedure commits or rolls back (rule R9). The calling script decides. The test scripts in Phase 3 and Phase 4 use ROLLBACK so the real data stays as it was.
 
