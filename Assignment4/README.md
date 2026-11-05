@@ -123,6 +123,10 @@ All 12 objects were reported as `VALID`, and the final query showed no invalid o
 
 When I started this assignment, my `LECTURER` schema had been reset to the small five-student sample from `create_tables.sql`, so the Phase 4 IDs (1010, 1016, 1030, 1049, course 115, and so on) did not exist. To test the script properly I loaded the full 50-student / 15-course / 75-enrollment dataset into a separate schema called `A4TEST` and ran all five scripts there in order. The code is exactly the same; only the connection changes. If the scripts are run as `lecturer` with the full lab dataset, the output should be the same.
 
+## Report files
+
+The draft PDF is `29027_qketzia_mpole_assignment4.pdf`. The editable ODT, DOCX and HTML copies are in `report_source/`, together with a short `HOW_TO_FINALIZE.md` that explains how to replace the output boxes with SQL Developer screenshots and export the final PDF.
+
 ## Lessons learned
 
 The biggest lesson was that SQL and PL/SQL are not the same language. A `BOOLEAN` function feels natural in PL/SQL, but it cannot be selected from SQL. Returning a `VARCHAR2` was not just a workaround; it made the function more useful because the caller gets the reason as well as the decision.

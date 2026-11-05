@@ -1,0 +1,1381 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>INSY 8311 Assignment 4 - Registrar Module</title>
+<style>
+@page { size: A4; margin: 1.8cm 1.6cm 1.8cm 1.6cm; }
+body { font-family: "Calibri", "Arial", sans-serif; font-size: 10.5pt; line-height: 1.35; color: #222; }
+h1 { font-size: 24pt; color: #123a63; margin: 0 0 4pt 0; }
+h2 { font-size: 16pt; color: #123a63; border-bottom: 2px solid #123a63; padding-bottom: 3pt; margin: 0 0 8pt 0; }
+h3 { font-size: 12pt; color: #1f4e79; margin: 12pt 0 4pt 0; }
+p { margin: 0 0 7pt 0; text-align: justify; }
+ul, ol { margin: 0 0 8pt 18pt; padding: 0; }
+li { margin-bottom: 3pt; }
+.section { margin-bottom: 10pt; }
+.pb { page-break-before: always; }
+.bullet-list { margin: 0 0 8pt 0; }
+.bullet { margin: 0 0 4pt 12pt; text-indent: -10pt; }
+.cover { text-align: center; padding-top: 2.4cm; }
+.cover .uni { font-size: 15pt; font-weight: bold; letter-spacing: 0.4pt; color: #123a63; }
+.cover .dept { font-size: 12pt; margin-top: 4pt; color: #333; }
+.cover .rule { border-top: 3px solid #123a63; width: 55%; margin: 22pt auto 22pt auto; }
+.cover .course { font-size: 13pt; font-weight: bold; margin-top: 10pt; }
+.cover .title { font-size: 20pt; font-weight: bold; color: #123a63; margin: 10pt 0 4pt 0; }
+.cover .subtitle { font-size: 12pt; color: #333; margin-bottom: 28pt; }
+.cover .student { font-size: 13pt; margin-top: 6pt; }
+.cover .date { font-size: 11pt; color: #555; margin-top: 18pt; }
+.draftbox { border: 1.5px solid #b36b00; background: #fff4e5; color: #6b3f00; padding: 7pt 10pt; margin: 26pt auto 0 auto; width: 82%; font-size: 9.5pt; text-align: left; }
+.note { background: #eef4fb; border-left: 4px solid #2e75b6; padding: 6pt 9pt; margin: 8pt 0 10pt 0; font-size: 9.5pt; }
+pre.code, pre.output { font-family: "Consolas", "Courier New", monospace; background: #f7f7f7; border: 1px solid #d0d0d0; padding: 5pt 6pt; margin: 4pt 0 9pt 0; white-space: pre-wrap; overflow-wrap: break-word; }
+pre.code { font-size: 7.2pt; line-height: 1.18; }
+pre.output { font-size: 6.6pt; line-height: 1.14; background: #fbfbfb; }
+.output-caption { font-size: 9pt; font-weight: bold; color: #555; margin-top: 4pt; }
+.output-wrap { margin-bottom: 8pt; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt 0; font-size: 9pt; }
+th, td { border: 1px solid #9fb3c8; padding: 3pt 4pt; vertical-align: top; }
+th { background: #dbe7f3; color: #123a63; text-align: left; }
+td.test { white-space: nowrap; }
+.small { font-size: 9pt; color: #555; }
+.keep { page-break-inside: avoid; }
+</style></head><body>
+
+<div class="cover">
+  <div class="uni">ADVENTIST UNIVERSITY OF CENTRAL AFRICA (AUCA)</div>
+  <div class="dept">Department of Information Technology</div>
+  <div class="rule"></div>
+  <div class="course">INSY 8311 - Database Development with PL/SQL</div>
+  <div class="title">Assignment 4 (Project)</div>
+  <div class="subtitle">The AUCA Registrar Module - Procedures and Functions</div>
+  <div class="student"><b>Qketzia Mpole</b></div>
+  <div class="student">ID: 29027</div>
+  <div class="date">5 November 2026</div>
+  <div class="draftbox">
+    <b>Draft report for review.</b> The code and the output boxes below come from my own test run.
+    The final PDF will replace each output box with a screenshot from SQL Developer.
+  </div>
+</div>
+
+
+<p style="page-break-before: always; margin: 0; font-size: 1pt;"></p><div class="section">
+<h2>Contents</h2>
+<ol>
+  <li>Overview</li>
+  <li>Phase 0 - Setup and SQL baseline</li>
+  <li>Phase 1 - Helper functions</li>
+  <li>Phase 2 - Core procedures</li>
+  <li>Phase 3 - Batch processing and reports</li>
+  <li>Phase 4 - Registration Day integration test</li>
+  <li>Design decisions, lessons learned and challenges</li>
+</ol>
+
+<h3>Overview</h3>
+<p>
+This report follows the five phases of the Registrar Module. Each phase has a short explanation
+of the approach, the full code of the objects, and the output from the test run. The five scripts
+are in the <b>Assignment4</b> folder and are meant to be run in numerical order.
+</p>
+<p>
+The module is built from five functions and seven procedures. The functions only read data and
+answer questions. The procedures make the changes and write to <b>REGISTRAR_LOG</b>. There is no
+<b>COMMIT</b> or <b>ROLLBACK</b> inside any function or procedure; the anonymous test blocks decide
+when the work is saved or undone.
+</p>
+<div class="note">
+<b>Test environment.</b> When I started this assignment my <b>LECTURER</b> schema had only the small
+five-student sample from <b>create_tables.sql</b>, so the Phase 4 IDs (1010, 1016, 1030, 1049 and
+course 115) did not exist. I loaded the full 50-student / 15-course / 75-enrollment dataset into a
+separate schema called <b>A4TEST</b> and ran all five scripts there in order. The code is the same;
+only the connection changes. All 12 objects compiled as <b>VALID</b>.
+</div>
+<p>
+The only comments in the SQL files are the object header comments required by the assignment.
+The rest of the code is written without comments.
+</p>
+</div>
+
+<p style="page-break-before: always; margin: 0; font-size: 1pt;"></p><div class="section"><h2>Phase 0 - Setup and SQL baseline</h2>
+<p>
+The first script creates the log table and its sequence, then runs the three baseline queries. The
+table has the columns and the check constraint from the assignment, and <b>logged_by</b> and
+<b>logged_at</b> use the defaults <b>USER</b> and <b>SYSDATE</b>. The script drops the table and
+sequence first (ignoring the &quot;does not exist&quot; errors) so it can be run more than once.
+</p>
+<p>
+The capacity query uses a <b>LEFT JOIN</b> so courses with no enrollments still appear. The GPA check
+compares the stored GPA with the value that rule R7 would give, but only lists differences above
+0.5. The waiting-for-grades query uses <b>EXISTS</b>, not a join.
+</p>
+<h3>Code</h3>
+<pre class="code">SET SERVEROUTPUT ON SIZE UNLIMITED
+SET PAGESIZE 100
+SET LINESIZE 200
+
+BEGIN
+  EXECUTE IMMEDIATE 'DROP TABLE registrar_log CASCADE CONSTRAINTS';
+EXCEPTION
+  WHEN OTHERS THEN
+    IF SQLCODE != -942 THEN
+      RAISE;
+    END IF;
+END;
+/
+
+BEGIN
+  EXECUTE IMMEDIATE 'DROP SEQUENCE registrar_log_seq';
+EXCEPTION
+  WHEN OTHERS THEN
+    IF SQLCODE != -2289 THEN
+      RAISE;
+    END IF;
+END;
+/
+
+CREATE TABLE registrar_log (
+  log_id     NUMBER PRIMARY KEY,
+  action     VARCHAR2(30) NOT NULL,
+  student_id NUMBER,
+  course_id  NUMBER,
+  details    VARCHAR2(400),
+  logged_by  VARCHAR2(30) DEFAULT USER,
+  logged_at  DATE DEFAULT SYSDATE,
+  CONSTRAINT registrar_log_action_chk
+    CHECK (action IN ('ENROLL', 'ENROLL_REJECTED', 'SCORE', 'SCORE_REJECTED', 'GPA_UPDATE'))
+);
+
+CREATE SEQUENCE registrar_log_seq START WITH 1 INCREMENT BY 1;
+
+SELECT c.course_code,
+       c.course_name,
+       c.max_students,
+       COUNT(e.enrollment_id) AS active_enrollments,
+       c.max_students - COUNT(e.enrollment_id) AS seats_left,
+       ROUND(COUNT(e.enrollment_id) * 100 / NULLIF(c.max_students, 0), 1) AS fill_rate_pct
+FROM   courses c
+LEFT   JOIN enrollments e
+       ON e.course_id = c.course_id
+      AND e.status = 'Active'
+GROUP  BY c.course_id, c.course_code, c.course_name, c.max_students
+ORDER  BY fill_rate_pct DESC NULLS LAST, c.course_code;
+
+WITH calculated AS (
+  SELECT s.student_id,
+         s.first_name,
+         s.last_name,
+         s.gpa AS stored_gpa,
+         ROUND(LEAST(AVG(e.score) / 25, 4), 2) AS calculated_gpa
+  FROM   students s
+  JOIN   enrollments e ON e.student_id = s.student_id
+  WHERE  e.score IS NOT NULL
+  GROUP  BY s.student_id, s.first_name, s.last_name, s.gpa
+)
+SELECT student_id,
+       first_name,
+       last_name,
+       stored_gpa,
+       calculated_gpa,
+       ROUND(ABS(stored_gpa - calculated_gpa), 2) AS difference
+FROM   calculated
+WHERE  stored_gpa IS NULL
+   OR  ABS(stored_gpa - calculated_gpa) &gt; 0.5
+ORDER  BY difference DESC NULLS LAST, student_id;
+
+SELECT s.student_id,
+       s.first_name,
+       s.last_name,
+       (SELECT COUNT(*)
+        FROM   enrollments e
+        WHERE  e.student_id = s.student_id
+          AND  e.score IS NULL) AS ungraded_courses
+FROM   students s
+WHERE  EXISTS (SELECT 1
+               FROM   enrollments e
+               WHERE  e.student_id = s.student_id
+                 AND  e.score IS NULL)
+ORDER  BY ungraded_courses DESC, s.student_id;</pre>
+<h3>Output</h3>
+<div class="output-wrap"><div class="output-caption">Phase 0 baseline output</div><pre class="output">PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+Table created.
+
+
+Sequence created.
+
+
+COURSE_COD COURSE_NAME                                              MAX_STUDENTS ACTIVE_ENROLLMENTS SEATS_LEFT FILL_RATE_PCT
+---------- ---------------------------------------------------------------------------------------------------- ------------ ------------------ ---------- -------------
+PSY101     Introduction to Psychology                                             30              7     23      23.3
+CS201      Data Structures                                                30              6     24        20
+CS205      Web Development                                                30              6     24        20
+CS301      Database Management Systems                                            30              6     24        20
+CS310      Operating Systems                                                  30              6     24        20
+CS320      Computer Networks                                                  30              6     24        20
+MATH101    Calculus I                                                     30              6     24        20
+MATH201    Linear Algebra                                                 30              5     25      16.7
+CS501      Advanced Databases                                                 30              4     26      13.3
+CS502      Machine Learning                                               30              4     26      13.3
+ENG101     English Composition                                                30              4     26      13.3
+ENG201     English Literature                                                 30              4     26      13.3
+MATH202    Discrete Mathematics                                               30              4     26      13.3
+PSY201     Cognitive Psychology                                               30              4     26      13.3
+CS401      Software Engineering                                               30              3     27        10
+
+15 rows selected.
+
+
+STUDENT_ID FIRST_NAME                         LAST_NAME                      STORED_GPA CALCULATED_GPA DIFFERENCE
+---------- -------------------------------------------------- -------------------------------------------------- ---------- -------------- ----------
+      1023 Student23                          Test                            3        3.6     .6
+
+
+STUDENT_ID FIRST_NAME                         LAST_NAME                      UNGRADED_COURSES
+---------- -------------------------------------------------- -------------------------------------------------- ----------------
+      1002 Student2                       Test                              3
+      1004 Student4                       Test                              3
+      1005 Student5                       Test                              3
+      1003 Student3                       Test                              2
+      1006 Student6                       Test                              2</pre></div>
+<p>
+The capacity overview returned 15 courses. The GPA check found one student, 1023, with a stored GPA
+of 3.00 against a calculated GPA of 3.60 (difference 0.60). The waiting-for-grades query listed five
+students who are enrolled in at least one course without a score.
+</p>
+</div>
+<p style="page-break-before: always; margin: 0; font-size: 1pt;"></p><div class="section"><h2>Phase 1 - Helper functions</h2>
+<p>
+The five functions are <b>fn_letter_grade</b>, <b>fn_student_name</b>, <b>fn_seats_left</b>,
+<b>fn_student_average</b> and <b>fn_can_enroll</b>. None of them changes data. They use
+<b>%TYPE</b> for the parameters and variables that hold column values, and they handle the
+&quot;not found&quot; cases with basic exceptions or by returning <b>NULL</b>.
+</p>
+<p>
+<b>fn_can_enroll</b> returns <b>VARCHAR2</b>, not <b>BOOLEAN</b>, because SQL has no Boolean type.
+A Boolean function could not be called from a <b>SELECT</b> statement. Returning the reason as text
+also lets <b>pr_enroll_student</b> put the exact message into the log. The checks are made in the
+order required by the assignment: student exists, student is active, course exists, not already
+enrolled, seats available, and GPA high enough for a 500-level course. The seats check calls
+<b>fn_seats_left</b> instead of repeating the count.
+</p>
+<h3>Code</h3>
+<pre class="code">SET SERVEROUTPUT ON SIZE UNLIMITED
+SET LINESIZE 200
+
+COLUMN student_name FORMAT A20
+COLUMN sample_letter_grade FORMAT A4
+COLUMN enrollment_check FORMAT A18
+
+-- ===========================================
+-- FUNCTION: fn_letter_grade
+-- Purpose : converts a score to a letter grade
+-- Params  : p_score IN NUMBER
+-- Returns : VARCHAR2 (A-F), or NULL when p_score is NULL
+-- Rules   : R6
+-- Author  : Qketzia Mpole | ID: 29027
+-- ===========================================
+CREATE OR REPLACE FUNCTION fn_letter_grade (
+  p_score IN NUMBER
+) RETURN VARCHAR2 IS
+BEGIN
+  RETURN CASE
+           WHEN p_score IS NULL THEN NULL
+           WHEN p_score &gt;= 90 THEN 'A'
+           WHEN p_score &gt;= 80 THEN 'B'
+           WHEN p_score &gt;= 70 THEN 'C'
+           WHEN p_score &gt;= 60 THEN 'D'
+           ELSE 'F'
+         END;
+END;
+/
+
+-- ===========================================
+-- FUNCTION: fn_student_name
+-- Purpose : returns a student's first and last name
+-- Params  : p_student_id IN students.student_id%TYPE
+-- Returns : VARCHAR2, or 'Unknown student' when the ID does not exist
+-- Rules   : none
+-- Author  : Qketzia Mpole | ID: 29027
+-- ===========================================
+CREATE OR REPLACE FUNCTION fn_student_name (
+  p_student_id IN students.student_id%TYPE
+) RETURN VARCHAR2 IS
+  v_name VARCHAR2(120);
+BEGIN
+  SELECT first_name || ' ' || last_name
+  INTO   v_name
+  FROM   students
+  WHERE  student_id = p_student_id;
+
+  RETURN v_name;
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    RETURN 'Unknown student';
+END;
+/
+
+-- ===========================================
+-- FUNCTION: fn_seats_left
+-- Purpose : returns the number of free seats in a course
+-- Params  : p_course_id IN courses.course_id%TYPE
+-- Returns : NUMBER, or NULL when the course does not exist
+-- Rules   : R3
+-- Author  : Qketzia Mpole | ID: 29027
+-- ===========================================
+CREATE OR REPLACE FUNCTION fn_seats_left (
+  p_course_id IN courses.course_id%TYPE
+) RETURN NUMBER IS
+  v_seats NUMBER;
+BEGIN
+  SELECT c.max_students - COUNT(e.enrollment_id)
+  INTO   v_seats
+  FROM   courses c
+  LEFT   JOIN enrollments e
+         ON e.course_id = c.course_id
+        AND e.status = 'Active'
+  WHERE  c.course_id = p_course_id
+  GROUP  BY c.max_students;
+
+  RETURN v_seats;
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    RETURN NULL;
+END;
+/
+
+-- ===========================================
+-- FUNCTION: fn_student_average
+-- Purpose : returns the average of a student's graded scores
+-- Params  : p_student_id IN students.student_id%TYPE
+-- Returns : NUMBER with two decimal places, or NULL when nothing is graded
+-- Rules   : R7
+-- Author  : Qketzia Mpole | ID: 29027
+-- ===========================================
+CREATE OR REPLACE FUNCTION fn_student_average (
+  p_student_id IN students.student_id%TYPE
+) RETURN NUMBER IS
+  v_average NUMBER;
+BEGIN
+  SELECT ROUND(AVG(score), 2)
+  INTO   v_average
+  FROM   enrollments
+  WHERE  student_id = p_student_id
+    AND  score IS NOT NULL;
+
+  RETURN v_average;
+END;
+/
+
+-- ===========================================
+-- FUNCTION: fn_can_enroll
+-- Purpose : checks whether a student may enroll in a course
+-- Params  : p_student_id IN students.student_id%TYPE,
+--           p_course_id IN courses.course_id%TYPE
+-- Returns : VARCHAR2, 'OK' or the first business rule that fails
+-- Rules   : R1, R2, R3, R4
+-- Author  : Qketzia Mpole | ID: 29027
+-- ===========================================
+CREATE OR REPLACE FUNCTION fn_can_enroll (
+  p_student_id IN students.student_id%TYPE,
+  p_course_id  IN courses.course_id%TYPE
+) RETURN VARCHAR2 IS
+  v_status   students.status%TYPE;
+  v_gpa      students.gpa%TYPE;
+  v_code     courses.course_code%TYPE;
+  v_enrolled PLS_INTEGER;
+BEGIN
+  BEGIN
+    SELECT status, gpa
+    INTO   v_status, v_gpa
+    FROM   students
+    WHERE  student_id = p_student_id;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      RETURN 'STUDENT NOT FOUND';
+  END;
+
+  IF v_status IS NULL OR v_status &lt;&gt; 'Active' THEN
+    RETURN 'STUDENT NOT ACTIVE';
+  END IF;
+
+  BEGIN
+    SELECT course_code
+    INTO   v_code
+    FROM   courses
+    WHERE  course_id = p_course_id;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      RETURN 'COURSE NOT FOUND';
+  END;
+
+  SELECT COUNT(*)
+  INTO   v_enrolled
+  FROM   enrollments
+  WHERE  student_id = p_student_id
+    AND  course_id = p_course_id;
+
+  IF v_enrolled &gt; 0 THEN
+    RETURN 'ALREADY ENROLLED';
+  END IF;
+
+  IF fn_seats_left(p_course_id) &lt;= 0 THEN
+    RETURN 'COURSE FULL';
+  END IF;
+
+  IF SUBSTR(REGEXP_SUBSTR(v_code, '[0-9]+'), 1, 1) = '5'
+     AND NVL(v_gpa, 0) &lt; 3 THEN
+    RETURN 'GPA TOO LOW';
+  END IF;
+
+  RETURN 'OK';
+END;
+/
+
+SELECT s.student_id,
+       fn_student_name(s.student_id) AS student_name,
+       s.gpa,
+       fn_student_average(s.student_id) AS average_score,
+       (SELECT fn_letter_grade(e.score)
+        FROM   enrollments e
+        WHERE  e.student_id = s.student_id
+          AND  e.score IS NOT NULL
+          AND  ROWNUM = 1) AS sample_letter_grade,
+       fn_can_enroll(s.student_id, c.course_id) AS enrollment_check,
+       fn_seats_left(c.course_id) AS seats_left
+FROM   students s
+CROSS  JOIN (SELECT MIN(course_id) AS course_id FROM courses) c
+ORDER  BY s.student_id;</pre>
+<h3>Output</h3>
+<div class="output-wrap"><div class="output-caption">Phase 1 function test output</div><pre class="output">Function created.
+
+
+Function created.
+
+
+Function created.
+
+
+Function created.
+
+
+Function created.
+
+
+STUDENT_ID STUDENT_NAME            GPA AVERAGE_SCORE SAMP ENROLLMENT_CHECK   SEATS_LEFT
+---------- -------------------- ---------- ------------- ---- ------------------ ----------
+      1001 Student1 Test           3.8     89.25 A    ALREADY ENROLLED       24
+      1002 Student2 Test         3        80 D    ALREADY ENROLLED       24
+      1003 Student3 Test         3     82.46 B    ALREADY ENROLLED       24
+      1004 Student4 Test         3     75.27 D    ALREADY ENROLLED       24
+      1005 Student5 Test         3     81.91 D    ALREADY ENROLLED       24
+      1006 Student6 Test         3     79.83 B    ALREADY ENROLLED       24
+      1007 Student7 Test         3            OK             24
+      1008 Student8 Test         3            OK             24
+      1009 Student9 Test         3            OK             24
+      1010 Student10 Test          2.8      72.5 C    OK             24
+      1011 Student11 Test        3            OK             24
+
+STUDENT_ID STUDENT_NAME            GPA AVERAGE_SCORE SAMP ENROLLMENT_CHECK   SEATS_LEFT
+---------- -------------------- ---------- ------------- ---- ------------------ ----------
+      1012 Student12 Test        3            OK             24
+      1013 Student13 Test        3            OK             24
+      1014 Student14 Test        3            OK             24
+      1015 Student15 Test        3            OK             24
+      1016 Student16 Test          2.5            OK             24
+      1017 Student17 Test        3            OK             24
+      1018 Student18 Test        3            OK             24
+      1019 Student19 Test        3            OK             24
+      1020 Student20 Test          3.5            OK             24
+      1021 Student21 Test        3        80 B    OK             24
+      1022 Student22 Test        3        85 B    OK             24
+
+STUDENT_ID STUDENT_NAME            GPA AVERAGE_SCORE SAMP ENROLLMENT_CHECK   SEATS_LEFT
+---------- -------------------- ---------- ------------- ---- ------------------ ----------
+      1023 Student23 Test        3        90 A    OK             24
+      1024 Student24 Test        3            OK             24
+      1025 Student25 Test        3            OK             24
+      1026 Student26 Test        3            OK             24
+      1027 Student27 Test        3            OK             24
+      1028 Student28 Test        3            OK             24
+      1029 Student29 Test        3            OK             24
+      1030 Student30 Test          3.2            OK             24
+      1031 Student31 Test        3            OK             24
+      1032 Student32 Test        3            OK             24
+      1033 Student33 Test        3            OK             24
+
+STUDENT_ID STUDENT_NAME            GPA AVERAGE_SCORE SAMP ENROLLMENT_CHECK   SEATS_LEFT
+---------- -------------------- ---------- ------------- ---- ------------------ ----------
+      1034 Student34 Test        3            OK             24
+      1035 Student35 Test        3            OK             24
+      1036 Student36 Test        3            OK             24
+      1037 Student37 Test        3            OK             24
+      1038 Student38 Test        3            OK             24
+      1039 Student39 Test        3            OK             24
+      1040 Student40 Test        3            OK             24
+      1041 Student41 Test        3            OK             24
+      1042 Student42 Test        3            OK             24
+      1043 Student43 Test        3            OK             24
+      1044 Student44 Test        3            OK             24
+
+STUDENT_ID STUDENT_NAME            GPA AVERAGE_SCORE SAMP ENROLLMENT_CHECK   SEATS_LEFT
+---------- -------------------- ---------- ------------- ---- ------------------ ----------
+      1045 Student45 Test        3            OK             24
+      1046 Student46 Test        3            OK             24
+      1047 Student47 Test        3            OK             24
+      1048 Student48 Test        3            OK             24
+      1049 Student49 Test        3        85 B    OK             24
+      1050 Student50 Test        3            OK             24
+
+50 rows selected.</pre></div>
+<p>
+The <b>SELECT</b> returned all 50 students. Students who are already in the first course show
+<b>ALREADY ENROLLED</b>; the others show <b>OK</b>. The sample letter grade, average score and
+seats-left columns prove that the functions work inside SQL, not only inside PL/SQL.
+</p>
+</div>
+<p style="page-break-before: always; margin: 0; font-size: 1pt;"></p><div class="section"><h2>Phase 2 - Core procedures</h2>
+<p>
+The seven procedures are <b>pr_log_action</b>, <b>pr_round_score</b>, <b>pr_enroll_student</b>,
+<b>pr_record_score</b>, <b>pr_recalculate_gpa</b>, <b>pr_recalculate_all_gpas</b> and
+<b>pr_course_report</b>. <b>pr_log_action</b> is the only place that inserts into
+<b>REGISTRAR_LOG</b>; every other procedure calls it. This keeps the logging consistent and avoids
+duplicated code.
+</p>
+<p>
+<b>pr_enroll_student</b> asks <b>fn_can_enroll</b> for a decision before it inserts. If the decision is
+<b>OK</b> it inserts the enrollment, logs <b>ENROLL</b> and returns the student name and course code.
+Otherwise it logs <b>ENROLL_REJECTED</b> with the reason and returns the rejection message.
+</p>
+<p>
+<b>pr_record_score</b> rejects scores outside 0 to 100 before it touches the table. For a valid score
+it calls <b>pr_round_score</b> and <b>fn_letter_grade</b>, updates both the score and the grade, and
+uses <b>SQL%ROWCOUNT</b> to detect an enrollment ID that does not exist. It logs <b>SCORE</b> with the
+old and new score, or <b>SCORE_REJECTED</b> with the reason.
+</p>
+<p>
+<b>pr_recalculate_gpa</b> uses <b>fn_student_average</b>. If there is no graded course, both OUT
+parameters return the current GPA and nothing changes. Otherwise it applies
+<b>ROUND(LEAST(average / 25, 4), 2)</b> and updates the student only when the value changes.
+</p>
+<h3>Code</h3>
+<pre class="code">SET SERVEROUTPUT ON SIZE UNLIMITED
+
+-- ===========================================
+-- PROCEDURE: pr_log_action
+-- Purpose : writes one row to REGISTRAR_LOG
+-- Params  : p_action IN registrar_log.action%TYPE,
+--           p_student_id IN registrar_log.student_id%TYPE,
+--           p_course_id IN registrar_log.course_id%TYPE DEFAULT NULL,
+--           p_details IN registrar_log.details%TYPE DEFAULT NULL
+-- Returns : none
+-- Rules   : R8
+-- Author  : Qketzia Mpole | ID: 29027
+-- ===========================================
+CREATE OR REPLACE PROCEDURE pr_log_action (
+  p_action     IN registrar_log.action%TYPE,
+  p_student_id IN registrar_log.student_id%TYPE,
+  p_course_id  IN registrar_log.course_id%TYPE DEFAULT NULL,
+  p_details    IN registrar_log.details%TYPE DEFAULT NULL
+) IS
+BEGIN
+  INSERT INTO registrar_log (log_id, action, student_id, course_id, details)
+  VALUES (registrar_log_seq.NEXTVAL, p_action, p_student_id, p_course_id, p_details);
+END;
+/
+
+-- ===========================================
+-- PROCEDURE: pr_round_score
+-- Purpose : rounds a score to the nearest 0.5
+-- Params  : p_score IN OUT NUMBER
+-- Returns : none (the rounded value is returned in p_score)
+-- Rules   : R5
+-- Author  : Qketzia Mpole | ID: 29027
+-- ===========================================
+CREATE OR REPLACE PROCEDURE pr_round_score (
+  p_score IN OUT NUMBER
+) IS
+BEGIN
+  p_score := ROUND(p_score * 2) / 2;
+END;
+/
+
+-- ===========================================
+-- PROCEDURE: pr_enroll_student
+-- Purpose : enrolls a student in a course when all rules pass
+-- Params  : p_student_id IN students.student_id%TYPE,
+--           p_course_id IN courses.course_id%TYPE,
+--           p_message OUT VARCHAR2
+-- Returns : none (result message is returned in p_message)
+-- Rules   : R1, R2, R3, R4, R8
+-- Author  : Qketzia Mpole | ID: 29027
+-- ===========================================
+CREATE OR REPLACE PROCEDURE pr_enroll_student (
+  p_student_id IN students.student_id%TYPE,
+  p_course_id  IN courses.course_id%TYPE,
+  p_message    OUT VARCHAR2
+) IS
+  v_decision VARCHAR2(30);
+  v_name     VARCHAR2(120);
+  v_code     courses.course_code%TYPE;
+BEGIN
+  v_decision := fn_can_enroll(p_student_id, p_course_id);
+
+  IF v_decision = 'OK' THEN
+    v_name := fn_student_name(p_student_id);
+
+    SELECT course_code
+    INTO   v_code
+    FROM   courses
+    WHERE  course_id = p_course_id;
+
+    BEGIN
+      INSERT INTO enrollments (enrollment_id, student_id, course_id, enrollment_date, status)
+      VALUES (enrollment_seq.NEXTVAL, p_student_id, p_course_id, SYSDATE, 'Active');
+
+      pr_log_action('ENROLL', p_student_id, p_course_id,
+                    v_name || ' enrolled in ' || v_code);
+
+      p_message := 'Enrolled: ' || v_name || ' in ' || v_code;
+    EXCEPTION
+      WHEN DUP_VAL_ON_INDEX THEN
+        pr_log_action('ENROLL_REJECTED', p_student_id, p_course_id, 'ALREADY ENROLLED');
+        p_message := 'Rejected: ALREADY ENROLLED';
+      WHEN OTHERS THEN
+        pr_log_action('ENROLL_REJECTED', p_student_id, p_course_id, SUBSTR(SQLERRM, 1, 400));
+        p_message := 'Rejected: ' || SUBSTR(SQLERRM, 1, 200);
+    END;
+  ELSE
+    pr_log_action('ENROLL_REJECTED', p_student_id, p_course_id, v_decision);
+    p_message := 'Rejected: ' || v_decision;
+  END IF;
+END;
+/
+
+-- ===========================================
+-- PROCEDURE: pr_record_score
+-- Purpose : stores a valid score and its letter grade
+-- Params  : p_enrollment_id IN enrollments.enrollment_id%TYPE,
+--           p_score IN enrollments.score%TYPE,
+--           p_message OUT VARCHAR2
+-- Returns : none (result message is returned in p_message)
+-- Rules   : R5, R6, R8
+-- Author  : Qketzia Mpole | ID: 29027
+-- ===========================================
+CREATE OR REPLACE PROCEDURE pr_record_score (
+  p_enrollment_id IN enrollments.enrollment_id%TYPE,
+  p_score         IN enrollments.score%TYPE,
+  p_message       OUT VARCHAR2
+) IS
+  v_student_id enrollments.student_id%TYPE;
+  v_course_id  enrollments.course_id%TYPE;
+  v_old_score  enrollments.score%TYPE;
+  v_new_score  enrollments.score%TYPE;
+  v_grade      enrollments.grade%TYPE;
+BEGIN
+  SELECT (SELECT student_id FROM enrollments WHERE enrollment_id = p_enrollment_id),
+         (SELECT course_id FROM enrollments WHERE enrollment_id = p_enrollment_id),
+         (SELECT score FROM enrollments WHERE enrollment_id = p_enrollment_id)
+  INTO   v_student_id, v_course_id, v_old_score
+  FROM   dual;
+
+  IF p_score IS NULL OR p_score &lt; 0 OR p_score &gt; 100 THEN
+    pr_log_action('SCORE_REJECTED', v_student_id, v_course_id,
+                  'Enrollment ' || p_enrollment_id || ': attempted score ' ||
+                  NVL(TO_CHAR(p_score), 'NULL') || ' is outside 0-100');
+
+    p_message := 'Rejected: score must be between 0 and 100';
+    RETURN;
+  END IF;
+
+  v_new_score := p_score;
+  pr_round_score(v_new_score);
+  v_grade := fn_letter_grade(v_new_score);
+
+  UPDATE enrollments
+  SET    score = v_new_score,
+         grade = v_grade
+  WHERE  enrollment_id = p_enrollment_id;
+
+  IF SQL%ROWCOUNT = 0 THEN
+    pr_log_action('SCORE_REJECTED', v_student_id, v_course_id,
+                  'Enrollment ' || p_enrollment_id || ' not found; attempted score ' ||
+                  v_new_score);
+
+    p_message := 'Rejected: enrollment not found';
+    RETURN;
+  END IF;
+
+  pr_log_action('SCORE', v_student_id, v_course_id,
+                'Enrollment ' || p_enrollment_id || ': old score ' ||
+                NVL(TO_CHAR(v_old_score), 'none') || ' -&gt; new score ' ||
+                v_new_score || ' (' || v_grade || ')');
+
+  p_message := 'Score saved: ' || v_new_score || ' (' || v_grade || ')';
+END;
+/
+
+-- ===========================================
+-- PROCEDURE: pr_recalculate_gpa
+-- Purpose : recalculates one student's GPA from graded scores
+-- Params  : p_student_id IN students.student_id%TYPE,
+--           p_old_gpa OUT students.gpa%TYPE,
+--           p_new_gpa OUT students.gpa%TYPE
+-- Returns : none (old and new GPA are returned in the OUT parameters)
+-- Rules   : R7, R8
+-- Author  : Qketzia Mpole | ID: 29027
+-- ===========================================
+CREATE OR REPLACE PROCEDURE pr_recalculate_gpa (
+  p_student_id IN students.student_id%TYPE,
+  p_old_gpa    OUT students.gpa%TYPE,
+  p_new_gpa    OUT students.gpa%TYPE
+) IS
+  v_old_gpa students.gpa%TYPE;
+  v_average NUMBER;
+  v_new_gpa students.gpa%TYPE;
+BEGIN
+  BEGIN
+    SELECT gpa
+    INTO   v_old_gpa
+    FROM   students
+    WHERE  student_id = p_student_id;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      p_old_gpa := NULL;
+      p_new_gpa := NULL;
+      RETURN;
+  END;
+
+  p_old_gpa := v_old_gpa;
+  v_average := fn_student_average(p_student_id);
+
+  IF v_average IS NULL THEN
+    p_new_gpa := v_old_gpa;
+    RETURN;
+  END IF;
+
+  v_new_gpa := ROUND(LEAST(v_average / 25, 4), 2);
+  p_new_gpa := v_new_gpa;
+
+  IF v_old_gpa IS NULL OR v_new_gpa &lt;&gt; v_old_gpa THEN
+    UPDATE students
+    SET    gpa = v_new_gpa
+    WHERE  student_id = p_student_id;
+
+    pr_log_action('GPA_UPDATE', p_student_id, NULL,
+                  'GPA ' || NVL(TO_CHAR(v_old_gpa), 'none') || ' -&gt; ' || v_new_gpa);
+  END IF;
+END;
+/
+
+-- ===========================================
+-- PROCEDURE: pr_recalculate_all_gpas
+-- Purpose : recalculates GPAs for all Active students
+-- Params  : p_min_graded IN NUMBER DEFAULT 1,
+--           p_changed OUT NUMBER,
+--           p_unchanged OUT NUMBER
+-- Returns : none (counts are returned in the OUT parameters)
+-- Rules   : R7, R8
+-- Author  : Qketzia Mpole | ID: 29027
+-- ===========================================
+CREATE OR REPLACE PROCEDURE pr_recalculate_all_gpas (
+  p_min_graded IN NUMBER DEFAULT 1,
+  p_changed    OUT NUMBER,
+  p_unchanged  OUT NUMBER
+) IS
+  CURSOR c_students IS
+    SELECT student_id
+    FROM   students
+    WHERE  status = 'Active';
+
+  v_graded  PLS_INTEGER;
+  v_old_gpa students.gpa%TYPE;
+  v_new_gpa students.gpa%TYPE;
+BEGIN
+  p_changed := 0;
+  p_unchanged := 0;
+
+  FOR r_student IN c_students LOOP
+    SELECT COUNT(*)
+    INTO   v_graded
+    FROM   enrollments
+    WHERE  student_id = r_student.student_id
+      AND  score IS NOT NULL;
+
+    IF v_graded &gt;= NVL(p_min_graded, 1) THEN
+      pr_recalculate_gpa(r_student.student_id, v_old_gpa, v_new_gpa);
+
+      IF (v_old_gpa IS NULL AND v_new_gpa IS NOT NULL)
+         OR (v_old_gpa IS NOT NULL AND v_new_gpa IS NOT NULL AND v_old_gpa &lt;&gt; v_new_gpa) THEN
+        p_changed := p_changed + 1;
+      ELSE
+        p_unchanged := p_unchanged + 1;
+      END IF;
+    END IF;
+  END LOOP;
+END;
+/
+
+-- ===========================================
+-- PROCEDURE: pr_course_report
+-- Purpose : prints a per-course report with grades and seats
+-- Params  : p_department IN courses.department%TYPE DEFAULT NULL
+-- Returns : none
+-- Rules   : R3, R6
+-- Author  : Qketzia Mpole | ID: 29027
+-- ===========================================
+CREATE OR REPLACE PROCEDURE pr_course_report (
+  p_department IN courses.department%TYPE DEFAULT NULL
+) IS
+  CURSOR c_courses IS
+    SELECT course_id, course_code, course_name, instructor
+    FROM   courses
+    WHERE  p_department IS NULL OR department = p_department
+    ORDER  BY course_code;
+
+  CURSOR c_enrollments (p_course_id courses.course_id%TYPE) IS
+    SELECT score
+    FROM   enrollments
+    WHERE  course_id = p_course_id;
+
+  r_course c_courses%ROWTYPE;
+  r_enroll c_enrollments%ROWTYPE;
+
+  v_graded       PLS_INTEGER;
+  v_sum          NUMBER;
+  v_average      NUMBER;
+  v_a            PLS_INTEGER;
+  v_b            PLS_INTEGER;
+  v_c            PLS_INTEGER;
+  v_d            PLS_INTEGER;
+  v_f            PLS_INTEGER;
+  v_courses      PLS_INTEGER := 0;
+  v_total_graded PLS_INTEGER := 0;
+  v_total_sum    NUMBER := 0;
+  v_total_a      PLS_INTEGER := 0;
+  v_total_b      PLS_INTEGER := 0;
+  v_total_c      PLS_INTEGER := 0;
+  v_total_d      PLS_INTEGER := 0;
+  v_total_f      PLS_INTEGER := 0;
+BEGIN
+  OPEN c_courses;
+
+  LOOP
+    FETCH c_courses INTO r_course;
+    EXIT WHEN c_courses%NOTFOUND;
+
+    v_graded := 0;
+    v_sum := 0;
+    v_a := 0;
+    v_b := 0;
+    v_c := 0;
+    v_d := 0;
+    v_f := 0;
+
+    OPEN c_enrollments(r_course.course_id);
+
+    LOOP
+      FETCH c_enrollments INTO r_enroll;
+      EXIT WHEN c_enrollments%NOTFOUND;
+
+      IF r_enroll.score IS NOT NULL THEN
+        v_graded := v_graded + 1;
+        v_sum := v_sum + r_enroll.score;
+
+        CASE fn_letter_grade(r_enroll.score)
+          WHEN 'A' THEN v_a := v_a + 1;
+          WHEN 'B' THEN v_b := v_b + 1;
+          WHEN 'C' THEN v_c := v_c + 1;
+          WHEN 'D' THEN v_d := v_d + 1;
+          WHEN 'F' THEN v_f := v_f + 1;
+          ELSE NULL;
+        END CASE;
+      END IF;
+    END LOOP;
+
+    CLOSE c_enrollments;
+
+    v_average := CASE
+                   WHEN v_graded = 0 THEN NULL
+                   ELSE ROUND(v_sum / v_graded, 1)
+                 END;
+
+    DBMS_OUTPUT.PUT_LINE(
+      RPAD(r_course.course_code, 9) || ' ' ||
+      RPAD(r_course.course_name, 32) || ' | ' ||
+      RPAD(NVL(r_course.instructor, 'No instructor'), 18) || ' | seats left: ' ||
+      LPAD(fn_seats_left(r_course.course_id), 3) || ' | graded: ' ||
+      LPAD(v_graded, 2) || ' | avg: ' ||
+      RPAD(NVL(TO_CHAR(v_average, 'FM990.0'), 'n/a'), 5) || ' | A:' ||
+      v_a || ' B:' || v_b || ' C:' || v_c || ' D:' || v_d || ' F:' || v_f
+    );
+
+    v_courses := v_courses + 1;
+    v_total_graded := v_total_graded + v_graded;
+    v_total_sum := v_total_sum + v_sum;
+    v_total_a := v_total_a + v_a;
+    v_total_b := v_total_b + v_b;
+    v_total_c := v_total_c + v_c;
+    v_total_d := v_total_d + v_d;
+    v_total_f := v_total_f + v_f;
+  END LOOP;
+
+  CLOSE c_courses;
+
+  v_average := CASE
+                 WHEN v_total_graded = 0 THEN NULL
+                 ELSE ROUND(v_total_sum / v_total_graded, 1)
+               END;
+
+  DBMS_OUTPUT.PUT_LINE(
+    'TOTAL ' || RPAD(NVL(p_department, 'ALL DEPARTMENTS'), 20) || ' | courses: ' ||
+    v_courses || ' | graded: ' || v_total_graded || ' | avg: ' ||
+    NVL(TO_CHAR(v_average, 'FM990.0'), 'n/a') || ' | A:' ||
+    v_total_a || ' B:' || v_total_b || ' C:' || v_total_c || ' D:' ||
+    v_total_d || ' F:' || v_total_f
+  );
+EXCEPTION
+  WHEN OTHERS THEN
+    IF c_courses%ISOPEN THEN
+      CLOSE c_courses;
+    END IF;
+
+    IF c_enrollments%ISOPEN THEN
+      CLOSE c_enrollments;
+    END IF;
+
+    RAISE;
+END;
+/
+
+DECLARE
+  v_score NUMBER := 87.3;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Before pr_round_score: ' || v_score);
+  pr_round_score(v_score);
+  DBMS_OUTPUT.PUT_LINE('After  pr_round_score: ' || v_score);
+END;
+/</pre>
+<h3>Output</h3>
+<div class="output-wrap"><div class="output-caption">Phase 2 round-score test output</div><pre class="output">Procedure created.
+
+
+Procedure created.
+
+
+Procedure created.
+
+
+Procedure created.
+
+
+Procedure created.
+
+
+Procedure created.
+
+
+Procedure created.
+
+Before pr_round_score: 87.3
+After  pr_round_score: 87.5
+
+PL/SQL procedure successfully completed.</pre></div>
+<p>
+The short test block starts with 87.3 and prints 87.5 after the call, which shows that the
+<b>IN OUT</b> parameter hands the rounded value back to the caller.
+</p>
+</div>
+<p style="page-break-before: always; margin: 0; font-size: 1pt;"></p><div class="section"><h2>Phase 3 - Batch processing and reports</h2>
+<p>
+<b>pr_recalculate_all_gpas</b> uses a cursor <b>FOR</b> loop over the Active students. For each
+student it counts the graded courses and calls <b>pr_recalculate_gpa</b> when the count is at least
+<b>p_min_graded</b>. It counts how many GPAs changed and how many stayed the same.
+</p>
+<p>
+<b>pr_course_report</b> uses an explicit outer cursor for the courses and a parameterised inner
+cursor for the enrollments. It prints the course code, name, instructor, seats left (from
+<b>fn_seats_left</b>), number graded, average score and the A/B/C/D/F distribution, then a department
+total. The grade counts use a <b>CASE</b> inside the inner loop.
+</p>
+<p>
+The batch test calls the procedure twice, once with the default and once with named notation
+(<b>p_min_graded =&gt; 3</b>). A savepoint before the first call is used to undo that run before the
+second one, and the block ends with <b>ROLLBACK</b> so the GPA changes are not kept.
+</p>
+<h3>Code</h3>
+<pre class="code">SET SERVEROUTPUT ON SIZE UNLIMITED
+SET PAGESIZE 100
+SET LINESIZE 220
+
+DECLARE
+  v_changed   NUMBER;
+  v_unchanged NUMBER;
+BEGIN
+  SAVEPOINT before_default;
+
+  pr_recalculate_all_gpas(p_changed =&gt; v_changed, p_unchanged =&gt; v_unchanged);
+  DBMS_OUTPUT.PUT_LINE('Default p_min_graded = 1: changed ' || v_changed ||
+                       ', unchanged ' || v_unchanged);
+
+  ROLLBACK TO SAVEPOINT before_default;
+
+  pr_recalculate_all_gpas(p_min_graded =&gt; 3, p_changed =&gt; v_changed, p_unchanged =&gt; v_unchanged);
+  DBMS_OUTPUT.PUT_LINE('p_min_graded = 3: changed ' || v_changed ||
+                       ', unchanged ' || v_unchanged);
+
+  ROLLBACK;
+END;
+/
+
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Computer Science');
+  pr_course_report('Computer Science');
+
+  DBMS_OUTPUT.PUT_LINE('English');
+  pr_course_report(p_department =&gt; 'English');
+
+  DBMS_OUTPUT.PUT_LINE('All departments');
+  pr_course_report;
+END;
+/
+
+ROLLBACK;</pre>
+<h3>Output</h3>
+<div class="output-wrap"><div class="output-caption">Phase 3 batch and report output</div><pre class="output">Default p_min_graded = 1: changed 11, unchanged 0
+p_min_graded = 3: changed 7, unchanged 0
+
+PL/SQL procedure successfully completed.
+
+Computer Science
+CS201     Data Structures          | Prof. Michael  | seats left:  24 | graded:  5 | avg: 83.4  | A:2 B:1 C:2 D:0 F:0
+CS205     Web Development          | Prof. Sarah    | seats left:  24 | graded:  5 | avg: 78.7  | A:1 B:1 C:2 D:1 F:0
+CS301     Database Management Systems      | Dr. Aris       | seats left:  24 | graded:  5 | avg: 79.6  | A:1 B:2 C:0 D:2 F:0
+CS310     Operating Systems        | Dr. Aris       | seats left:  24 | graded:  5 | avg: 69.9  | A:0 B:0 C:3 D:2 F:0
+CS320     Computer Networks        | Prof. Sarah    | seats left:  24 | graded:  5 | avg: 81.0  | A:1 B:1 C:3 D:0 F:0
+CS401     Software Engineering         | Prof. Michael  | seats left:  27 | graded:  3 | avg: 85.0  | A:1 B:2 C:0 D:0 F:0
+CS501     Advanced Databases           | Dr. Aris       | seats left:  26 | graded:  3 | avg: 85.7  | A:2 B:0 C:1 D:0 F:0
+CS502     Machine Learning         | Prof. Sarah    | seats left:  26 | graded:  3 | avg: 87.3  | A:2 B:0 C:0 D:1 F:0
+TOTAL Computer Science     | courses: 8 | graded: 34 | avg: 80.5 | A:10 B:7 C:11 D:6 F:0
+English
+ENG101    English Composition          | Dr. Grace      | seats left:  26 | graded:  3 | avg: 75.3  | A:0 B:1 C:1 D:1 F:0
+ENG201    English Literature           | Dr. Grace      | seats left:  26 | graded:  3 | avg: 82.3  | A:1 B:1 C:1 D:0 F:0
+TOTAL English          | courses: 2 | graded: 6 | avg: 78.8 | A:1 B:2 C:2 D:1 F:0
+All departments
+CS201     Data Structures          | Prof. Michael  | seats left:  24 | graded:  5 | avg: 83.4  | A:2 B:1 C:2 D:0 F:0
+CS205     Web Development          | Prof. Sarah    | seats left:  24 | graded:  5 | avg: 78.7  | A:1 B:1 C:2 D:1 F:0
+CS301     Database Management Systems      | Dr. Aris       | seats left:  24 | graded:  5 | avg: 79.6  | A:1 B:2 C:0 D:2 F:0
+CS310     Operating Systems        | Dr. Aris       | seats left:  24 | graded:  5 | avg: 69.9  | A:0 B:0 C:3 D:2 F:0
+CS320     Computer Networks        | Prof. Sarah    | seats left:  24 | graded:  5 | avg: 81.0  | A:1 B:1 C:3 D:0 F:0
+CS401     Software Engineering         | Prof. Michael  | seats left:  27 | graded:  3 | avg: 85.0  | A:1 B:2 C:0 D:0 F:0
+CS501     Advanced Databases           | Dr. Aris       | seats left:  26 | graded:  3 | avg: 85.7  | A:2 B:0 C:1 D:0 F:0
+CS502     Machine Learning         | Prof. Sarah    | seats left:  26 | graded:  3 | avg: 87.3  | A:2 B:0 C:0 D:1 F:0
+ENG101    English Composition          | Dr. Grace      | seats left:  26 | graded:  3 | avg: 75.3  | A:0 B:1 C:1 D:1 F:0
+ENG201    English Literature           | Dr. Grace      | seats left:  26 | graded:  3 | avg: 82.3  | A:1 B:1 C:1 D:0 F:0
+MATH101   Calculus I               | Dr. Robert     | seats left:  24 | graded:  4 | avg: 83.3  | A:2 B:1 C:0 D:1 F:0
+MATH201   Linear Algebra           | Dr. Robert     | seats left:  25 | graded:  3 | avg: 74.7  | A:0 B:1 C:1 D:1 F:0
+MATH202   Discrete Mathematics         | Dr. Robert     | seats left:  26 | graded:  4 | avg: 82.3  | A:1 B:2 C:0 D:1 F:0
+PSY101    Introduction to Psychology       | Dr. Emily      | seats left:  23 | graded:  7 | avg: 84.4  | A:3 B:2 C:1 D:1 F:0
+PSY201    Cognitive Psychology         | Dr. Emily      | seats left:  26 | graded:  4 | avg: 76.3  | A:0 B:1 C:2 D:1 F:0
+TOTAL ALL DEPARTMENTS      | courses: 15 | graded: 62 | avg: 80.5 | A:17 B:16 C:17 D:12 F:0
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.</pre></div>
+<h3>Phase 0 versus Phase 3 GPA counts</h3>
+<p>
+The default run changed <b>11</b> GPAs and left <b>0</b> unchanged. The run with
+<b>p_min_graded =&gt; 3</b> changed <b>7</b> and left <b>0</b> unchanged. The Phase 0 GPA check listed
+only <b>1</b> student, because it only shows differences greater than 0.5.
+</p>
+<p>
+This is consistent. Phase 0 answers &quot;who is badly out of date?&quot;, while the batch answers
+&quot;who would be updated if we recalculated everyone?&quot;. All 11 students with at least one grade
+had a stored GPA that was not exactly equal to the calculated value, so all 11 changed. Student 1023
+(the one in the Phase 0 list) is one of them; the other 10 differ by 0.5 or less. With
+<b>p_min_graded =&gt; 3</b>, only 7 of those 11 students have at least three graded courses, so 4 were
+skipped and the changed count dropped from 11 to 7. The unchanged count is 0 because none of the
+processed students already had exactly the calculated GPA.
+</p>
+</div>
+<p style="page-break-before: always; margin: 0; font-size: 1pt;"></p><div class="section"><h2>Phase 4 - Registration Day integration test</h2>
+<p>
+The Phase 4 script is one anonymous block. It runs the seven steps in a single transaction and ends
+with <b>ROLLBACK</b>, so it can be run again with the same results. The seven enrollment requests are
+held in a cursor <b>FOR</b> loop over a <b>UNION ALL</b> query. The score for the new enrollment of
+student 1010 in course 103 is found with SQL; the enrollment ID is not typed.
+</p>
+<p>
+After the rollback the script queries <b>ENROLLMENTS</b> and <b>REGISTRAR_LOG</b> to show that the
+data is back to 75 enrollments and that no test rows remain in the log.
+</p>
+<h3>Code</h3>
+<pre class="code">SET SERVEROUTPUT ON SIZE UNLIMITED
+SET PAGESIZE 100
+SET LINESIZE 220
+
+DECLARE
+  CURSOR c_requests IS
+    SELECT 'T1' AS test_id, 1010 AS student_id, 103 AS course_id FROM dual UNION ALL
+    SELECT 'T2', 1001, 101 FROM dual UNION ALL
+    SELECT 'T3', 1016, 110 FROM dual UNION ALL
+    SELECT 'T4', 1049, 104 FROM dual UNION ALL
+    SELECT 'T5', 1020, 115 FROM dual UNION ALL
+    SELECT 'T6', 9999, 101 FROM dual UNION ALL
+    SELECT 'T7', 1030, 999 FROM dual;
+
+  v_message       VARCHAR2(400);
+  v_enrollment_id enrollments.enrollment_id%TYPE;
+  v_old_gpa       students.gpa%TYPE;
+  v_new_gpa       students.gpa%TYPE;
+  v_log_start     NUMBER;
+  v_count         NUMBER;
+BEGIN
+  SELECT NVL(MAX(log_id), 0)
+  INTO   v_log_start
+  FROM   registrar_log;
+
+  UPDATE students
+  SET    status = 'Suspended'
+  WHERE  student_id = 1049;
+
+  DBMS_OUTPUT.PUT_LINE('Step 1: student 1049 rows updated = ' || SQL%ROWCOUNT);
+
+  UPDATE courses
+  SET    max_students = 3
+  WHERE  course_id = 115;
+
+  DBMS_OUTPUT.PUT_LINE('Step 1: course 115 rows updated = ' || SQL%ROWCOUNT);
+
+  FOR r_request IN c_requests LOOP
+    pr_enroll_student(r_request.student_id, r_request.course_id, v_message);
+    DBMS_OUTPUT.PUT_LINE(r_request.test_id || ' ' || v_message);
+  END LOOP;
+
+  SELECT enrollment_id
+  INTO   v_enrollment_id
+  FROM   enrollments
+  WHERE  student_id = 1010
+    AND  course_id = 103;
+
+  pr_record_score(v_enrollment_id, 87.3, v_message);
+  DBMS_OUTPUT.PUT_LINE('T8 ' || v_message);
+
+  pr_record_score(3, 91.2, v_message);
+  DBMS_OUTPUT.PUT_LINE('T9 ' || v_message);
+
+  pr_record_score(5, 105, v_message);
+  DBMS_OUTPUT.PUT_LINE('T10 ' || v_message);
+
+  pr_record_score(9999, 80, v_message);
+  DBMS_OUTPUT.PUT_LINE('T11 ' || v_message);
+
+  pr_recalculate_gpa(1001, v_old_gpa, v_new_gpa);
+  DBMS_OUTPUT.PUT_LINE('T12 GPA 1001: ' ||
+                       NVL(TO_CHAR(v_old_gpa, 'FM990.00'), 'none') || ' -&gt; ' ||
+                       NVL(TO_CHAR(v_new_gpa, 'FM990.00'), 'none'));
+
+  pr_recalculate_gpa(1010, v_old_gpa, v_new_gpa);
+  DBMS_OUTPUT.PUT_LINE('T13 GPA 1010: ' ||
+                       NVL(TO_CHAR(v_old_gpa, 'FM990.00'), 'none') || ' -&gt; ' ||
+                       NVL(TO_CHAR(v_new_gpa, 'FM990.00'), 'none'));
+
+  pr_course_report('Computer Science');
+
+  DBMS_OUTPUT.PUT_LINE('T14 log rows for this run:');
+
+  FOR r_log IN (SELECT action, COUNT(*) AS row_count
+                FROM   registrar_log
+                WHERE  log_id &gt; v_log_start
+                GROUP  BY action
+                ORDER  BY CASE action
+                            WHEN 'ENROLL' THEN 1
+                            WHEN 'ENROLL_REJECTED' THEN 2
+                            WHEN 'SCORE' THEN 3
+                            WHEN 'SCORE_REJECTED' THEN 4
+                            WHEN 'GPA_UPDATE' THEN 5
+                          END) LOOP
+    DBMS_OUTPUT.PUT_LINE('    ' || RPAD(r_log.action, 20) || r_log.row_count);
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('Object status:');
+
+  FOR r_object IN (SELECT object_name, object_type, status
+                   FROM   user_objects
+                   WHERE  object_type IN ('FUNCTION', 'PROCEDURE')
+                     AND  object_name IN ('FN_LETTER_GRADE', 'FN_STUDENT_NAME',
+                                          'FN_SEATS_LEFT', 'FN_STUDENT_AVERAGE',
+                                          'FN_CAN_ENROLL', 'PR_LOG_ACTION',
+                                          'PR_ROUND_SCORE', 'PR_ENROLL_STUDENT',
+                                          'PR_RECORD_SCORE', 'PR_RECALCULATE_GPA',
+                                          'PR_RECALCULATE_ALL_GPAS', 'PR_COURSE_REPORT')
+                   ORDER  BY object_type, object_name) LOOP
+    DBMS_OUTPUT.PUT_LINE('    ' || RPAD(r_object.object_type, 12) ||
+                         RPAD(r_object.object_name, 26) || r_object.status);
+  END LOOP;
+
+  SELECT COUNT(*)
+  INTO   v_count
+  FROM   user_objects
+  WHERE  object_type IN ('FUNCTION', 'PROCEDURE')
+    AND  object_name IN ('FN_LETTER_GRADE', 'FN_STUDENT_NAME',
+                         'FN_SEATS_LEFT', 'FN_STUDENT_AVERAGE',
+                         'FN_CAN_ENROLL', 'PR_LOG_ACTION',
+                         'PR_ROUND_SCORE', 'PR_ENROLL_STUDENT',
+                         'PR_RECORD_SCORE', 'PR_RECALCULATE_GPA',
+                         'PR_RECALCULATE_ALL_GPAS', 'PR_COURSE_REPORT')
+    AND  status &lt;&gt; 'VALID';
+
+  DBMS_OUTPUT.PUT_LINE('Invalid objects: ' || v_count);
+
+  ROLLBACK;
+
+  SELECT COUNT(*)
+  INTO   v_count
+  FROM   enrollments;
+
+  DBMS_OUTPUT.PUT_LINE('T15 enrollments after rollback: ' || v_count);
+
+  SELECT COUNT(*)
+  INTO   v_count
+  FROM   registrar_log
+  WHERE  log_id &gt; v_log_start;
+
+  DBMS_OUTPUT.PUT_LINE('T15 test log rows after rollback: ' || v_count);
+EXCEPTION
+  WHEN OTHERS THEN
+    ROLLBACK;
+    DBMS_OUTPUT.PUT_LINE('Test failed and was rolled back: ' || SQLERRM);
+    RAISE;
+END;
+/</pre>
+<h3>Output</h3>
+<div class="output-wrap"><div class="output-caption">Phase 4 Registration Day output</div><pre class="output">Step 1: student 1049 rows updated = 1
+Step 1: course 115 rows updated = 1
+T1 Enrolled: Student10 Test in MATH101
+T2 Rejected: ALREADY ENROLLED
+T3 Rejected: GPA TOO LOW
+T4 Rejected: STUDENT NOT ACTIVE
+T5 Rejected: COURSE FULL
+T6 Rejected: STUDENT NOT FOUND
+T7 Rejected: COURSE NOT FOUND
+T8 Score saved: 87.5 (B)
+T9 Score saved: 91 (A)
+T10 Rejected: score must be between 0 and 100
+T11 Rejected: enrollment not found
+T12 GPA 1001: 3.80 -&gt; 3.57
+T13 GPA 1010: 2.80 -&gt; 3.05
+CS201     Data Structures          | Prof. Michael  | seats left:  24 | graded:  5 | avg: 83.4  | A:2 B:1 C:2 D:0 F:0
+CS205     Web Development          | Prof. Sarah    | seats left:  24 | graded:  5 | avg: 78.7  | A:1 B:1 C:2 D:1 F:0
+CS301     Database Management Systems      | Dr. Aris       | seats left:  24 | graded:  5 | avg: 79.6  | A:1 B:2 C:0 D:2 F:0
+CS310     Operating Systems        | Dr. Aris       | seats left:  24 | graded:  5 | avg: 69.9  | A:0 B:0 C:3 D:2 F:0
+CS320     Computer Networks        | Prof. Sarah    | seats left:  24 | graded:  5 | avg: 81.0  | A:1 B:1 C:3 D:0 F:0
+CS401     Software Engineering         | Prof. Michael  | seats left:   0 | graded:  3 | avg: 85.0  | A:1 B:2 C:0 D:0 F:0
+CS501     Advanced Databases           | Dr. Aris       | seats left:  26 | graded:  3 | avg: 85.7  | A:2 B:0 C:1 D:0 F:0
+CS502     Machine Learning         | Prof. Sarah    | seats left:  26 | graded:  3 | avg: 87.3  | A:2 B:0 C:0 D:1 F:0
+TOTAL Computer Science     | courses: 8 | graded: 34 | avg: 80.5 | A:10 B:7 C:11 D:6 F:0
+T14 log rows for this run:
+ENROLL          1
+ENROLL_REJECTED     6
+SCORE           2
+SCORE_REJECTED      2
+GPA_UPDATE      2
+Object status:
+FUNCTION    FN_CAN_ENROLL         VALID
+FUNCTION    FN_LETTER_GRADE       VALID
+FUNCTION    FN_SEATS_LEFT         VALID
+FUNCTION    FN_STUDENT_AVERAGE        VALID
+FUNCTION    FN_STUDENT_NAME       VALID
+PROCEDURE   PR_COURSE_REPORT          VALID
+PROCEDURE   PR_ENROLL_STUDENT         VALID
+PROCEDURE   PR_LOG_ACTION         VALID
+PROCEDURE   PR_RECALCULATE_ALL_GPAS   VALID
+PROCEDURE   PR_RECALCULATE_GPA        VALID
+PROCEDURE   PR_RECORD_SCORE       VALID
+PROCEDURE   PR_ROUND_SCORE        VALID
+Invalid objects: 0
+T15 enrollments after rollback: 75
+T15 test log rows after rollback: 0
+
+PL/SQL procedure successfully completed.</pre></div>
+<p style="page-break-before: always; margin: 0; font-size: 1pt;"></p><h3>Phase 4 test table</h3>
+<table class="keep">
+<tr><th style="width:8%">Test</th><th style="width:30%">Request</th><th style="width:27%">Expected result</th><th style="width:35%">Actual result</th></tr>
+<tr><td class="test">T1</td><td>Enroll 1010 in 103</td><td>Enrolled</td><td>Enrolled: Student10 Test in MATH101</td></tr>
+<tr><td class="test">T2</td><td>Enroll 1001 in 101</td><td>Rejected: ALREADY ENROLLED</td><td>Rejected: ALREADY ENROLLED</td></tr>
+<tr><td class="test">T3</td><td>Enroll 1016 in 110</td><td>Rejected: GPA TOO LOW</td><td>Rejected: GPA TOO LOW</td></tr>
+<tr><td class="test">T4</td><td>Enroll 1049 in 104</td><td>Rejected: STUDENT NOT ACTIVE</td><td>Rejected: STUDENT NOT ACTIVE</td></tr>
+<tr><td class="test">T5</td><td>Enroll 1020 in 115</td><td>Rejected: COURSE FULL</td><td>Rejected: COURSE FULL</td></tr>
+<tr><td class="test">T6</td><td>Enroll 9999 in 101</td><td>Rejected: STUDENT NOT FOUND</td><td>Rejected: STUDENT NOT FOUND</td></tr>
+<tr><td class="test">T7</td><td>Enroll 1030 in 999</td><td>Rejected: COURSE NOT FOUND</td><td>Rejected: COURSE NOT FOUND</td></tr>
+<tr><td class="test">T8</td><td>Score 87.3 for 1010 in 103</td><td>Score saved: 87.5 (B)</td><td>Score saved: 87.5 (B)</td></tr>
+<tr><td class="test">T9</td><td>Score 91.2 for enrollment 3</td><td>Score saved: 91 (A)</td><td>Score saved: 91 (A)</td></tr>
+<tr><td class="test">T10</td><td>Score 105 for enrollment 5</td><td>Rejected, score unchanged</td><td>Rejected: score must be between 0 and 100</td></tr>
+<tr><td class="test">T11</td><td>Score 80 for enrollment 9999</td><td>Rejected, enrollment not found</td><td>Rejected: enrollment not found</td></tr>
+<tr><td class="test">T12</td><td>Recalculate GPA of 1001</td><td>3.80 -&gt; 3.57</td><td>3.80 -&gt; 3.57</td></tr>
+<tr><td class="test">T13</td><td>Recalculate GPA of 1010</td><td>2.80 -&gt; 3.05</td><td>2.80 -&gt; 3.05</td></tr>
+<tr><td class="test">T14</td><td>Log rows for this run</td><td>ENROLL 1, ENROLL_REJECTED 6, SCORE 2, SCORE_REJECTED 2, GPA_UPDATE 2</td><td>ENROLL 1, ENROLL_REJECTED 6, SCORE 2, SCORE_REJECTED 2, GPA_UPDATE 2</td></tr>
+<tr><td class="test">T15</td><td>After ROLLBACK</td><td>75 enrollments, no test rows in the log</td><td>75 enrollments, 0 test log rows</td></tr>
+</table>
+<p>
+All 12 functions and procedures were reported as <b>VALID</b>, and the final query showed
+<b>Invalid objects: 0</b>. The T15 checks returned 75 enrollments and 0 test log rows, so the
+rollback worked.
+</p>
+</div>
+<p style="page-break-before: always; margin: 0; font-size: 1pt;"></p><div class="section"><h2>Design decisions, lessons learned and challenges</h2>
+<h3>Design decisions</h3>
+<div class="bullet-list">
+<p class="bullet">- <b>VARCHAR2 instead of BOOLEAN.</b> SQL cannot use a Boolean column, so a Boolean function
+would not work in a SELECT statement. VARCHAR2 also gives the caller the exact reason, which is
+what the log and the OUT message need.</p>
+<p class="bullet">- <b>Reuse instead of duplication.</b> <b>pr_enroll_student</b> calls <b>fn_can_enroll</b>,
+<b>pr_record_score</b> calls <b>pr_round_score</b> and <b>fn_letter_grade</b>, and
+<b>pr_course_report</b> calls <b>fn_seats_left</b>. The assignment asks for this and it also made
+the tests easier.</p>
+<p class="bullet">- <b>Functions are pure.</b> No function inserts, updates or deletes. All logging is in the
+procedures. This keeps the functions safe to call from SQL.</p>
+<p class="bullet">- <b>Central logging.</b> <b>pr_log_action</b> is the only procedure that inserts into
+<b>REGISTRAR_LOG</b>, so every row gets the default user and timestamp in the same way.</p>
+<p class="bullet">- <b>No transaction control inside the module.</b> The procedures and functions never commit or
+roll back. The anonymous test blocks do that.</p>
+<p class="bullet">- <b>%TYPE for column values.</b> Parameters and variables such as <b>p_student_id</b>,
+<b>p_score</b> and <b>p_old_gpa</b> follow the table definitions.</p>
+</div>
+
+<h3>Lessons learned</h3>
+<p>
+The biggest lesson was the difference between SQL and PL/SQL. A Boolean function is natural in
+PL/SQL but cannot be selected from SQL. Returning VARCHAR2 was not just a workaround; it made the
+function more useful because the caller gets the reason as well as the decision.
+</p>
+<p>
+I also learned to use <b>%TYPE</b>, to read <b>SQL%ROWCOUNT</b> immediately after an <b>UPDATE</b>,
+and to close every explicit cursor. Testing the edge cases was most of the work: a missing student,
+a missing course, a suspended student, a full course, a duplicate enrollment, a score above 100 and
+a missing enrollment ID.
+</p>
+
+<h3>Challenges</h3>
+<p>
+The first challenge was the missing lab data. My LECTURER schema had only the five-student sample,
+so I built <b>A4TEST</b> with the full 50/15/75 dataset and ran the scripts there.
+</p>
+<p>
+The second challenge was the order of the checks in <b>fn_can_enroll</b>. The assignment expects the
+first rule that fails, in a specific order, so I tested each rejection separately.
+</p>
+<p>
+The third challenge was <b>pr_record_score</b> for an enrollment that does not exist. I expected
+<b>NO_DATA_FOUND</b>, but the scalar subqueries returned NULL. Using <b>SQL%ROWCOUNT</b> after the
+UPDATE fixed it.
+</p>
+<p>
+The fourth challenge was the report layout. The first version wrapped in SQL Developer because the
+lines were longer than the default <b>LINESIZE</b>. I added <b>SET LINESIZE 220</b> and
+<b>SET PAGESIZE 100</b> and used <b>RPAD</b>/<b>LPAD</b> so the columns stay aligned.
+</p>
+<p>
+The last challenge was keeping the functions pure. It is tempting to let a function write to the
+log, but the assignment says functions must not change data, so all logging stays in the procedures.
+</p>
+</div>
+</body></html>
