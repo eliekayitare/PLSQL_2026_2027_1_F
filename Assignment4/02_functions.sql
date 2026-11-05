@@ -115,3 +115,83 @@ BEGIN
 END;
 /
 
+
+
+-- 5. FUNCTION: fn_can_enroll
+-- Purpose: Checks whether a student can enroll in a course.
+-- Parameters:
+--   p_student_id IN STUDENTS.STUDENT_ID%TYPE
+--   p_course_id IN COURSES.COURSE_ID%TYPE
+-- Returns: VARCHAR2 ('OK' or the first rejection reason).
+-- Rules: R1, R2, R3, R4.
+
+CREATE OR REPLACE FUNCTION fn_can_enroll (
+    p_student_id IN students.student_id%TYPE,
+    p_course_id IN courses.course_id%TYPE
+)
+RETURN VARCHAR2
+IS
+    v_status students.status%TYPE;
+    v_gpa students.gpa%TYPE;
+    v_course_code courses.course_code%TYPE;
+    v_course_level NUMBER;
+    v_count NUMBER;
+    v_seats NUMBER;
+BEGIN
+    -- Check whether the student exists.
+    BEGIN
+        SELECT status, gpa
+        INTO v_status, v_gpa
+        FROM students
+        WHERE student_id = p_student_id;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RETURN 'STUDENT NOT FOUND';
+    END;
+
+    -- R1: Student must be Active.
+    IF v_status <> 'Active' OR v_status IS NULL THEN
+        RETURN 'STUDENT NOT ACTIVE';
+    END IF;
+
+    -- Check whether the course exists.
+    BEGIN
+        SELECT course_code
+        INTO v_course_code
+        FROM courses
+        WHERE course_id = p_course_id;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RETURN 'COURSE NOT FOUND';
+    END;
+
+    -- R2: A student cannot enroll in the same course twice.
+    SELECT COUNT(*)
+    INTO v_count
+    FROM enrollments
+    WHERE student_id = p_student_id
+      AND course_id = p_course_id;
+
+    IF v_count > 0 THEN
+        RETURN 'ALREADY ENROLLED';
+    END IF;
+
+    -- R3: The course must have available seats.
+    v_seats := fn_seats_left(p_course_id);
+
+    IF v_seats <= 0 THEN
+        RETURN 'COURSE FULL';
+    END IF;
+
+    -- R4: 500-level courses require GPA of at least 3.0.
+    v_course_level :=
+        TO_NUMBER(REGEXP_SUBSTR(v_course_code, '[0-9]+'));
+
+    IF v_course_level BETWEEN 500 AND 599
+       AND NVL(v_gpa, 0) < 3.0 THEN
+        RETURN 'GPA TOO LOW';
+    END IF;
+
+    RETURN 'OK';
+END;
+/
