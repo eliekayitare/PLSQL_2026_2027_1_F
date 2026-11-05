@@ -35,3 +35,28 @@ END;
 /
 
 
+-- 2. FUNCTION: fn_student_name
+-- Purpose: Returns a student's full name.
+-- Parameter: p_student_id IN STUDENTS.STUDENT_ID%TYPE
+-- Returns: VARCHAR2
+-- Missing student: Returns 'Unknown student'.
+
+CREATE OR REPLACE FUNCTION fn_student_name (
+    p_student_id IN students.student_id%TYPE
+)
+RETURN VARCHAR2
+IS
+    v_full_name VARCHAR2(101);
+BEGIN
+    SELECT first_name || ' ' || last_name
+    INTO v_full_name
+    FROM students
+    WHERE student_id = p_student_id;
+
+    RETURN v_full_name;
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN 'Unknown student';
+END;
+/
