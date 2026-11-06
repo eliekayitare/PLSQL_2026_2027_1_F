@@ -3,73 +3,71 @@
 -- PHASE : Phase 0 - Setup and SQL Baseline
 -- ============================================================================
 
-DROP sequence registrar_log_seq;
-DROP TABLE registrar_log cascade constraints;
+DROP SEQUENCE registrar_log_seq;
+DROP TABLE registrar_log CASCADE CONSTRAINTS;
 
-create sequence registrar_log_seq
-    start with 1
-    increment by 1;
+CREATE SEQUENCE registrar_log_seq
+    START WITH 1
+    INCREMENT BY 1;
 
-create table registrar_log(
-    log_id number primary key,
-    action varchar2(50) not null,
-    student_id number,
-    course_id number,
-    details varchar2(400),
-    logged_by varchar2(30) default user,
-    logged_at date default sysdate,
-    check (action in ('ENROLL', 'ENROLL_REJECTED', 'SCORE', 'SCORE_REJECTED', 'GPA_UPDATE'))
+CREATE TABLE registrar_log (
+    log_id     NUMBER PRIMARY KEY,
+    action     VARCHAR2(30) NOT NULL,
+    student_id NUMBER,
+    course_id  NUMBER,
+    details    VARCHAR2(400),
+    logged_by  VARCHAR2(30) DEFAULT USER,
+    logged_at  DATE DEFAULT SYSDATE,
+    CHECK (action IN ('ENROLL', 'ENROLL_REJECTED', 'SCORE', 'SCORE_REJECTED', 'GPA_UPDATE'))
 );
 
 -- 0.2 SQL baseline queries
 
 -- Query 1: Capacity overview
--- Uses a simple LEFT JOIN and GROUP BY to show enrollments and available seats
-
-select
+-- Shows all courses (even with 0 enrollments) ordered by fill rate descending
+SELECT
     c.course_code,
     c.course_name,
     c.max_students,
-    count(e.enrollment_id) as active_enrollments, 
-    c.max_students - count(e.enrollment_id) as seats_left,round((count(e.enrollment_id)/c.max_students)*100,1) as fill_rate_percent
-from courses c
-left join ENROLLMENTS e
-    on e.COURSE_ID = c.COURSE_ID
-where e.STATUS = 'Active'
-group by c.COURSE_CODE, c.COURSE_NAME, c.MAX_STUDENTS
-order by fill_rate_percent desc;
+    COUNT(e.enrollment_id) AS active_enrollments,
+    c.max_students - COUNT(e.enrollment_id) AS seats_left,
+    ROUND((COUNT(e.enrollment_id) / c.max_students) * 100, 1) AS fill_rate_percent
+FROM courses c
+LEFT JOIN enrollments e
+    ON e.course_id = c.course_id
+   AND e.status = 'Active'
+GROUP BY c.course_code, c.course_name, c.max_students
+ORDER BY fill_rate_percent DESC;
 
 -- Query 2: GPA check
--- Checks students whose stored GPA differs from calculated Rule R7 GPA by more than 0.5
-
-select 
+-- Checks students whose stored GPA differs from Rule R7 calculated GPA by > 0.5
+SELECT 
     s.student_id,
-    s.first_name || ' ' || s.last_name as student_name,
-    s.gpa as stored_gpa,
-    round(avg(e.score)/25,2) as calculated_gpa,
-    abs(s.gpa - round(avg(e.score)/25,2)) as difference
-from students s
-join ENROLLMENTS e on s.student_id = e.student_id
-where e.score is not null
-group by s.student_id, s.first_name, s.last_name, s.gpa
-having abs(s.gpa - round(avg(e.score)/25,2)) > 0.5;
-
+    s.first_name || ' ' || s.last_name AS student_name,
+    s.gpa AS stored_gpa,
+    LEAST(4.00, ROUND(AVG(e.score) / 25, 2)) AS calculated_gpa,
+    ABS(s.gpa - LEAST(4.00, ROUND(AVG(e.score) / 25, 2))) AS difference
+FROM students s
+JOIN enrollments e ON s.student_id = e.student_id
+WHERE e.score IS NOT NULL
+GROUP BY s.student_id, s.first_name, s.last_name, s.gpa
+HAVING ABS(s.gpa - LEAST(4.00, ROUND(AVG(e.score) / 25, 2))) > 0.5;
 
 -- Query 3: Waiting for grades
--- Uses simple EXISTS and a subquery to find students with ungraded enrollments
-
-select
+-- Uses subquery/EXISTS to find students with ungraded enrollments
+SELECT
     s.student_id,
-    first_name || ' ' || last_name as student_name,
-    (select count(*)
-        from ENROLLMENTS e
-        where e.student_id = s.student_id
-        and e.score is null
-    ) as ungraded_courses
-from students s
-where exists (
-    select 1 from enrollments e
-    where e.student_id = s.student_id
-    and e.score is null
+    s.first_name || ' ' || s.last_name AS student_name,
+    (SELECT COUNT(*)
+       FROM enrollments e
+      WHERE e.student_id = s.student_id
+        AND e.score IS NULL
+    ) AS ungraded_courses
+FROM students s
+WHERE EXISTS (
+    SELECT 1 
+      FROM enrollments e
+     WHERE e.student_id = s.student_id
+       AND e.score IS NULL
 )
-order by s.student_id;
+ORDER BY s.student_id;
