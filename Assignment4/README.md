@@ -3,7 +3,7 @@
 **Student:** Mark Rwabuneza  
 **Student ID:** 28750  
 **Course:** INSY 8311 – Database Development with PL/SQL  
-**Branch:** `28750_mark_rwabuneza_assignment4`  
+**Branch:** `28750_Mark_Rwabuneza_assignment4`  
 
 ---
 
