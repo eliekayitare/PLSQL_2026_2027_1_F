@@ -1,3 +1,5 @@
+-- -*- mode: sql; -*-
+-- vim: set filetype=sql :
 -- ===========================================
 -- PHASE 2: Core Procedures
 -- Author : Nsabimana Gervais | ID: 29193
