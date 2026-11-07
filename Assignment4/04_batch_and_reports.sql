@@ -222,7 +222,7 @@ declare
     v_chg number;
     v_unchg number;
 begin
-    dbms_output.put_line('--- Testing pr_recalculate_all_gpas (Default: min 1 graded) ---');
+    dbms_output.put_line('--- Testing pr_recalculate_all_gpas (Named: p_min_graded => 1) ---');
     pr_recalculate_all_gpas(p_changed => v_chg, p_unchanged => v_unchg);
     dbms_output.put_line('Changed: ' || v_chg || ' | Unchanged: ' || v_unchg);
 
