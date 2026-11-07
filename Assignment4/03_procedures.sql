@@ -45,7 +45,7 @@ END pr_log_action;
 -- Purpose  : Rounds a score to nearest 0.5 using basic arithmetic
 -- Params   : p_score IN OUT NUMBER
 -- Rules    : R5, R9
--- Author   : [Hirwa Elysee]  ID: [29058]
+-- Author   : Hirwa Elysee  ID: [29058]
 -- ============================================================================
 CREATE OR REPLACE PROCEDURE pr_round_score (
     p_score IN OUT NUMBER
