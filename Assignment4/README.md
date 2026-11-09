@@ -3,10 +3,14 @@
 Name:Musabwa Kagisha Jemuel  
 Student ID:20251SEN172 
 
-## 1.This folder contains 3 documents:
--.sql file:Which contains all queries.
--.pdf file:Which contains report of the work.
--README.md:Which provides clear guidance on how to use this.
+## 1.This folder contains 7 documents:
+-01_setup_and_baseline_.sql:It prepares the database and creates the structures needed by the system.
+-02_functions.sql:This is for creating functions that performs specific tasks and returns results.
+-03_procedures.sql:It creates instructions that perform specific tasks in the registrar system.
+-04_batch_and_reports.sql:It processes many records at once and produces reports about the registration system.
+-05_registration_day_test.sql:It tests the registrar system using sample registration activities to confirm that everything works correctly.
+-.pdf document:Which serves as the report for the work.
+-README.md:Which guides the user on how to run the codes from 01 to 05 .sql.
 
 #Requirements to run these Queries:
 -Oracle database
