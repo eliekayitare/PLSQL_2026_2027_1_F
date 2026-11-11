@@ -16,7 +16,7 @@ ORDER BY gpa DESC;
 --  here there is a use of select statement to retrieve data from table courses an we use where to filter our data in addition with AND
 -- where this and operator is used  to retrieve data where two conditions are met which is department = 'Computer Science' and credits = 4
 course name, course code, and instructor.
-SELECT course_name, course_code, instructor
+SELECT course_name, course_ccoursrode, instructor
 FROM courses
 WHERE department = 'Computer Science'
 AND credits = 4;
