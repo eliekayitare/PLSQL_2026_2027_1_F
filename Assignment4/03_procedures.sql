@@ -143,7 +143,6 @@ end if;
   end if;
 exception
   when no_data_found then
-    pr_log_action('GPA_UPDATE', p_student_id, NULL,'Error recalculating GPA: ' || SQLERRM);
     p_old_gpa := NULL;
     p_new_gpa := NULL;
 end;
