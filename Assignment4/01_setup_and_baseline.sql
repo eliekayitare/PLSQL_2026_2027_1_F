@@ -2,8 +2,7 @@
 -- =====================================================
 -- ASSIGNMENT 4: AUCA REGISTRAR MODULE
 -- PHASE 0: SETUP AND SQL BASELINE
--- Author: Muyango Hirwa Herve
--- Student ID: 29276
+-- Author  : Muyango Hirwa Herve | ID: 29276
 -- =====================================================
 
 -- 0.1 CREATE REGISTRAR_LOG TABLE
