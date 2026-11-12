@@ -5,6 +5,7 @@
 -- Parameter: p_score IN NUMBER
 -- Return: VARCHAR2 (A, B, C, D, F, or NULL)
 -- Rules: R6 - Letter grades are based on score thresholds.
+-- Author  : Muyango Hirwa Herve | ID: 29276
 -- =========================================================
 
 create or replace function fn_letter_grade( p_score in number)
@@ -37,6 +38,7 @@ from dual;
 -- Purpose: Returns a student's full name using their ID.
 -- Parameter: p_student_id IN NUMBER
 -- Return: VARCHAR2 (student's full name or Unknown student)
+-- Author  : Muyango Hirwa Herve | ID: 29276
 -- =========================================================
 
 create or replace function fn_student_name(p_student_id in number)
@@ -68,6 +70,7 @@ from dual;
 -- Parameter: p_course_id IN NUMBER
 -- Return: NUMBER (available seats, or NULL if course missing)
 -- Rules: R3 - Course capacity must not be exceeded.
+-- Author  : Muyango Hirwa Herve | ID: 29276
 -- =========================================================
 
 create or replace function fn_seats_left(p_course_id in number)
@@ -103,6 +106,7 @@ from dual;
 -- Parameter: p_student_id IN NUMBER
 -- Return: NUMBER (average rounded to 2 decimal places)
 -- Rules: R7 - Letter grades are based on score thresholds.
+-- Author  : Muyango Hirwa Herve | ID: 29276
 -- =========================================================
 
 create or replace function fn_student_average(p_student_id in number)
@@ -136,6 +140,7 @@ from dual;
 --   R2 - A student cannot enroll in the same course twice.
 --   R3 - Course capacity must not be exceeded.
 --   R4 - 500-level courses require a GPA of at least 3.0.
+-- Author: Muyango Hirwa Herve | ID: 29276
 -- =========================================================
 
 create or replace function fn_can_enroll(p_student_id in number, p_course_id in number)
