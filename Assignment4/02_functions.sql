@@ -21,7 +21,6 @@ end fn_letter_grade;
 /
 
 -- TEST 1: fn_letter_grade
--- Test query here
 
 select
 fn_letter_grade(95) as grade_95,
