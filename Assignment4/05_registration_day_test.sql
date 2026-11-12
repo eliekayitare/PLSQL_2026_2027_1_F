@@ -6,6 +6,7 @@ set serveroutput on;
 -- Purpose: Tests enrollment, scoring, GPA updates and reports.
 -- Rules: R1-R9.
 -- All test changes are rolled back at the end.
+-- Author  : Muyango Hirwa Herve | ID: 29276
 -- =========================================================
 
 -- 1. Prepare test conditions
