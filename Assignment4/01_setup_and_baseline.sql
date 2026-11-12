@@ -64,12 +64,10 @@ SELECT s.student_id,
        (SELECT COUNT(*)
         FROM   enrollments e
         WHERE  e.student_id = s.student_id
-        AND    e.score IS NULL)          AS ungraded_courses
+        AND    e.score IS NULL) AS ungraded_courses
 FROM   students s
 WHERE  EXISTS (SELECT 1
                FROM   enrollments e
                WHERE  e.student_id = s.student_id
                AND    e.score IS NULL)
 ORDER  BY ungraded_courses DESC, s.first_name;
-
-
