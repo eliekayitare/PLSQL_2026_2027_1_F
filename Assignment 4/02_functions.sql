@@ -21,11 +21,11 @@ is
 begin
     return case
                when p_score is null then null
-               when p_score >= 90   then 'a'
-               when p_score >= 80   then 'b'
-               when p_score >= 70   then 'c'
-               when p_score >= 60   then 'd'
-               else 'f'
+               when p_score >= 90   then 'A'
+               when p_score >= 80   then 'B'
+               when p_score >= 70   then 'C'
+               when p_score >= 60   then 'D'
+               else 'F'
            end;
 end fn_letter_grade;
 /
@@ -81,7 +81,7 @@ begin
     into   v_active
     from   enrollments
     where  course_id = p_course_id
-    and    status    = 'active';
+    and    status    = 'Active';
 
     return v_max - v_active;
 exception
@@ -142,11 +142,11 @@ begin
         where  student_id = p_student_id;
     exception
         when no_data_found then
-            return 'student not found';
+            return 'STUDENT NOT FOUND';
     end;
 
-    if v_status <> 'active' then
-        return 'student not active';
+    if v_status <> 'Active' then
+        return 'STUDENT NOT ACTIVE';
     end if;
 
     begin
@@ -156,7 +156,7 @@ begin
         where  course_id = p_course_id;
     exception
         when no_data_found then
-            return 'course not found';
+            return 'COURSE NOT FOUND';
     end;
 
     select count(*)
@@ -166,18 +166,18 @@ begin
     and    course_id  = p_course_id;
 
     if v_count > 0 then
-        return 'already enrolled';
+        return 'ALREADY ENROLLED';
     end if;
 
     if fn_seats_left(p_course_id) <= 0 then
-        return 'course full';
+        return 'COURSE FULL';
     end if;
 
     if regexp_substr(v_course_code, '[0-9]') = '5' and nvl(v_gpa, 0) < 3.0 then
-        return 'gpa too low';
+        return 'GPA TOO LOW';
     end if;
 
-    return 'ok';
+    return 'OK';
 end fn_can_enroll;
 /
 
