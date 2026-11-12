@@ -3,7 +3,7 @@
 -- Author  : Ineza Ange Promise| ID: 29803
 -- Course  : INSY 8311 - Database Development with PL/SQL
 
--- 0.1 The log table and its sequence (rule R8)
+-- 0.1 The log table and its sequence 
 
 CREATE TABLE registrar_log (
     log_id      NUMBER        CONSTRAINT registrar_log_pk PRIMARY KEY,
@@ -38,3 +38,36 @@ FROM   courses c
               AND e.status    = 'Active'
 GROUP  BY c.course_id, c.course_code, c.course_name, c.max_students
 ORDER  BY fill_rate_pct DESC;
+
+-- Query 2: GPA check
+-- Rule R7: GPA = average graded score / 25, 2 decimals, never above 4.00.
+-- Shows students whose stored GPA is more than 0.5 away from that value.
+SELECT s.student_id,
+       s.first_name || ' ' || s.last_name AS student_name,
+       s.gpa                              AS stored_gpa,
+       r.r7_gpa,
+       ROUND(s.gpa - r.r7_gpa, 2)         AS difference
+FROM   students s
+       JOIN (SELECT student_id,
+                    LEAST(ROUND(AVG(score) / 25, 2), 4) AS r7_gpa
+             FROM   enrollments
+             WHERE  score IS NOT NULL          
+             GROUP  BY student_id) r
+         ON r.student_id = s.student_id
+WHERE  ABS(s.gpa - r.r7_gpa) > 0.5
+ORDER  BY s.student_id;
+
+-- Query 3: Waiting for grades
+-- Uses EXISTS and a scalar subquery, not a join.
+SELECT s.student_id,
+       s.first_name || ' ' || s.last_name AS student_name,
+       (SELECT COUNT(*)
+        FROM   enrollments e
+        WHERE  e.student_id = s.student_id
+        AND    e.score IS NULL)            AS ungraded_courses
+FROM   students s
+WHERE  EXISTS (SELECT 1
+               FROM   enrollments e
+               WHERE  e.student_id = s.student_id
+               AND    e.score IS NULL)
+ORDER  BY ungraded_courses DESC, s.student_id;
