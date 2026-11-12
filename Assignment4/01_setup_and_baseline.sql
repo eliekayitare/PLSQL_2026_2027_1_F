@@ -3,7 +3,7 @@
 -- Author  : Ineza Ange Promise| ID: 29803
 -- Course  : INSY 8311 - Database Development with PL/SQL
 
--- 0.1 The log table and its sequence 
+-- 0.1 The log table and its sequence (R8)
 
 CREATE TABLE registrar_log (
     log_id      NUMBER        CONSTRAINT registrar_log_pk PRIMARY KEY,
