@@ -6,6 +6,7 @@
 --   p_changed OUT - Number of GPAs changed.
 --   p_unchanged OUT - Number of GPAs unchanged.
 -- Rule: R7, R8.
+-- Author  : Muyango Hirwa Herve | ID: 29276
 -- =========================================================
 
 create or replace procedure pr_recalculate_all_gpas(
@@ -50,6 +51,7 @@ end pr_recalculate_all_gpas;
 --   p_department IN - Department name (optional).
 -- Rule: R6, R7.
 -- Uses explicit outer cursor and parameterized inner cursor.
+-- Author  : Muyango Hirwa Herve | ID: 29276
 -- =========================================================
 
 create or replace procedure pr_course_report(p_department in varchar2 default null)is
