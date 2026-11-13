@@ -47,7 +47,7 @@ end pr_log_action;
 -- Parameters:
 --   p_score IN OUT - Score before and after rounding.
 -- Rule: R5 (scores are rounded to nearest 0.5).
--- Author  : Muyango Hirwa Herve | ID: 29276
+-- Author  : Umuhire Sangwa Thania | ID: 29314
 -- =========================================================
 
 create or replace procedure pr_round_score(p_score in out number) is
@@ -66,7 +66,7 @@ end pr_round_score;
 --   p_course_id  IN  - Course ID.
 --   p_message    OUT - Enrollment result message.
 -- Rules: R1, R2, R3, R4, R8.
--- Author  : Muyango Hirwa Herve | ID: 29276
+-- Author  : Umuhire Sangwa Thania | ID: 29314
 -- =========================================================
 
 create or replace procedure pr_enroll_student(
@@ -116,7 +116,7 @@ end pr_enroll_student;
 --   p_score         IN - Score to record.
 --   p_message       OUT - Result message.
 -- Rules: R5, R6, R8.
--- Author  : Muyango Hirwa Herve | ID: 29276
+-- Author  : Umuhire Sangwa Thania | ID: 29314
 -- =========================================================
 
 create or replace procedure pr_record_score(
@@ -175,7 +175,7 @@ end pr_record_score;
 --   p_old_gpa OUT - Previous GPA.
 --   p_new_gpa OUT - Recalculated GPA.
 -- Rule: R7, R8.
--- Author  : Muyango Hirwa Herve | ID: 29276
+-- Author  : Umuhire Sangwa Thania | ID: 29314
 -- =========================================================
 
 create or replace procedure pr_recalculate_gpa(
