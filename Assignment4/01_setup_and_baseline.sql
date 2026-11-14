@@ -1,6 +1,7 @@
 SET SERVEROUTPUT ON SIZE UNLIMITED
 SET PAGESIZE 100
 SET LINESIZE 200
+SET TAB OFF
 
 BEGIN
   EXECUTE IMMEDIATE 'DROP TABLE registrar_log CASCADE CONSTRAINTS';
@@ -36,6 +37,13 @@ CREATE TABLE registrar_log (
 
 CREATE SEQUENCE registrar_log_seq START WITH 1 INCREMENT BY 1;
 
+COLUMN course_code FORMAT A10
+COLUMN course_name FORMAT A32
+COLUMN max_students FORMAT 999
+COLUMN active_enrollments FORMAT 999
+COLUMN seats_left FORMAT 999
+COLUMN fill_rate_pct FORMAT 999.9
+
 SELECT c.course_code,
        c.course_name,
        c.max_students,
@@ -48,6 +56,14 @@ LEFT   JOIN enrollments e
       AND e.status = 'Active'
 GROUP  BY c.course_id, c.course_code, c.course_name, c.max_students
 ORDER  BY fill_rate_pct DESC NULLS LAST, c.course_code;
+
+CLEAR COLUMNS
+
+COLUMN first_name FORMAT A12
+COLUMN last_name FORMAT A12
+COLUMN stored_gpa FORMAT 9.99
+COLUMN calculated_gpa FORMAT 9.99
+COLUMN difference FORMAT 9.99
 
 WITH calculated AS (
   SELECT s.student_id,
@@ -71,6 +87,12 @@ WHERE  stored_gpa IS NULL
    OR  ABS(stored_gpa - calculated_gpa) > 0.5
 ORDER  BY difference DESC NULLS LAST, student_id;
 
+CLEAR COLUMNS
+
+COLUMN first_name FORMAT A12
+COLUMN last_name FORMAT A12
+COLUMN ungraded_courses FORMAT 999
+
 SELECT s.student_id,
        s.first_name,
        s.last_name,
@@ -84,3 +106,5 @@ WHERE  EXISTS (SELECT 1
                WHERE  e.student_id = s.student_id
                  AND  e.score IS NULL)
 ORDER  BY ungraded_courses DESC, s.student_id;
+
+CLEAR COLUMNS

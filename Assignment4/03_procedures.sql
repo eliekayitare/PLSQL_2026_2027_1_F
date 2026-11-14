@@ -1,4 +1,5 @@
 SET SERVEROUTPUT ON SIZE UNLIMITED
+SET TAB OFF
 
 -- ===========================================
 -- PROCEDURE: pr_log_action
