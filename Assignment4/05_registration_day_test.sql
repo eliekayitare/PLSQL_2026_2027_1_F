@@ -1,5 +1,3 @@
-
-
 SET SERVEROUTPUT ON
 
 -- ===========================================
@@ -14,16 +12,6 @@ SET SERVEROUTPUT ON
 -- Rules   : R1 to R9 (through the module's functions and procedures)
 -- Author  : Kalisa Jedidia | ID: 29565
 -- ===========================================
-
--- Marker used in Steps 6 and 7 to count only the log rows of this run
-VARIABLE v_start_log NUMBER
-
-BEGIN
-SELECT NVL(MAX(log_id), 0)
-INTO :v_start_log
-FROM registrar_log;
-END;
-/
 
 -- ===========================================
 -- Step 1: Test conditions
@@ -64,7 +52,7 @@ END;
 /
 
 -- ===========================================
--- Step 3: Scores (T8 to T11 and T12)
+-- Step 3: Scores (T8 to T11)
 -- ===========================================
 DECLARE
 v_message       VARCHAR2(200);
@@ -95,7 +83,7 @@ END;
 /
 
 -- ===========================================
--- Step 4: GPA recalculation (T13 and T14 in the test table)
+-- Step 4: GPA recalculation (T12 and T13)
 -- ===========================================
 DECLARE
 v_old students.gpa%TYPE;
@@ -143,3 +131,5 @@ ROLLBACK;
 SELECT (SELECT COUNT(*) FROM enrollments) AS enrollments,
 (SELECT COUNT(*) FROM registrar_log) AS test_log_rows
 FROM dual;
+
+
