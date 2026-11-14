@@ -204,7 +204,7 @@ END pr_recalculate_gpa;
 /
 
 -- ------------------------------------------------------------
--- Test 1 (required): 87.3 becomes 87.5 after pr_round_score
+-- Test 1 : 87.3 becomes 87.5 after pr_round_score
 -- ------------------------------------------------------------
 DECLARE
     v_score NUMBER := 87.3;
