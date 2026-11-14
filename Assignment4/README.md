@@ -17,20 +17,13 @@ How to run
 
 I worked as the lecturer user in XEPDB1, using the setup script from the lecturer's install and configuration guide (50 students, 15 courses, 75 enrollments, 40 employees and 6 departments). The scripts have to run in the order of their numbers, from 01 to 05, on a database that hasn't been changed yet.
 
-A few things that make the run smoother:
 
-Run each file with F5 (Run Script), not Ctrl+Enter. The files hold several statements and PL/SQL blocks, and every block ends with a /.
-SET SERVEROUTPUT ON is the first line of the files that print results (03, 04 and 05). If you run one block on its own, run that line first, otherwise the DBMS_OUTPUT text won't show.
-None of my functions or procedures commits or rolls back (rule R9). The test scripts decide what happens to the data. The Phase 3 tests end with a ROLLBACK after each call, and the Phase 4 script ends with a ROLLBACK, so everything can be run again and gives the same results.
-If you commit by accident, the enrollments table won't have its original 75 rows any more. Rerun the lecturer's setup script to get back to the starting data.
-01_setup_and_baseline.sql uses a plain CREATE TABLE, because the assignment says it must run on a fresh database. To run it a second time, drop registrar_log and registrar_log_seq first.
 How the module is organised
 
 The whole idea is that the Registrar's staff stop editing tables by hand. They call procedures, and the procedures apply the university's rules and write the log. I built the module in layers so that each piece of logic lives in exactly one place.
 
 At the bottom is registrar_log with pr_log_action. Every other procedure writes to the log by calling pr_log_action, never with its own INSERT. Above that are the five functions, which only read data. fn_can_enroll calls fn_seats_left for the capacity rule. The core procedures sit on top of the functions: pr_enroll_student uses fn_can_enroll, fn_student_name and pr_log_action, pr_record_score uses pr_round_score, fn_letter_grade and pr_log_action, and pr_recalculate_gpa uses fn_student_average and pr_log_action. At the top are the two batch and report procedures, which call the ones below them: pr_recalculate_all_gpas calls pr_recalculate_gpa for each student, and pr_course_report uses fn_seats_left and fn_letter_grade.
 
-Nothing is in a package, as the assignment says. That comes in Assignment 5.
 
 Approach
 Phase 0: Setup and SQL baseline
