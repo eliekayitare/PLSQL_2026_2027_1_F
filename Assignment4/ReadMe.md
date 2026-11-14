@@ -88,50 +88,7 @@ Script 01 creates REGISTRAR_LOG and the later procedures insert records into it.
 - pr_recalculate_all_gpas — Processes active students who meet the minimum number of graded courses and returns counts of changed and unchanged GPA values.
 - pr_course_report — Prints course information, available seats, graded enrolment count, average score, grade counts, and department totals. It uses an explicit outer cursor and a parameterized inner cursor.
 
-## 6. Enrolment decision logic
-
-The fn_can_enroll function returns VARCHAR2 rather than a PL/SQL BOOLEAN. This allows its result to be displayed in SQL queries and used by other database objects. It returns the first failed condition in the following order:
-
-1. STUDENT NOT FOUND
-1. STUDENT NOT ACTIVE
-1. COURSE NOT FOUND
-1. ALREADY ENROLLED
-1. COURSE FULL
-1. GPA TOO LOW
-1. OK — all checks passed.
-The order matters because the function stops at the first failed condition. For example, a student whose status is not Active is rejected at that check before the function proceeds to the course and capacity checks.
-
-## 7. Rule implementation overview
-
-| Rule | Requirement | Implementation in the scripts |
-| --- | --- | --- |
-| R1 | Student must be active | fn_can_enroll; batch recalculation processes Active students. |
-| R2 | Prevent duplicate enrolment | fn_can_enroll checks for an existing student-course row; pr_enroll_student also handles DUP_VAL_ON_INDEX only if raised by the insert. |
-| R3 | Course capacity | fn_seats_left is used by fn_can_enroll and pr_course_report. |
-| R4 | GPA requirement for 500-level courses | fn_can_enroll checks the course code and requires GPA of at least 3.0 for a 500-level course. |
-| R5 | Score validation and rounding | pr_record_score checks the 0–100 range; pr_round_score rounds valid scores to the nearest 0.5. |
-| R6 | Letter grade conversion | fn_letter_grade converts a score into a letter grade; pr_record_score uses it when saving a score. |
-| R7 | GPA calculation | fn_student_average supplies the average; pr_recalculate_gpa divides by 25, rounds to two decimals, and caps GPA at 4.00. |
-| R8 | Audit logging | pr_log_action is called by the enrolment, score, and GPA procedures. |
-| R9 | Transaction control | The procedures do not issue COMMIT or ROLLBACK; the calling test or user controls the transaction. |
-
-## 8. Testing and transaction handling
-
-Each phase contains tests for the objects created in that phase. Phase 2 tests logging, score rounding, enrolment, score recording, and GPA recalculation. Phase 3 tests batch GPA processing with the default minimum of one graded course and with a minimum of three, then calls the course report for Computer Science, English, and all departments.
-
-Phase 4 is an integration test. It prepares test data, sends several enrolment requests, records scores for selected enrolments, recalculates GPA for students 1001 and 1010, and generates the Computer Science report. It then checks the registrar log, checks the status of the created functions and procedures, and runs ROLLBACK to undo the test's uncommitted data changes.
-
-ROLLBACK is used by the test scripts to make tests repeatable. The stored data changes are undone, but Oracle sequence values are not rolled back, so sequence-generated IDs may continue increasing when a test is run again.
-
-## 9. Results and observations
-
-The baseline GPA query in Phase 0 identifies students whose stored GPA differs from the GPA calculated from graded scores by more than 0.5. The batch procedure in Phase 3 uses a different measurement: it counts every eligible active student whose GPA changes, even when the difference is smaller than 0.5.
-
-The test results previously recorded for the unchanged starter data were: the Phase 0 query identified student 1050, Xander Morris, with stored GPA 3.00 and calculated GPA 3.62. The Phase 3 batch test reported 50 changed and 0 unchanged for the default minimum of one graded course, and 6 changed and 0 unchanged for a minimum of three graded courses. These figures are execution results supplied during the project discussion; they should be checked against the latest run if the starter data has changed.
-
-The Phase 0 query only displays differences greater than 0.5, while the Phase 3 procedure counts any GPA difference. Therefore, the two outputs are not expected to show the same number of students.
-
-## 10. Design decisions
+## 6. Design decisions
 
 - VARCHAR2 return value for fn_can_enroll: it returns 'OK' or a readable rejection reason, which can be selected in SQL and displayed in reports.
 - Reusable functions: fn_seats_left, fn_student_average, fn_letter_grade, and fn_student_name avoid repeating the same calculations or lookups in multiple procedures.
@@ -139,7 +96,7 @@ The Phase 0 query only displays differences greater than 0.5, while the Phase 3 
 - Caller-controlled transactions: procedures do not commit or roll back, so the caller can decide whether to save or undo a group of operations.
 - Aggregate lookup in pr_record_score: MAX is used to retrieve the previous score and related IDs in one query. The subsequent UPDATE row count is used to detect a missing enrollment.
 
-## 11. Challenges faced
+## 7. Challenges faced
 
 - Keeping the order of enrolment checks correct: fn_can_enroll must return the first failed rule, so the sequence of checks affects the rejection message.
 - Handling missing enrolment IDs while retaining old-score information: the procedure uses an aggregate query before the UPDATE and checks SQL%ROWCOUNT afterward.
@@ -147,7 +104,7 @@ The Phase 0 query only displays differences greater than 0.5, while the Phase 3 
 - Understanding transaction control: leaving COMMIT and ROLLBACK to the caller makes it possible to run the integration test without permanently changing the starter records.
 - Managing cursor-based reporting: pr_course_report uses an explicit outer cursor and a parameterized inner cursor to report enrolments for each course.
 
-## 12. What I learned
+## 8. What I learned
 
 - How to create and use PL/SQL functions and procedures to separate business rules into reusable database objects.
 - How IN, OUT, and IN OUT parameters pass information between procedures and their callers.
@@ -156,7 +113,7 @@ The Phase 0 query only displays differences greater than 0.5, while the Phase 3 
 - How to validate data, calculate letter grades and GPA, and log both successful and rejected operations.
 - Why transaction control should be planned so that test data can be rolled back without saving unwanted changes.
 
-## 13. Conclusion
+## 9. Conclusion
 
 The Registrar Module brings enrolment validation, score recording, GPA calculation, course reporting, and audit logging together through PL/SQL functions and procedures. Dividing the work into five ordered scripts makes the module easier to create and test. The integration test demonstrates how the objects work together while preserving the original test data through transaction rollback.
 
