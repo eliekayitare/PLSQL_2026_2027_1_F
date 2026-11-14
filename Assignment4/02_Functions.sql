@@ -1,5 +1,5 @@
 --Phase 1
--- ===========================================
+-- ==========================================
 -- FUNCTION: fn_letter_grade
 -- Purpose : converts a score to a letter grade
 -- Params : p_score IN NUMBER
