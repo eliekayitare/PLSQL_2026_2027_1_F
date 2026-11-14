@@ -1,11 +1,4 @@
 
--- =====================================================================
--- File    : 01_setup_and_baseline.sql
--- Phase   : 0 - Setup and SQL baseline
--- Author  : Umulisa Rugira Cynthia | ID: 29581
--- Course  : INSY 8311 - Database Development with PL/SQL
--- =====================================================================
-
 SET SERVEROUTPUT ON;
 
 -- =====================================================================
