@@ -183,7 +183,7 @@ BEGIN
     RETURN 'OK';
 END fn_can_enroll;
 /
-
+--proof
 
 -- TEST 1: fn_seats_left on every course
 SELECT course_code, fn_seats_left(course_id) AS seats_left
