@@ -1,8 +1,7 @@
-# AUCA Registrar Module — Assignment 4
+# Assignment 4
 
-**Author:** HIRWA KAYIHURA Kevin | ID: 29019  
-**Course:** PL/SQL Programming  
-**Schema:** lecturer @ XEPDB1
+**Author:** HIRWA KAYIHURA Kevin 29019  
+**Course:** PL/SQL Programming
 
 ---
 
@@ -16,7 +15,7 @@ The module is split into five scripts that must be run in order.
 | `02_functions.sql`             | 1     | Five read-only functions: `fn_letter_grade`, `fn_student_name`, `fn_seats_left`, `fn_student_average`, `fn_can_enroll` |
 | `03_procedures.sql`            | 2     | Five procedures: `pr_log_action`, `pr_round_score`, `pr_enroll_student`, `pr_record_score`, `pr_recalculate_gpa`       |
 | `04_batch_and_reports.sql`     | 3     | Two procedures: `pr_recalculate_all_gpas`, `pr_course_report`                                                          |
-| `05_registration_day_test.sql` | 4     | One transaction test script.  all changes are rolled back at the end                                                   |
+| `05_registration_day_test.sql` | 4     | One transaction test script. all changes are rolled back at the end                                                    |
 
 Every object is standalone in the `lecturer` schema. Procedures never COMMIT or ROLLBACK; the calling script decides. Functions never change data, so they can be called from SQL.
 
