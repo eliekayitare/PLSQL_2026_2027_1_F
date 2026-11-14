@@ -1,5 +1,4 @@
 SET SERVEROUTPUT ON;
-
 -- ===========================================
 -- FUNCTION: fn_letter_grade
 -- Purpose : converts a score to a letter grade
@@ -12,9 +11,12 @@ CREATE OR REPLACE FUNCTION fn_letter_grade (
     p_score IN NUMBER
 ) RETURN VARCHAR2 IS
 BEGIN
+    -- no score means no grade
     IF p_score IS NULL THEN
         RETURN NULL;
     END IF;
+
+    -- R6: the grade scale, checked from the highest score down
     RETURN CASE
                WHEN p_score >= 90 THEN 'A'
                WHEN p_score >= 80 THEN 'B'
@@ -24,7 +26,6 @@ BEGIN
            END;
 END fn_letter_grade;
 /
-
 -- ===========================================
 -- FUNCTION: fn_student_name
 -- Purpose : returns the first and last name of a student
@@ -38,12 +39,14 @@ CREATE OR REPLACE FUNCTION fn_student_name (
 ) RETURN VARCHAR2 IS
     v_name VARCHAR2(200);
 BEGIN
+    -- join first and last name with a space
     SELECT first_name || ' ' || last_name
       INTO v_name
       FROM students
      WHERE student_id = p_student_id;
     RETURN v_name;
 EXCEPTION
+    -- the ID is not in the table
     WHEN NO_DATA_FOUND THEN
         RETURN 'Unknown student';
 END fn_student_name;
@@ -64,11 +67,13 @@ CREATE OR REPLACE FUNCTION fn_seats_left (
     v_max   courses.max_students%TYPE;
     v_taken NUMBER;
 BEGIN
+    -- the capacity of the course
     SELECT max_students
       INTO v_max
       FROM courses
      WHERE course_id = p_course_id;
 
+    -- R3: only Active enrollments use a seat
     SELECT COUNT(*)
       INTO v_taken
       FROM enrollments
@@ -77,6 +82,7 @@ BEGIN
 
     RETURN v_max - v_taken;
 EXCEPTION
+    -- unknown course
     WHEN NO_DATA_FOUND THEN
         RETURN NULL;
 END fn_seats_left;
@@ -95,6 +101,8 @@ CREATE OR REPLACE FUNCTION fn_student_average (
 ) RETURN NUMBER IS
     v_avg NUMBER;
 BEGIN
+    -- AVG ignores NULL scores, but I filter them out to be clear
+    -- when nothing is graded, AVG returns NULL and so does the function
     SELECT ROUND(AVG(score), 2)
       INTO v_avg
       FROM enrollments
@@ -124,7 +132,7 @@ CREATE OR REPLACE FUNCTION fn_can_enroll (
     v_code   courses.course_code%TYPE;
     v_count  NUMBER;
 BEGIN
-    -- check 1: does the student exist?
+    -- check 1: the student must exist
     BEGIN
         SELECT status, gpa
           INTO v_status, v_gpa
@@ -140,7 +148,7 @@ BEGIN
         RETURN 'STUDENT NOT ACTIVE';
     END IF;
 
-    -- check 3: does the course exist?
+    -- check 3: the course must exist
     BEGIN
         SELECT course_code
           INTO v_code
@@ -151,7 +159,7 @@ BEGIN
             RETURN 'COURSE NOT FOUND';
     END;
 
-    -- check 4 (R2): no double enrollment
+    -- check 4 (R2): not enrolled in this course already
     SELECT COUNT(*)
       INTO v_count
       FROM enrollments
@@ -161,12 +169,12 @@ BEGIN
         RETURN 'ALREADY ENROLLED';
     END IF;
 
-    -- check 5 (R3): seats left, reusing fn_seats_left
+    -- check 5 (R3): use fn_seats_left instead of repeating its logic
     IF fn_seats_left(p_course_id) <= 0 THEN
         RETURN 'COURSE FULL';
     END IF;
 
-    -- check 6 (R4): 500-level courses need a GPA of at least 3.0
+    -- check 6 (R4): course code like CS501 has first digit 5, so GPA must be 3.0 or more
     IF TO_NUMBER(REGEXP_SUBSTR(v_code, '[0-9]')) = 5
        AND NVL(v_gpa, 0) < 3.0 THEN
         RETURN 'GPA TOO LOW';
@@ -175,3 +183,36 @@ BEGIN
     RETURN 'OK';
 END fn_can_enroll;
 /
+
+
+-- TEST 1: fn_seats_left on every course
+SELECT course_code, fn_seats_left(course_id) AS seats_left
+FROM courses
+ORDER BY course_code;
+
+-- TEST 2: fn_student_name and fn_student_average on every student
+SELECT student_id,
+       fn_student_name(student_id)    AS full_name,
+       fn_student_average(student_id) AS avg_score
+FROM students
+ORDER BY student_id;
+
+-- TEST 3: fn_letter_grade on every enrollment
+SELECT enrollment_id, score, fn_letter_grade(score) AS letter
+FROM enrollments
+ORDER BY enrollment_id;
+
+-- TEST 4: fn_can_enroll for four students and three courses
+SELECT s.student_id, c.course_id, c.course_code,
+       fn_can_enroll(s.student_id, c.course_id) AS can_enroll
+FROM students s
+CROSS JOIN courses c
+WHERE s.student_id IN (1001, 1010, 1016, 1049)
+  AND c.course_id  IN (101, 103, 110)
+ORDER BY s.student_id, c.course_id;
+
+-- TEST 5: error cases (unknown student, unknown course, NULL score)
+SELECT fn_student_name(99999) AS missing_student,
+       fn_seats_left(99999)   AS missing_course,
+       fn_letter_grade(NULL)  AS null_grade
+FROM dual;
