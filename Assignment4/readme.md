@@ -41,7 +41,7 @@ Challenges I Faced
 so the challanges i met is that some procedures and functions where had to write and understand and handling errors 
 was a bit complictated but i managed to fix them  and finally made to the submission  and some of the test where not matching
 
-so the results that i tested and i used the registration_day_.sql to run te the test all the functions work so i got
+so the results that i tested and i used the registration_day_.sql to run te the test all the functions work so i got these results from the test
 so i did the tests but some of the tests did not match due to the data i had 75 enrollments, no test rows in the log	ENROLLMENTS_AFTER_ROLLBACK 70, LOG_ROWS_AFTER_ROLLBACK 0 because i had 70 enrollments before so according to the data for me this was correct 75 enrollments,Rejected, score unchanged	Rejected: score must be between 0 and 100 this is not an error the 
 diffrence it was only wording but both they were rejected but all other tests matched
 
