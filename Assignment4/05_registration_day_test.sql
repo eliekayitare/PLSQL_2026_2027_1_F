@@ -1,21 +1,5 @@
--- =====================================================================
--- FILE    : 05_registration_day_test.sql
--- PHASE   : 4 - Registration Day integration test (20 points)
--- PROJECT : Assignment 4 - AUCA Registrar Module
--- COURSE  : INSY 8311 - Database Development with PL/SQL
--- AUTHOR  : Munyurangabo Manzi Sonny | ID: 20251SEN186
--- SUMMARY : Simulates a busy registration day in one transaction:
---           conditions, seven enrollment requests, scores, GPA changes,
---           a course report, verification, and a ROLLBACK at the end so
---           the test can be run again with the same results.
--- BEFORE  : AUTOCOMMIT MUST BE OFF in SQL Developer. Otherwise the
---           updates in Step 1 are saved and the ROLLBACK cannot undo them.
---           The enrollment count below must show 75 before you run this.
--- RUN     : Run Script (F5) after 04_batch_and_reports.sql.
--- =====================================================================
 SET SERVEROUTPUT ON
 
--- Baseline: 75 enrollments expected
 SELECT COUNT(*) AS enrollments_before FROM enrollments;
 
 -- ---------------------------------------------------------------------
