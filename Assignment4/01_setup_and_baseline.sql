@@ -1,8 +1,5 @@
 SET SERVEROUTPUT ON
--- ---------------------------------------------------------------------
--- Drop old copies first so the script can be re-run during development.
--- The exceptions only mean "the object did not exist yet".
--- ---------------------------------------------------------------------
+
 BEGIN
   EXECUTE IMMEDIATE 'DROP TABLE registrar_log CASCADE CONSTRAINTS';
 EXCEPTION
@@ -17,7 +14,6 @@ EXCEPTION
 END;
 /
 
--- The log table (R8). The action column accepts only five values.
 CREATE TABLE registrar_log (
   log_id      NUMBER        CONSTRAINT registrar_log_pk PRIMARY KEY,
   action      VARCHAR2(30)  NOT NULL
@@ -33,7 +29,6 @@ CREATE TABLE registrar_log (
 
 CREATE SEQUENCE registrar_log_seq START WITH 1;
 
--- Courses with no Active enrollments still appear (the subquery returns 0).
 
 SELECT x.course_code,
        x.course_name,
@@ -52,7 +47,6 @@ SELECT x.course_code,
           FROM courses c) x
  ORDER BY fill_rate_pct DESC NULLS LAST;
 
--- Only students with at least one graded course are compared.
 SELECT s.student_id,
        s.first_name || ' ' || s.last_name AS student_name,
        s.gpa                              AS stored_gpa,
@@ -68,7 +62,6 @@ SELECT s.student_id,
  WHERE ABS(s.gpa - r7.r7_gpa) > 0.5
  ORDER BY difference DESC;
 
--- Uses EXISTS and a subquery, not a join, as the brief requires.
 SELECT s.student_id,
        s.first_name || ' ' || s.last_name AS student_name,
        (SELECT COUNT(*)
