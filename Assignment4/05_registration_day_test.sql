@@ -2,9 +2,6 @@ SET SERVEROUTPUT ON
 
 SELECT COUNT(*) AS enrollments_before FROM enrollments;
 
--- ---------------------------------------------------------------------
--- Step 1: test conditions
--- ---------------------------------------------------------------------
 UPDATE students
    SET status = 'Suspended'
  WHERE student_id = 1049;
@@ -19,9 +16,7 @@ DECLARE
   v_old     students.gpa%TYPE;
   v_new     students.gpa%TYPE;
 BEGIN
-  -- -------------------------------------------------------------------
-  -- Step 2: seven enrollment requests (cursor FOR loop over a query)
-  -- -------------------------------------------------------------------
+
   DBMS_OUTPUT.PUT_LINE('--- Step 2: enrollment requests ---');
   FOR r IN (SELECT 1010 AS student_id, 103 AS course_id FROM dual
             UNION ALL SELECT 1001, 101  FROM dual
@@ -35,9 +30,6 @@ BEGIN
                          || ': ' || v_msg);
   END LOOP;
 
-  -- -------------------------------------------------------------------
-  -- Step 3: scores. The enrollment ID for 1010/103 is looked up with SQL.
-  -- -------------------------------------------------------------------
   DBMS_OUTPUT.PUT_LINE('--- Step 3: scores ---');
   SELECT enrollment_id
     INTO v_enr_id
@@ -57,9 +49,6 @@ BEGIN
   pr_record_score(9999, 80, v_msg);
   DBMS_OUTPUT.PUT_LINE('Enrollment 9999, score 80: ' || v_msg);
 
-  -- -------------------------------------------------------------------
-  -- Step 4: GPA recalculation for students 1001 and 1010
-  -- -------------------------------------------------------------------
   DBMS_OUTPUT.PUT_LINE('--- Step 4: GPA ---');
   pr_recalculate_gpa(1001, v_old, v_new);
   DBMS_OUTPUT.PUT_LINE('Student 1001: ' || v_old || ' -> ' || v_new);
@@ -67,17 +56,11 @@ BEGIN
   pr_recalculate_gpa(1010, v_old, v_new);
   DBMS_OUTPUT.PUT_LINE('Student 1010: ' || v_old || ' -> ' || v_new);
 
-  -- -------------------------------------------------------------------
-  -- Step 5: course report for Computer Science
-  -- -------------------------------------------------------------------
   DBMS_OUTPUT.PUT_LINE('--- Step 5: course report ---');
   pr_course_report('Computer Science');
 END;
 /
 
--- ---------------------------------------------------------------------
--- Step 6: verification (run before the ROLLBACK, while the log rows exist)
--- ---------------------------------------------------------------------
 SELECT action,
        COUNT(*) AS rows_logged
   FROM registrar_log
@@ -91,9 +74,6 @@ SELECT object_name,
  WHERE object_type IN ('FUNCTION', 'PROCEDURE')
  ORDER BY object_name;
 
--- ---------------------------------------------------------------------
--- Step 7: clean up. Undo the whole test and check the result.
--- ---------------------------------------------------------------------
 ROLLBACK;
 
 SELECT COUNT(*) AS enrollments_after FROM enrollments;
