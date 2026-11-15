@@ -17,7 +17,6 @@ The module is split into five scripts that must be run in order.
 | `02_procedures.sql` | 2 | Five procedures: `pr_log_action`, `pr_round_score`, `pr_enroll_student`, `pr_record_score`, `pr_recalculate_gpa` |
 | `03_batch_and_reports.sql` | 3 | Two procedures: `pr_recalculate_all_gpas`, `pr_course_report` |
 | `04_registration_day_test.sql` | 4 | One transaction test script (T1–T15); all changes are rolled back at the end |
-| `28820_Lorie_Altessa_UGANJE_Assignment4.sql` | 0–4 | All phases combined into one file in run order |
 | `README.md` | — | This file |
 
 ## How the Module Is Organised
@@ -92,9 +91,7 @@ SELECT sequence_name FROM user_sequences WHERE sequence_name = 'ENROLLMENT_SEQ';
 ```
 
 ### Step 5 — Run the code
-Choose one of these:
-- **Five scripts:** open each one and press **F5** (Run Script), in this order: `00` → `01` → `02` → `03` → `04`.
-- **One file:** open `28820_Lorie_Altessa_UGANJE_Assignment4.sql` and press **F5**. The phases run from top to bottom in the right order (Phase 0 → Phase 4).
+Open each script and press **F5** (Run Script), in this order: `00` → `01` → `02` → `03` → `04`.
 
 Notes:
 
