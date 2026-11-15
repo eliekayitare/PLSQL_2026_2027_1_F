@@ -1,5 +1,12 @@
 
- --| Phase 4 | 
+-- ===========================================
+-- SCRIPT  : 05_registration_day_test.sql (Phase 4)
+-- Purpose : Registration Day integration test. Sets up tricky situations, sends
+--           enrollment and score requests through the module, recalculates GPAs,
+--           prints the Computer Science report, checks the log, then rolls back.
+-- Calls   : pr_enroll_student, pr_record_score, pr_recalculate_gpa, pr_course_report
+-- Rules   : R1-R9 (all rules are exercised); the script ends with ROLLBACK as required
+-- Author  : Rwigamba Irakoze Corban |  ID: 20251SEN254
 
 SET SERVEROUTPUT ON SIZE UNLIMITED
 
