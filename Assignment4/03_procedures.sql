@@ -1,7 +1,5 @@
 SET SERVEROUTPUT ON
 
--- PROCEDURE: pr_log_action
--- Purpose : inserts one row into REGISTRAR_LOG
 CREATE OR REPLACE PROCEDURE pr_log_action (
   p_action     IN registrar_log.action%TYPE,
   p_student_id IN registrar_log.student_id%TYPE,
@@ -17,8 +15,6 @@ BEGIN
 END pr_log_action;
 /
 
--- PROCEDURE: pr_round_score
--- Purpose : rounds a score to the nearest 0.5
 CREATE OR REPLACE PROCEDURE pr_round_score (
   p_score IN OUT NUMBER
 ) IS
@@ -28,8 +24,6 @@ BEGIN
 END pr_round_score;
 /
 
--- PROCEDURE: pr_enroll_student
--- Purpose : enrolls a student if fn_can_enroll says OK, logs the result
 CREATE OR REPLACE PROCEDURE pr_enroll_student (
   p_student_id IN  students.student_id%TYPE,
   p_course_id  IN  courses.course_id%TYPE,
@@ -64,8 +58,6 @@ BEGIN
 END pr_enroll_student;
 /
 
--- PROCEDURE: pr_record_score
--- Purpose : saves a score and its letter grade for one enrollment
 CREATE OR REPLACE PROCEDURE pr_record_score (
   p_enrollment_id IN  enrollments.enrollment_id%TYPE,
   p_score         IN  enrollments.score%TYPE,
@@ -118,8 +110,6 @@ BEGIN
 END pr_record_score;
 /
 
--- PROCEDURE: pr_recalculate_gpa
--- Purpose : recalculates one student's GPA using R7
 CREATE OR REPLACE PROCEDURE pr_recalculate_gpa (
   p_student_id IN  students.student_id%TYPE,
   p_old_gpa    OUT students.gpa%TYPE,
@@ -161,10 +151,6 @@ EXCEPTION
 END pr_recalculate_gpa;
 /
 
--- =====================================================================
--- TESTS. Everything below runs in one transaction and is undone at the end.
--- =====================================================================
-
 DECLARE
   v_score NUMBER := 87.3;
 BEGIN
@@ -196,7 +182,6 @@ BEGIN
 END;
 /
 
--- Show the log rows written by the tests above, then undo everything.
 SELECT log_id, action, student_id, course_id, details
   FROM registrar_log
  ORDER BY log_id;
