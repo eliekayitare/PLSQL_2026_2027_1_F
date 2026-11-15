@@ -130,3 +130,4 @@ WHERE student_id = 1049;
 SELECT course_id, max_students
 FROM courses
 WHERE course_id = 115;
+ 
