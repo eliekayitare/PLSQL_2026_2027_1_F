@@ -42,4 +42,9 @@ so the challanges i met is that some procedures and functions where had to write
 was a bit complictated but i managed to fix them  and finally made to the submission  and some of the test where not matching
 
 so the results that i tested
-so i did the tests but some of the tests did not match due
+so i did the tests but some of the tests did not match due to the data i had 75 enrollments, no test rows in the log	ENROLLMENTS_AFTER_ROLLBACK 70, LOG_ROWS_AFTER_ROLLBACK 0 because i had 70 enrollments before so according to the data for me this was correct 75 enrollments,Rejected, score unchanged	Rejected: score must be between 0 and 100 this is not an error the 
+diffrence it was only wording but both they were rejected but all other tests matched
+
+lastly i saved my work checked each file by file where i did a commit at a time  then my work is done
+ 
+
