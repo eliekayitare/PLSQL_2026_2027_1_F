@@ -31,7 +31,7 @@ Why fn_can_enroll returns VARCHAR2 instead of BOOLEAN: First, fn_can_enroll need
 
 #### 4. Testing and Results
 
-I ran all five SQL files (@01_setup and baseline.sql through @ 05_registration_day_test.sql) in SQL Developer under the lecturer schema on XEPDB1 with SET SERVEROUTPUT ON.
+I ran all five SQL files (01_setup and baseline.sql through 05_registration_day_test.sql) in SQL Developer under the lecturer schema on XEPDB1 with SET SERVEROUTPUT ON.
 
 During Phase 4 results (05_registration_day_test.sql), all 14 test cases (T1 through T14) matched the expected outcomes but on reaching T15 not the exact output was received because for my result it return 70 enrollment which was not the expected result and 0 test as expected :
 
