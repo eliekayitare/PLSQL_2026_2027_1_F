@@ -20,8 +20,6 @@ BEGIN
 END fn_letter_grade;
 /
 
--- FUNCTION: fn_student_name
--- Purpose : returns the first and last name of a student
 CREATE OR REPLACE FUNCTION fn_student_name (
   p_student_id IN students.student_id%TYPE
 ) RETURN VARCHAR2 IS
@@ -38,8 +36,6 @@ EXCEPTION
 END fn_student_name;
 /
 
--- FUNCTION: fn_seats_left
--- Purpose : seats still free in a course
 CREATE OR REPLACE FUNCTION fn_seats_left (
   p_course_id IN courses.course_id%TYPE
 ) RETURN NUMBER IS
@@ -64,14 +60,11 @@ EXCEPTION
 END fn_seats_left;
 /
 
--- FUNCTION: fn_student_average
--- Purpose : average of a student's graded scores
 CREATE OR REPLACE FUNCTION fn_student_average (
   p_student_id IN students.student_id%TYPE
 ) RETURN NUMBER IS
   v_avg NUMBER;
 BEGIN
-  -- AVG ignores NULL scores. With no graded rows the result is NULL.
   SELECT ROUND(AVG(score), 2)
     INTO v_avg
     FROM enrollments
@@ -80,9 +73,7 @@ BEGIN
   RETURN v_avg;
 END fn_student_average;
 /
--- FUNCTION: fn_can_enroll
--- Purpose : decides whether a student may enroll in a course
-
+  
 CREATE OR REPLACE FUNCTION fn_can_enroll (
   p_student_id IN students.student_id%TYPE,
   p_course_id  IN courses.course_id%TYPE
