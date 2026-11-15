@@ -80,3 +80,4 @@ The class repo has no branch called main, so git checkout main failed. I had to 
 3. Run 01, 02, 03, 04 and 05 in that order with Run Script (F5).
 4. Before running 05, confirm the enrollment count is 75.
 
+
