@@ -79,3 +79,4 @@ ROLLBACK;
 SELECT COUNT(*) AS enrollments_after FROM enrollments;
 
 SELECT COUNT(*) AS log_rows_after FROM registrar_log;
+
