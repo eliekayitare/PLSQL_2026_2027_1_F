@@ -130,8 +130,6 @@ CLOSE c_courses;
         || CASE WHEN t_graded > 0 THEN TO_CHAR(ROUND(t_sum / t_graded, 2)) ELSE 'n/a' END);
 END pr_course_report;
 /
-
--- Tests: positional, named, no argument
 BEGIN
     pr_course_report('Computer Science');
     pr_course_report(p_department => 'English');
