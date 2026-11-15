@@ -5,6 +5,8 @@
 
 -- 0.1 The log table and its sequence (R8)
 
+
+
 CREATE TABLE registrar_log (
     log_id      NUMBER        CONSTRAINT registrar_log_pk PRIMARY KEY,
     action      VARCHAR2(30)  NOT NULL
