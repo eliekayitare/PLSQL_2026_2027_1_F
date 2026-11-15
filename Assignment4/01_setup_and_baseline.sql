@@ -1,59 +1,188 @@
-CREATE TABLE REGISTRAR_LOG (
-    log_id     NUMBER PRIMARY KEY,
-    action     VARCHAR2(30) NOT NULL,
-    student_id NUMBER,
-    course_id  NUMBER,
-    details    VARCHAR2(400),
-    logged_by  VARCHAR2(30) DEFAULT USER,
-    logged_at  DATE DEFAULT SYSDATE,
-    CONSTRAINT chk_registrar_log_action CHECK (
-        action IN ('ENROLL', 'ENROLL_REJECTED', 'SCORE', 'SCORE_REJECTED', 'GPA_UPDATE')
-    )
-);
+-- ============================================================================
+-- Script : 03_procedures_master.sql
+-- Purpose: Complete Phase 2 Core Procedures for AUCA Registrar Module
+-- ============================================================================
 
-CREATE SEQUENCE REGISTRAR_LOG_SEQ
-    START WITH 1
-    INCREMENT BY 1
-    NOCACHE
-    NOCYCLE;
+-- 1. Log Action Procedure
+CREATE OR REPLACE PROCEDURE pr_log_action (
+    p_action     IN VARCHAR2,
+    p_student_id IN NUMBER,
+    p_course_id  IN NUMBER DEFAULT NULL,
+    p_details    IN VARCHAR2 DEFAULT NULL
+) IS
+BEGIN
+    INSERT INTO registrar_log (
+        log_id,
+        action,
+        student_id,
+        course_id,
+        details
+    ) VALUES (
+        registrar_log_seq.NEXTVAL,
+        p_action,
+        p_student_id,
+        p_course_id,
+        p_details
+    );
+END pr_log_action;
+/
 
-SELECT 
-    c.course_code,
-    c.course_name,
-    c.max_students,
-    COUNT(e.enrollment_id) AS active_enrollments,
-    (c.max_students - COUNT(e.enrollment_id)) AS seats_left,
-    ROUND((COUNT(e.enrollment_id) / NULLIF(c.max_students, 0)) * 100, 1) AS fill_rate_pct
-FROM courses c
-LEFT JOIN enrollments e 
-    ON c.course_id = e.course_id 
-    AND UPPER(e.status) = 'ACTIVE'
-GROUP BY c.course_code, c.course_name, c.max_students
-ORDER BY fill_rate_pct DESC;
+-- 2. Round Score Procedure
+CREATE OR REPLACE PROCEDURE pr_round_score (
+    p_score IN OUT NUMBER
+) IS
+BEGIN
+    IF p_score IS NOT NULL THEN
+        p_score := ROUND(p_score * 2) / 2;
+    END IF;
+END pr_round_score;
+/
 
-SELECT 
-    s.student_id,
-    s.first_name || ' ' || s.last_name AS student_name,
-    s.gpa AS stored_gpa,
-    LEAST(ROUND(AVG(e.score) / 25, 2), 4.00) AS calculated_r7_gpa,
-    ABS(s.gpa - LEAST(ROUND(AVG(e.score) / 25, 2), 4.00)) AS difference
-FROM students s
-JOIN enrollments e ON s.student_id = e.student_id
-WHERE e.score IS NOT NULL
-GROUP BY s.student_id, s.first_name, s.last_name, s.gpa
-HAVING ABS(s.gpa - LEAST(ROUND(AVG(e.score) / 25, 2), 4.00)) > 0.5;
+-- 3. Enroll Student Procedure
+CREATE OR REPLACE PROCEDURE pr_enroll_student (
+    p_student_id IN NUMBER,
+    p_course_id  IN NUMBER,
+    p_message    OUT VARCHAR2
+) IS
+    v_check_result VARCHAR2(100);
+    v_student_name VARCHAR2(100);
+    v_course_code  VARCHAR2(20);
+BEGIN
+    v_check_result := fn_can_enroll(p_student_id, p_course_id);
 
-SELECT 
-    s.student_id,
-    s.first_name || ' ' || s.last_name AS student_name,
-    (SELECT COUNT(*) 
-     FROM enrollments e2 
-     WHERE e2.student_id = s.student_id 
-       AND e2.score IS NULL) AS ungraded_courses
-FROM students s
-WHERE EXISTS (
-    SELECT 1 
-    FROM enrollments e1 
-    WHERE e1.student_id = s.student_id 
-      AND e1.score IS NULL
-);
+    IF v_check_result = 'OK' THEN
+        INSERT INTO enrollments (
+            enrollment_id,
+            student_id,
+            course_id,
+            enrollment_date,
+            status
+        ) VALUES (
+            enrollment_seq.NEXTVAL,
+            p_student_id,
+            p_course_id,
+            SYSDATE,
+            'Active'
+        );
+
+        v_student_name := fn_student_name(p_student_id);
+        
+        SELECT course_code INTO v_course_code
+        FROM courses
+        WHERE course_id = p_course_id;
+
+        pr_log_action(
+            p_action     => 'ENROLL',
+            p_student_id => p_student_id,
+            p_course_id  => p_course_id,
+            p_details    => 'Enrolled successfully'
+        );
+
+        p_message := 'Enrolled: ' || v_student_name || ' in ' || v_course_code;
+    ELSE
+        pr_log_action(
+            p_action     => 'ENROLL_REJECTED',
+            p_student_id => p_student_id,
+            p_course_id  => p_course_id,
+            p_details    => v_check_result
+        );
+
+        p_message := 'Rejected: ' || v_check_result;
+    END IF;
+END pr_enroll_student;
+/
+
+-- 4. Record Score Procedure
+CREATE OR REPLACE PROCEDURE pr_record_score (
+    p_enrollment_id IN NUMBER,
+    p_score         IN NUMBER,
+    p_message       OUT VARCHAR2
+) IS
+    v_rounded_score NUMBER := p_score;
+    v_grade         VARCHAR2(2);
+    v_student_id    enrollments.student_id%TYPE;
+    v_course_id     enrollments.course_id%TYPE;
+BEGIN
+    IF p_score < 0 OR p_score > 100 THEN
+        BEGIN
+            SELECT student_id, course_id INTO v_student_id, v_course_id
+            FROM enrollments WHERE enrollment_id = p_enrollment_id;
+            
+            pr_log_action(
+                p_action     => 'SCORE_REJECTED',
+                p_student_id => v_student_id,
+                p_course_id  => v_course_id,
+                p_details    => 'Score ' || p_score || ' out of range (0-100)'
+            );
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                NULL;
+        END;
+        
+        p_message := 'Rejected, score unchanged';
+        RETURN;
+    END IF;
+
+    pr_round_score(v_rounded_score);
+    v_grade := fn_letter_grade(v_rounded_score);
+
+    UPDATE enrollments
+    SET score = v_rounded_score,
+        grade = v_grade
+    WHERE enrollment_id = p_enrollment_id;
+
+    IF SQL%ROWCOUNT = 0 THEN
+        p_message := 'Rejected, enrollment not found';
+        RETURN;
+    END IF;
+
+    SELECT student_id, course_id INTO v_student_id, v_course_id
+    FROM enrollments WHERE enrollment_id = p_enrollment_id;
+
+    pr_log_action(
+        p_action     => 'SCORE',
+        p_student_id => v_student_id,
+        p_course_id  => v_course_id,
+        p_details    => 'Score updated to ' || v_rounded_score || ' (' || v_grade || ')'
+    );
+
+    p_message := 'Score saved: ' || v_rounded_score || ' (' || v_grade || ')';
+END pr_record_score;
+/
+
+-- 5. Recalculate GPA Procedure
+CREATE OR REPLACE PROCEDURE pr_recalculate_gpa (
+    p_student_id IN NUMBER,
+    p_old_gpa    OUT NUMBER,
+    p_new_gpa    OUT NUMBER
+) IS
+    v_avg_score NUMBER;
+    v_calc_gpa  NUMBER;
+BEGIN
+    SELECT gpa INTO p_old_gpa
+    FROM students
+    WHERE student_id = p_student_id;
+
+    v_avg_score := fn_student_average(p_student_id);
+
+    IF v_avg_score IS NULL THEN
+        p_new_gpa := p_old_gpa;
+        RETURN;
+    END IF;
+
+    v_calc_gpa := LEAST(ROUND(v_avg_score / 25, 2), 4.00);
+    p_new_gpa := v_calc_gpa;
+
+    IF NVL(p_old_gpa, -1) <> NVL(p_new_gpa, -1) THEN
+        UPDATE students
+        SET gpa = p_new_gpa
+        WHERE student_id = p_student_id;
+
+        pr_log_action(
+            p_action     => 'GPA_UPDATE',
+            p_student_id => p_student_id,
+            p_details    => 'GPA updated from ' || p_old_gpa || ' to ' || p_new_gpa
+        );
+    END IF;
+END pr_recalculate_gpa;
+/
