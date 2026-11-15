@@ -1,29 +1,7 @@
--- =====================================================================
--- FILE    : 04_batch_and_reports.sql
--- PHASE   : 3 - Batch processing and reports with cursors (20 points)
--- PROJECT : Assignment 4 - AUCA Registrar Module
--- COURSE  : INSY 8311 - Database Development with PL/SQL
--- AUTHOR  : Munyurangabo Manzi Sonny | ID: 20251SEN186
--- SUMMARY : pr_recalculate_all_gpas loops over the Active students with a
---           cursor FOR loop and counts changed and unchanged GPAs.
---           pr_course_report uses an explicit outer cursor (OPEN, FETCH,
---           CLOSE) and a parameterised inner cursor to print one report
---           per course, then a department total.
--- RUN     : Run Script (F5) after 03_procedures.sql.
--- =====================================================================
 SET SERVEROUTPUT ON
 
--- ============================================
 -- PROCEDURE: pr_recalculate_all_gpas
 -- Purpose : recalculates the GPA of every Active student who has at
---           least p_min_graded graded courses
--- Params  : p_min_graded IN  NUMBER DEFAULT 1
---           p_changed    OUT NUMBER (GPAs that changed)
---           p_unchanged  OUT NUMBER (GPAs that stayed the same)
--- Returns : the two counts
--- Rules   : R7, R8
--- Author  : Munyurangabo Manzi Sonny | ID: 20251SEN186
--- ============================================
 CREATE OR REPLACE PROCEDURE pr_recalculate_all_gpas (
   p_min_graded IN  NUMBER DEFAULT 1,
   p_changed    OUT NUMBER,
@@ -60,19 +38,11 @@ BEGIN
 END pr_recalculate_all_gpas;
 /
 
--- ============================================
 -- PROCEDURE: pr_course_report
 -- Purpose : prints one line block per course of a department, then a
---           department total
--- Params  : p_department IN VARCHAR2 DEFAULT NULL (NULL = all departments)
--- Returns : printed output (DBMS_OUTPUT)
--- Rules   : R6 (grade distribution uses fn_letter_grade)
--- Author  : Munyurangabo Manzi Sonny | ID: 20251SEN186
--- ============================================
 CREATE OR REPLACE PROCEDURE pr_course_report (
   p_department IN VARCHAR2 DEFAULT NULL
 ) IS
-  -- Outer explicit cursor: the courses of one department (NULL = all)
   CURSOR c_courses (cp_department VARCHAR2) IS
     SELECT c.course_id,
            c.course_code,
@@ -83,7 +53,6 @@ CREATE OR REPLACE PROCEDURE pr_course_report (
         OR c.department = cp_department
      ORDER BY c.course_code;
 
-  -- Inner cursor with a parameter: the scored enrollments of one course
   CURSOR c_scores (p_course_id NUMBER) IS
     SELECT score
       FROM enrollments
@@ -122,8 +91,6 @@ BEGIN
     v_graded  := 0;
     v_total   := 0;
     v_a := 0; v_b := 0; v_c := 0; v_d := 0; v_f := 0;
-
-    -- Inner loop: one pass over this course's scores, counting grades with CASE
     FOR g IN c_scores(r_course.course_id) LOOP
       v_graded := v_graded + 1;
       v_total  := v_total + g.score;
@@ -179,10 +146,6 @@ END pr_course_report;
 -- TESTS. Everything below is undone at the end.
 -- =====================================================================
 
--- TEST 3.1: batch GPA recalculation, once with the default and once with
--- named notation. The second run starts from the GPAs the first run changed.
--- OUT parameters are named in the default call, because the first positional
--- parameter is the IN parameter with a default.
 DECLARE
   v_changed   NUMBER;
   v_unchanged NUMBER;
@@ -199,11 +162,11 @@ BEGIN
 END;
 /
 
--- TEST 3.2: course reports with positional, named and no argument
+
 BEGIN
-  pr_course_report('Computer Science');          -- positional notation
-  pr_course_report(p_department => 'English');   -- named notation
-  pr_course_report;                              -- no argument: all departments
+  pr_course_report('Computer Science');
+  pr_course_report(p_department => 'English');  
+  pr_course_report;                            
 END;
 /
 
