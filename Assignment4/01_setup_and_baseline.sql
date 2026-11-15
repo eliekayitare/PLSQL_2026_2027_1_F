@@ -1,18 +1,5 @@
--- =====================================================================
--- FILE    : 01_setup_and_baseline.sql
--- PHASE   : 0 - Setup and SQL baseline (10 points)
--- PROJECT : Assignment 4 - AUCA Registrar Module
--- COURSE  : INSY 8311 - Database Development with PL/SQL
--- AUTHOR  : Munyurangabo Manzi Sonny | ID: 20251SEN186
--- SUMMARY : 0.1 creates the REGISTRAR_LOG table and REGISTRAR_LOG_SEQ.
---           0.2 runs three read-only queries that record the current data,
---           so the module's results can be compared with it later.
--- RUN     : Connect as the lecturer user (XEPDB1), then Run Script (F5).
--- =====================================================================
 SET SERVEROUTPUT ON
-
 -- ---------------------------------------------------------------------
--- 0.1  Log table and sequence
 -- Drop old copies first so the script can be re-run during development.
 -- The exceptions only mean "the object did not exist yet".
 -- ---------------------------------------------------------------------
@@ -46,10 +33,8 @@ CREATE TABLE registrar_log (
 
 CREATE SEQUENCE registrar_log_seq START WITH 1;
 
--- ---------------------------------------------------------------------
--- 0.2a  Capacity overview: every course, highest fill rate first.
 -- Courses with no Active enrollments still appear (the subquery returns 0).
--- ---------------------------------------------------------------------
+
 SELECT x.course_code,
        x.course_name,
        x.max_students,
@@ -67,11 +52,7 @@ SELECT x.course_code,
           FROM courses c) x
  ORDER BY fill_rate_pct DESC NULLS LAST;
 
--- ---------------------------------------------------------------------
--- 0.2b  GPA check (R7): stored GPA compared with the GPA rule R7 gives.
--- R7 = average of graded scores / 25, rounded to 2 decimals, max 4.00.
 -- Only students with at least one graded course are compared.
--- ---------------------------------------------------------------------
 SELECT s.student_id,
        s.first_name || ' ' || s.last_name AS student_name,
        s.gpa                              AS stored_gpa,
@@ -87,10 +68,7 @@ SELECT s.student_id,
  WHERE ABS(s.gpa - r7.r7_gpa) > 0.5
  ORDER BY difference DESC;
 
--- ---------------------------------------------------------------------
--- 0.2c  Students waiting for grades: at least one enrollment with no score.
 -- Uses EXISTS and a subquery, not a join, as the brief requires.
--- ---------------------------------------------------------------------
 SELECT s.student_id,
        s.first_name || ' ' || s.last_name AS student_name,
        (SELECT COUNT(*)
