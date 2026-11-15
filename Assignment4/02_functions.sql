@@ -1,5 +1,4 @@
 
-
 -- ===========================================
 -- FUNCTION: fn_letter_grade
 -- purpose : converts a score to a letter grade
@@ -9,11 +8,8 @@
 -- author  :Umulisa Rugira Cynthia | id: 29581
 -- ===========================================
 
-
-create or replace function fn_letter_grade (
-    p_score in number
-) return varchar2
-is
+create or replace function fn_letter_grade (p_score in number) 
+return varchar2 is
     v_grade varchar2(1);
 begin
     if p_score is null then
@@ -29,7 +25,6 @@ begin
     else
         v_grade := 'F';
     end if;
-
     return v_grade;
 end fn_letter_grade;
 /
@@ -43,22 +38,22 @@ end fn_letter_grade;
 -- Author  : Umulisa Rugira Cynthia | id: 29581
 -- ===========================================#
 
-CREATE OR REPLACE FUNCTION fn_student_name (
-    p_student_id IN students.student_id%TYPE
-) return VARCHAR2
-IS
-    v_name VARCHAR2(120);
-BEGIN
+create or replace function fn_student_name (
+    p_student_id in students.student_id%type
+) return varchar2
+is
+    v_name varchar2(120);
+begin
     select first_name || ' ' || last_name
-    into   v_name
-    from   students
-    where  student_id = p_student_id;
+    into v_name
+    from students
+    where student_id = p_student_id;
 
     return v_name;
-EXCEPTION
-    when NO_DATA_FOUND then
+exception
+    when no_data_found then
         return 'Unknown student';
-END fn_student_name;
+end fn_student_name;
 /
 
 -- ===========================================
@@ -71,31 +66,25 @@ END fn_student_name;
 -- author  : Umulisa Rugira Cynthia | id: 29581
 -- ===========================================
 
-CREATE OR REPLACE FUNCTION fn_seats_left (
-    p_course_id in courses.course_id%type
-) return number
-is
-    v_max_students courses.max_students%type;
-    v_active       number;
-BEGIN
-    select max_students
-    into   v_max_students
-    from   courses
-    where  course_id = p_course_id;
+create or replace function fn_seats_left (p_course_id in courses.course_id%type)
+return number is
+v_max_students courses.max_students%type;
+v_active number;
+begin
+select max_students into v_max_students
+from courses
+where course_id = p_course_id;
 
-    select count(*)
-    into   v_active
-    from   enrollments
-    where  course_id = p_course_id
-    and    status    = 'Active';
-
-    return v_max_students - v_active;
-Exception
-    when NO_DATA_FOUND then
-        return null;
-END fn_seats_left;
+select count(*) into v_active
+from enrollments
+where course_id = p_course_id
+and status = 'Active';
+return v_max_students - v_active;
+exception
+    when no_data_found then
+    return null;
+end fn_seats_left;
 /
-
 
 -- ===========================================
 -- FUNCTION: fn_student_average
@@ -106,23 +95,17 @@ END fn_seats_left;
 -- Author  :Umulisa Rugira Cynthia | id: 29581
 -- ===========================================
 
-CREATE OR REPLACE FUNCTION fn_student_average (
-    p_student_id IN students.student_id%TYPE
-) return NUMBER
-IS
-    v_average NUMBER;
-BEGIN
-
-    SELECT ROUND(AVG(score), 2)
-    INTO   v_average
-    FROM   enrollments                  -- students with ungraded courses have a null average, not 0.00
-    WHERE  student_id = p_student_id
-    AND    score IS NOT NULL;
-
-    RETURN v_average;
-END fn_student_average;
+create or replace function fn_student_average (
+p_student_id in students.student_id%type) return number is
+v_average number;
+begin
+select round(avg(score), 2) into v_average
+from enrollments
+where student_id = p_student_id    -- students with ungraded courses have a null average, not 0
+and score is not null;
+return v_average;
+end fn_student_average;
 /
-
 
 -- ===========================================
 -- FUNCTION: fn_can_enroll
@@ -136,81 +119,80 @@ END fn_student_average;
 -- Author  : Umulisa Rugira Cynthia | id: 29581
 -- ===========================================
 
-CREATE OR REPLACE FUNCTION fn_can_enroll (
-    p_student_id IN students.student_id%TYPE,
-    p_course_id  IN courses.course_id%TYPE
-) RETURN VARCHAR2
-IS
-    v_count       NUMBER;
-    v_status      students.status%TYPE;
-    v_gpa         students.gpa%TYPE;
-    v_course_code courses.course_code%TYPE;
-BEGIN
-    
-    SELECT COUNT(*) INTO v_count
-    FROM   students
-    WHERE  student_id = p_student_id;          --  Does the student exist?
+create or replace function fn_can_enroll (
+    p_student_id in students.student_id%type,
+    p_course_id in courses.course_id%type
+) return varchar2
+is
+    v_count number;
+    v_status students.status%type;
+    v_gpa students.gpa%type;
+    v_course_code courses.course_code%type;
+begin
+    select count(*)
+    into v_count
+    from students
+    where student_id = p_student_id;
 
-    IF v_count = 0 THEN
-        RETURN 'STUDENT NOT FOUND';
-    END IF;
+    if v_count = 0 then
+        return 'STUDENT NOT FOUND';
+    end if;
 
-   
-    SELECT status, gpa INTO v_status, v_gpa   --  Is the student Active? (R1)
-    FROM   students
-    WHERE  student_id = p_student_id;
+    select status, gpa
+    into v_status, v_gpa
+    from students
+    where student_id = p_student_id;
 
-    IF v_status <> 'Active' THEN
-        RETURN 'STUDENT NOT ACTIVE';
-    END IF;
+    if v_status <> 'Active' then
+        return 'STUDENT NOT ACTIVE';
+    end if;
 
-   
-    SELECT COUNT(*) INTO v_count
-    FROM   courses
-    WHERE  course_id = p_course_id;         --  Does the course exist?
+    select count(*)
+    into v_count
+    from courses
+    where course_id = p_course_id;
 
-    IF v_count = 0 THEN
-        RETURN 'COURSE NOT FOUND';
-    END IF;
+    if v_count = 0 then
+        return 'COURSE NOT FOUND';
+    end if;
+    select count(*)
+    into v_count
+    from enrollments
+    where student_id = p_student_id
+    and course_id = p_course_id;
 
-    
-    select COUNT(*) into v_count
-    from   enrollments
-    where  student_id = p_student_id                  -- Is the student already in this course? (R2)
-    and   course_id  = p_course_id;
+    if v_count > 0 then
+        return 'ALREADY ENROLLED';
+    end if;
 
-    IF v_count > 0 THEN
-        RETURN 'ALREADY ENROLLED';
-    END IF;
+    if fn_seats_left(p_course_id) <= 0 then
+        return 'COURSE FULL';
+    end if;
 
+    select course_code
+    into v_course_code
+    from courses
+    where course_id = p_course_id;
 
-    IF fn_seats_left(p_course_id) <= 0 THEN               -- Is there a free seat? (R3, reuses fn_seats_left)
-        RETURN 'COURSE FULL';
-    END IF;
+    if substr(v_course_code, -3, 1) = '5' and v_gpa < 3.0 then
+        return 'GPA TOO LOW';
+    end if;
 
-    
-    select course_code into v_course_code
-    FROM   courses                                               --  500-level courses need a GPA of at least 3.0 (R4)
-    WHERE  course_id = p_course_id;                              --  The third character from the end is the first digit: CS501 -> 5
-    IF SUBSTR(v_course_code, -3, 1) = '5' AND v_gpa < 3.0 THEN
-        RETURN 'GPA TOO LOW';
-    END IF;
-
-    RETURN 'OK';
-END fn_can_enroll;
+    return 'OK';
+end fn_can_enroll;
 /
 
 -- ---------------------------------------------------------------------
--- proof that the five functions work inside sql (real rows)
+-- proof that all five functions work inside sql 
 -- ---------------------------------------------------------------------
 
-SELECT e.enrollment_id,
-       fn_student_name(e.student_id)             AS student_name,
-       e.score,
-       fn_letter_grade(e.score)                  AS letter_Grade,
-       fn_student_average(e.student_id)          AS average_score,
-       fn_seats_left(e.course_id)                AS seats_left,
-       fn_can_enroll(e.student_id, e.course_id)  AS can_enroll
-FROM   enrollments e
-WHERE  e.enrollment_id <= 10
-ORDER  BY e.enrollment_id;
+select
+    s.student_id,
+    fn_student_name(s.student_id) as student_name,
+    fn_seats_left(101) as remaining_seats,
+    fn_student_average(s.student_id) as student_average,
+    fn_letter_grade(fn_student_average(s.student_id)) as average_grade,
+    fn_can_enroll(s.student_id, 101) as enrollment_status
+from students s
+where s.student_id between 1001 and 1010
+order by s.student_id;

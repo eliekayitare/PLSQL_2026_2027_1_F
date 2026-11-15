@@ -37,55 +37,60 @@ create table registrar_log (
         check (action in ('ENROLL', 'ENROLL_REJECTED', 'SCORE',
                           'SCORE_REJECTED', 'GPA_UPDATE'))
 );
+CREATE SEQUENCE registrar_log_seq
+    start with 1
+    increment by 1;
 
 
 -- 0.2 SQL baseline queries
 
 -- Query 1: Capacity overview
 -- Shows all courses (even with 0 enrollments) ordered by fill rate descending
-SELECT
+select
     c.course_code,
     c.course_name,
     c.max_students,
-    COUNT(e.enrollment_id) AS active_enrollments,
-    c.max_students - COUNT(e.enrollment_id) AS seats_left,
-    ROUND((COUNT(e.enrollment_id) / c.max_students) * 100, 1) AS fill_rate_percent
-FROM courses c
-LEFT JOIN enrollments e
-    ON e.course_id = c.course_id
-   AND e.status = 'Active'
-GROUP BY c.course_code, c.course_name, c.max_students
-ORDER BY fill_rate_percent DESC;
+    nvl(e.active_enrollments, 0) as active_enrollments,
+    c.max_students - nvl(e.active_enrollments, 0) as seats_left,
+    round(nvl(e.active_enrollments, 0) / c.max_students * 100, 1) as fill_rate_percent
+from courses c  
+left join (select course_id,count(*) as active_enrollments from enrollments
+    where status = 'Active'
+    group by course_id) e
+    on c.course_id = e.course_id
+order by fill_rate_percent desc;
 
 -- Query 2: GPA check
 -- Checks students whose stored GPA is different from Rule R7 calculated GPA by > 0.5
-SELECT 
+select
     s.student_id,
-    s.first_name || ' ' || s.last_name AS student_name,
-    s.gpa AS stored_gpa,
-    LEAST(4.00, ROUND(AVG(e.score) / 25, 2)) AS calculated_gpa,
-    ABS(s.gpa - LEAST(4.00, ROUND(AVG(e.score) / 25, 2))) AS difference
-FROM students s
-JOIN enrollments e ON s.student_id = e.student_id
-WHERE e.score IS NOT NULL
-GROUP BY s.student_id, s.first_name, s.last_name, s.gpa
-HAVING ABS(s.gpa - LEAST(4.00, ROUND(AVG(e.score) / 25, 2))) > 0.5;
+    s.first_name || ' ' || s.last_name as student_name,
+    s.gpa as stored_gpa,
+    least(4.00, round(avg(e.score) / 25, 2)) as calculated_gpa,
+    abs(s.gpa - least(4.00, round(avg(e.score) / 25, 2))) as difference
+from students s
+join enrollments e on s.student_id = e.student_id
+where e.score is not null
+group by s.student_id, s.first_name, s.last_name, s.gpa
+having abs(s.gpa - least(4.00, round(avg(e.score) / 25, 2))) > 0.5;
 
 -- Query 3: Waiting for grades
 -- Uses subquery/EXISTS to find students the ones with ungraded enrollments
-SELECT
+select
     s.student_id,
-    s.first_name || ' ' || s.last_name AS student_name,
-    (SELECT COUNT(*)
-       FROM enrollments e
-      WHERE e.student_id = s.student_id
-        AND e.score IS NULL
-    ) AS ungraded_courses
-FROM students s
-WHERE EXISTS (
-    SELECT 1 
-      FROM enrollments e
-     WHERE e.student_id = s.student_id
-       AND e.score IS NULL
+    s.first_name || ' ' || s.last_name as student_name,
+    (select count(*)
+     from enrollments e
+     where e.student_id = s.student_id
+       and e.score is null
+    ) as ungraded_courses
+from students s
+where exists (
+    select 1
+    from enrollments e
+    where e.student_id = s.student_id
+      and e.score is null
 )
-ORDER BY s.student_id;
+order by s.student_id;
+
+

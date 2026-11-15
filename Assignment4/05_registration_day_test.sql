@@ -53,7 +53,6 @@ begin
         from enrollments
         where student_id = 1010
         and course_id = 103;
-
         pr_record_score(v_enrollment_id, 87.3, v_message);
         dbms_output.put_line('t8: ' || v_message);
 

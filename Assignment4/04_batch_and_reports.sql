@@ -189,12 +189,10 @@ begin
     pr_recalculate_all_gpas(p_changed => v_c, p_unchanged => v_u);
     dbms_output.put_line('default (min 1): changed=' || v_c || ', unchanged=' || v_u);
     rollback;
-
     -- call with named notation
     pr_recalculate_all_gpas(p_min_graded => 3, p_changed => v_c, p_unchanged => v_u);
     dbms_output.put_line('named (min 3): changed=' || v_c || ', unchanged=' || v_u);
     rollback;
-
     -- reports
     pr_course_report('computer science');
     pr_course_report(p_department => 'english');
