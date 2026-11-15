@@ -1,5 +1,4 @@
--- 01_setup_and_baseline.sql | Phase 0 | Author: Rwigamba Irakoze Corban 
--- ID: 20251SEN254
+
 
 -- PHASE 0
 -- Query 1 Log table and sequence
