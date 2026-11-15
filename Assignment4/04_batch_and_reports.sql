@@ -1,7 +1,5 @@
 SET SERVEROUTPUT ON
 
--- PROCEDURE: pr_recalculate_all_gpas
--- Purpose : recalculates the GPA of every Active student who has at
 CREATE OR REPLACE PROCEDURE pr_recalculate_all_gpas (
   p_min_graded IN  NUMBER DEFAULT 1,
   p_changed    OUT NUMBER,
@@ -38,8 +36,6 @@ BEGIN
 END pr_recalculate_all_gpas;
 /
 
--- PROCEDURE: pr_course_report
--- Purpose : prints one line block per course of a department, then a
 CREATE OR REPLACE PROCEDURE pr_course_report (
   p_department IN VARCHAR2 DEFAULT NULL
 ) IS
@@ -142,9 +138,6 @@ BEGIN
 END pr_course_report;
 /
 
--- =====================================================================
--- TESTS. Everything below is undone at the end.
--- =====================================================================
 
 DECLARE
   v_changed   NUMBER;
