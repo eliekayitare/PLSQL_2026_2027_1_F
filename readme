@@ -1,0 +1,189 @@
+# AUCA Registrar Module – PL/SQL Assignment 4
+
+## 1. Project Overview
+
+**Project Name:** The AUCA Registrar Module – Procedures and Functions  
+**University:** Adventist University of Central Africa (AUCA)  
+**Department:** Information Technology  
+**Course:** INSY 8311 – Database Development with PL/SQL  
+**Student Name:** UTAMURIZA Uwase Sandrine  
+**Student ID:** 24803  
+**Assignment:** Assignment 4
+
+### Description
+
+The AUCA Registrar Module is a database project developed using Oracle SQL and PL/SQL. It provides stored functions and procedures to help the Registrar's Office manage student enrollments, course registrations, scores, grades, and GPA calculations.
+
+The system applies business rules to prevent invalid registrations, duplicate enrollments, course capacity violations, and incorrect scores. It also maintains an activity log to record important database operations.
+
+## 2. Project Objectives
+
+- Manage student enrollment in courses.
+- Prevent duplicate course registrations.
+- Check student eligibility before enrollment.
+- Ensure courses do not exceed their maximum capacity.
+- Validate and round student scores.
+- Calculate letter grades automatically.
+- Recalculate student GPAs.
+- Record database activities in REGISTRAR_LOG.
+- Generate course reports and GPA reports.
+
+## 3. Project Structure
+
+The project contains the following SQL scripts:
+
+```text
+Assignment4/
+│
+├── 01_setup_and_baseline.sql
+├── 02_functions.sql
+├── 03_procedures.sql
+├── 04_batch_and_reports.sql
+├── 05_registration_day_test.sql
+├── README.md
+└── 24803_sandrine_utamuriza_assignment4.pdf
+```
+
+### Description of Files
+
+| File | Description |
+|---|---|
+| 01_setup_and_baseline.sql | Creates the log table, sequence and baseline SQL queries. |
+| 02_functions.sql | Contains five helper functions. |
+| 03_procedures.sql | Contains procedures for logging, enrollment, scoring and GPA updates. |
+| 04_batch_and_reports.sql | Contains batch GPA processing and course reports using cursors. |
+| 05_registration_day_test.sql | Tests the complete Registrar Module. |
+| README.md | Provides project documentation. |
+
+## 4. Technologies Used
+
+- Oracle Database
+- SQL
+- PL/SQL
+- SQL Developer / SQL*Plus
+- Git and GitHub
+
+## 5. Implementation Phases
+
+### Phase 0: Setup and SQL Baseline
+- Created REGISTRAR_LOG table.
+- Created REGISTRAR_LOG_SEQ sequence.
+- Prepared the capacity overview query.
+- Prepared the GPA check query.
+- Prepared the waiting-for-grades query.
+
+### Phase 1: Helper Functions
+
+The project includes five functions:
+
+1. fn_letter_grade
+2. fn_student_name
+3. fn_seats_left
+4. fn_student_average
+5. fn_can_enroll
+
+**Design decision – Why does fn_can_enroll return VARCHAR2 instead of BOOLEAN?**
+
+The function returns VARCHAR2 because Oracle SQL does not support using a PL/SQL BOOLEAN return value directly in an ordinary SQL SELECT statement. Returning VARCHAR2 allows the function to provide meaningful results such as OK, STUDENT NOT FOUND, COURSE FULL and GPA TOO LOW.
+
+### Phase 2: Core Procedures
+
+The procedures implemented are:
+
+1. pr_log_action
+2. pr_round_score
+3. pr_enroll_student
+4. pr_record_score
+5. pr_recalculate_gpa
+
+These procedures handle logging, score validation, student enrollment and GPA updates.
+
+### Phase 3: Batch Processing and Reports
+
+Implemented:
+
+- pr_recalculate_all_gpas
+- pr_course_report
+
+This phase uses cursors to process multiple students and generate course reports.
+
+### Phase 4: Registration Day Integration Test
+
+The final phase tests the complete system using different enrollment requests, score updates, GPA recalculations and course reports.
+
+**My actual test observations:**
+
+- Successful enrollment: [Write your observed result]
+- Rejected enrollment: [Write your observed result]
+- Score validation: [Write your observed result]
+- GPA recalculation: [Write your observed result]
+- Logging verification: [Write your observed result]
+- Rollback verification: [Write your observed result]
+
+## 6. Business Rules
+
+The system enforces the following rules:
+
+- R1: Only active students can enroll.
+- R2: Students cannot enroll twice in the same course.
+- R3: Course capacity cannot be exceeded.
+- R4: 500-level courses require a minimum GPA of 3.0.
+- R5: Scores must be between 0 and 100 and rounded to the nearest 0.5.
+- R6: Letter grades are assigned according to the score.
+- R7: GPA is calculated from graded courses.
+- R8: All important operations are recorded in REGISTRAR_LOG.
+- R9: Procedures and functions do not commit or roll back transactions.
+
+## 7. Testing and Results
+
+The project was tested using the Registration Day integration test script.
+
+**Complete this section using your actual SQL execution results:**
+
+- Number of successful enrollments: [Your result]
+- Number of rejected enrollments: [Your result]
+- Number of successful score updates: [Your result]
+- Number of rejected score updates: [Your result]
+- Number of GPA updates: [Your result]
+- Enrollment count after rollback: [Your result]
+
+## 8. Lessons Learned
+
+Write about what you personally learned while completing this assignment.
+
+Consider:
+- Creating and calling stored functions.
+- Understanding IN, OUT and IN OUT parameters.
+- Using procedures to manage database operations.
+- Working with explicit and parameterized cursors.
+- Applying business rules in PL/SQL.
+- Managing transactions using ROLLBACK.
+
+## 9. Challenges Faced
+
+Describe the actual difficulties you encountered during implementation and how you solved them.
+
+Examples to consider:
+- Debugging PL/SQL compilation errors.
+- Managing procedure parameters.
+- Working with cursors.
+- Handling invalid enrollment requests.
+- Testing GPA calculations.
+- Verifying transaction rollback.
+
+**My challenges and solutions:**
+
+[Describe your actual challenges and how you resolved them.]
+
+## 10. Conclusion
+
+The AUCA Registrar Module demonstrates how Oracle SQL and PL/SQL can be used to implement database operations through stored functions and procedures. The project brings together enrollment management, score validation, GPA calculations, reporting and activity logging.
+
+The final results and conclusions should reflect the tests successfully performed on my database.
+
+---
+
+**Author:** UTAMURIZA Uwase Sandrine  
+**Student ID:** 24803  
+**Course:** INSY 8311 – Database Development with PL/SQL  
+**University:** Adventist University of Central Africa (AUCA)
