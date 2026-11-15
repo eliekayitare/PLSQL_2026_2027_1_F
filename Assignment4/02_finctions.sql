@@ -92,7 +92,7 @@ END fn_seats_left;
 -- Params : p_student_id IN students.student_id%TYPE
 -- Returns : NUMBER rounded to 2 decimals, NULL if nothing is graded
 -- Rules : R7 (input to the GPA formula)
--- Author : Rwigamba  Irakoze Corban| ID: 20251sen
+-- Author : Rwigamba  Irakoze Corban| ID: 20251sen254
 -- ===========================================
 CREATE OR REPLACE FUNCTION fn_student_average (
     p_student_id IN students.student_id%TYPE
@@ -117,7 +117,7 @@ END fn_student_average;
 -- Returns : VARCHAR2: 'OK', 'STUDENT NOT FOUND', 'STUDENT NOT ACTIVE',
 --           'COURSE NOT FOUND', 'ALREADY ENROLLED', 'COURSE FULL', 'GPA TOO LOW'
 -- Rules : R1, R2, R3, R4
--- Author : [Your Name] | ID: [Your ID]
+-- Author : Rwigamba Irakoze Corban | ID: 20251SEN254
 -- ===========================================
 CREATE OR REPLACE FUNCTION fn_can_enroll (
     p_student_id IN students.student_id%TYPE,
