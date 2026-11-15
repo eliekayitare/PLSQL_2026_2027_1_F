@@ -1,7 +1,11 @@
-Assignment 4:The AUCA Registrar Module 
+Assignment 4:The AUCA Registrar Module
+
 Student Name: Uwamariya Henriette
+
 Student ID: 29585  
+
 Branch: 29285_Henriette _Uwamariya_Assignment4
+
 Course: INSY 8311 – Database Development with PL/SQL  
 
 
@@ -25,8 +29,6 @@ For this assignment project, I built a working database software module for the 
 
 Why ‘fn_can_enroll’ returns ‘VARCHAR2’ instead of ‘BOOLEAN’:
  I designed ‘fn_can_enroll’ to return descriptive text strings (‘OK’, ‘STUDENT NOT FOUND’, ‘STUDENT NOT ACTIVE’, ‘COURSE NOT FOUND’, ‘ALREADY ENROLLED’, ‘COURSE FULL’, or ‘GPA TOO LOW’) instead of a ‘BOOLEAN’ value. If I had used a ‘BOOLEAN’ function, attempting to call it directly inside a standard SQL ‘SELECT’ statement would fail because Oracle SQL does not support native ‘BOOLEAN’ types in SQL queries. Returning ‘VARCHAR2’ lets me test the function smoothly in ‘SELECT’ statements and provides clear, human-readable rejection messages for audit logs.
-
- Transaction Control:I made sure that none of my functions or procedures contain `COMMIT` or `ROLLBACK` statements. As required by rule R9, I left transaction control entirely to the outer calling program or test script so that multi-step operations can be saved or undone cleanly.
 
 Code Reuse and `%TYPE` Anchoring: To follow the lecturer's guidelines, I declared all parameters and variables using `%TYPE` to match table columns dynamically. I also reused my helper functions across procedures (for example, `pr_enroll_student` calls `fn_can_enroll` and `pr_log_action`), avoiding any duplicated logic.
 
