@@ -51,7 +51,7 @@ END pr_round_score;
 --            p_course_id  IN  courses.course_id%TYPE
 --            p_message    OUT VARCHAR2
 -- Rules    : R1, R2, R3, R4 (through fn_can_enroll), R8, R9
--- Author   : Umulisa Rugira Cynthia | id: 29581 m
+-- Author   : Umulisa Rugira Cynthia | id: 29581 
 -- ===========================================
 create or replace procedure pr_enroll_student (
     p_student_id in students.student_id%type,
