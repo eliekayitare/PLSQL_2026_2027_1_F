@@ -98,5 +98,51 @@ select c.course_name, count(e.student_id) as enrollment_count
 
 
 
+
+
+
+     CREATE OR REPLACE PROCEDURE give_raise
+(
+ p_emp_id IN NUMBER,
+ p_raise_percent IN NUMBER
+)
+IS
+ v_emp_name VARCHAR2(100);
+ v_old_salary NUMBER;
+ v_new_salary NUMBER;
+BEGIN
+ -- Get current salary
+ SELECT first_name || ' ' || last_name, salary
+ INTO v_emp_name, v_old_salary
+ FROM employees
+ WHERE employee_id = p_emp_id;
+ -- Calculate new salary
+ v_new_salary := v_old_salary * (1 + p_raise_percent / 100);
+ -- Update salary
+ UPDATE employees
+ SET salary = v_new_salary
+ WHERE employee_id = p_emp_id;
+ COMMIT;
+ -- Display result
+ DBMS_OUTPUT.PUT_LINE('Raise given to: ' || v_emp_name);
+ DBMS_OUTPUT.PUT_LINE('Old Salary: $' || v_old_salary);
+ DBMS_OUTPUT.PUT_LINE('New Salary: $' || ROUND(v_new_salary, 2));
+ DBMS_OUTPUT.PUT_LINE('Increase: ' || p_raise_percent || '%');
+EXCEPTION
+ WHEN NO_DATA_FOUND THEN
+ DBMS_OUTPUT.PUT_LINE('Employee ID ' || p_emp_id || ' not found');
+ WHEN OTHERS THEN
+ DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+ ROLLBACK;
+END give_raise;
+/
+-- How to call it
+BEGIN
+ give_raise(5, 10); -- Give employee 5 a 10% raise
+end;
+/
+
+
+
     
 
