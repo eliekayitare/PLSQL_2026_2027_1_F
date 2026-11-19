@@ -1,0 +1,38 @@
+{
+  "chart": {
+    "title": "Share of one-year-olds vaccinated against diphtheria, tetanus and pertussis",
+    "subtitle": "Share of one-year-olds who received all three recommended doses of the combined diphtheria, tetanus and pertussis vaccine (DTP3).",
+    "note": "Diphtheria can cause breathing problems, heart failure, paralysis, and even death. Tetanus causes painful muscle stiffness and lockjaw. Pertussis (whooping cough) causes severe coughing fits that can lead to pneumonia, seizures, and brain damage.",
+    "citation": "WHO & UNICEF (2026); UN, World Population Prospects (2024)",
+    "originalChartUrl": "https://ourworldindata.org/grapher/share-of-children-immunized-dtp3?v=1&csvType=full&useColumnShortNames=false",
+    "selection": [
+      "Eastern Mediterranean (WHO)",
+      "Africa (WHO)",
+      "Europe (WHO)",
+      "Americas (WHO)",
+      "Western Pacific (WHO)",
+      "South-East Asia (WHO)"
+    ]
+  },
+  "columns": {
+    "Share of one-year-olds who have had three doses of the diphtheria, tetanus and pertussis vaccine": {
+      "titleShort": "Share of one-year-olds who have had three doses of the diphtheria, tetanus and pertussis vaccine",
+      "titleLong": "Share of one-year-olds who have had three doses of the diphtheria, tetanus and pertussis vaccine - WHO/UNICEF",
+      "descriptionShort": "Share of one-year-olds who have had three doses of the combined diphtheria, tetanus and pertussis vaccine in a given year.",
+      "descriptionKey": "- This chart shows official estimates of national immunization coverage published by the WHO and UNICEF. The estimates include all WHO member states, even those that did not report 2025 data. For non-reporting countries, WHO uses statistical methods to extrapolate from previously reported data, ensuring global coverage can be assessed.\n- Global and regional vaccination coverage are population-weighted averages, calculated using our [definition of regions](https://ourworldindata.org/world-region-map-definitions#our-world-in-data) and population data from the [UN World Population prospects](https://population.un.org/wpp/). In 2025, approximately 5% of countries did not report data, requiring extrapolation from previous years to maintain complete global estimates.\n- These estimates combine several sources: official administrative data from health facilities, coverage surveys that meet WHO quality standards, and other relevant information like vaccine supply issues or schedule changes. The accuracy of these estimates depends on how complete and reliable each country’s reporting systems are.",
+      "shortUnit": "%",
+      "unit": "%",
+      "timespan": "1980-2025",
+      "type": "Numeric",
+      "owidVariableId": 1325479,
+      "shortName": "coverage__antigen_dtpcv3",
+      "lastUpdated": "2026-10-05",
+      "nextUpdate": "2027-10-05",
+      "citationShort": "WHO & UNICEF (2026); UN, World Population Prospects (2024) – processed by Our World in Data",
+      "citationLong": "WHO & UNICEF (2026); UN, World Population Prospects (2024) – processed by Our World in Data. “Share of one-year-olds who have had three doses of the diphtheria, tetanus and pertussis vaccine – WHO/UNICEF” [dataset]. WHO & UNICEF, “WHO Immunization Data – Vaccination coverage”; United Nations, “World Population Prospects”; United Nations, “World Population Prospects – Interim Update” [original data].",
+      "fullMetadata": "https://api.ourworldindata.org/v1/indicators/1325479.metadata.json"
+    }
+  },
+  "dateDownloaded": "2026-11-17",
+  "activeFilters": {}
+}
