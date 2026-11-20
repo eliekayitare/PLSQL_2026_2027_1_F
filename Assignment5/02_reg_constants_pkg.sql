@@ -45,3 +45,17 @@ CREATE OR REPLACE PACKAGE reg_constants_pkg IS
 
 END reg_constants_pkg;
 /
+-- test the constants
+SET SERVEROUTPUT ON;
+
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('A from      : ' || reg_constants_pkg.c_grade_a_min);
+    DBMS_OUTPUT.PUT_LINE('Pass mark   : ' || reg_constants_pkg.c_pass_mark);
+    DBMS_OUTPUT.PUT_LINE('Score step  : ' || reg_constants_pkg.c_score_step);
+    DBMS_OUTPUT.PUT_LINE('GPA divisor : ' || reg_constants_pkg.c_gpa_divisor);
+    DBMS_OUTPUT.PUT_LINE('Min GPA 500 : ' || reg_constants_pkg.c_min_gpa_500);
+    DBMS_OUTPUT.PUT_LINE('Tuition     : ' || reg_constants_pkg.c_tuition_per_credit);
+    DBMS_OUTPUT.PUT_LINE('Status      : ' || reg_constants_pkg.c_student_active);
+    DBMS_OUTPUT.PUT_LINE('Log action  : ' || reg_constants_pkg.c_act_enroll);
+END;
+/
