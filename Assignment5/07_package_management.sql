@@ -121,7 +121,7 @@ SELECT name,
  WHERE referenced_name IN ('REG_CONSTANTS_PKG', 'REG_UTIL_PKG')
  ORDER BY referenced_name, type, name;
 
--- 3. Confirm all four packages are VALID and retired PR_* procedures are gone
+-- 3. Confirm all four packages are VALID and  PR_* procedures are gone
 SELECT object_name,
        object_type,
        status
