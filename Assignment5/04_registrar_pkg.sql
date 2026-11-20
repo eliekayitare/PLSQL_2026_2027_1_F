@@ -129,7 +129,7 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg IS
     END can_enroll;
 
     -- ===========================================
-    -- PUBLIC routines (placeholders - filled in next steps)
+    -- PUBLIC routines 
     -- ===========================================
         -- -------------------------------------------
     -- enroll_student (by course ID)
@@ -310,15 +310,57 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg IS
         g_gpa_updated := g_gpa_updated + 1;
     END recalculate_gpa;
 
+       -- -------------------------------------------
+    -- print_session_summary
+    -- Purpose : show what happened in this session
+    -- Params  : none
+    -- Rules   : reads the private counters only (no DB writes)
+    -- -------------------------------------------
     PROCEDURE print_session_summary IS
     BEGIN
-        NULL;
+        DBMS_OUTPUT.PUT_LINE('===== Registrar session summary =====');
+        DBMS_OUTPUT.PUT_LINE('Session started : '
+                             || TO_CHAR(g_session_start, 'YYYY-MM-DD HH24:MI:SS'));
+        DBMS_OUTPUT.PUT_LINE('Enrolled        : ' || g_enrolled);
+        DBMS_OUTPUT.PUT_LINE('Rejected        : ' || g_rejected);
+        DBMS_OUTPUT.PUT_LINE('Scores saved    : ' || g_scores_saved);
+        DBMS_OUTPUT.PUT_LINE('Scores rejected : ' || g_scores_rejected);
+        DBMS_OUTPUT.PUT_LINE('GPA updates     : ' || g_gpa_updated);
     END print_session_summary;
 
+    -- -------------------------------------------
+    -- reset_session
+    -- Purpose : set all session counters back to zero
+    -- Params  : none
+    -- -------------------------------------------
     PROCEDURE reset_session IS
     BEGIN
-        NULL;
+        g_enrolled        := 0;
+        g_rejected        := 0;
+        g_scores_saved    := 0;
+        g_scores_rejected := 0;
+        g_gpa_updated     := 0;
+        DBMS_OUTPUT.PUT_LINE('Session counters reset.');
     END reset_session;
+-- ===========================================
+-- INITIALIZATION SECTION
+-- Runs ONCE per session, the first time the package is used
+-- ===========================================
+BEGIN
+    g_session_start := SYSTIMESTAMP;
+
+    -- current semester (MAX gives one value, no TOO_MANY_ROWS error)
+    SELECT MAX(semester) INTO g_semester
+    FROM courses;
+
+    DBMS_OUTPUT.PUT_LINE('registrar_pkg loaded for ' || g_semester);
 
 END registrar_pkg;
+/
+
+
+-- 1st call in this session
+BEGIN
+    registrar_pkg.print_session_summary;
+END;
 /
