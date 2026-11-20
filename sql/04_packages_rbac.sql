@@ -471,3 +471,153 @@ CREATE OR REPLACE PACKAGE BODY pkg_momo_guard_ops AS
 
 END pkg_momo_guard_ops;
 /
+-- ============================================================================
+-- 3. OPTION B: SQL DEVELOPER INTERACTIVE USER-ACTION INTERFACE (DBMS_OUTPUT)
+-- ============================================================================
+CREATE OR REPLACE PACKAGE pkg_momo_guard_ui AS
+    PROCEDURE ui_process_transaction(
+        p_step_hour        IN NUMBER,
+        p_txn_type         IN VARCHAR2,
+        p_amount           IN NUMBER,
+        p_sender_wallet_id IN NUMBER,
+        p_dest_wallet_id   IN NUMBER DEFAULT NULL,
+        p_dest_merchant_id IN NUMBER DEFAULT NULL,
+        p_agent_id         IN NUMBER DEFAULT NULL
+    );
+
+    PROCEDURE ui_log_dispute(
+        p_staff_user_id IN NUMBER,
+        p_txn_id        IN NUMBER,
+        p_wallet_id     IN NUMBER,
+        p_statement     IN VARCHAR2,
+        p_priority      IN VARCHAR2 DEFAULT 'NORMAL'
+    );
+
+    PROCEDURE ui_review_alert(
+        p_officer_id        IN NUMBER,
+        p_alert_id          IN NUMBER,
+        p_alert_resolution  IN VARCHAR2,
+        p_new_wallet_status IN VARCHAR2,
+        p_justification     IN VARCHAR2
+    );
+
+    PROCEDURE ui_update_rule(
+        p_admin_id      IN NUMBER,
+        p_rule_code     IN VARCHAR2,
+        p_new_threshold IN NUMBER,
+        p_justification IN VARCHAR2
+    );
+
+    PROCEDURE ui_inspect_wallet(
+        p_staff_user_id IN NUMBER,
+        p_wallet_id     IN NUMBER
+    );
+END pkg_momo_guard_ui;
+/
+
+CREATE OR REPLACE PACKAGE BODY pkg_momo_guard_ui AS
+
+    PROCEDURE ui_process_transaction(
+        p_step_hour        IN NUMBER,
+        p_txn_type         IN VARCHAR2,
+        p_amount           IN NUMBER,
+        p_sender_wallet_id IN NUMBER,
+        p_dest_wallet_id   IN NUMBER DEFAULT NULL,
+        p_dest_merchant_id IN NUMBER DEFAULT NULL,
+        p_agent_id         IN NUMBER DEFAULT NULL
+    ) IS
+        v_txn_id NUMBER;
+        v_status VARCHAR2(15);
+    BEGIN
+        pkg_momo_guard_ops.proc_process_transaction(
+            p_step_hour, p_txn_type, p_amount, p_sender_wallet_id,
+            p_dest_wallet_id, p_dest_merchant_id, p_agent_id, v_txn_id
+        );
+        SELECT txn_status INTO v_status FROM transactions WHERE txn_id = v_txn_id;
+
+        DBMS_OUTPUT.PUT_LINE('------------------------------------------------------------');
+        DBMS_OUTPUT.PUT_LINE('[MOMO-GUARD TXN RECEIPT] TXN #' || v_txn_id || ' | Type: ' || UPPER(p_txn_type));
+        DBMS_OUTPUT.PUT_LINE('  Amount: ' || TO_CHAR(p_amount, '999,999,990.00') || ' | Final Status: ' || v_status);
+        DBMS_OUTPUT.PUT_LINE('------------------------------------------------------------');
+    END ui_process_transaction;
+
+    PROCEDURE ui_log_dispute(
+        p_staff_user_id IN NUMBER,
+        p_txn_id        IN NUMBER,
+        p_wallet_id     IN NUMBER,
+        p_statement     IN VARCHAR2,
+        p_priority      IN VARCHAR2 DEFAULT 'NORMAL'
+    ) IS
+        v_dispute_id NUMBER;
+    BEGIN
+        pkg_momo_guard_ops.proc_log_dispute(
+            p_staff_user_id, p_txn_id, p_wallet_id, p_statement, p_priority, v_dispute_id
+        );
+        DBMS_OUTPUT.PUT_LINE('------------------------------------------------------------');
+        DBMS_OUTPUT.PUT_LINE('[DISPUTE LOGGED] Case #' || v_dispute_id || ' | Priority: ' || UPPER(p_priority));
+        DBMS_OUTPUT.PUT_LINE('  Wallet ID: ' || p_wallet_id || ' | TXN ID: ' || p_txn_id);
+        DBMS_OUTPUT.PUT_LINE('------------------------------------------------------------');
+    END ui_log_dispute;
+
+    PROCEDURE ui_review_alert(
+        p_officer_id        IN NUMBER,
+        p_alert_id          IN NUMBER,
+        p_alert_resolution  IN VARCHAR2,
+        p_new_wallet_status IN VARCHAR2,
+        p_justification     IN VARCHAR2
+    ) IS
+    BEGIN
+        pkg_momo_guard_ops.proc_review_alert_and_wallet(
+            p_officer_id, p_alert_id, p_alert_resolution, p_new_wallet_status, p_justification
+        );
+        DBMS_OUTPUT.PUT_LINE('------------------------------------------------------------');
+        DBMS_OUTPUT.PUT_LINE('[FRAUD OFFICER DECISION] Alert #' || p_alert_id || ' -> ' || UPPER(p_alert_resolution));
+        DBMS_OUTPUT.PUT_LINE('  New Wallet Status: ' || UPPER(p_new_wallet_status) || ' | Logged to COMPLIANCE_AUDIT_LOG');
+        DBMS_OUTPUT.PUT_LINE('------------------------------------------------------------');
+    END ui_review_alert;
+
+    PROCEDURE ui_update_rule(
+        p_admin_id      IN NUMBER,
+        p_rule_code     IN VARCHAR2,
+        p_new_threshold IN NUMBER,
+        p_justification IN VARCHAR2
+    ) IS
+    BEGIN
+        pkg_momo_guard_ops.proc_update_rule_threshold(
+            p_admin_id, p_rule_code, p_new_threshold, NULL, 'Y', p_justification
+        );
+        DBMS_OUTPUT.PUT_LINE('------------------------------------------------------------');
+        DBMS_OUTPUT.PUT_LINE('[SYS_ADMIN RULE UPDATE] Rule ' || UPPER(p_rule_code) || ' -> ' || p_new_threshold);
+        DBMS_OUTPUT.PUT_LINE('  Justification recorded in COMPLIANCE_AUDIT_LOG.');
+        DBMS_OUTPUT.PUT_LINE('------------------------------------------------------------');
+    END ui_update_rule;
+
+    PROCEDURE ui_inspect_wallet(
+        p_staff_user_id IN NUMBER,
+        p_wallet_id     IN NUMBER
+    ) IS
+        v_role   VARCHAR2(30);
+        v_acct   wallets.account_code%TYPE;
+        v_holder wallets.holder_name%TYPE;
+        v_bal    wallets.current_balance%TYPE;
+        v_stat   wallets.status%TYPE;
+        v_score  NUMBER;
+    BEGIN
+        v_role := pkg_momo_guard_security.fn_verify_role(p_staff_user_id, 'SUPPORT_AGENT');
+        SELECT account_code, holder_name, current_balance, status
+          INTO v_acct, v_holder, v_bal, v_stat
+          FROM wallets
+         WHERE wallet_id = p_wallet_id;
+
+        v_score := pkg_momo_guard_security.fn_calculate_wallet_risk_score(p_wallet_id);
+
+        DBMS_OUTPUT.PUT_LINE('============================================================');
+        DBMS_OUTPUT.PUT_LINE('  WALLET RISK PROFILE (Queried by ' || v_role || ')');
+        DBMS_OUTPUT.PUT_LINE('  Account : ' || v_acct || ' (' || v_holder || ')');
+        DBMS_OUTPUT.PUT_LINE('  Status  : ' || v_stat || ' | Balance: ' || TO_CHAR(v_bal, '999,999,990.00'));
+        DBMS_OUTPUT.PUT_LINE('  Risk    : ' || v_score || ' / 100');
+        DBMS_OUTPUT.PUT_LINE('============================================================');
+    END ui_inspect_wallet;
+
+END pkg_momo_guard_ui;
+/
