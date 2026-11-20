@@ -71,16 +71,24 @@ BEGIN
     FOR o IN (SELECT object_name, object_type
               FROM user_objects
               WHERE object_type IN ('FUNCTION', 'PROCEDURE')
-                AND object_name IN ('NAME_1',      -- <- replace with YOUR
-                                    'NAME_2',      --    Assignment 4 names
-                                    'NAME_3'))     --    (in CAPITALS)
+                AND object_name IN ('FN_CAN_ENROLL',
+                                    'FN_LETTER_GRADE',
+                                    'FN_SEATS_LEFT',
+                                    'FN_STUDENT_AVERAGE',
+                                    'FN_STUDENT_NAME',
+                                    'PR_COURSE_REPORT',
+                                    'PR_ENROLL_STUDENT',
+                                    'PR_LOG_ACTION',
+                                    'PR_RECALCULATE_ALL_GPAS',
+                                    'PR_RECALCULATE_GPA',
+                                    'PR_RECORD_SCORE',
+                                    'PR_ROUND_SCORE'))
     LOOP
         EXECUTE IMMEDIATE 'DROP ' || o.object_type || ' ' || o.object_name;
         DBMS_OUTPUT.PUT_LINE('Dropped ' || o.object_type || ' ' || o.object_name);
     END LOOP;
 END;
 /
-
 -- -------------------------------------------
 -- 4d. Objects AFTER the clean-up
 -- -------------------------------------------
@@ -88,3 +96,4 @@ SELECT object_name, object_type, status
 FROM user_objects
 WHERE object_type IN ('FUNCTION', 'PROCEDURE', 'PACKAGE', 'PACKAGE BODY')
 ORDER BY object_type, object_name;
+
