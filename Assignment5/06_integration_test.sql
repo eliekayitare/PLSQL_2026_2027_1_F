@@ -122,16 +122,16 @@ BEGIN
 END;
 /
 
--- -------------------------------------------
+ -------------------------------------------
 -- P14: can_enroll is private -> PLS-00302
--- (ran once for the screenshot, then commented out)
--- -------------------------------------------
--- DECLARE
---     v_result VARCHAR2(50);
--- BEGIN
---     v_result := registrar_pkg.can_enroll(1010, 103);
--- END;
--- /
+ --(ran once for the screenshot, then commented out)
+ -------------------------------------------
+ --DECLARE
+ --    v_result VARCHAR2(50);
+ --BEGIN
+ --   v_result := registrar_pkg.can_enroll(1010, 103);
+ --END;
+ --/
 
 -- -------------------------------------------
 -- P15: proof that nothing was kept
