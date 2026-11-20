@@ -12,23 +12,26 @@ MoMo-Guard is an automated, database-centric mobile money fraud detection and co
 
 2. REPOSITORY STRUCTURE
 -----------------------
+```text
 PLSQL_2026_2027_1_F/
-├── data/                              # Local PaySim CSV staging directory (excluded via .gitignore)
-├── docs/                              # Project proposal and MoMo_Guard_Final_Report.pdf
-├── python/
-│   ├── load_staging.py                # Loads 200,000+ PaySim rows + dirty test cases into STG_PAYSIM_RAW
-│   ├── forecast_fraud_spikes.py       # Compares Random Forest vs. Ridge Regression & writes forecasts
-│   ├── ai_fraud_assistant.py          # Read-only NL-to-SQL assistant restricted to VW_* views
-│   └── generate_report_pdf.py         # Compiles the final PDF report from live Oracle metrics
-├── screenshots/                       # Execution proofs & fraud_spike_forecast.png chart
-├── sql/
-│   ├── 01_schema_ddl.sql              # 13 normalized tables, constraints, indexes, and seed data
-│   ├── 02_etl_cleaning.sql            # BULK COLLECT & FORALL ETL validation, quarantine & normalization
-│   ├── 03_triggers_audit.sql          # Compound fraud trigger, forecast spike trigger & immutable audit log
-│   ├── 04_packages_rbac.sql           # RBAC security package, risk scoring, ops & Option B UI package
-│   ├── 05_analytics_views.sql         # 6 analytical views using LAG, RANK, DENSE_RANK & RATIO_TO_REPORT
-│   └── 06_master_verification_demo.sql # End-to-end live defense & verification script
-└── README.md
+|-- data/                               # Local PaySim CSV staging directory (excluded via .gitignore)
+|-- docs/                               # Project proposal and MoMo_Guard_Final_Report.pdf
+|-- python/
+|   |-- load_staging.py                 # Loads 200,000+ PaySim rows + dirty test cases into STG_PAYSIM_RAW
+|   |-- forecast_fraud_spikes.py        # Compares Random Forest vs. Ridge Regression & writes forecasts
+|   |-- ai_fraud_assistant.py           # Read-only NL-to-SQL assistant restricted to VW_* views
+|   `-- generate_report_pdf.py          # Compiles the final PDF report from live Oracle metrics
+|-- screenshots/                        # Execution proofs & fraud_spike_forecast.png chart
+|-- sql/
+|   |-- 01_schema_ddl.sql               # 13 normalized tables, constraints, indexes, and seed data
+|   |-- 02_etl_cleaning.sql             # BULK COLLECT & FORALL ETL validation, quarantine & normalization
+|   |-- 03_triggers_audit.sql           # Compound fraud trigger, forecast spike trigger & immutable audit log
+|   |-- 04_packages_rbac.sql            # RBAC security package, risk scoring, ops & Option B UI package
+|   |-- 05_analytics_views.sql          # 6 analytical views using LAG, RANK, DENSE_RANK & RATIO_TO_REPORT
+|   `-- 06_master_verification_demo.sql # End-to-end live defense & verification script
+`-- README.md
+```bash
+cat << 'EOF' >> README.md
 
 3. NORMALIZED DATABASE ARCHITECTURE (13 TABLES)
 -----------------------------------------------
