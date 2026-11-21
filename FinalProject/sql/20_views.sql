@@ -16,7 +16,8 @@ round(s.population * s.birth_rate / 1000 * (100 - cv.coverage_pct) / 100) as est
 from coverage cv
 join countries c on c.country_id = cv.country_id
 join vaccines v on v.vaccine_id = cv.vaccine_id and v.code = 'DTP3'
-join country_stats s on s.country_id = cv.country_id and s.year = cv.year;
+join country_stats s on s.country_id = cv.country_id and s.year = cv.year
+where s.population is not null and s.birth_rate is not null;
 
 -- only the latest year of each country
 create or replace view v_latest_gap as
