@@ -1,0 +1,15 @@
+# Data and secrets
+.env
+*.wallet
+data/raw/
+data/cleaned/
+data/processed/
+data/reports/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Streamlit
+.streamlit/secrets.toml
