@@ -9,11 +9,11 @@ create or replace package reg_util_pkg as
 
     function letter_grade(p_score in number) return varchar2;
     
-    function round_score(p_score number) return number;
+    function round_score(p_score in number) return number;
 
-    function student_name(p_student number) return varchar2;
+    function student_name(p_student_id in number) return varchar2;
 
-    function student_name(p_first_name varchar2, p_last_name varchar2) return varchar2;
+    function student_name(p_first_name in varchar2, p_last_name in varchar2) return varchar2;
 
     function seats_left(p_course_id number) return number;
 
@@ -65,20 +65,19 @@ create or replace package body reg_util_pkg as
         v_name varchar2(120);
     begin
         select first_name || ' ' || last_name into v_name from students where student_id = p_student_id;
-
         return v_name;
 
         exception
             when no_data_found then 
                 return 'Unknown student';
-    end;
+    end student_name;
 
     -- ======================================version2=============================================
 
     function student_name(p_first_name in varchar2, p_last_name in varchar2) return varchar2 is 
     begin
         return initcap(trim(p_first_name)) || ' ' || initcap(trim(p_last_name));
-    end;
+    end  student_name;
 
     -- ======================================version1=============================================
 
@@ -88,7 +87,7 @@ create or replace package body reg_util_pkg as
     begin   
         select max_students into v_max from courses where course_id = p_course_id;
 
-        select count(*) into v_used from enrollments where course_id = p_course_id and status = reg_constants_pkd.c_enroll_active;
+        select count(*) into v_used from enrollments where course_id = p_course_id and status = reg_constants_pkg.c_enroll_active;
 
         return v_max - v_used ;
 
@@ -119,4 +118,7 @@ create or replace package body reg_util_pkg as
 end;
 /
 
+-- some queries to call some of the functions
 
+select e.enrollment_id, reg_util_pkg.student_name(e.student_id) as student, reg_util_pkg.letter_grade(e.score) as grade, reg_util_pkg.round_score(e.score) as rounded,
+    reg_util_pkg.seats_left(e.course_id) as seats_by_id, reg_util_pkg.format_rwf(150000) as sample_amount from enrollments e where e.enrollment_id <= 5 order by e.enrollment_id;
