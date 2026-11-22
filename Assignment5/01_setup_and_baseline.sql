@@ -17,15 +17,27 @@ begin
         create table registrar_log(log_id number primary key, action varchar2(30) not null 
             check (action in (''ENROLL'',''ENROLL_REJECTED'',''SCORE'',''SCORE_REJECTED'', ''GPA_UPDATE'')),
 
-            student_id numebr, course_id number, details varchar2(400), logged_by varchar2(30) default user, 
+            student_id number, course_id number, details varchar2(400), logged_by varchar2(30) default user, 
             logged_at date default sysdate)
     ';
         dbms_output.put_line('registrar_log has been created');
     else 
         dbms_output.put_line('registrar_log already exists');
     end if;
+
+    select count(*) into v_count from user_sequences where sequence_name = 'REGISTRAR_LOG_SEQ';
+ 
+    if v_count = 0 then
+        execute immediate 'create sequence registrar_log_seq start with 1 increment by 1';
+        dbms_output.put_line('registrar_log_seq created');
+    else
+        dbms_output.put_line('registrar_log_seq already exists, kept as is');
+    end if;
+
+
 end;
 /
+
 
 
 
@@ -55,3 +67,4 @@ from courses c left join enrollments e on e.course_id = c.course_id where c.depa
 
 select object_name, object_type, status from user_objects where object_type in ('FUNCTION','PROCEDURE') order by object_type, object_name;
 
+ 

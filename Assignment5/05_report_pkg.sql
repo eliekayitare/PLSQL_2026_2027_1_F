@@ -72,7 +72,7 @@ create or replace package body report_pkg as
         v_u number;
     
     begin 
-        open courses;
+        open c_courses;
         loop
             fetch c_courses into v_course;
             exit when c_courses%notfound;

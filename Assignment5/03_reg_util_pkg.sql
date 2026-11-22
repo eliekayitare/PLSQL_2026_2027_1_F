@@ -122,3 +122,6 @@ end;
 
 select e.enrollment_id, reg_util_pkg.student_name(e.student_id) as student, reg_util_pkg.letter_grade(e.score) as grade, reg_util_pkg.round_score(e.score) as rounded,
     reg_util_pkg.seats_left(e.course_id) as seats_by_id, reg_util_pkg.format_rwf(150000) as sample_amount from enrollments e where e.enrollment_id <= 5 order by e.enrollment_id;
+
+select reg_util_pkg.seats_left(103) as seats_id_103, reg_util_pkg.seats_left('CS202') as seats_code_cs202, reg_util_pkg.student_name(' bob ', 'smith') as name_from_parts
+        from dual;
