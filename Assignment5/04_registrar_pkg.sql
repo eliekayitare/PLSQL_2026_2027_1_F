@@ -5,7 +5,7 @@
 -- private : can_enroll, log_action, session counters, start time, current semester (in the body only)
 -- author  : HIRWA KAYIHURA kevin | id: 29019
 -- ===========================================
-
+set serveroutput on 
 create or replace package registrar_pkg as 
     procedure enroll_student(p_student_id number, p_course_id number, p_message out varchar2);
 
@@ -124,7 +124,7 @@ create or replace package body registrar_pkg as
 
     begin
         if p_score is null or p_score < REG_CONSTANTS_PKG.c_score_min or p_score > REG_CONSTANTS_PKG.c_score_max then
-            p_message := 'Rejected: score out of range';
+            p_message := 'Rejected: score unchanged';
             g_scores_rejected := g_scores_rejected + 1;
             log_action(reg_constants_pkg.c_act_score_rejected, null, null, p_message);
             return;
@@ -203,3 +203,5 @@ create or replace package body registrar_pkg as
 end;
 /
 
+
+-- exec registrar_pkg.reset_session;
