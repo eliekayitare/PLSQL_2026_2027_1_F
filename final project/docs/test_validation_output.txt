@@ -1,0 +1,35 @@
+Session altered.
+
+--- DATES (rule 1)
+2024-05-17                 -> OK 2024-05-17
+2024-05-17T10:30:00Z       -> OK 2024-05-17
+(null)                     -> ORA-20101: Sighting date is missing
+2024                       -> ORA-20102: Sighting date is incomplete (no day): 2024
+2024-05                    -> ORA-20102: Sighting date is incomplete (no day): 2024-05
+2024-05-01/2024-05-09      -> ORA-20102: Sighting date is a range, not a single day: 2024-05-01/2024-05-09
+2024-02-30                 -> ORA-20101: Sighting date is not a real calendar date: 2024-02-30
+abc                        -> ORA-20101: Sighting date is not readable: abc
+1850-01-01                 -> ORA-20103: Sighting date 1850-01-01 is before the earliest accepted year 1900
+2999-01-01                 -> ORA-20104: Sighting date 2999-01-01 is in the future
+--- COORDINATES (rule 2)
+-1.9441, 30.0619           -> OK
+-2.5, 29.0                 -> OK
+0, 0                       -> ORA-20112: Coordinates (0, 0) are outside Rwanda (latitude -2.84 to -1.05, longitude 28.86 to 30.9)
+(null), 30.0               -> ORA-20111: Latitude or longitude is missing
+abc, 30.0                  -> ORA-20111: Latitude or longitude is not a number: abc, 30.0
+1.9441, 30.0619            -> ORA-20112: Coordinates (1.9441, 30.0619) are outside Rwanda (latitude -2.84 to -1.05, longitude 28.86 to 30.9)
+-1.0, 30.0                 -> ORA-20112: Coordinates (-1, 30) are outside Rwanda (latitude -2.84 to -1.05, longitude 28.86 to 30.9)
+--- NAMED EXCEPTION
+Caught e_date_future: Sighting date 2999-01-01 is in the future
+--- ROLES AND ACCOUNTS
+ADMIN1 as DATA_ADMIN           -> allowed
+admin1 as DATA_ADMIN           -> allowed
+RANGER1 as DATA_ADMIN          -> ORA-20003: Access denied: role RANGER_OFFICER cannot do this action (allowed: DATA_ADMIN)
+RESEARCHER1 as RANGER_OFFICER  -> ORA-20003: Access denied: role RESEARCHER cannot do this action (allowed: RANGER_OFFICER)
+RANGER1 as RANGER_OFFICER      -> allowed
+OLDADMIN as DATA_ADMIN         -> ORA-20002: Account OLDADMIN is inactive and cannot perform any action
+GHOST as DATA_ADMIN            -> ORA-20001: User GHOST does not exist
+
+
+PL/SQL procedure successfully completed.
+
