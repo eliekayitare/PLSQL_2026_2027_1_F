@@ -1,12 +1,15 @@
 # ask your system: a question in normal words, an answer from the views only
+import hashlib
 import json
+import pathlib
 import re
 import sys
+import threading
 import urllib.request
 from db import connect
 
 MODEL = "qwen2.5-coder:3b"          # writes the SQL
-ANSWER_MODEL = "qwen2.5:3b"         # writes the sentence of the answer
+ANSWER_MODEL = MODEL                # the same model writes the sentence, so the memory is not reloaded
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MAX_ROWS = 50
 
@@ -43,6 +46,8 @@ Question: Which countries have the lowest DTP3 coverage in the latest year?
 SQL: select country, year, dtp3_coverage from v_latest_gap order by dtp3_coverage fetch first 5 rows only
 Question: Which countries are predicted to have the lowest coverage in 2026?
 SQL: select country, predicted_pct from v_predictions where target_year = 2026 order by predicted_pct fetch first 5 rows only
+Question: What is the predicted DTP3 coverage of Uganda in 2026?
+SQL: select predicted_pct from v_predictions where upper(country) = 'UGANDA' and target_year = 2026
 Question: Which health centre has the most overdue doses?
 SQL: select centre, sum(overdue_doses) as total from v_overdue_by_centre group by centre order by total desc fetch first 1 rows only
 Question: Delete all the countries.
@@ -60,11 +65,21 @@ ACTION_WORDS = re.compile(r"^\s*(please\s+)?(delete|remove|insert|add|update|cha
 FORBIDDEN = re.compile(r"\b(insert|update|delete|merge|drop|alter|create|grant|revoke|truncate|execute|exec|begin|declare|commit|rollback|call|dbms_\w+|utl_\w+)\b|;|--|/\*", re.I)
 
 
-def ask_ollama(prompt, model=MODEL):
-    body = json.dumps({"model": model, "prompt": prompt, "stream": False, "options": {"temperature": 0, "stop": ["Question:"]}}).encode()
+def ask_ollama(prompt, model=MODEL, max_tokens=200):
+    # keep_alive keeps the model in the memory, num_ctx and num_predict keep the work small on a small computer
+    body = json.dumps({"model": model, "prompt": prompt, "stream": False, "keep_alive": "30m",
+                       "options": {"temperature": 0, "stop": ["Question:"], "num_ctx": 2048, "num_predict": max_tokens}}).encode()
     req = urllib.request.Request(OLLAMA_URL, data=body, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=600) as r:
         return json.loads(r.read())["response"].strip()
+
+
+def warm_up():
+    # loads the model and the long fixed part of the prompt once, so the first question is faster
+    try:
+        ask_ollama(SCHEMA_PROMPT + "Question: hello\nSQL:", max_tokens=1)
+    except Exception:
+        pass
 
 
 def clean_sql(text):
@@ -119,68 +134,183 @@ def rows_text(cols, rows):
     return "\n".join(lines)
 
 
-def facts(cols, rows, cut, detailed=True):
-    # the counting and the first, last, highest and lowest are done here, not by the AI
-    out = ["number of rows: " + ("at least " if cut else "") + str(len(rows))]
-    idx = None
+def plain_value(col, v):
+    # a value written for a person: no 2.0 for 2, thousands separated, years left alone
+    if v is None:
+        return "no value"
+    if isinstance(v, (int, float)):
+        if col == "year":
+            return str(int(v))
+        return format(int(v), ",") if v == int(v) else str(v)
+    return str(v)
+
+
+def plain_row(cols, r):
+    # one row as a short phrase, for example: Nigeria (year 2024, estimated unvaccinated 2,797,368)
+    rest = [cols[j].replace("_", " ") + " " + plain_value(cols[j], r[j]) for j in range(1, len(cols))]
+    return plain_value(cols[0], r[0]) + (" (" + ", ".join(rest) + ")" if rest else "")
+
+
+def number_column(cols, rows):
+    # the last column that holds numbers and is not the year
     for i in range(len(cols) - 1, -1, -1):
         values = [r[i] for r in rows if r[i] is not None]
         if cols[i] != "year" and values and all(isinstance(v, (int, float)) for v in values):
-            idx = i
-            break
+            return i
+    return None
+
+
+def facts(cols, rows, cut, detailed=True, plain=False):
+    # the counting and the first, last, highest and lowest are done here, not by the AI
+    n = ("at least " if cut else "") + str(len(rows))
+    idx = number_column(cols, rows)
+    lines = []
     if detailed and idx is not None and len(rows) > 1:
         valid = [r for r in rows if r[idx] is not None]
         def show(r):
+            if plain:
+                return plain_row(cols, r)
             others = " ".join(str(v) for j, v in enumerate(r) if j != idx)
             return others + " has " + cols[idx] + " " + str(r[idx])
-        out.append("first row: " + show(valid[0]))
-        out.append("last row: " + show(valid[-1]))
-        out.append("highest: " + show(max(valid, key=lambda r: r[idx])))
-        out.append("lowest: " + show(min(valid, key=lambda r: r[idx])))
-    return "\n".join(out)
+        lines = [("first", valid[0]), ("last", valid[-1]), ("highest", max(valid, key=lambda r: r[idx])), ("lowest", min(valid, key=lambda r: r[idx]))]
+        lines = [(name, show(r)) for name, r in lines]
+    if plain:
+        text = "I found " + n + " results."
+        for name, shown in lines:
+            text += " The " + name + " is " + shown + "."
+        return text
+    return "\n".join(["number of rows: " + n] + [name + " row: " + shown for name, shown in lines])
 
 
-def answer(conn, question):
-    if ACTION_WORDS.match(question):
-        return "I can only answer questions about the data. I cannot change anything."
+# the memory of the computer: a question asked before is answered at once
+CACHE_FILE = pathlib.Path(__file__).with_name("ask_cache.json")
+_cache_lock = threading.Lock()
+
+
+def cache_key(question):
+    return re.sub(r"\s+", " ", question.strip().lower()).rstrip("?.! ")
+
+
+def cache_load():
+    try:
+        return json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def rows_id(cols, rows):
+    # a short sign of the rows, so that a saved sentence is used only for the same data
+    return hashlib.md5(json.dumps([cols, rows], default=str).encode()).hexdigest()
+
+
+def cache_save(key, sql, rid, text):
+    try:
+        with _cache_lock:
+            data = cache_load()
+            entry = data.pop(key, {"sql": sql, "answers": {}})
+            entry["sql"] = sql
+            entry["answers"][rid] = text
+            data[key] = entry
+            for old in list(data)[:max(0, len(data) - 300)]:     # only the last 300 questions are kept
+                del data[old]
+            tmp = CACHE_FILE.with_suffix(".tmp")
+            tmp.write_text(json.dumps(data, indent=1), encoding="utf-8")
+            tmp.replace(CACHE_FILE)
+    except Exception:
+        pass        # the memory is only a help, the answer is given anyway
+
+
+def generate_query(conn, question, step):
+    # asks the AI for a query and checks it, with one more try if the query is refused
     sql, error = None, None
     prompt = SCHEMA_PROMPT + "Question: " + question + "\nSQL:"
-    for attempt in range(2):          # one more try if the first query is refused or fails
+    for attempt in range(2):
         sql = clean_sql(ask_ollama(prompt))
         if sql.upper().startswith("NO_ANSWER"):
             if attempt == 0 and DOMAIN.search(question):
                 prompt = SCHEMA_PROMPT + "Question: " + question + "\nYou wrote NO_ANSWER but this question can be answered with the views. Write the query.\nSQL:"
                 continue
-            return "This question cannot be answered with the data of this system."
+            return {"status": "noanswer"}
         error = check_sql(sql) or check_literals(sql, question)
         if not error:
             try:
+                step("Reading the data...")
                 cols, rows = run_sql(conn, sql)
-                break
+                return {"status": "ok", "sql": sql, "cols": cols, "rows": rows}
             except Exception as e:
                 error = "the database refused the query: " + str(e).split("\n")[0]
         prompt = SCHEMA_PROMPT + "Question: " + question + "\nYour last query was refused (" + error + "). Write a new correct query.\nSQL:"
-    else:
-        print("SQL tried:", sql)
-        return "I could not answer this question from the data (" + error + ")."
-    print("SQL used:", sql)
+    return {"status": "fail", "sql": sql, "error": error}
+
+
+def ask(conn, question, progress=None):
+    # the whole work, the result is a dictionary so that a screen or a script can show it
+    # progress is an optional function that receives a short message for each stage
+    def step(text):
+        if progress:
+            progress(text)
+
+    out = {"text": "", "sql": None, "cols": None, "rows": None, "notes": []}
+    if ACTION_WORDS.match(question):
+        out["text"] = "I can only answer questions about the data. I cannot change anything."
+        return out
+    step("Understanding your question...")
+
+    # a query remembered from before is checked again and run again, so the numbers are always fresh
+    key = cache_key(question)
+    entry = cache_load().get(key)
+    got = None
+    if entry and not (check_sql(entry["sql"]) or check_literals(entry["sql"], question)):
+        try:
+            step("Reading the data...")
+            cols, rows = run_sql(conn, entry["sql"])
+            got = {"status": "ok", "sql": entry["sql"], "cols": cols, "rows": rows}
+            out["notes"].append("the query was found in the memory of the computer")
+        except Exception:
+            got = None
+    if got is None:
+        entry = None
+        got = generate_query(conn, question, step)
+    if got["status"] == "noanswer":
+        out["text"] = "This question cannot be answered with the data of this system."
+        return out
+    if got["status"] == "fail":
+        out["sql"] = got["sql"]
+        out["text"] = "I could not answer this question from the data."
+        out["notes"].append(got["error"])
+        return out
+
+    sql, cols, rows = got["sql"], got["cols"], got["rows"]
+    out["sql"], out["cols"], out["rows"] = sql, cols, rows
     if not rows:
-        return "No data found for this question."      # no AI call, nothing can be invented
-    table = rows_text(cols, rows)
-    cut = ""
+        out["text"] = "No data found for this question."      # no AI call, nothing can be invented
+        return out
+    rid = rows_id(cols, rows)
+
+    def done(text):
+        out["text"] = text
+        cache_save(key, sql, rid, text)
+        return out
+
+    # the same question on the same data: the sentence of the last time is used
+    if entry and rid in entry.get("answers", {}):
+        out["text"] = entry["answers"][rid]
+        out["notes"].append("the answer was found in the memory of the computer")
+        return out
+
     is_cut = len(rows) >= MAX_ROWS
-    if is_cut:
-        table += "\n(only the first " + str(MAX_ROWS) + " rows are shown, there may be more)"
-        cut = "The rows are cut, say that only the first " + str(MAX_ROWS) + " rows were seen. "
-    print(table)
-    long_list = len(rows) > 10
-    facts_text = facts(cols, rows, is_cut, detailed=long_list)
+    cut = ("The rows are cut, say that only the first " + str(MAX_ROWS) + " rows were seen. ") if is_cut else ""
     more = "at least " if is_cut else ""
+    long_list = len(rows) > 10
     # a count is made by the program, never guessed by the AI
     if len(rows) == 1 and len(cols) == 1:
-        return "The answer is " + str(rows[0][0]) + "."
+        return done("The answer is " + plain_value(cols[0], rows[0][0]) + ".")
     if re.match(r"\s*how many", question, re.I) and len(rows) > 1:
-        return "The answer is " + more + str(len(rows)) + " (the number of rows found in the data).\n\nChecked facts (counted from the data):\n" + facts_text
+        return done("The answer is " + more + str(len(rows)) + " (counted from the data).")
+    table = rows_text(cols, rows)
+    if is_cut:
+        table += "\n(only the first " + str(MAX_ROWS) + " rows are shown, there may be more)"
+    facts_text = facts(cols, rows, is_cut, detailed=long_list)
     # a long table is not given to the AI, only the facts counted here, so it cannot misread it
     if long_list:
         given = "Facts:\n" + facts_text + "\n(the full list of rows is shown to the person in a table, you do not have it)"
@@ -191,17 +321,30 @@ def answer(conn, question):
     final = ("Answer the question using ONLY the data below. Write numbers exactly as they appear. "
              "Do not add any number, name or fact that is not below. Do not describe a trend or a cause. " + how + cut +
              "Answer in one or two short sentences.\nQuestion: " + question + "\n" + given)
-    text = ask_ollama(final, ANSWER_MODEL)
+    step("Writing the answer...")
+    text = ask_ollama(final, ANSWER_MODEL, max_tokens=120)
     # the check: every number of the answer must exist in what the AI was given
     allowed = numbers_in(given + " " + question)
     if not numbers_in(text) <= allowed:
-        print("(the AI wrote a number that is not in the data, so the answer is built from the facts)")
-        text = "From the data: " + facts_text.replace("\n", "; ") + "."
+        out["notes"].append("the AI wrote a number that is not in the data, so the answer is built from the facts")
+        text = facts(cols, rows, is_cut, detailed=True, plain=True)
     # a short list must name every row, if the AI missed one the program lists them all in order
-    if not long_list and any(str(r[0]) not in text for r in rows):
-        print("(the AI left out a row, so the answer lists all the rows)")
-        text = "In this order: " + "; ".join(" ".join("" if v is None else str(v) for v in r) for r in rows) + "."
-    return text + "\n\nChecked facts (counted from the data):\n" + facts_text
+    elif not long_list and any(plain_value(cols[0], r[0]) not in text for r in rows):
+        out["notes"].append("the AI left out a row, so the answer lists all the rows")
+        text = "\n".join(str(i + 1) + ". " + plain_row(cols, r) for i, r in enumerate(rows))
+    return done(text)
+
+
+def answer(conn, question):
+    # the same work for the command line, it also prints the query and the table
+    out = ask(conn, question)
+    if out["sql"]:
+        print("SQL used:", out["sql"])
+    if out["rows"]:
+        print(rows_text(out["cols"], out["rows"]))
+    for note in out["notes"]:
+        print("(" + note + ")")
+    return out["text"]
 
 
 def numbers_in(text):
