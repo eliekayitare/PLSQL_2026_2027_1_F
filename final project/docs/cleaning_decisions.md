@@ -29,3 +29,5 @@ Rejected rows are never deleted: they go to `rejection_log` with the rule code, 
 - The business-key duplicate estimate in P9 (79,455 extra rows) is an upper bound only. The text-level GROUP BY also groups rows that have NULL coordinates or dates, and those are rejected by other rules first. The true duplicate count comes from the loader.
 - Staging fix: two rows were first rejected by the external table because mediatype was longer than 200 characters. The field was widened to 2000 and all 529,273 rows loaded.
 - The Rwanda limits (latitude -2.84 to -1.05, longitude 28.86 to 30.90) are a rectangle that approximates the border. Verify them against a reliable source and cite it. A rectangle also includes small parts of neighbouring countries.
+
+- specieskey in this file is an alphanumeric code (for example V9GX2), not a numeric GBIF key. It is stored as text. This was found when only 49 of 9,495 species loaded with a numeric column.

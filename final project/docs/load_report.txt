@@ -1,0 +1,23 @@
+=== LOAD REPORT, batch 7 (run by ADMIN1) ===
+Started : 2026-11-24 12:35:50
+Finished: 2026-11-24 12:37:31
+Rows in staging table              529,273
+Rows read by this batch            529,273
+Rows loaded                        388,690
+Rows rejected                      140,583
+Check: loaded + rejected = read     OK
+Check: sightings rows = loaded      OK
+Check: read = staging rows          OK
+--- Rejected rows by rule ---
+COORD_MISSING           51,347     9.70 %  Latitude or longitude is missing or not a number
+UNKNOWN_SPECIES         26,297     4.97 %  No species-level name, or name not found in the species table
+DATE_INCOMPLETE         25,320     4.78 %  Date is only a year, a year-month or a date range, not a single day
+DATE_MISSING            21,670     4.09 %  Event date is missing or unreadable
+DUPLICATE               14,839     2.80 %  Same species, location, date and observer already loaded
+COORD_OUTSIDE            1,075     0.20 %  Coordinates fall outside Rwanda boundaries
+DATE_TOO_OLD                35     0.01 %  Date is before the earliest accepted year
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:04.127

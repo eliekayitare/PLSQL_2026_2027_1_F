@@ -23,7 +23,7 @@ CREATE TABLE app_users (
 ---------------------------------------------------------------
 CREATE TABLE species (
   species_id        NUMBER GENERATED ALWAYS AS IDENTITY CONSTRAINT pk_species PRIMARY KEY,
-  gbif_species_key  NUMBER(15)     CONSTRAINT uq_species_gbifkey UNIQUE,
+  gbif_species_key  VARCHAR2(30)     CONSTRAINT uq_species_gbifkey UNIQUE,
   scientific_name   VARCHAR2(400)  NOT NULL,
   name_normalized   VARCHAR2(400)  NOT NULL CONSTRAINT uq_species_normname UNIQUE,
   kingdom           VARCHAR2(100),
