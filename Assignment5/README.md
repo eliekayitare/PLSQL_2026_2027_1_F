@@ -55,12 +55,7 @@ _(Write your own justification for each private element: `can_enroll`, `log_acti
 2. Install **VS Code** with the **Oracle SQL Developer extension** (or install Oracle SQL Developer desktop).
 
 ### Step 2 — Get the files
-```bash
-git clone https://github.com/eliekayitare/PLSQL_2026_2027_1_F.git
-cd PLSQL_2026_2027_1_F
-git checkout 28820_lorie_altessa_uganje_assignment5
-```
-The SQL files are in the `Assignment5/` folder.
+Clone the class repository (https://github.com/eliekayitare/PLSQL_2026_2027_1_F) and check out the branch `28820_lorie_altessa_uganje_assignment5`. The SQL files are in the `Assignment5/` folder.
 
 ### Step 3 — Connect to the database
 
@@ -84,12 +79,7 @@ The scripts **do not create** the course tables. Run the class setup script firs
 | `EMPLOYEES` | 40 |
 | `DEPARTMENTS` | 6 |
 
-Check that the setup worked:
-```sql
-SELECT COUNT(*) FROM students;     -- expected 50
-SELECT COUNT(*) FROM enrollments;  -- 70 in my database (the assignment expects 75)
-SELECT column_name FROM user_tab_columns WHERE table_name = 'COURSES' AND column_name = 'SEMESTER';  -- must return 1 row
-```
+The assignment expects 75 enrollments; my database has 70. The `COURSES` table must have a `semester` column, because `registrar_pkg` reads the current semester from it.
 
 ### Step 5 — Run the code
 Open each script and press **F5** (Run Script), in this order: `01` → `02` → `03` → `04` → `05` → `06` → `07`.
@@ -171,29 +161,3 @@ Log rows written during the test (before the ROLLBACK): ENROLL 1, ENROLL_REJECTE
 | `REPORT_PKG` | PACKAGE BODY | VALID | 163 |
 
 `ALTER PACKAGE registrar_pkg COMPILE BODY` left both the spec and the body VALID. No package depended on the Assignment 4 objects, so the 12 `FN_` / `PR_` functions and procedures were dropped.
-
-## README Questions
-
-### Question 1 — Why `reg_constants_pkg` has no body, and what must be recompiled if the tuition rate changes
-_(Your answer.)_
-
-### Question 2 — When the initialization section runs
-_(Your answer: what you saw on the first call, on a second call in the same session, and in a new session.)_
-
-### Question 3 — `print_session_summary` after the ROLLBACK
-_(Your answer: did the counters go back to their earlier values, and why or why not?)_
-
-### Question 4 — Body change vs specification change
-_(Your answer.)_
-
-## Design Decisions
-
-_(Your own explanation of the choices you made, as in Assignment 4.)_
-
-## Lessons Learned
-
-- _(Your own lessons.)_
-
-## Challenges
-
-- _(Problems you hit while building and testing, and how you fixed them.)_
