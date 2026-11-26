@@ -1,16 +1,10 @@
 -- ===========================================
 -- SCRIPT  : 01_setup_and_baseline.sql (Phase 0)
 -- Purpose : make sure the log table exists, then record SQL baselines
--- Author  : [Your Name] | ID: [Your ID]
--- ASSUMED SCHEMA (adjust if yours differs):
---   STUDENTS(student_id, first_name, last_name, status, gpa)
---   COURSES(course_id, course_code, course_name, credits, max_students, semester, department_id)
---   DEPARTMENTS(department_id, department_name)
---   ENROLLMENTS(enrollment_id, student_id, course_id, score, grade, status)
+-- Author  : Uwera Justine | ID: 28866
 -- ===========================================
 SET SERVEROUTPUT ON
 SET LINESIZE 200
-
 -- 0.1 Log table + sequence (works whether or not they already exist)
 DECLARE
   v_cnt NUMBER;
@@ -34,7 +28,6 @@ BEGIN
   END IF;
 END;
 /
-
 -- 0.2a Tuition baseline (students with no enrollments show 0)
 SELECT s.student_id,
        s.first_name || ' ' || s.last_name        AS full_name,
@@ -57,12 +50,11 @@ SELECT c.course_code,
        SUM(CASE WHEN e.score <  60 THEN 1 ELSE 0 END)                  AS f_count,
        SUM(CASE WHEN e.enrollment_id IS NOT NULL AND e.score IS NULL THEN 1 ELSE 0 END) AS ungraded
 FROM   courses c
-JOIN   departments d ON d.department_id = c.department_id
+JOIN   departments d ON d.department_name = c.department
 LEFT JOIN enrollments e ON e.course_id = c.course_id
 WHERE  d.department_name = 'Computer Science'
 GROUP  BY c.course_code
 ORDER  BY c.course_code;
-
 -- 0.2c Current standalone objects (the ones the packages replace)
 SELECT object_name, object_type, status
 FROM   user_objects
