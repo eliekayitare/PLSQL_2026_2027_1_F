@@ -157,3 +157,36 @@ Log rows written during the test (before the ROLLBACK): ENROLL 1, ENROLL_REJECTE
 | `REPORT_PKG` | PACKAGE BODY | VALID | 163 |
 
 `ALTER PACKAGE registrar_pkg COMPILE BODY` left both the spec and the body VALID. No package depended on the Assignment 4 objects, so the 12 `FN_` / `PR_` functions and procedures were dropped.
+
+## README Questions
+
+### Question 1 (Phase 1) — Why does `reg_constants_pkg` have no body, and what would be recompiled if the tuition rate changed next year?
+
+The package is only a list of constant declarations. A body exists to hold the code of procedures and functions or to initialise private state; a constants-only specification has neither, so there is nothing to put in a body. If the tuition rate changed, I would edit one line in the specification and recompile it. Because the specification changed, Oracle marks everything that depends on it as invalid — the bodies of `reg_util_pkg`, `registrar_pkg` and `report_pkg` — and they recompile automatically the next time they are called. The rate still lives in just one place.
+
+### Question 2 (Phase 3) — When does the initialization section run, and what happened on the second call in the same session and in a new session?
+
+The initialization section runs once per session, the first time anything in `registrar_pkg` is used. The first call printed `registrar_pkg loaded for Fall 2024` and set the start time. Calling the package a second time in the same session did not print that line again and did not reset the start time — the package was already instantiated for that session. Opening a new session and calling the package printed the line again with a new start time, because package state belongs to each session.
+
+### Question 3 (Phase 5) — After the ROLLBACK, why did the counters not go back to their earlier values?
+
+The counters are package variables held in the session's memory, not table rows. ROLLBACK only undoes database changes — the inserts and updates in `ENROLLMENTS`, `STUDENTS`, `COURSES` and `REGISTRAR_LOG`. It does not touch package state, so `print_session_summary` after the ROLLBACK showed exactly the same values as just before it. In my test those values were all 0, because P13 had already called `reset_session`; the ROLLBACK did not bring back the earlier values (enrolled 1, rejected 5, ...). Only `reset_session` changes the counters.
+
+### Question 4 (Phase 5) — Why does changing a package body not force callers to recompile, while changing the specification can?
+
+Other programs only depend on the specification — the names, parameters and return types they call. The body is the hidden implementation. Recompiling the body keeps the same interface, so the dependents stay valid. Changing the specification (adding a parameter, changing a type, removing a routine) changes the contract, so Oracle invalidates every dependent and they must recompile.
+
+## Lessons Learned
+
+- A constants package removes every magic number and turns a rule change into a one-line edit.
+- Overloading lets one name (`enroll_student`, `student_name`, `seats_left`) serve two input styles, and Oracle picks the version from the number and type of the arguments.
+- Package state is per session and is not transactional, which is why the summary is not affected by a ROLLBACK.
+- A package initialization section runs on the first use of the package, not when it compiles — to see `registrar_pkg loaded for Fall 2024` you have to actually call the package in the session, not just recompile it.
+- Because the registrar logic now lives inside packages, the Phase 5 cleanup could drop all the old Assignment 4 `FN_` / `PR_` functions and procedures without breaking anything: the packages do not depend on them and stayed valid.
+
+## Challenges
+
+- Getting the `can_enroll` rule order right so each test returns the expected first failing reason.
+- Finding the course level from the course code with `substr(v_course_code, -3, 1)` (the hundreds digit, compared with `c_restricted_level`) to catch 500-level courses, instead of hardcoding course IDs.
+- Making `01_setup_and_baseline.sql` and `07_package_management.sql` safe to rerun on a fresh database (check `USER_TABLES` before creating, loop over `USER_OBJECTS` before dropping).
+- Matching an overloaded subprogram's specification to its body on parameter names, not just types — `student_name` raised PLS-00323 until the number version used the same parameter name (`p_student_id`) in both the specification and the body.
