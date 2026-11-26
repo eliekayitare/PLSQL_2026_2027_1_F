@@ -175,18 +175,3 @@ The counters are package variables held in the session's memory, not table rows.
 ### Question 4 (Phase 5) — Why does changing a package body not force callers to recompile, while changing the specification can?
 
 Other programs only depend on the specification — the names, parameters and return types they call. The body is the hidden implementation. Recompiling the body keeps the same interface, so the dependents stay valid. Changing the specification (adding a parameter, changing a type, removing a routine) changes the contract, so Oracle invalidates every dependent and they must recompile.
-
-## Lessons Learned
-
-- A constants package removes every magic number and turns a rule change into a one-line edit.
-- Overloading lets one name (`enroll_student`, `student_name`, `seats_left`) serve two input styles, and Oracle picks the version from the number and type of the arguments.
-- Package state is per session and is not transactional, which is why the summary is not affected by a ROLLBACK.
-- A package initialization section runs on the first use of the package, not when it compiles — to see `registrar_pkg loaded for Fall 2024` you have to actually call the package in the session, not just recompile it.
-- Because the registrar logic now lives inside packages, the Phase 5 cleanup could drop all the old Assignment 4 `FN_` / `PR_` functions and procedures without breaking anything: the packages do not depend on them and stayed valid.
-
-## Challenges
-
-- Getting the `can_enroll` rule order right so each test returns the expected first failing reason.
-- Finding the course level from the course code with `substr(v_course_code, -3, 1)` (the hundreds digit, compared with `c_restricted_level`) to catch 500-level courses, instead of hardcoding course IDs.
-- Making `01_setup_and_baseline.sql` and `07_package_management.sql` safe to rerun on a fresh database (check `USER_TABLES` before creating, loop over `USER_OBJECTS` before dropping).
-- Matching an overloaded subprogram's specification to its body on parameter names, not just types — `student_name` raised PLS-00323 until the number version used the same parameter name (`p_student_id`) in both the specification and the body.
