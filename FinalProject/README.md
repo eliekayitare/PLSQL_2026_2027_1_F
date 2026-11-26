@@ -77,7 +77,7 @@ The raw file has 9,473 rows and 29 of them have an empty DTP3 value.
 
 18 tables and 23 relationships.
 
-![ERD](docs/erd_vaxgap.png)
+![ERD](erd_vaxgap.png)
 
 | Group | Tables |
 |---|---|
@@ -235,5 +235,6 @@ Change the connection settings in `python/db.py` if your user or port is differe
 | `python` | Prediction, charts, chatbot, interface |
 | `data` | The csv files |
 | `charts` | The five charts |
-| `docs` | The ERD |
+| `erd_vaxgap.png` | The ERD (entity relationship diagram) |
+| `VaxGap_report.pdf` | The report |
 | `screenshots` | The proof of every phase |
