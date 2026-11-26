@@ -141,6 +141,8 @@ def do_logout():
 
 
 def login_page():
+    # no sidebar before the login
+    st.markdown("<style>[data-testid='stSidebar'], [data-testid='stSidebarCollapsedControl'] {display: none;}</style>", unsafe_allow_html=True)
     st.markdown("<div class='center'><h1>VaxGap</h1><p style='color:#6b7280'>Childhood immunization gap tracker</p></div>", unsafe_allow_html=True)
     _, middle, _ = st.columns([1, 2, 1])
     with middle:
@@ -366,9 +368,173 @@ def messages_page():
         st.caption(day(send_on))
 
 
+ALERT_WORD = {"LOW_COVERAGE": "Low coverage", "COVERAGE_DROP": "Big drop", "PREDICTED_LOW": "Predicted low", "DOSE_OVERDUE": "Dose overdue"}
+
+
+def coverage_page():
+    st.title("Coverage")
+    countries = fetch("ui_pkg.country_list")
+    if countries is None:
+        return
+    names = list(countries.name)
+    country = st.selectbox("Country", names, index=names.index("Rwanda") if "Rwanda" in names else 0)
+    series = fetch("ui_pkg.coverage_series", country)
+    if series is not None:
+        if series.empty:
+            st.info("No DTP3 data for this country.")
+        else:
+            last = series.iloc[-1]
+            delta = float(last.coverage_pct - series.iloc[-2].coverage_pct) if len(series) > 1 else None
+            c1, c2 = st.columns(2)
+            c1.metric("DTP3 coverage in " + str(int(last.year)), str(int(last.coverage_pct)) + "%", None if delta is None else str(int(delta)) + " points")
+            c2.metric("Years of data", len(series))
+            st.line_chart(series.set_index("year")["coverage_pct"], height=260)
+    st.subheader("Lowest coverage")
+    c1, c2 = st.columns(2)
+    year = c1.number_input("Year", min_value=1981, max_value=2100, value=2025, step=1)
+    top = c2.slider("How many countries", 5, 50, 10)
+    low = fetch("ui_pkg.lowest_coverage", int(year), top)
+    if low is not None:
+        if low.empty:
+            st.info("No data for this year.")
+        else:
+            st.dataframe(pd.DataFrame({"Country": low.country, "DTP3 coverage (%)": low.coverage_pct}), hide_index=True, width="stretch")
+
+
+def alerts_page():
+    st.title("Alerts")
+    show_flash()
+    st.caption("Alerts are created by the rules of the system. You can also run the checks yourself.")
+    c1, c2 = st.columns(2)
+    with c1.container(border=True):
+        year = st.number_input("Year to check", min_value=1982, max_value=2100, value=2025, step=1)
+        if st.button("Check coverage drops", width="stretch"):
+            ok, result = act(lambda cur: cur.callfunc("coverage_pkg.check_drops", int, [int(year)]))
+            if ok:
+                flash("success", str(result) + " new alert(s) created for a big drop of coverage in " + str(int(year)) + ".")
+                st.rerun()
+            else:
+                st.error(result)
+    with c2.container(border=True):
+        target = st.number_input("Predicted year", min_value=1982, max_value=2100, value=2026, step=1)
+        if st.button("Alert on predicted low coverage", width="stretch"):
+            ok, result = act(lambda cur: cur.callfunc("prediction_pkg.create_predicted_alerts", int, [int(target)]))
+            if ok:
+                flash("success", str(result) + " new alert(s) created from the predictions of " + str(int(target)) + ".")
+                st.rerun()
+            else:
+                st.error(result)
+    df = fetch("ui_pkg.alert_list", 200)
+    if df is None:
+        return
+    if df.empty:
+        st.info("No open alert.")
+        return
+    df["kind"] = df.alert_type.map(lambda t: ALERT_WORD.get(t, t))
+    kinds = ["All"] + sorted(df.kind.unique())
+    chosen = st.selectbox("Show", kinds)
+    if chosen != "All":
+        df = df[df.kind == chosen]
+    st.dataframe(pd.DataFrame({"Type": df.kind, "Message": df.message, "Created": df.created_at.map(day)}), hide_index=True, width="stretch")
+
+
+def predictions_page():
+    st.title("Predictions")
+    st.caption("Two methods predict the next year from the last 5 years. The one with the smaller error in a test on past years is used.")
+    top = st.slider("How many countries", 5, 100, 15)
+    df = fetch("ui_pkg.prediction_list", top)
+    if df is None:
+        return
+    if df.empty:
+        st.info("No prediction yet.")
+        return
+    st.bar_chart(df.set_index("country")["predicted_pct"], height=260)
+    st.dataframe(pd.DataFrame({"Country": df.country, "Vaccine": df.vaccine, "Year": df.target_year,
+                               "Method": df.method.str.capitalize(), "Predicted coverage (%)": df.predicted_pct}), hide_index=True, width="stretch")
+
+
+def accounts_page():
+    st.title("Accounts")
+    show_flash()
+    users = fetch("ui_pkg.user_list")
+    if users is None:
+        return
+    st.dataframe(pd.DataFrame({"Username": users.username, "Name": users.full_name, "Role": users.role.str.capitalize(),
+                               "Active": users.is_active.map({"Y": "Yes", "N": "No"}), "Centre": users.centre.fillna("")}), hide_index=True, width="stretch")
+    st.subheader("Create an account")
+    centres = fetch("ui_pkg.centre_list")
+    centre_map = {r.name: int(r.centre_id) for r in centres.itertuples()} if centres is not None else {}
+    with st.form("newuser", border=True):
+        username = st.text_input("Username")
+        full_name = st.text_input("Full name")
+        password = st.text_input("Password", type="password")
+        role = st.selectbox("Role", ["NURSE", "PARENT", "OFFICER", "ADMIN"], format_func=str.capitalize)
+        centre = st.selectbox("Health centre (for a nurse)", list(centre_map) or ["-"])
+        go = st.form_submit_button("Create the account", type="primary")
+    if go:
+        if not (username.strip() and full_name.strip() and password):
+            st.error("Please fill the username, the full name and the password.")
+        else:
+            centre_id = centre_map.get(centre) if role == "NURSE" else None
+            ok, result = act(lambda cur: cur.callfunc("admin_pkg.create_user", int, [username.strip(), full_name.strip(), password, role, centre_id]))
+            if ok:
+                flash("success", "Account " + username.strip() + " is created.")
+                st.rerun()
+            else:
+                st.error(result)
+    st.subheader("Activate or deactivate an account")
+    with st.form("active", border=True):
+        target = st.selectbox("Account", list(users.username))
+        state = st.radio("State", ["Active", "Inactive"], horizontal=True)
+        go2 = st.form_submit_button("Save")
+    if go2:
+        ok, result = act(lambda cur: cur.callproc("admin_pkg.set_user_active", [target, "Y" if state == "Active" else "N"]))
+        if ok:
+            flash("success", "Account " + target + " is now " + state.lower() + ".")
+            st.rerun()
+        else:
+            st.error(result)
+
+
+def thresholds_page():
+    st.title("Thresholds")
+    st.caption("These numbers drive the rules of the system. A change is saved in the history with your name.")
+    show_flash()
+    df = fetch("ui_pkg.threshold_list")
+    if df is None:
+        return
+    st.dataframe(pd.DataFrame({"Code": df.code, "Value": df.value, "What it does": df.description, "Last change": df.updated_at.map(day)}), hide_index=True, width="stretch")
+    with st.form("threshold", border=True):
+        code = st.selectbox("Threshold", list(df.code))
+        value = st.number_input("New value", value=0.0, step=1.0)
+        go = st.form_submit_button("Change the threshold", type="primary")
+    if go:
+        ok, result = act(lambda cur: cur.callproc("admin_pkg.set_threshold", [code, float(value)]))
+        if ok:
+            flash("success", code + " is now " + str(value) + ".")
+            st.rerun()
+        else:
+            st.error(result)
+
+
+def history_page():
+    st.title("History")
+    st.caption("Who changed what, and when.")
+    top = st.slider("How many changes", 10, 200, 50)
+    df = fetch("ui_pkg.history_list", top)
+    if df is None:
+        return
+    if df.empty:
+        st.info("The history is empty.")
+        return
+    st.dataframe(pd.DataFrame({"When": pd.to_datetime(df.changed_at).dt.strftime("%Y-%m-%d %H:%M"), "Who": df.changed_by, "Table": df.table_name,
+                               "Record": df.record_id, "Before": df.old_value.fillna(""), "After": df.new_value.fillna("")}), hide_index=True, width="stretch")
+
+
 def main():
     if "conn" not in st.session_state:
-        login_page()
+        # a hidden menu replaces the menu of the person who just left
+        st.navigation([st.Page(login_page, title="Log in")], position="hidden").run()
         return
     role = st.session_state.role
     pages = [st.Page(home_page, title="Home", icon=":material/home:", default=True)]
@@ -378,6 +544,14 @@ def main():
     if role == "PARENT":
         pages.append(st.Page(children_page, title="My children", icon=":material/family_restroom:"))
         pages.append(st.Page(messages_page, title="My messages", icon=":material/notifications:"))
+    if role == "OFFICER":
+        pages.append(st.Page(coverage_page, title="Coverage", icon=":material/monitoring:"))
+        pages.append(st.Page(alerts_page, title="Alerts", icon=":material/notifications_active:"))
+        pages.append(st.Page(predictions_page, title="Predictions", icon=":material/trending_up:"))
+    if role == "ADMIN":
+        pages.append(st.Page(accounts_page, title="Accounts", icon=":material/manage_accounts:"))
+        pages.append(st.Page(thresholds_page, title="Thresholds", icon=":material/tune:"))
+        pages.append(st.Page(history_page, title="History", icon=":material/history:"))
     if role in ("NURSE", "OFFICER", "ADMIN"):
         pages.append(st.Page(ask_page, title="VaxGap AI chatbot", icon=":material/smart_toy:"))
     page = st.navigation(pages)
