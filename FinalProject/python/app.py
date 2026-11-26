@@ -1,5 +1,6 @@
 # VaxGap web page: login, a menu for each role and the chat "ask your system"
 # start it with: streamlit run app.py
+import datetime
 import importlib.util
 import pathlib
 import re
@@ -60,6 +61,48 @@ def scalar(sql):
     cur = st.session_state.conn.cursor()
     cur.execute(sql)
     return cur.fetchone()[0]
+
+
+def fetch(call, *args):
+    # a PL/SQL function that returns a cursor, the answer is a table, or None with the error shown
+    try:
+        cur = st.session_state.conn.cursor()
+        rc = cur.callfunc(call, oracledb.DB_TYPE_CURSOR, list(args))
+        cols = [c[0].lower() for c in rc.description]
+        return pd.DataFrame(rc.fetchall(), columns=cols)
+    except oracledb.DatabaseError as e:
+        st.error(clean_error(e))
+        return None
+
+
+def act(work):
+    # an action that changes data: it is saved only when the PL/SQL package accepts it
+    conn = st.session_state.conn
+    try:
+        result = work(conn.cursor())
+        conn.commit()
+        return True, result
+    except oracledb.DatabaseError as e:
+        conn.rollback()
+        return False, clean_error(e)
+
+
+def flash(kind, text):
+    # a message that stays after the page is refreshed
+    st.session_state.flash = (kind, text)
+
+
+def show_flash():
+    if "flash" in st.session_state:
+        kind, text = st.session_state.pop("flash")
+        getattr(st, kind)(text)
+
+
+def day(value):
+    return pd.to_datetime(value).strftime("%Y-%m-%d") if pd.notna(value) else ""
+
+
+STATUS_WORD = {"GIVEN": "Given", "PENDING": "Waiting", "OVERDUE": "Overdue"}
 
 
 def do_login(username, password):
@@ -124,7 +167,23 @@ def home_page():
     st.subheader("What you can do here")
     for line in ROLE_TEXT[role]:
         st.markdown("- " + line)
-    if role != "PARENT":
+    if role == "NURSE":
+        st.subheader("Your centre today")
+        df = fetch("ui_pkg.due_doses", 7)
+        if df is not None:
+            c1, c2 = st.columns(2)
+            c1.metric("Doses overdue", int((df.status == "OVERDUE").sum()))
+            c2.metric("Due in the next 7 days", int((df.status == "PENDING").sum()))
+        st.info("Open **Doses** to record a dose, or **Register a child** for a new baby.")
+    elif role == "PARENT":
+        kids = fetch("ui_pkg.my_children")
+        if kids is not None:
+            st.subheader("Your children today")
+            c1, c2 = st.columns(2)
+            c1.metric("Children", len(kids))
+            c2.metric("Doses overdue", int(kids.overdue.sum()) if len(kids) else 0)
+            st.info("Open **My children** for the vaccination calendar, or **My messages** for your reminders.")
+    else:
         st.subheader("The situation today")
         c1, c2, c3 = st.columns(3)
         c1.metric("Countries followed", scalar("select count(*) from v_latest_gap"))
@@ -203,12 +262,122 @@ def show_message(m):
         render_content(m)
 
 
+def register_page():
+    st.title("Register a child")
+    st.caption("The vaccination calendar of 20 doses is made automatically from the birth date.")
+    show_flash()
+    parents = fetch("ui_pkg.parent_list")
+    if parents is None:
+        return
+    labels = {r.full_name + " (" + r.username + ")": r.username for r in parents.itertuples()}
+    with st.form("register", border=True):
+        name = st.text_input("Full name of the child")
+        birth = st.date_input("Date of birth", value=datetime.date.today())
+        sex = st.radio("Sex", ["F", "M"], horizontal=True, format_func=lambda x: "Girl" if x == "F" else "Boy")
+        parent = st.selectbox("Parent account", list(labels))
+        go = st.form_submit_button("Register the child", type="primary")
+    if go:
+        if not name.strip():
+            st.error("Please write the full name of the child.")
+        else:
+            born = datetime.datetime.combine(birth, datetime.time())
+            ok, result = act(lambda cur: cur.callfunc("child_pkg.register_child", int, [name.strip(), born, sex, labels[parent]]))
+            if ok:
+                flash("success", name.strip() + " is registered (number " + str(result) + "). The 20 doses are planned and the parent will get the reminders.")
+                st.rerun()
+            else:
+                st.error(result)
+
+
+def doses_page():
+    st.title("Doses")
+    show_flash()
+    days = st.slider("Show the doses overdue or due in the next days", 0, 30, 7)
+    df = fetch("ui_pkg.due_doses", days)
+    if df is None:
+        return
+    if df.empty:
+        st.info("No dose is overdue or due in the next " + str(days) + " days at your centre.")
+        return
+    table = pd.DataFrame({"Child": df.child, "Vaccine": df.vaccine, "Dose": df.dose_number,
+                          "Due date": df.due_date.map(day), "Status": df.status.map(STATUS_WORD)})
+    st.dataframe(table, hide_index=True, width="stretch")
+    st.subheader("Record a dose")
+    options = {r.child + " · " + r.vaccine + " dose " + str(r.dose_number) + " · due " + day(r.due_date) + " · " + STATUS_WORD[r.status].lower() + " (#" + str(r.dose_id) + ")": int(r.dose_id)
+               for r in df.itertuples()}
+    with st.form("give", border=True):
+        choice = st.selectbox("Dose", list(options))
+        given = st.date_input("Date given", value=datetime.date.today())
+        go = st.form_submit_button("Record this dose", type="primary")
+    if go:
+        when = datetime.datetime.combine(given, datetime.time())
+        ok, result = act(lambda cur: cur.callproc("child_pkg.record_dose", [options[choice], when]))
+        if ok:
+            flash("success", "Dose recorded as given on " + given.strftime("%Y-%m-%d") + ".")
+            st.rerun()
+        else:
+            st.error(result)
+
+
+def children_page():
+    st.title("My children")
+    kids = fetch("ui_pkg.my_children")
+    if kids is None:
+        return
+    if kids.empty:
+        st.info("You have no child registered yet. The nurse registers your child at the health centre.")
+        return
+    doses = fetch("ui_pkg.my_doses")
+    for r in kids.itertuples():
+        with st.container(border=True):
+            st.subheader(r.child)
+            st.caption("Born " + day(r.birth_date))
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Given", int(r.given))
+            c2.metric("Waiting", int(r.waiting))
+            c3.metric("Overdue", int(r.overdue))
+            if int(r.overdue) > 0:
+                st.warning("Some doses are overdue. Please go to the health centre.")
+            if doses is not None:
+                mine = doses[doses.child == r.child]
+                with st.expander("Vaccination calendar"):
+                    st.dataframe(pd.DataFrame({"Vaccine": mine.vaccine, "Dose": mine.dose_number,
+                                               "Due date": mine.due_date.map(day), "Status": mine.status.map(STATUS_WORD),
+                                               "Given on": mine.given_date.map(day)}), hide_index=True, width="stretch")
+
+
+def messages_page():
+    st.title("My messages")
+    st.caption("Reminders arrive 3 days before a dose is due. An overdue message arrives when a dose is late.")
+    try:
+        rc = st.session_state.conn.cursor().callfunc("reminder_pkg.my_notifications", oracledb.DB_TYPE_CURSOR, [])
+        rows = rc.fetchall()
+    except oracledb.DatabaseError as e:
+        st.error(clean_error(e))
+        return
+    if not rows:
+        st.info("You have no message yet.")
+        return
+    for _id, child, kind, message, send_on in rows:
+        if kind == "OVERDUE":
+            st.warning(message, icon=":material/warning:")
+        else:
+            st.info(message, icon=":material/notifications:")
+        st.caption(day(send_on))
+
+
 def main():
     if "conn" not in st.session_state:
         login_page()
         return
     role = st.session_state.role
     pages = [st.Page(home_page, title="Home", icon=":material/home:", default=True)]
+    if role == "NURSE":
+        pages.append(st.Page(register_page, title="Register a child", icon=":material/child_care:"))
+        pages.append(st.Page(doses_page, title="Doses", icon=":material/vaccines:"))
+    if role == "PARENT":
+        pages.append(st.Page(children_page, title="My children", icon=":material/family_restroom:"))
+        pages.append(st.Page(messages_page, title="My messages", icon=":material/notifications:"))
     if role in ("NURSE", "OFFICER", "ADMIN"):
         pages.append(st.Page(ask_page, title="VaxGap AI chatbot", icon=":material/smart_toy:"))
     page = st.navigation(pages)
