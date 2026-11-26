@@ -44,10 +44,6 @@ The dependency chain (from `USER_DEPENDENCIES` in `07_package_management.sql`):
 
 Only the package **bodies** depend on the other packages; no specification depends on another package.
 
-### Why the private elements are private
-
-_(Write your own justification for each private element: `can_enroll`, `log_action`, the five counters, `g_session_start`, `g_semester`.)_
-
 ## How to Run the Code
 
 ### Step 1 — Install the requirements
