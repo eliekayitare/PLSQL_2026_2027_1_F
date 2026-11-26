@@ -1,0 +1,595 @@
+cancer_id,cancer_label,population_id,population,sex,type,cases_base_2024,year,prediction,risk_change,risk_percentage
+23,Cervix uteri,12,Algeria,2,0,1792,2024,1792,0,0
+23,Cervix uteri,12,Algeria,2,0,1792,2025,1828,64,3.6
+23,Cervix uteri,12,Algeria,2,0,1792,2030,1996,394,22.0
+23,Cervix uteri,12,Algeria,2,0,1792,2035,2134,728,40.6
+23,Cervix uteri,12,Algeria,2,0,1792,2040,2229,1047,58.4
+23,Cervix uteri,12,Algeria,2,0,1792,2045,2278,1337,74.6
+23,Cervix uteri,12,Algeria,2,0,1792,2050,2285,1592,88.8
+23,Cervix uteri,12,Algeria,2,0,1792,2055,2261,1820,101.6
+23,Cervix uteri,12,Algeria,2,0,1792,2060,2221,2035,113.6
+23,Cervix uteri,12,Algeria,2,0,1792,2065,2175,2250,125.6
+23,Cervix uteri,12,Algeria,2,0,1792,2070,2122,2460,137.3
+23,Cervix uteri,24,Angola,2,0,3361,2024,3361,0,0
+23,Cervix uteri,24,Angola,2,0,3361,2025,3431,122,3.6
+23,Cervix uteri,24,Angola,2,0,3361,2030,3786,785,23.4
+23,Cervix uteri,24,Angola,2,0,3361,2035,4161,1553,46.2
+23,Cervix uteri,24,Angola,2,0,3361,2040,4562,2449,72.9
+23,Cervix uteri,24,Angola,2,0,3361,2045,4994,3498,104.1
+23,Cervix uteri,24,Angola,2,0,3361,2050,5466,4736,140.9
+23,Cervix uteri,24,Angola,2,0,3361,2055,5988,6205,184.6
+23,Cervix uteri,24,Angola,2,0,3361,2060,6561,7943,236.3
+23,Cervix uteri,24,Angola,2,0,3361,2065,7167,9957,296.3
+23,Cervix uteri,24,Angola,2,0,3361,2070,7770,12211,363.3
+23,Cervix uteri,72,Botswana,2,0,502,2024,502,0,0
+23,Cervix uteri,72,Botswana,2,0,502,2025,512,18,3.6
+23,Cervix uteri,72,Botswana,2,0,502,2030,565,116,23.1
+23,Cervix uteri,72,Botswana,2,0,502,2035,616,225,44.8
+23,Cervix uteri,72,Botswana,2,0,502,2040,660,339,67.5
+23,Cervix uteri,72,Botswana,2,0,502,2045,695,453,90.2
+23,Cervix uteri,72,Botswana,2,0,502,2050,723,568,113.1
+23,Cervix uteri,72,Botswana,2,0,502,2055,742,683,136.1
+23,Cervix uteri,72,Botswana,2,0,502,2060,753,796,158.6
+23,Cervix uteri,72,Botswana,2,0,502,2065,754,900,179.3
+23,Cervix uteri,72,Botswana,2,0,502,2070,745,991,197.4
+23,Cervix uteri,108,Burundi,2,0,1242,2024,1242,0,0
+23,Cervix uteri,108,Burundi,2,0,1242,2025,1269,46,3.7
+23,Cervix uteri,108,Burundi,2,0,1242,2030,1418,310,25.0
+23,Cervix uteri,108,Burundi,2,0,1242,2035,1578,621,50
+23,Cervix uteri,108,Burundi,2,0,1242,2040,1754,991,79.8
+23,Cervix uteri,108,Burundi,2,0,1242,2045,1933,1413,113.8
+23,Cervix uteri,108,Burundi,2,0,1242,2050,2103,1874,150.9
+23,Cervix uteri,108,Burundi,2,0,1242,2055,2267,2381,191.7
+23,Cervix uteri,108,Burundi,2,0,1242,2060,2419,2925,235.5
+23,Cervix uteri,108,Burundi,2,0,1242,2065,2555,3506,282.3
+23,Cervix uteri,108,Burundi,2,0,1242,2070,2674,4118,331.6
+23,Cervix uteri,120,Cameroon,2,0,2379,2024,2379,0,0
+23,Cervix uteri,120,Cameroon,2,0,2379,2025,2434,93,3.9
+23,Cervix uteri,120,Cameroon,2,0,2379,2030,2736,617,25.9
+23,Cervix uteri,120,Cameroon,2,0,2379,2035,3070,1246,52.4
+23,Cervix uteri,120,Cameroon,2,0,2379,2040,3425,1982,83.3
+23,Cervix uteri,120,Cameroon,2,0,2379,2045,3785,2820,118.5
+23,Cervix uteri,120,Cameroon,2,0,2379,2050,4140,3754,157.8
+23,Cervix uteri,120,Cameroon,2,0,2379,2055,4482,4782,201.0
+23,Cervix uteri,120,Cameroon,2,0,2379,2060,4812,5913,248.5
+23,Cervix uteri,120,Cameroon,2,0,2379,2065,5124,7142,300.2
+23,Cervix uteri,120,Cameroon,2,0,2379,2070,5406,8456,355.4
+23,Cervix uteri,132,Cape Verde,2,0,44,2024,44,0,0
+23,Cervix uteri,132,Cape Verde,2,0,44,2025,44,1,2.3
+23,Cervix uteri,132,Cape Verde,2,0,44,2030,46,7,15.9
+23,Cervix uteri,132,Cape Verde,2,0,44,2035,47,12,27.3
+23,Cervix uteri,132,Cape Verde,2,0,44,2040,49,18,40.9
+23,Cervix uteri,132,Cape Verde,2,0,44,2045,49,24,54.5
+23,Cervix uteri,132,Cape Verde,2,0,44,2050,49,29,65.9
+23,Cervix uteri,132,Cape Verde,2,0,44,2055,48,32,72.7
+23,Cervix uteri,132,Cape Verde,2,0,44,2060,45,33,75
+23,Cervix uteri,132,Cape Verde,2,0,44,2065,42,34,77.3
+23,Cervix uteri,132,Cape Verde,2,0,44,2070,39,35,79.5
+23,Cervix uteri,140,Central African Republic,2,0,257,2024,257,0,0
+23,Cervix uteri,140,Central African Republic,2,0,257,2025,259,6,2.3
+23,Cervix uteri,140,Central African Republic,2,0,257,2030,271,40,15.6
+23,Cervix uteri,140,Central African Republic,2,0,257,2035,287,82,31.9
+23,Cervix uteri,140,Central African Republic,2,0,257,2040,315,144,56.0
+23,Cervix uteri,140,Central African Republic,2,0,257,2045,357,233,90.7
+23,Cervix uteri,140,Central African Republic,2,0,257,2050,413,355,138.1
+23,Cervix uteri,140,Central African Republic,2,0,257,2055,478,507,197.3
+23,Cervix uteri,140,Central African Republic,2,0,257,2060,546,685,266.5
+23,Cervix uteri,140,Central African Republic,2,0,257,2065,615,886,344.7
+23,Cervix uteri,140,Central African Republic,2,0,257,2070,681,1108,431.1
+23,Cervix uteri,148,Chad,2,0,2348,2024,2348,0,0
+23,Cervix uteri,148,Chad,2,0,2348,2025,2411,100,4.3
+23,Cervix uteri,148,Chad,2,0,2348,2030,2673,579,24.7
+23,Cervix uteri,148,Chad,2,0,2348,2035,2973,1163,49.5
+23,Cervix uteri,148,Chad,2,0,2348,2040,3280,1829,77.9
+23,Cervix uteri,148,Chad,2,0,2348,2045,3587,2579,109.8
+23,Cervix uteri,148,Chad,2,0,2348,2050,3899,3428,146.0
+23,Cervix uteri,148,Chad,2,0,2348,2055,4219,4392,187.1
+23,Cervix uteri,148,Chad,2,0,2348,2060,4530,5457,232.4
+23,Cervix uteri,148,Chad,2,0,2348,2065,4804,6579,280.2
+23,Cervix uteri,148,Chad,2,0,2348,2070,5024,7720,328.8
+23,Cervix uteri,174,Comoros,2,0,121,2024,121,0,0
+23,Cervix uteri,174,Comoros,2,0,121,2025,122,3,2.5
+23,Cervix uteri,174,Comoros,2,0,121,2030,129,20,16.5
+23,Cervix uteri,174,Comoros,2,0,121,2035,135,39,32.2
+23,Cervix uteri,174,Comoros,2,0,121,2040,142,60,49.6
+23,Cervix uteri,174,Comoros,2,0,121,2045,149,83,68.6
+23,Cervix uteri,174,Comoros,2,0,121,2050,155,108,89.3
+23,Cervix uteri,174,Comoros,2,0,121,2055,159,134,110.7
+23,Cervix uteri,174,Comoros,2,0,121,2060,163,160,132.2
+23,Cervix uteri,174,Comoros,2,0,121,2065,165,186,153.7
+23,Cervix uteri,174,Comoros,2,0,121,2070,166,212,175.2
+23,Cervix uteri,178,"Congo, Republic of",2,0,589,2024,589,0,0
+23,Cervix uteri,178,"Congo, Republic of",2,0,589,2025,604,24,4.1
+23,Cervix uteri,178,"Congo, Republic of",2,0,589,2030,674,149,25.3
+23,Cervix uteri,178,"Congo, Republic of",2,0,589,2035,739,284,48.2
+23,Cervix uteri,178,"Congo, Republic of",2,0,589,2040,796,425,72.2
+23,Cervix uteri,178,"Congo, Republic of",2,0,589,2045,849,577,98.0
+23,Cervix uteri,178,"Congo, Republic of",2,0,589,2050,903,748,127.0
+23,Cervix uteri,178,"Congo, Republic of",2,0,589,2055,964,950,161.3
+23,Cervix uteri,178,"Congo, Republic of",2,0,589,2060,1034,1192,202.4
+23,Cervix uteri,178,"Congo, Republic of",2,0,589,2065,1113,1479,251.1
+23,Cervix uteri,178,"Congo, Republic of",2,0,589,2070,1192,1799,305.4
+23,Cervix uteri,180,"Congo, Democratic Republic of",2,0,11215,2024,11215,0,0
+23,Cervix uteri,180,"Congo, Democratic Republic of",2,0,11215,2025,11410,369,3.3
+23,Cervix uteri,180,"Congo, Democratic Republic of",2,0,11215,2030,12454,2421,21.6
+23,Cervix uteri,180,"Congo, Democratic Republic of",2,0,11215,2035,13648,4902,43.7
+23,Cervix uteri,180,"Congo, Democratic Republic of",2,0,11215,2040,15022,7917,70.6
+23,Cervix uteri,180,"Congo, Democratic Republic of",2,0,11215,2045,16594,11578,103.2
+23,Cervix uteri,180,"Congo, Democratic Republic of",2,0,11215,2050,18360,15982,142.5
+23,Cervix uteri,180,"Congo, Democratic Republic of",2,0,11215,2055,20287,21196,189.0
+23,Cervix uteri,180,"Congo, Democratic Republic of",2,0,11215,2060,22316,27236,242.9
+23,Cervix uteri,180,"Congo, Democratic Republic of",2,0,11215,2065,24362,34057,303.7
+23,Cervix uteri,180,"Congo, Democratic Republic of",2,0,11215,2070,26342,41580,370.8
+23,Cervix uteri,204,Benin,2,0,714,2024,714,0,0
+23,Cervix uteri,204,Benin,2,0,714,2025,727,24,3.4
+23,Cervix uteri,204,Benin,2,0,714,2030,797,159,22.3
+23,Cervix uteri,204,Benin,2,0,714,2035,868,311,43.6
+23,Cervix uteri,204,Benin,2,0,714,2040,943,486,68.1
+23,Cervix uteri,204,Benin,2,0,714,2045,1020,688,96.4
+23,Cervix uteri,204,Benin,2,0,714,2050,1100,916,128.3
+23,Cervix uteri,204,Benin,2,0,714,2055,1178,1168,163.6
+23,Cervix uteri,204,Benin,2,0,714,2060,1251,1442,202.0
+23,Cervix uteri,204,Benin,2,0,714,2065,1319,1737,243.3
+23,Cervix uteri,204,Benin,2,0,714,2070,1378,2048,286.8
+23,Cervix uteri,226,Equatorial Guinea,2,0,99,2024,99,0,0
+23,Cervix uteri,226,Equatorial Guinea,2,0,99,2025,100,3,3.0
+23,Cervix uteri,226,Equatorial Guinea,2,0,99,2030,107,18,18.2
+23,Cervix uteri,226,Equatorial Guinea,2,0,99,2035,114,36,36.4
+23,Cervix uteri,226,Equatorial Guinea,2,0,99,2040,122,56,56.6
+23,Cervix uteri,226,Equatorial Guinea,2,0,99,2045,128,77,77.8
+23,Cervix uteri,226,Equatorial Guinea,2,0,99,2050,135,100,101.0
+23,Cervix uteri,226,Equatorial Guinea,2,0,99,2055,141,127,128.3
+23,Cervix uteri,226,Equatorial Guinea,2,0,99,2060,148,157,158.6
+23,Cervix uteri,226,Equatorial Guinea,2,0,99,2065,155,189,190.9
+23,Cervix uteri,226,Equatorial Guinea,2,0,99,2070,162,225,227.3
+23,Cervix uteri,231,Ethiopia,2,0,8159,2024,8159,0,0
+23,Cervix uteri,231,Ethiopia,2,0,8159,2025,8331,299,3.7
+23,Cervix uteri,231,Ethiopia,2,0,8159,2030,9229,1946,23.9
+23,Cervix uteri,231,Ethiopia,2,0,8159,2035,10202,3889,47.7
+23,Cervix uteri,231,Ethiopia,2,0,8159,2040,11267,6190,75.9
+23,Cervix uteri,231,Ethiopia,2,0,8159,2045,12401,8874,108.8
+23,Cervix uteri,231,Ethiopia,2,0,8159,2050,13579,11956,146.5
+23,Cervix uteri,231,Ethiopia,2,0,8159,2055,14744,15397,188.7
+23,Cervix uteri,231,Ethiopia,2,0,8159,2060,15836,19127,234.4
+23,Cervix uteri,231,Ethiopia,2,0,8159,2065,16795,23051,282.5
+23,Cervix uteri,231,Ethiopia,2,0,8159,2070,17560,27035,331.4
+23,Cervix uteri,232,Eritrea,2,0,199,2024,199,0,0
+23,Cervix uteri,232,Eritrea,2,0,199,2025,201,5,2.5
+23,Cervix uteri,232,Eritrea,2,0,199,2030,212,33,16.6
+23,Cervix uteri,232,Eritrea,2,0,199,2035,225,66,33.2
+23,Cervix uteri,232,Eritrea,2,0,199,2040,242,109,54.8
+23,Cervix uteri,232,Eritrea,2,0,199,2045,262,161,80.9
+23,Cervix uteri,232,Eritrea,2,0,199,2050,286,225,113.1
+23,Cervix uteri,232,Eritrea,2,0,199,2055,311,298,149.7
+23,Cervix uteri,232,Eritrea,2,0,199,2060,335,377,189.4
+23,Cervix uteri,232,Eritrea,2,0,199,2065,354,459,230.7
+23,Cervix uteri,232,Eritrea,2,0,199,2070,368,538,270.4
+23,Cervix uteri,262,Djibouti,2,0,80,2024,80,0,0
+23,Cervix uteri,262,Djibouti,2,0,80,2025,81,3,3.8
+23,Cervix uteri,262,Djibouti,2,0,80,2030,88,16,20
+23,Cervix uteri,262,Djibouti,2,0,80,2035,93,29,36.3
+23,Cervix uteri,262,Djibouti,2,0,80,2040,97,43,53.8
+23,Cervix uteri,262,Djibouti,2,0,80,2045,99,56,70
+23,Cervix uteri,262,Djibouti,2,0,80,2050,101,69,86.3
+23,Cervix uteri,262,Djibouti,2,0,80,2055,101,81,101.3
+23,Cervix uteri,262,Djibouti,2,0,80,2060,101,94,117.5
+23,Cervix uteri,262,Djibouti,2,0,80,2065,99,105,131.3
+23,Cervix uteri,262,Djibouti,2,0,80,2070,97,115,143.8
+23,Cervix uteri,266,Gabon,2,0,146,2024,146,0,0
+23,Cervix uteri,266,Gabon,2,0,146,2025,149,5,3.4
+23,Cervix uteri,266,Gabon,2,0,146,2030,162,31,21.2
+23,Cervix uteri,266,Gabon,2,0,146,2035,175,60,41.1
+23,Cervix uteri,266,Gabon,2,0,146,2040,187,92,63.0
+23,Cervix uteri,266,Gabon,2,0,146,2045,198,126,86.3
+23,Cervix uteri,266,Gabon,2,0,146,2050,209,163,111.6
+23,Cervix uteri,266,Gabon,2,0,146,2055,218,203,139.0
+23,Cervix uteri,266,Gabon,2,0,146,2060,228,247,169.2
+23,Cervix uteri,266,Gabon,2,0,146,2065,237,294,201.4
+23,Cervix uteri,266,Gabon,2,0,146,2070,245,344,235.6
+23,Cervix uteri,270,The Republic of the Gambia,2,0,447,2024,447,0,0
+23,Cervix uteri,270,The Republic of the Gambia,2,0,447,2025,456,16,3.6
+23,Cervix uteri,270,The Republic of the Gambia,2,0,447,2030,500,100,22.4
+23,Cervix uteri,270,The Republic of the Gambia,2,0,447,2035,545,197,44.1
+23,Cervix uteri,270,The Republic of the Gambia,2,0,447,2040,593,308,68.9
+23,Cervix uteri,270,The Republic of the Gambia,2,0,447,2045,641,433,96.9
+23,Cervix uteri,270,The Republic of the Gambia,2,0,447,2050,689,574,128.4
+23,Cervix uteri,270,The Republic of the Gambia,2,0,447,2055,733,725,162.2
+23,Cervix uteri,270,The Republic of the Gambia,2,0,447,2060,770,879,196.6
+23,Cervix uteri,270,The Republic of the Gambia,2,0,447,2065,795,1030,230.4
+23,Cervix uteri,270,The Republic of the Gambia,2,0,447,2070,808,1173,262.4
+23,Cervix uteri,288,Ghana,2,0,3740,2024,3740,0,0
+23,Cervix uteri,288,Ghana,2,0,3740,2025,3815,134,3.6
+23,Cervix uteri,288,Ghana,2,0,3740,2030,4188,846,22.6
+23,Cervix uteri,288,Ghana,2,0,3740,2035,4563,1648,44.1
+23,Cervix uteri,288,Ghana,2,0,3740,2040,4927,2535,67.8
+23,Cervix uteri,288,Ghana,2,0,3740,2045,5261,3486,93.2
+23,Cervix uteri,288,Ghana,2,0,3740,2050,5552,4484,119.9
+23,Cervix uteri,288,Ghana,2,0,3740,2055,5802,5530,147.9
+23,Cervix uteri,288,Ghana,2,0,3740,2060,6019,6631,177.3
+23,Cervix uteri,288,Ghana,2,0,3740,2065,6197,7776,207.9
+23,Cervix uteri,288,Ghana,2,0,3740,2070,6323,8932,238.8
+23,Cervix uteri,324,Guinea,2,0,1323,2024,1323,0,0
+23,Cervix uteri,324,Guinea,2,0,1323,2025,1341,39,2.9
+23,Cervix uteri,324,Guinea,2,0,1323,2030,1439,253,19.1
+23,Cervix uteri,324,Guinea,2,0,1323,2035,1550,507,38.3
+23,Cervix uteri,324,Guinea,2,0,1323,2040,1678,814,61.5
+23,Cervix uteri,324,Guinea,2,0,1323,2045,1821,1178,89.0
+23,Cervix uteri,324,Guinea,2,0,1323,2050,1970,1595,120.6
+23,Cervix uteri,324,Guinea,2,0,1323,2055,2114,2055,155.3
+23,Cervix uteri,324,Guinea,2,0,1323,2060,2239,2534,191.5
+23,Cervix uteri,324,Guinea,2,0,1323,2065,2338,3021,228.3
+23,Cervix uteri,324,Guinea,2,0,1323,2070,2409,3506,265.0
+23,Cervix uteri,384,Côte d'Ivoire,2,0,2540,2024,2540,0,0
+23,Cervix uteri,384,Côte d'Ivoire,2,0,2540,2025,2604,104,4.1
+23,Cervix uteri,384,Côte d'Ivoire,2,0,2540,2030,2934,673,26.5
+23,Cervix uteri,384,Côte d'Ivoire,2,0,2540,2035,3273,1325,52.2
+23,Cervix uteri,384,Côte d'Ivoire,2,0,2540,2040,3602,2047,80.6
+23,Cervix uteri,384,Côte d'Ivoire,2,0,2540,2045,3913,2834,111.6
+23,Cervix uteri,384,Côte d'Ivoire,2,0,2540,2050,4209,3695,145.5
+23,Cervix uteri,384,Côte d'Ivoire,2,0,2540,2055,4512,4669,183.8
+23,Cervix uteri,384,Côte d'Ivoire,2,0,2540,2060,4828,5779,227.5
+23,Cervix uteri,384,Côte d'Ivoire,2,0,2540,2065,5148,7026,276.6
+23,Cervix uteri,384,Côte d'Ivoire,2,0,2540,2070,5447,8376,329.8
+23,Cervix uteri,404,Kenya,2,0,4294,2024,4294,0,0
+23,Cervix uteri,404,Kenya,2,0,4294,2025,4382,155,3.6
+23,Cervix uteri,404,Kenya,2,0,4294,2030,4843,1009,23.5
+23,Cervix uteri,404,Kenya,2,0,4294,2035,5331,2002,46.6
+23,Cervix uteri,404,Kenya,2,0,4294,2040,5829,3129,72.9
+23,Cervix uteri,404,Kenya,2,0,4294,2045,6307,4369,101.7
+23,Cervix uteri,404,Kenya,2,0,4294,2050,6742,5693,132.6
+23,Cervix uteri,404,Kenya,2,0,4294,2055,7111,7067,164.6
+23,Cervix uteri,404,Kenya,2,0,4294,2060,7394,8445,196.7
+23,Cervix uteri,404,Kenya,2,0,4294,2065,7570,9774,227.6
+23,Cervix uteri,404,Kenya,2,0,4294,2070,7641,11020,256.6
+23,Cervix uteri,426,Lesotho,2,0,536,2024,536,0,0
+23,Cervix uteri,426,Lesotho,2,0,536,2025,540,13,2.4
+23,Cervix uteri,426,Lesotho,2,0,536,2030,564,82,15.3
+23,Cervix uteri,426,Lesotho,2,0,536,2035,586,156,29.1
+23,Cervix uteri,426,Lesotho,2,0,536,2040,604,233,43.5
+23,Cervix uteri,426,Lesotho,2,0,536,2045,615,309,57.6
+23,Cervix uteri,426,Lesotho,2,0,536,2050,622,385,71.8
+23,Cervix uteri,426,Lesotho,2,0,536,2055,624,461,86.0
+23,Cervix uteri,426,Lesotho,2,0,536,2060,621,533,99.4
+23,Cervix uteri,426,Lesotho,2,0,536,2065,611,599,111.8
+23,Cervix uteri,426,Lesotho,2,0,536,2070,594,655,122.2
+23,Cervix uteri,430,Liberia,2,0,561,2024,561,0,0
+23,Cervix uteri,430,Liberia,2,0,561,2025,568,16,2.9
+23,Cervix uteri,430,Liberia,2,0,561,2030,611,107,19.1
+23,Cervix uteri,430,Liberia,2,0,561,2035,656,213,38.0
+23,Cervix uteri,430,Liberia,2,0,561,2040,708,341,60.8
+23,Cervix uteri,430,Liberia,2,0,561,2045,761,484,86.3
+23,Cervix uteri,430,Liberia,2,0,561,2050,815,646,115.2
+23,Cervix uteri,430,Liberia,2,0,561,2055,868,826,147.2
+23,Cervix uteri,430,Liberia,2,0,561,2060,921,1026,182.9
+23,Cervix uteri,430,Liberia,2,0,561,2065,966,1234,220.0
+23,Cervix uteri,430,Liberia,2,0,561,2070,1001,1444,257.4
+23,Cervix uteri,434,Libya,2,0,360,2024,360,0,0
+23,Cervix uteri,434,Libya,2,0,360,2025,368,13,3.6
+23,Cervix uteri,434,Libya,2,0,360,2030,405,83,23.1
+23,Cervix uteri,434,Libya,2,0,360,2035,425,142,39.4
+23,Cervix uteri,434,Libya,2,0,360,2040,430,188,52.2
+23,Cervix uteri,434,Libya,2,0,360,2045,431,232,64.4
+23,Cervix uteri,434,Libya,2,0,360,2050,435,284,78.9
+23,Cervix uteri,434,Libya,2,0,360,2055,442,346,96.1
+23,Cervix uteri,434,Libya,2,0,360,2060,447,410,113.9
+23,Cervix uteri,434,Libya,2,0,360,2065,443,464,128.9
+23,Cervix uteri,434,Libya,2,0,360,2070,428,497,138.1
+23,Cervix uteri,450,Madagascar,2,0,4071,2024,4071,0,0
+23,Cervix uteri,450,Madagascar,2,0,4071,2025,4148,140,3.4
+23,Cervix uteri,450,Madagascar,2,0,4071,2030,4536,896,22.0
+23,Cervix uteri,450,Madagascar,2,0,4071,2035,4925,1745,42.9
+23,Cervix uteri,450,Madagascar,2,0,4071,2040,5308,2689,66.1
+23,Cervix uteri,450,Madagascar,2,0,4071,2045,5678,3728,91.6
+23,Cervix uteri,450,Madagascar,2,0,4071,2050,6021,4848,119.1
+23,Cervix uteri,450,Madagascar,2,0,4071,2055,6323,6031,148.1
+23,Cervix uteri,450,Madagascar,2,0,4071,2060,6576,7259,178.3
+23,Cervix uteri,450,Madagascar,2,0,4071,2065,6770,8510,209.0
+23,Cervix uteri,450,Madagascar,2,0,4071,2070,6902,9761,239.8
+23,Cervix uteri,454,Malawi,2,0,6773,2024,6773,0,0
+23,Cervix uteri,454,Malawi,2,0,6773,2025,6954,287,4.2
+23,Cervix uteri,454,Malawi,2,0,6773,2030,7925,1905,28.1
+23,Cervix uteri,454,Malawi,2,0,6773,2035,8950,3795,56.0
+23,Cervix uteri,454,Malawi,2,0,6773,2040,9963,5916,87.3
+23,Cervix uteri,454,Malawi,2,0,6773,2045,10895,8191,120.9
+23,Cervix uteri,454,Malawi,2,0,6773,2050,11709,10572,156.1
+23,Cervix uteri,454,Malawi,2,0,6773,2055,12391,13023,192.3
+23,Cervix uteri,454,Malawi,2,0,6773,2060,12906,15465,228.3
+23,Cervix uteri,454,Malawi,2,0,6773,2065,13240,17830,263.3
+23,Cervix uteri,454,Malawi,2,0,6773,2070,13415,20112,296.9
+23,Cervix uteri,466,Mali,2,0,2042,2024,2042,0,0
+23,Cervix uteri,466,Mali,2,0,2042,2025,2084,74,3.6
+23,Cervix uteri,466,Mali,2,0,2042,2030,2316,494,24.2
+23,Cervix uteri,466,Mali,2,0,2042,2035,2585,1010,49.5
+23,Cervix uteri,466,Mali,2,0,2042,2040,2884,1631,79.9
+23,Cervix uteri,466,Mali,2,0,2042,2045,3208,2364,115.8
+23,Cervix uteri,466,Mali,2,0,2042,2050,3552,3220,157.7
+23,Cervix uteri,466,Mali,2,0,2042,2055,3919,4220,206.7
+23,Cervix uteri,466,Mali,2,0,2042,2060,4302,5371,263.0
+23,Cervix uteri,466,Mali,2,0,2042,2065,4689,6671,326.7
+23,Cervix uteri,466,Mali,2,0,2042,2070,5059,8097,396.5
+23,Cervix uteri,478,Mauritania,2,0,390,2024,390,0,0
+23,Cervix uteri,478,Mauritania,2,0,390,2025,398,14,3.6
+23,Cervix uteri,478,Mauritania,2,0,390,2030,440,92,23.6
+23,Cervix uteri,478,Mauritania,2,0,390,2035,486,184,47.2
+23,Cervix uteri,478,Mauritania,2,0,390,2040,536,292,74.9
+23,Cervix uteri,478,Mauritania,2,0,390,2045,588,418,107.2
+23,Cervix uteri,478,Mauritania,2,0,390,2050,644,564,144.6
+23,Cervix uteri,478,Mauritania,2,0,390,2055,701,730,187.2
+23,Cervix uteri,478,Mauritania,2,0,390,2060,759,918,235.4
+23,Cervix uteri,478,Mauritania,2,0,390,2065,816,1127,289.0
+23,Cervix uteri,478,Mauritania,2,0,390,2070,870,1354,347.2
+23,Cervix uteri,480,Mauritius,2,0,101,2024,101,0,0
+23,Cervix uteri,480,Mauritius,2,0,101,2025,101,1,0.99
+23,Cervix uteri,480,Mauritius,2,0,101,2030,100,8,7.9
+23,Cervix uteri,480,Mauritius,2,0,101,2035,96,13,12.9
+23,Cervix uteri,480,Mauritius,2,0,101,2040,91,15,14.9
+23,Cervix uteri,480,Mauritius,2,0,101,2045,85,16,15.8
+23,Cervix uteri,480,Mauritius,2,0,101,2050,78,15,14.9
+23,Cervix uteri,480,Mauritius,2,0,101,2055,71,13,12.9
+23,Cervix uteri,480,Mauritius,2,0,101,2060,64,10,9.9
+23,Cervix uteri,480,Mauritius,2,0,101,2065,58,6,5.9
+23,Cervix uteri,480,Mauritius,2,0,101,2070,51,1,0.99
+23,Cervix uteri,504,Morocco,2,0,2228,2024,2228,0,0
+23,Cervix uteri,504,Morocco,2,0,2228,2025,2254,60,2.7
+23,Cervix uteri,504,Morocco,2,0,2228,2030,2362,358,16.1
+23,Cervix uteri,504,Morocco,2,0,2228,2035,2433,645,28.9
+23,Cervix uteri,504,Morocco,2,0,2228,2040,2466,913,41.0
+23,Cervix uteri,504,Morocco,2,0,2228,2045,2462,1154,51.8
+23,Cervix uteri,504,Morocco,2,0,2228,2050,2425,1364,61.2
+23,Cervix uteri,504,Morocco,2,0,2228,2055,2358,1539,69.1
+23,Cervix uteri,504,Morocco,2,0,2228,2060,2268,1680,75.4
+23,Cervix uteri,504,Morocco,2,0,2228,2065,2161,1788,80.3
+23,Cervix uteri,504,Morocco,2,0,2228,2070,2041,1862,83.6
+23,Cervix uteri,508,Mozambique,2,0,5381,2024,5381,0,0
+23,Cervix uteri,508,Mozambique,2,0,5381,2025,5483,185,3.4
+23,Cervix uteri,508,Mozambique,2,0,5381,2030,6014,1203,22.4
+23,Cervix uteri,508,Mozambique,2,0,5381,2035,6608,2422,45.0
+23,Cervix uteri,508,Mozambique,2,0,5381,2040,7245,3846,71.5
+23,Cervix uteri,508,Mozambique,2,0,5381,2045,7899,5468,101.6
+23,Cervix uteri,508,Mozambique,2,0,5381,2050,8546,7279,135.3
+23,Cervix uteri,508,Mozambique,2,0,5381,2055,9159,9251,171.9
+23,Cervix uteri,508,Mozambique,2,0,5381,2060,9728,11380,211.5
+23,Cervix uteri,508,Mozambique,2,0,5381,2065,10190,13555,251.9
+23,Cervix uteri,508,Mozambique,2,0,5381,2070,10539,15740,292.5
+23,Cervix uteri,516,Namibia,2,0,453,2024,453,0,0
+23,Cervix uteri,516,Namibia,2,0,453,2025,463,17,3.8
+23,Cervix uteri,516,Namibia,2,0,453,2030,506,101,22.3
+23,Cervix uteri,516,Namibia,2,0,453,2035,547,193,42.6
+23,Cervix uteri,516,Namibia,2,0,453,2040,585,292,64.5
+23,Cervix uteri,516,Namibia,2,0,453,2045,619,398,87.9
+23,Cervix uteri,516,Namibia,2,0,453,2050,650,510,112.6
+23,Cervix uteri,516,Namibia,2,0,453,2055,676,628,138.6
+23,Cervix uteri,516,Namibia,2,0,453,2060,698,749,165.3
+23,Cervix uteri,516,Namibia,2,0,453,2065,712,870,192.1
+23,Cervix uteri,516,Namibia,2,0,453,2070,718,986,217.7
+23,Cervix uteri,562,Niger,2,0,1246,2024,1246,0,0
+23,Cervix uteri,562,Niger,2,0,1246,2025,1272,45,3.6
+23,Cervix uteri,562,Niger,2,0,1246,2030,1413,301,24.2
+23,Cervix uteri,562,Niger,2,0,1246,2035,1580,620,49.8
+23,Cervix uteri,562,Niger,2,0,1246,2040,1778,1018,81.7
+23,Cervix uteri,562,Niger,2,0,1246,2045,2007,1510,121.2
+23,Cervix uteri,562,Niger,2,0,1246,2050,2262,2105,168.9
+23,Cervix uteri,562,Niger,2,0,1246,2055,2536,2805,225.1
+23,Cervix uteri,562,Niger,2,0,1246,2060,2816,3606,289.4
+23,Cervix uteri,562,Niger,2,0,1246,2065,3086,4490,360.4
+23,Cervix uteri,562,Niger,2,0,1246,2070,3332,5433,436.0
+23,Cervix uteri,566,Nigeria,2,0,12312,2024,12312,0,0
+23,Cervix uteri,566,Nigeria,2,0,12312,2025,12463,340,2.8
+23,Cervix uteri,566,Nigeria,2,0,12312,2030,13260,2207,17.9
+23,Cervix uteri,566,Nigeria,2,0,12312,2035,14131,4375,35.5
+23,Cervix uteri,566,Nigeria,2,0,12312,2040,15074,6886,55.9
+23,Cervix uteri,566,Nigeria,2,0,12312,2045,16077,9770,79.4
+23,Cervix uteri,566,Nigeria,2,0,12312,2050,17121,13050,106.0
+23,Cervix uteri,566,Nigeria,2,0,12312,2055,18204,16771,136.2
+23,Cervix uteri,566,Nigeria,2,0,12312,2060,19326,20987,170.5
+23,Cervix uteri,566,Nigeria,2,0,12312,2065,20452,25695,208.7
+23,Cervix uteri,566,Nigeria,2,0,12312,2070,21481,30739,249.7
+23,Cervix uteri,624,Guinea-Bissau,2,0,283,2024,283,0,0
+23,Cervix uteri,624,Guinea-Bissau,2,0,283,2025,288,10,3.5
+23,Cervix uteri,624,Guinea-Bissau,2,0,283,2030,315,62,21.9
+23,Cervix uteri,624,Guinea-Bissau,2,0,283,2035,343,122,43.1
+23,Cervix uteri,624,Guinea-Bissau,2,0,283,2040,371,189,66.8
+23,Cervix uteri,624,Guinea-Bissau,2,0,283,2045,399,265,93.6
+23,Cervix uteri,624,Guinea-Bissau,2,0,283,2050,426,348,123.0
+23,Cervix uteri,624,Guinea-Bissau,2,0,283,2055,448,433,153.0
+23,Cervix uteri,624,Guinea-Bissau,2,0,283,2060,467,521,184.1
+23,Cervix uteri,624,Guinea-Bissau,2,0,283,2065,481,610,215.5
+23,Cervix uteri,624,Guinea-Bissau,2,0,283,2070,489,697,246.3
+23,Cervix uteri,638,"France, La Réunion",2,0,64,2024,64,0,0
+23,Cervix uteri,638,"France, La Réunion",2,0,64,2025,64,1,1.6
+23,Cervix uteri,638,"France, La Réunion",2,0,64,2030,63,5,7.8
+23,Cervix uteri,638,"France, La Réunion",2,0,64,2035,63,10,15.6
+23,Cervix uteri,638,"France, La Réunion",2,0,64,2040,61,14,21.9
+23,Cervix uteri,638,"France, La Réunion",2,0,64,2045,59,17,26.6
+23,Cervix uteri,638,"France, La Réunion",2,0,64,2050,56,19,29.7
+23,Cervix uteri,638,"France, La Réunion",2,0,64,2055,53,21,32.8
+23,Cervix uteri,638,"France, La Réunion",2,0,64,2060,49,21,32.8
+23,Cervix uteri,638,"France, La Réunion",2,0,64,2065,46,21,32.8
+23,Cervix uteri,638,"France, La Réunion",2,0,64,2070,42,20,31.3
+23,Cervix uteri,646,Rwanda,2,0,1582,2024,1582,0,0
+23,Cervix uteri,646,Rwanda,2,0,1582,2025,1608,51,3.2
+23,Cervix uteri,646,Rwanda,2,0,1582,2030,1748,332,21.0
+23,Cervix uteri,646,Rwanda,2,0,1582,2035,1898,659,41.7
+23,Cervix uteri,646,Rwanda,2,0,1582,2040,2058,1038,65.6
+23,Cervix uteri,646,Rwanda,2,0,1582,2045,2217,1464,92.5
+23,Cervix uteri,646,Rwanda,2,0,1582,2050,2360,1914,121.0
+23,Cervix uteri,646,Rwanda,2,0,1582,2055,2487,2391,151.1
+23,Cervix uteri,646,Rwanda,2,0,1582,2060,2595,2889,182.6
+23,Cervix uteri,646,Rwanda,2,0,1582,2065,2677,3392,214.4
+23,Cervix uteri,646,Rwanda,2,0,1582,2070,2726,3881,245.3
+23,Cervix uteri,678,Sao Tome and Principe,2,0,14,2024,14,0,0
+23,Cervix uteri,678,Sao Tome and Principe,2,0,14,2025,14,0,0
+23,Cervix uteri,678,Sao Tome and Principe,2,0,14,2030,16,3,21.4
+23,Cervix uteri,678,Sao Tome and Principe,2,0,14,2035,17,6,42.9
+23,Cervix uteri,678,Sao Tome and Principe,2,0,14,2040,19,10,71.4
+23,Cervix uteri,678,Sao Tome and Principe,2,0,14,2045,20,13,92.9
+23,Cervix uteri,678,Sao Tome and Principe,2,0,14,2050,21,17,121.4
+23,Cervix uteri,678,Sao Tome and Principe,2,0,14,2055,22,22,157.1
+23,Cervix uteri,678,Sao Tome and Principe,2,0,14,2060,23,26,185.7
+23,Cervix uteri,678,Sao Tome and Principe,2,0,14,2065,24,31,221.4
+23,Cervix uteri,678,Sao Tome and Principe,2,0,14,2070,25,35,250
+23,Cervix uteri,686,Senegal,2,0,2280,2024,2280,0,0
+23,Cervix uteri,686,Senegal,2,0,2280,2025,2333,89,3.9
+23,Cervix uteri,686,Senegal,2,0,2280,2030,2616,584,25.6
+23,Cervix uteri,686,Senegal,2,0,2280,2035,2919,1167,51.2
+23,Cervix uteri,686,Senegal,2,0,2280,2040,3233,1837,80.6
+23,Cervix uteri,686,Senegal,2,0,2280,2045,3547,2591,113.6
+23,Cervix uteri,686,Senegal,2,0,2280,2050,3847,3418,149.9
+23,Cervix uteri,686,Senegal,2,0,2280,2055,4115,4295,188.4
+23,Cervix uteri,686,Senegal,2,0,2280,2060,4340,5198,228.0
+23,Cervix uteri,686,Senegal,2,0,2280,2065,4510,6100,267.5
+23,Cervix uteri,686,Senegal,2,0,2280,2070,4621,6982,306.2
+23,Cervix uteri,694,Sierra Leone,2,0,721,2024,721,0,0
+23,Cervix uteri,694,Sierra Leone,2,0,721,2025,733,24,3.3
+23,Cervix uteri,694,Sierra Leone,2,0,721,2030,799,153,21.2
+23,Cervix uteri,694,Sierra Leone,2,0,721,2035,869,306,42.4
+23,Cervix uteri,694,Sierra Leone,2,0,721,2040,943,480,66.6
+23,Cervix uteri,694,Sierra Leone,2,0,721,2045,1018,677,93.9
+23,Cervix uteri,694,Sierra Leone,2,0,721,2050,1089,892,123.7
+23,Cervix uteri,694,Sierra Leone,2,0,721,2055,1153,1121,155.5
+23,Cervix uteri,694,Sierra Leone,2,0,721,2060,1205,1355,187.9
+23,Cervix uteri,694,Sierra Leone,2,0,721,2065,1242,1586,220.0
+23,Cervix uteri,694,Sierra Leone,2,0,721,2070,1263,1810,251.0
+23,Cervix uteri,706,Somalia,2,0,1089,2024,1089,0,0
+23,Cervix uteri,706,Somalia,2,0,1089,2025,1115,43,3.9
+23,Cervix uteri,706,Somalia,2,0,1089,2030,1251,280,25.7
+23,Cervix uteri,706,Somalia,2,0,1089,2035,1400,565,51.9
+23,Cervix uteri,706,Somalia,2,0,1089,2040,1573,914,83.9
+23,Cervix uteri,706,Somalia,2,0,1089,2045,1758,1326,121.8
+23,Cervix uteri,706,Somalia,2,0,1089,2050,1959,1813,166.5
+23,Cervix uteri,706,Somalia,2,0,1089,2055,2172,2380,218.5
+23,Cervix uteri,706,Somalia,2,0,1089,2060,2389,3028,278.1
+23,Cervix uteri,706,Somalia,2,0,1089,2065,2599,3742,343.6
+23,Cervix uteri,706,Somalia,2,0,1089,2070,2792,4506,413.8
+23,Cervix uteri,710,South Africa,2,0,9794,2024,9794,0,0
+23,Cervix uteri,710,South Africa,2,0,9794,2025,9861,218,2.2
+23,Cervix uteri,710,South Africa,2,0,9794,2030,10106,1272,13.0
+23,Cervix uteri,710,South Africa,2,0,9794,2035,10213,2266,23.1
+23,Cervix uteri,710,South Africa,2,0,9794,2040,10174,3163,32.3
+23,Cervix uteri,710,South Africa,2,0,9794,2045,10005,3948,40.3
+23,Cervix uteri,710,South Africa,2,0,9794,2050,9767,4674,47.7
+23,Cervix uteri,710,South Africa,2,0,9794,2055,9489,5366,54.8
+23,Cervix uteri,710,South Africa,2,0,9794,2060,9176,6016,61.4
+23,Cervix uteri,710,South Africa,2,0,9794,2065,8832,6618,67.6
+23,Cervix uteri,710,South Africa,2,0,9794,2070,8460,7161,73.1
+23,Cervix uteri,716,Zimbabwe,2,0,5194,2024,5194,0,0
+23,Cervix uteri,716,Zimbabwe,2,0,5194,2025,5267,154,3.0
+23,Cervix uteri,716,Zimbabwe,2,0,5194,2030,5655,997,19.2
+23,Cervix uteri,716,Zimbabwe,2,0,5194,2035,6046,1946,37.5
+23,Cervix uteri,716,Zimbabwe,2,0,5194,2040,6430,2995,57.7
+23,Cervix uteri,716,Zimbabwe,2,0,5194,2045,6817,4170,80.3
+23,Cervix uteri,716,Zimbabwe,2,0,5194,2050,7215,5494,105.8
+23,Cervix uteri,716,Zimbabwe,2,0,5194,2055,7622,6983,134.4
+23,Cervix uteri,716,Zimbabwe,2,0,5194,2060,7991,8575,165.1
+23,Cervix uteri,716,Zimbabwe,2,0,5194,2065,8289,10210,196.6
+23,Cervix uteri,716,Zimbabwe,2,0,5194,2070,8498,11838,227.9
+23,Cervix uteri,728,South Sudan,2,0,890,2024,890,0,0
+23,Cervix uteri,728,South Sudan,2,0,890,2025,909,32,3.6
+23,Cervix uteri,728,South Sudan,2,0,890,2030,987,191,21.5
+23,Cervix uteri,728,South Sudan,2,0,890,2035,1050,350,39.3
+23,Cervix uteri,728,South Sudan,2,0,890,2040,1102,513,57.6
+23,Cervix uteri,728,South Sudan,2,0,890,2045,1151,690,77.5
+23,Cervix uteri,728,South Sudan,2,0,890,2050,1205,895,100.6
+23,Cervix uteri,728,South Sudan,2,0,890,2055,1275,1146,128.8
+23,Cervix uteri,728,South Sudan,2,0,890,2060,1354,1443,162.1
+23,Cervix uteri,728,South Sudan,2,0,890,2065,1428,1763,198.1
+23,Cervix uteri,728,South Sudan,2,0,890,2070,1476,2069,232.5
+23,Cervix uteri,729,Sudan,2,0,1711,2024,1711,0,0
+23,Cervix uteri,729,Sudan,2,0,1711,2025,1753,69,4.0
+23,Cervix uteri,729,Sudan,2,0,1711,2030,1994,473,27.6
+23,Cervix uteri,729,Sudan,2,0,1711,2035,2237,930,54.4
+23,Cervix uteri,729,Sudan,2,0,1711,2040,2495,1467,85.7
+23,Cervix uteri,729,Sudan,2,0,1711,2045,2764,2085,121.9
+23,Cervix uteri,729,Sudan,2,0,1711,2050,3029,2777,162.3
+23,Cervix uteri,729,Sudan,2,0,1711,2055,3274,3519,205.7
+23,Cervix uteri,729,Sudan,2,0,1711,2060,3482,4288,250.6
+23,Cervix uteri,729,Sudan,2,0,1711,2065,3659,5088,297.4
+23,Cervix uteri,729,Sudan,2,0,1711,2070,3812,5929,346.5
+23,Cervix uteri,748,Eswatini,2,0,414,2024,414,0,0
+23,Cervix uteri,748,Eswatini,2,0,414,2025,418,11,2.7
+23,Cervix uteri,748,Eswatini,2,0,414,2030,437,64,15.5
+23,Cervix uteri,748,Eswatini,2,0,414,2035,451,118,28.5
+23,Cervix uteri,748,Eswatini,2,0,414,2040,459,170,41.1
+23,Cervix uteri,748,Eswatini,2,0,414,2045,461,220,53.1
+23,Cervix uteri,748,Eswatini,2,0,414,2050,460,267,64.5
+23,Cervix uteri,748,Eswatini,2,0,414,2055,454,312,75.4
+23,Cervix uteri,748,Eswatini,2,0,414,2060,445,353,85.3
+23,Cervix uteri,748,Eswatini,2,0,414,2065,431,388,93.7
+23,Cervix uteri,748,Eswatini,2,0,414,2070,413,414,100
+23,Cervix uteri,768,Togo,2,0,746,2024,746,0,0
+23,Cervix uteri,768,Togo,2,0,746,2025,758,24,3.2
+23,Cervix uteri,768,Togo,2,0,746,2030,821,153,20.5
+23,Cervix uteri,768,Togo,2,0,746,2035,884,298,39.9
+23,Cervix uteri,768,Togo,2,0,746,2040,946,459,61.5
+23,Cervix uteri,768,Togo,2,0,746,2045,1008,638,85.5
+23,Cervix uteri,768,Togo,2,0,746,2050,1069,838,112.3
+23,Cervix uteri,768,Togo,2,0,746,2055,1128,1056,141.6
+23,Cervix uteri,768,Togo,2,0,746,2060,1184,1294,173.5
+23,Cervix uteri,768,Togo,2,0,746,2065,1237,1553,208.2
+23,Cervix uteri,768,Togo,2,0,746,2070,1286,1831,245.4
+23,Cervix uteri,788,Tunisia,2,0,334,2024,334,0,0
+23,Cervix uteri,788,Tunisia,2,0,334,2025,338,9,2.7
+23,Cervix uteri,788,Tunisia,2,0,334,2030,352,52,15.6
+23,Cervix uteri,788,Tunisia,2,0,334,2035,361,92,27.5
+23,Cervix uteri,788,Tunisia,2,0,334,2040,362,127,38.0
+23,Cervix uteri,788,Tunisia,2,0,334,2045,357,156,46.7
+23,Cervix uteri,788,Tunisia,2,0,334,2050,347,180,53.9
+23,Cervix uteri,788,Tunisia,2,0,334,2055,334,199,59.6
+23,Cervix uteri,788,Tunisia,2,0,334,2060,318,214,64.1
+23,Cervix uteri,788,Tunisia,2,0,334,2065,300,223,66.8
+23,Cervix uteri,788,Tunisia,2,0,334,2070,279,225,67.4
+23,Cervix uteri,800,Uganda,2,0,5164,2024,5164,0,0
+23,Cervix uteri,800,Uganda,2,0,5164,2025,5312,229,4.4
+23,Cervix uteri,800,Uganda,2,0,5164,2030,6120,1537,29.8
+23,Cervix uteri,800,Uganda,2,0,5164,2035,7024,3130,60.6
+23,Cervix uteri,800,Uganda,2,0,5164,2040,7990,5011,97.0
+23,Cervix uteri,800,Uganda,2,0,5164,2045,8979,7169,138.8
+23,Cervix uteri,800,Uganda,2,0,5164,2050,9942,9564,185.2
+23,Cervix uteri,800,Uganda,2,0,5164,2055,10819,12121,234.7
+23,Cervix uteri,800,Uganda,2,0,5164,2060,11567,14766,285.9
+23,Cervix uteri,800,Uganda,2,0,5164,2065,12161,17435,337.6
+23,Cervix uteri,800,Uganda,2,0,5164,2070,12584,20057,388.4
+23,Cervix uteri,818,Egypt,2,0,1251,2024,1251,0,0
+23,Cervix uteri,818,Egypt,2,0,1251,2025,1272,41,3.3
+23,Cervix uteri,818,Egypt,2,0,1251,2030,1371,250,20.0
+23,Cervix uteri,818,Egypt,2,0,1251,2035,1462,476,38.0
+23,Cervix uteri,818,Egypt,2,0,1251,2040,1543,714,57.1
+23,Cervix uteri,818,Egypt,2,0,1251,2045,1612,963,77.0
+23,Cervix uteri,818,Egypt,2,0,1251,2050,1673,1227,98.1
+23,Cervix uteri,818,Egypt,2,0,1251,2055,1725,1505,120.3
+23,Cervix uteri,818,Egypt,2,0,1251,2060,1758,1778,142.1
+23,Cervix uteri,818,Egypt,2,0,1251,2065,1768,2034,162.6
+23,Cervix uteri,818,Egypt,2,0,1251,2070,1762,2281,182.3
+23,Cervix uteri,834,"Tanzania, United Republic of",2,0,4966,2024,4966,0,0
+23,Cervix uteri,834,"Tanzania, United Republic of",2,0,4966,2025,5072,184,3.7
+23,Cervix uteri,834,"Tanzania, United Republic of",2,0,4966,2030,5642,1211,24.4
+23,Cervix uteri,834,"Tanzania, United Republic of",2,0,4966,2035,6284,2454,49.4
+23,Cervix uteri,834,"Tanzania, United Republic of",2,0,4966,2040,6988,3934,79.2
+23,Cervix uteri,834,"Tanzania, United Republic of",2,0,4966,2045,7740,5666,114.1
+23,Cervix uteri,834,"Tanzania, United Republic of",2,0,4966,2050,8525,7663,154.3
+23,Cervix uteri,834,"Tanzania, United Republic of",2,0,4966,2055,9317,9919,199.7
+23,Cervix uteri,834,"Tanzania, United Republic of",2,0,4966,2060,10106,12447,250.6
+23,Cervix uteri,834,"Tanzania, United Republic of",2,0,4966,2065,10872,15237,306.8
+23,Cervix uteri,834,"Tanzania, United Republic of",2,0,4966,2070,11591,18263,367.8
+23,Cervix uteri,854,Burkina Faso,2,0,1274,2024,1274,0,0
+23,Cervix uteri,854,Burkina Faso,2,0,1274,2025,1299,45,3.5
+23,Cervix uteri,854,Burkina Faso,2,0,1274,2030,1432,294,23.1
+23,Cervix uteri,854,Burkina Faso,2,0,1274,2035,1579,591,46.4
+23,Cervix uteri,854,Burkina Faso,2,0,1274,2040,1739,941,73.9
+23,Cervix uteri,854,Burkina Faso,2,0,1274,2045,1907,1345,105.6
+23,Cervix uteri,854,Burkina Faso,2,0,1274,2050,2069,1791,140.6
+23,Cervix uteri,854,Burkina Faso,2,0,1274,2055,2218,2269,178.1
+23,Cervix uteri,854,Burkina Faso,2,0,1274,2060,2349,2774,217.7
+23,Cervix uteri,854,Burkina Faso,2,0,1274,2065,2459,3296,258.7
+23,Cervix uteri,854,Burkina Faso,2,0,1274,2070,2536,3809,299.0
+23,Cervix uteri,894,Zambia,2,0,4730,2024,4730,0,0
+23,Cervix uteri,894,Zambia,2,0,4730,2025,4872,216,4.6
+23,Cervix uteri,894,Zambia,2,0,4730,2030,5606,1408,29.8
+23,Cervix uteri,894,Zambia,2,0,4730,2035,6368,2789,59.0
+23,Cervix uteri,894,Zambia,2,0,4730,2040,7134,4356,92.1
+23,Cervix uteri,894,Zambia,2,0,4730,2045,7878,6091,128.8
+23,Cervix uteri,894,Zambia,2,0,4730,2050,8581,7982,168.8
+23,Cervix uteri,894,Zambia,2,0,4730,2055,9221,10001,211.4
+23,Cervix uteri,894,Zambia,2,0,4730,2060,9788,12134,256.5
+23,Cervix uteri,894,Zambia,2,0,4730,2065,10273,14361,303.6
+23,Cervix uteri,894,Zambia,2,0,4730,2070,10669,16653,352.1
