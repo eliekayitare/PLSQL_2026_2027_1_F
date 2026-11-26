@@ -10,41 +10,43 @@
 
 The module is split into seven scripts that must be run in order.
 
-| File | Phase | What it creates / does |
+| File | Phase | What it creates |
 |---|---|---|
-| `01_setup_and_baseline.sql` | 0 | `registrar_log` and `registrar_log_seq` (only if missing), three baseline queries |
-| `02_reg_constants_pkg.sql` | 1 | `reg_constants_pkg` (specification only) |
-| `03_reg_util_pkg.sql` | 2 | `reg_util_pkg` (spec + body) and the SELECT that calls every function |
-| `04_registrar_pkg.sql` | 3 | `registrar_pkg` (spec + body) and the initialization demo |
-| `05_report_pkg.sql` | 4 | `report_pkg` (spec + body), tuition comparison, transcripts, course reports |
-| `06_integration_test.sql` | 5 | Tests P1–P15 in one transaction, rolled back at the end |
-| `07_package_management.sql` | 5 | Package status, dependencies, recompilation, drops the Assignment 4 objects |
+| `01_setup_and_baseline.sql` | 0 | `registrar_log` and `registrar_log_seq` (only when missing), three baseline queries |
+| `02_reg_constants_pkg.sql` | 1 | `reg_constants_pkg` — specification only, every fixed value of the module |
+| `03_reg_util_pkg.sql` | 2 | `reg_util_pkg` — `letter_grade`, `round_score`, `student_name` (×2), `seats_left` (×2), `format_rwf` |
+| `04_registrar_pkg.sql` | 3 | `registrar_pkg` — `enroll_student` (×2), `record_score`, `recalculate_gpa`, `print_session_summary`, `reset_session` |
+| `05_report_pkg.sql` | 4 | `report_pkg` — `tuition_for_student`, `tuition_for_credits`, `student_transcript`, `course_report` |
+| `06_integration_test.sql` | 5 | One transaction test script (P1–P15); all changes are rolled back at the end |
+| `07_package_management.sql` | 5 | Package status and dependencies, recompilation, drops the Assignment 4 objects |
 | `README.md` | — | This file |
 | `28820_lorie_altessa_uganje_assignment5.pdf` | — | Report: package code, test screenshots, completed test table |
 
 ## How the Module Is Organised
 
-### The four packages
+The Assignment 4 standalone functions and procedures are replaced by four packages in the `lecturer` schema. Packaged routines never `COMMIT` or `ROLLBACK` (R9); the calling script decides. Public functions never change data, so they can be called from SQL.
 
-| Package | Spec | Body | Uses |
-|---|---|---|---|
-| `reg_constants_pkg` | Yes | No | — |
-| `reg_util_pkg` | Yes | Yes | `reg_constants_pkg` |
-| `registrar_pkg` | Yes | Yes | `reg_constants_pkg`, `reg_util_pkg` |
-| `report_pkg` | Yes | Yes | `reg_constants_pkg`, `reg_util_pkg` |
+| Package | Spec | Body | Public elements | Private elements | Uses |
+|---|---|---|---|---|---|
+| `reg_constants_pkg` | Yes | No | All `c_` constants (grade bounds, letters, score range and step, GPA divisor/max/decimals, 500-level minimum GPA, tuition rate, currency, `'Active'`, five log actions) | — | — |
+| `reg_util_pkg` | Yes | Yes | `letter_grade`, `round_score`, `student_name` (×2), `seats_left` (×2), `format_rwf` | — | `reg_constants_pkg` |
+| `registrar_pkg` | Yes | Yes | `enroll_student` (×2), `record_score`, `recalculate_gpa`, `print_session_summary`, `reset_session` | `can_enroll`, `log_action`, five session counters, `g_session_start`, `g_semester` | `reg_constants_pkg`, `reg_util_pkg` |
+| `report_pkg` | Yes | Yes | `tuition_for_student`, `tuition_for_credits`, `student_transcript`, `course_report` | — | `reg_constants_pkg`, `reg_util_pkg` |
 
-_(Describe in your own words how the packages depend on each other, and what you saw in the `USER_DEPENDENCIES` output of `07_package_management.sql`.)_
+The dependency chain (from `USER_DEPENDENCIES` in `07_package_management.sql`):
 
-### Public and private elements
+- `REG_UTIL_PKG` body uses `REG_CONSTANTS_PKG`
+- `REGISTRAR_PKG` body uses `REG_CONSTANTS_PKG` and `REG_UTIL_PKG`
+- `REPORT_PKG` body uses `REG_CONSTANTS_PKG` and `REG_UTIL_PKG`
+- Inside `registrar_pkg`: `enroll_student` (by code) calls `enroll_student` (by id), which calls `can_enroll` and `log_action`; `can_enroll` calls `reg_util_pkg.seats_left`
+- Inside `reg_util_pkg`: `seats_left` (by code) calls `seats_left` (by id); `student_name` (by id) calls `student_name` (by parts)
+- Inside `report_pkg`: `tuition_for_student` calls `tuition_for_credits`
 
-| Package | Public | Private |
-|---|---|---|
-| `reg_constants_pkg` | All `c_` constants | — |
-| `reg_util_pkg` | `letter_grade`, `round_score`, `student_name` (×2), `seats_left` (×2), `format_rwf` | — |
-| `registrar_pkg` | `enroll_student` (×2), `record_score`, `recalculate_gpa`, `print_session_summary`, `reset_session` | `can_enroll`, `log_action`, the five counters, `g_session_start`, `g_semester` |
-| `report_pkg` | `tuition_for_student`, `tuition_for_credits`, `student_transcript`, `course_report` | — |
+Only the package **bodies** depend on the other packages; no specification depends on another package.
 
-_(Justify every private element: explain why each one is hidden.)_
+### Why the private elements are private
+
+_(Write your own justification for each private element: `can_enroll`, `log_action`, the five counters, `g_session_start`, `g_semester`.)_
 
 ## How to Run the Code
 
@@ -72,19 +74,21 @@ The SQL files are in the `Assignment5/` folder.
 Click **Test**, then **Connect**.
 
 ### Step 4 — Make sure the course tables exist
-The scripts **do not create** the course tables. Run the class setup script first.
+The scripts **do not create** the course tables. Run the class setup script first. In my database it gives:
 
 | Table | Rows |
 |---|---|
-| `STUDENTS` | _(fill in)_ |
-| `COURSES` | _(fill in)_ |
-| `ENROLLMENTS` | _(fill in, the test expects 75)_ |
-| `EMPLOYEES` | _(fill in)_ |
-| `DEPARTMENTS` | _(fill in)_ |
+| `STUDENTS` | 50 |
+| `COURSES` | 15 |
+| `ENROLLMENTS` | 70 |
+| `EMPLOYEES` | 40 |
+| `DEPARTMENTS` | 6 |
 
+Check that the setup worked:
 ```sql
-SELECT COUNT(*) FROM students;
-SELECT COUNT(*) FROM enrollments;  -- 75 expected by the integration test
+SELECT COUNT(*) FROM students;     -- expected 50
+SELECT COUNT(*) FROM enrollments;  -- 70 in my database (the assignment expects 75)
+SELECT column_name FROM user_tab_columns WHERE table_name = 'COURSES' AND column_name = 'SEMESTER';  -- must return 1 row
 ```
 
 ### Step 5 — Run the code
@@ -92,42 +96,81 @@ Open each script and press **F5** (Run Script), in this order: `01` → `02` →
 
 Notes:
 
-- Use **F5**, not Ctrl + Enter. `06_integration_test.sql` uses a `VARIABLE` bind variable that only works in script mode.
+- Use **F5**, not Ctrl + Enter. The scripts have many statements and PL/SQL blocks ending with `/`, and `06` uses a `VARIABLE` bind variable that only works in script mode.
 - `SET SERVEROUTPUT ON` is at the top of each script, so `DBMS_OUTPUT` messages appear in the Script Output tab.
-- `07_package_management.sql` permanently drops the Assignment 4 `FN_` / `PR_` objects. Run it last.
+- Run `07` last: it permanently drops the Assignment 4 `FN_` / `PR_` objects.
 
 ### Step 6 — What changes the data
 
 | Script | What it changes | Can it be rerun? |
 |---|---|---|
-| 01 | Creates `registrar_log`, `registrar_log_seq` (and `enrollment_seq`) only when missing. Existing ones are kept. | Yes |
+| 01 | Creates `registrar_log`, `registrar_log_seq` and `enrollment_seq` only when missing; existing ones and their rows are kept. | Yes |
 | 02–05 | Only create or replace packages. The test queries and reports only read data. | Yes |
-| 06 | Test conditions and P1–P13 in one transaction, then `ROLLBACK`. | Yes, same results every time |
-| 07 | Recompiles `registrar_pkg` and drops the old standalone objects (DDL, auto-commit). | Yes (the second run drops nothing) |
+| 06 | Test conditions and P1–P13 change data in one transaction; `ROLLBACK` undoes all of it. | Yes, same results every time |
+| 07 | Recompiles the `registrar_pkg` body and drops the old standalone objects (DDL, committed automatically). | Yes (a second run drops nothing) |
 
-## Phase 0 Baseline vs Packages
+After everything has run, the course tables are exactly as they were at the start. Only the four packages remain, and the Assignment 4 objects are gone. Sequences are not rolled back, so `enrollment_seq` and `registrar_log_seq` move forward after each test run.
 
-_(Paste or summarise your Phase 0 tuition and grade-distribution output, and say whether `report_pkg.tuition_for_student` and `report_pkg.course_report('Computer Science')` agreed with it.)_
+**To start over**, run the class setup script again, then run the scripts again.
 
-## Integration Test Results (Phase 5)
+### Step 7 — Results of the integration test (Phase 5)
+
+Run of `06_integration_test.sql` on my database:
 
 | Test | Call | Expected result | Actual result |
 |---|---|---|---|
-| P1 | `enroll_student(1010, 103, ...)` | Enrolled | |
-| P2 | `enroll_student(1001, 'CS101', ...)` | Rejected: ALREADY ENROLLED | |
-| P3 | `enroll_student(1016, 'CS501', ...)` | Rejected: GPA TOO LOW | |
-| P4 | `enroll_student(1049, 104, ...)` | Rejected: STUDENT NOT ACTIVE | |
-| P5 | `enroll_student(1020, 'ENG101', ...)` | Rejected: COURSE FULL | |
-| P6 | `enroll_student(1030, 'XX999', ...)` | Rejected: COURSE NOT FOUND | |
-| P7 | `seats_left(103)` and `seats_left('CS202')` | Both return 14 | |
-| P8 | `record_score(P1 enrollment, 87.3, ...)` | Score saved: 87.5 (B) | |
-| P9 | `record_score(5, 105, ...)` | Rejected, score unchanged | |
-| P10 | `recalculate_gpa(1010, ...)` | 2.80 -> 3.05 | |
-| P11 | `tuition_for_student(1001)` and `(1010)` | RWF 2,100,000 and RWF 1,500,000 | |
-| P12 | `print_session_summary` | Enrolled 1, Rejected 5, Scores saved 1, Scores rejected 1, GPA updates 1 | |
-| P13 | `reset_session`, then `print_session_summary` | All counters 0 | |
-| P14 | `registrar_pkg.can_enroll(1010, 103)` from outside | PLS-00302 | |
-| P15 | After ROLLBACK | 75 enrollments, no test rows in REGISTRAR_LOG | |
+| P1 | `enroll_student(1010, 103, ...)` | Enrolled | Enrolled: Jack Anderson in CS202 (Fall 2024) |
+| P2 | `enroll_student(1001, 'CS101', ...)` | Rejected: ALREADY ENROLLED | Rejected: ALREADY ENROLLED |
+| P3 | `enroll_student(1016, 'CS501', ...)` | Rejected: GPA TOO LOW | Rejected: GPA TOO LOW |
+| P4 | `enroll_student(1049, 104, ...)` | Rejected: STUDENT NOT ACTIVE | Rejected: STUDENT NOT ACTIVE |
+| P5 | `enroll_student(1020, 'ENG101', ...)` | Rejected: COURSE FULL | Rejected: COURSE FULL |
+| P6 | `enroll_student(1030, 'XX999', ...)` | Rejected: COURSE NOT FOUND | Rejected: COURSE NOT FOUND |
+| P7 | `seats_left(103)` and `seats_left('CS202')` | Both return 14 | Both return 15 |
+| P8 | `record_score(P1 enrollment, 87.3, ...)` | Score saved: 87.5 (B) | Score saved: 87.5 (B) (enrollment 101) |
+| P9 | `record_score(5, 105, ...)` | Rejected, score unchanged | Rejected: score 105 out of range (0-100), score unchanged (still 80) |
+| P10 | `recalculate_gpa(1010, ...)` | 2.80 -> 3.05 | 2.80 -> 3.50 |
+| P11 | `tuition_for_student(1001)` and `(1010)` | RWF 2,100,000 and RWF 1,500,000 | RWF 2,100,000 and RWF 450,000 |
+| P12 | `print_session_summary` | Enrolled 1, Rejected 5, Scores saved 1, Scores rejected 1, GPA updates 1 | Enrolled 1, Rejected 5, Scores saved 1, Scores rejected 1, GPA updates 1 |
+| P13 | `reset_session`, then `print_session_summary` | All counters 0 | All counters 0 |
+| P14 | `registrar_pkg.can_enroll(1010, 103)` from outside | PLS-00302 | PLS-00302: component 'CAN_ENROLL' must be declared |
+| P15 | After ROLLBACK | 75 enrollments, no test rows in REGISTRAR_LOG | 70 enrollments (same as before the test), 0 test rows in REGISTRAR_LOG |
+
+Log rows written during the test (before the ROLLBACK): ENROLL 1, ENROLL_REJECTED 5, SCORE 1, SCORE_REJECTED 1, GPA_UPDATE 1 (9 rows).
+
+> **Note on P7, P10, P11 and P15:** my database has 70 enrollments instead of the 75 the test table assumes. Student 1010 has no enrollment before the test, so after P1 the student has only CS202 (3 credits → RWF 450,000) and one graded score (87.5 / 25 = 3.50), and CS202 has one more free seat (15). The rule checks and messages are the same as expected.
+
+## Phase 0 Baseline vs Packages
+
+**Tuition:** `report_pkg.tuition_for_student` gave the same value as the Phase 0 tuition query for all ten students 1001–1010 (e.g. 1001 → 14 credits → RWF 2,100,000; 1010 → 0).
+
+**Grade distribution:** `report_pkg.course_report('Computer Science')` gave the same counts as the Phase 0 grade-distribution query for all ten CS courses:
+
+| Course | A | B | C | D | F | Ungraded |
+|---|---|---|---|---|---|---|
+| CS101 | 2 | 5 | 2 | 0 | 0 | 0 |
+| CS201 | 4 | 4 | 0 | 0 | 0 | 0 |
+| CS202 | 2 | 5 | 0 | 0 | 0 | 2 |
+| CS301 | 1 | 4 | 1 | 0 | 0 | 0 |
+| CS302 | 3 | 2 | 1 | 0 | 0 | 0 |
+| CS401 | 1 | 2 | 0 | 0 | 0 | 0 |
+| CS402 | 0 | 2 | 1 | 0 | 0 | 1 |
+| CS403 | 1 | 2 | 1 | 0 | 0 | 0 |
+| CS404 | 0 | 1 | 1 | 0 | 0 | 1 |
+| CS501 | 2 | 0 | 0 | 0 | 0 | 0 |
+
+## Package Management (Phase 5.2)
+
+| Object | Type | Status | Source lines |
+|---|---|---|---|
+| `REG_CONSTANTS_PKG` | PACKAGE | VALID | 46 |
+| `REG_UTIL_PKG` | PACKAGE | VALID | 18 |
+| `REG_UTIL_PKG` | PACKAGE BODY | VALID | 134 |
+| `REGISTRAR_PKG` | PACKAGE | VALID | 23 |
+| `REGISTRAR_PKG` | PACKAGE BODY | VALID | 327 |
+| `REPORT_PKG` | PACKAGE | VALID | 11 |
+| `REPORT_PKG` | PACKAGE BODY | VALID | 163 |
+
+`ALTER PACKAGE registrar_pkg COMPILE BODY` left both the spec and the body VALID. No package depended on the Assignment 4 objects, so the 12 `FN_` / `PR_` functions and procedures were dropped.
 
 ## README Questions
 
@@ -135,7 +178,7 @@ _(Paste or summarise your Phase 0 tuition and grade-distribution output, and say
 _(Your answer.)_
 
 ### Question 2 — When the initialization section runs
-_(Your answer, including what you saw on the second call in the same session and in a new session.)_
+_(Your answer: what you saw on the first call, on a second call in the same session, and in a new session.)_
 
 ### Question 3 — `print_session_summary` after the ROLLBACK
 _(Your answer: did the counters go back to their earlier values, and why or why not?)_
@@ -143,10 +186,14 @@ _(Your answer: did the counters go back to their earlier values, and why or why 
 ### Question 4 — Body change vs specification change
 _(Your answer.)_
 
+## Design Decisions
+
+_(Your own explanation of the choices you made, as in Assignment 4.)_
+
 ## Lessons Learned
 
 - _(Your own lessons.)_
 
 ## Challenges
 
-- _(Problems you actually hit while building and testing, and how you fixed them.)_
+- _(Problems you hit while building and testing, and how you fixed them.)_
