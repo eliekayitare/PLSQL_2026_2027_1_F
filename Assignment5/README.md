@@ -11,7 +11,8 @@
 ## 01_setup_and_baseline.sql — Phase 0: 
 checked/created REGISTRAR_LOG and REGISTRAR_LOG_SEQ and ran my three baseline queries (tuition for students 1001–1010, Computer Science grade counts, and old functions/procedures)
 
-## 02_reg_constants_pkg.sql — Phase 1: created the reg_constants_pkg specification with all fixed values
+## 02_reg_constants_pkg.sql — Phase 1: 
+created the reg_constants_pkg specification with all fixed values
 ## 03_reg_util_pkg.sql — Phase 2:
  created reg_util_pkg with shared functions and overloading
 ## 04_registrar_pkg.sql — Phase 3:
