@@ -1,6 +1,6 @@
 -- =====================================================
 -- 01_setup_and_baseline.sql  |  Phase 0
--- Author: [Your Name] | ID: [Your ID]
+-- Author: Sharangabo Marvin Joseph | ID: 29729
 -- =====================================================
 SET SERVEROUTPUT ON
 
