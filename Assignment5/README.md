@@ -6,9 +6,7 @@
 
 ## Course: INSY 8311 – Database Development with PL/SQL
 
-
 ## My Project Files
-
 
 ## 01_setup_and_baseline.sql — Phase 0: 
 checked/created REGISTRAR_LOG and REGISTRAR_LOG_SEQ and ran my three baseline queries (tuition for students 1001–1010, Computer Science grade counts, and old functions/procedures)
@@ -31,7 +29,6 @@ contains all package code, screenshots of my test outputs, and the completed Pha
 
 ## How My Four Packages Depend on Each Other
 I split my code into four packages so I do not repeat fixed values or write COMMIT or ROLLBACK inside package routines:
-
 
 ## reg_constants_pkg  (specification only): 
  Holds all my constants (c_grade_a_min, c_grade_b_min, c_grade_c_min, c_grade_d_min, c_pass_mark, c_score_min, c_score_max, c_score_step, c_gpa_divisor, c_gpa_max, c_min_gpa_500, c_tuition_per_credit, c_student_active, c_enrollment_active, and the five c_act_* log actions) and does not depend on the other packages.
@@ -86,19 +83,16 @@ I kept these private in the body so outside code cannot change the counters dire
 
 reg_constants_pkg has no body because it only holds constants and has no procedures, functions, or body code that need to run. If the tuition rate (c_tuition_per_credit) changed next year, updating it in the specification would recompile reg_constants_pkg, and any dependent objects using that constant—like report_pkg (tuition_for_credits and tuition_for_student) and queries or code calling it—would need to be valid or recompiled with the new value. 
 
-
 ## Phase 3 Question
 
 ## When does the initialization section run, and what did you observe when you called the package a second time in the same session and then again in a new session?
 
 The initialization section (BEGIN ... END registrar_pkg;) runs once per session the first time registrar_pkg is used in that session. It sets g_session_start, loads g_semester, and prints registrar_pkg loaded for [semester]. When I called the package a second time in the same session, the initialization block did not run again, and my counters and start time stayed in that session. When I opened a new session and called the package, the initialization block ran again, set a new start time, and printed registrar_pkg loaded for [semester] again. 
 
-
 ## Phase 5, Question 3 (After ROLLBACK)
 After the ROLLBACK in 06_integration_test.sql, run print_session_summary again (before reset_session). Explain why the counters did or did not go back to their earlier values.
 
 After ROLLBACK, the counters did not go back to their earlier values—they stayed at the test counts until I ran reset_session. That is because ROLLBACK only undoes table changes (INSERT, UPDATE, DELETE) on ENROLLMENTS, STUDENTS, COURSES, and REGISTRAR_LOG, while PL/SQL package variables stay in session memory until reset or until the session ends. 
-
 
 ## Phase 5, Question 4 (Package Body vs. Specification Changes)
 
@@ -118,4 +112,5 @@ I tested calling registrar_pkg.can_enroll(1010, 103) outside the package to see 
 1.Putting related standalone functions and procedures into packages makes the code much cleaner and easier to manage.
 2.Hiding helper routines like can_enroll and log_action and keeping session counters private protects internal logic while giving callers a clear interface.
 3.Not putting COMMIT or ROLLBACK inside package routines (Rule R9) and keeping pure functions free of data changes makes the code safer to call from SQL and easier to test in a single transaction.
+
 
