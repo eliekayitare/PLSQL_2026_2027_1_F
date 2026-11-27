@@ -1,5 +1,5 @@
 -- ===========================================
--- 06_integration_test.sql  (Phase 5.1)
+-- 06_integration_test.sql 
 -- Purpose : test every rule in one transaction, then ROLLBACK
 -- Author  : UWAMARIYA HENRIETTE | ID: 29585
 -- ===========================================
@@ -15,7 +15,7 @@ SELECT s.status AS student_1049_status, c.course_code AS course_115_code,
 FROM   students s, courses c
 WHERE  s.student_id = 1049 AND c.course_id = 115;
 
--- Test conditions (same transaction, nothing committed)
+-- Test conditions 
 UPDATE students SET status = 'Suspended' WHERE student_id = 1049;
 UPDATE courses  SET max_students = 3     WHERE course_id  = 115;
 
