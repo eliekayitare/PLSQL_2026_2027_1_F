@@ -1,5 +1,14 @@
 
 
+-- ===========================================
+-- Trigger : trg_students_validate
+-- Purpose : Clean and validate student names, email and status
+-- Table   : students
+-- Timing  : before | Level: row
+-- Events  : insert or update
+-- Rules   : r1
+-- Author  : Hirwa Kayihura Kevin | ID: 29019
+-- ===========================================
 create or replace trigger trg_students_validate
 before insert or update on students 
 for each row
@@ -28,6 +37,15 @@ end;
 
 
 
+-- ===========================================
+-- Trigger : trg_enrollments_before_insert
+-- Purpose : Default the date and status, then check the student is active and the gpa for 500-level courses
+-- Table   : enrollments
+-- Timing  : before | Level: row
+-- Events  : insert
+-- Rules   : r2, r3, r11
+-- Author  : Hirwa Kayihura Kevin | ID: 29019
+-- ===========================================
 create or replace trigger trg_enrollments_before_insert
 before insert on enrollments
 for each row
@@ -63,6 +81,15 @@ end;
 /
 
 
+-- ===========================================
+-- Trigger : trg_enrollments_score
+-- Purpose : Validate and round the score, derive the grade, and block a lone grade change
+-- Table   : enrollments
+-- Timing  : before | Level: row
+-- Events  : insert or update of score, grade
+-- Rules   : r5, r6
+-- Author  : Hirwa Kayihura Kevin | ID: 29019
+-- ===========================================
 create or replace trigger trg_enrollments_score 
 before insert or update of score, grade on enrollments 
 for each row
@@ -84,6 +111,15 @@ end;
 
 
 
+-- ===========================================
+-- Trigger : trg_courses_protect
+-- Purpose : Protect a course from being deleted or shrunk below its active enrollments
+-- Table   : courses
+-- Timing  : before | Level: row
+-- Events  : delete or update of max_students
+-- Rules   : r9
+-- Author  : Hirwa Kayihura Kevin | ID: 29019
+-- ===========================================
 create or replace trigger trg_courses_protect
 before delete or update of max_students on courses 
 for each row 
