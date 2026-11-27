@@ -38,7 +38,7 @@ FROM   user_objects
 WHERE  object_type IN ('FUNCTION', 'PROCEDURE')
 ORDER BY object_type, object_name;
 
--- 4b. Does any package still use a standalone routine? Expect no rows.
+-- 4b. Does any package still use a standalone routine?
 SELECT d.name AS package_name, d.type, d.referenced_name, d.referenced_type
 FROM   user_dependencies d
 WHERE  d.type IN ('PACKAGE', 'PACKAGE BODY')
