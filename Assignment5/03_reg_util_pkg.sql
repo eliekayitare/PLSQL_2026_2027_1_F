@@ -4,12 +4,12 @@ SET SERVEROUTPUT ON
 SET LINESIZE 200
 SET PAGESIZE 100
 
-/*
-PACKAGE: reg_util_pkg
-Purpose: Shared pure functions and overloading (R3, R5, R6, R9)
-Public:  letter_grade, round_score, student_name (2 versions), seats_left (2 versions), format_rwf
-Author:  UWAMARIYA HENRIETTE | ID: 29585
-*/
+
+--PACKAGE: reg_util_pkg
+--Purpose: Shared pure functions and overloading (R3, R5, R6, R9)
+--Public:  letter_grade, round_score, student_name (2 versions), seats_left (2 versions), format_rwf
+--Author:  UWAMARIYA HENRIETTE | ID: 29585
+
 CREATE OR REPLACE PACKAGE reg_util_pkg AS
   FUNCTION letter_grade(p_score IN NUMBER) RETURN VARCHAR2;
   FUNCTION round_score(p_score IN NUMBER) RETURN NUMBER;
@@ -25,10 +25,10 @@ SHOW ERRORS PACKAGE reg_util_pkg
 
 CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
 
-  /*
-  Routine: letter_grade | Params: p_score IN NUMBER | Rules: R6
-  Purpose: Maps numeric score to letter grade using constants
-  */
+  
+  --Routine: letter_grade | Params: p_score IN NUMBER | Rules: R6
+  --Purpose: Maps numeric score to letter grade using constants
+  
   FUNCTION letter_grade(p_score IN NUMBER) RETURN VARCHAR2 IS
   BEGIN
     IF p_score IS NULL THEN
@@ -46,10 +46,10 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
     END IF;
   END letter_grade;
 
-  /*
-  Routine: round_score | Params: p_score IN NUMBER | Rules: R5
-  Purpose: Rounds a score to the nearest 0.5 (range check is done in record_score)
-  */
+  
+  --Routine: round_score | Params: p_score IN NUMBER | Rules: R5
+  --Purpose: Rounds a score to the nearest 0.5 (range check is done in record_score)
+
   FUNCTION round_score(p_score IN NUMBER) RETURN NUMBER IS
   BEGIN
     IF p_score IS NULL THEN
@@ -58,10 +58,10 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
     RETURN ROUND(p_score / reg_constants_pkg.c_score_step) * reg_constants_pkg.c_score_step;
   END round_score;
 
-  /*
-  Routine: student_name (v1) | Params: p_student_id IN NUMBER | Rules: display only
-  Purpose: Gets formatted student name by ID
-  */
+
+  --Routine: student_name (v1) | Params: p_student_id IN NUMBER | Rules: display only
+  --Purpose: Gets formatted student name by ID
+
   FUNCTION student_name(p_student_id IN NUMBER) RETURN VARCHAR2 IS
     v_first students.first_name%TYPE;
     v_last  students.last_name%TYPE;
@@ -77,10 +77,10 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
       RETURN 'Unknown student';
   END student_name;
 
-  /*
-  Routine: student_name (v2) | Params: p_first_name IN VARCHAR2, p_last_name IN VARCHAR2 | Rules: display only
-  Purpose: Formats trimmed proper-case name from parts
-  */
+  
+  --Routine: student_name (v2) | Params: p_first_name IN VARCHAR2, p_last_name IN VARCHAR2 | Rules: display only
+  --Purpose: Formats trimmed proper-case name from parts
+  
   FUNCTION student_name(p_first_name IN VARCHAR2, p_last_name IN VARCHAR2) RETURN VARCHAR2 IS
     v_full VARCHAR2(200);
   BEGIN
@@ -91,10 +91,10 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
     RETURN v_full;
   END student_name;
 
-  /*
-  Routine: seats_left (v1) | Params: p_course_id IN NUMBER | Rules: R3
-  Purpose: Computes open seats for a course ID (NULL if the course does not exist)
-  */
+  
+ -- Routine: seats_left (v1) | Params: p_course_id IN NUMBER | Rules: R3
+  --Purpose: Computes open seats for a course ID (NULL if the course does not exist)
+  
   FUNCTION seats_left(p_course_id IN NUMBER) RETURN NUMBER IS
     v_max_students courses.max_students%TYPE;
     v_active_cnt   NUMBER;
@@ -114,10 +114,10 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
       RETURN NULL;
   END seats_left;
 
-  /*
-  Routine: seats_left (v2) | Params: p_course_code IN VARCHAR2 | Rules: R3
-  Purpose: Looks up the course ID by code and calls seats_left(NUMBER)
-  */
+  
+ -- Routine: seats_left (v2) | Params: p_course_code IN VARCHAR2 | Rules: R3
+  --Purpose: Looks up the course ID by code and calls seats_left(NUMBER)
+  
   FUNCTION seats_left(p_course_code IN VARCHAR2) RETURN NUMBER IS
     v_course_id courses.course_id%TYPE;
   BEGIN
@@ -133,10 +133,10 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
       RETURN NULL;
   END seats_left;
 
-  /*
-  Routine: format_rwf | Params: p_amount IN NUMBER | Rules: R10 (display)
-  Purpose: Formats an amount as text, e.g. RWF 1,500,000
-  */
+
+  --Routine: format_rwf | Params: p_amount IN NUMBER | Rules: R10 (display)
+  --Purpose: Formats an amount as text, e.g. RWF 1,500,000
+
   FUNCTION format_rwf(p_amount IN NUMBER) RETURN VARCHAR2 IS
   BEGIN
     IF p_amount IS NULL THEN
