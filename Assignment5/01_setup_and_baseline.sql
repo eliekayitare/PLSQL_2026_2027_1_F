@@ -2,7 +2,7 @@
 SET SERVEROUTPUT ON SIZE UNLIMITED
 SET LINESIZE 200 PAGESIZE 100
 
--- 0.1 Log table + sequence (created only if missing)
+-- 0.1 Table
 DECLARE
   v_cnt NUMBER;
 BEGIN
@@ -50,9 +50,8 @@ SELECT c.course_code,
        SUM(CASE WHEN e.score <  60 THEN 1 ELSE 0 END)                 AS f_count,
        SUM(CASE WHEN e.enrollment_id IS NOT NULL AND e.score IS NULL THEN 1 ELSE 0 END) AS ungraded
 FROM   courses c
-JOIN   departments d ON d.department_id = c.department_id
 LEFT JOIN enrollments e ON e.course_id = c.course_id
-WHERE  d.department_name = 'Computer Science'
+WHERE  c.department = 'Computer Science'
 GROUP  BY c.course_code
 ORDER  BY c.course_code;
 
