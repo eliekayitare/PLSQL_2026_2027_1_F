@@ -7,7 +7,7 @@
 --           c_tuition_per_credit, c_student_active, c_enrollment_active,
 --           c_act_enroll, c_act_enroll_rejected, c_act_score,
 --           c_act_score_rejected, c_act_gpa_update
--- Author  : [Laure Sentama Laure] | ID: [28964]
+-- Author  : [Laure Sentama Laure] | ID [28964]
 -- ===========================================
 CREATE OR REPLACE PACKAGE reg_constants_pkg AS
   c_grade_a_min        CONSTANT NUMBER := 90;
