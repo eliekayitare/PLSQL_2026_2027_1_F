@@ -1,0 +1,42 @@
+# =====================================================================
+# Tactical Intelligence System - files that must NEVER be committed
+# =====================================================================
+
+# --- Secrets (passwords, connection details) -------------------------
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+*.wallet
+wallet/
+
+# --- Python ----------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Data (large, re-downloadable by the ETL pipeline) ---------------
+data/raw/
+data/processed/
+
+# --- Trained ML models (re-creatable by the training scripts) --------
+ml/models/
+
+# --- Logs ------------------------------------------------------------
+logs/
+*.log
+
+# --- Scratch SQL worksheets from SQL Developer -----------------------
+worksheet*.sql
+
+# --- Editor / OS -----------------------------------------------------
+.vscode/settings.json
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

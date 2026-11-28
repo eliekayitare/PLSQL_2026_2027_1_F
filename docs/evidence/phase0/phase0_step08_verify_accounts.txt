@@ -1,0 +1,253 @@
+SQL> 
+SQL> PROMPT
+
+SQL> PROMPT ================= 1. TACTICAL_ADMIN (schema owner) =================
+================= 1. TACTICAL_ADMIN (schema owner) =================
+SQL> CONNECT tactical_admin/"&pw_admin"@DESKTOP-6K26L23:1521/tactical_intelligence_system
+Connected.
+SQL> 
+SQL> SELECT SYS_CONTEXT('USERENV', 'CON_NAME')	   AS container,
+  2  	    SYS_CONTEXT('USERENV', 'SERVICE_NAME') AS service,
+  3  	    SYS_CONTEXT('USERENV', 'SESSION_USER') AS logged_in_as
+  4  FROM   dual;
+
+CONTAINER                      SERVICE                        LOGGED_IN_AS
+------------------------------ ------------------------------ ----------------
+TACTICAL_INTELLIGENCE_SYSTEM   tactical_intelligence_system   TACTICAL_ADMIN
+
+SQL> 
+SQL> SELECT username, account_status, expiry_date FROM user_users;
+
+USERNAME         ACCOUNT_STATUS  EXPIRY_DA
+---------------- --------------- ---------
+TACTICAL_ADMIN   OPEN            27-MAY-27
+
+SQL> SELECT privilege FROM session_privs ORDER BY privilege;
+
+PRIVILEGE
+--------------------------
+CREATE JOB
+CREATE MATERIALIZED VIEW
+CREATE PROCEDURE
+CREATE SEQUENCE
+CREATE SESSION
+CREATE SYNONYM
+CREATE TABLE
+CREATE TRIGGER
+CREATE TYPE
+CREATE VIEW
+
+10 rows selected.
+
+SQL> 
+SQL> PROMPT EXPECT SUCCESS: owner can create a table and write to it
+EXPECT SUCCESS: owner can create a table and write to it
+SQL> CREATE TABLE tis_smoke_test (
+  2    id   NUMBER	  CONSTRAINT tis_smoke_test_pk PRIMARY KEY,
+  3    note VARCHAR2(45)
+  4  );
+
+Table created.
+
+SQL> INSERT INTO tis_smoke_test (id, note) VALUES (1, 'Written by TACTICAL_ADMIN');
+
+1 row created.
+
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> SELECT id, note FROM tis_smoke_test;
+
+        ID NOTE
+---------- ---------------------------------------------
+         1 Written by TACTICAL_ADMIN
+
+SQL> SELECT table_name, tablespace_name FROM user_tables;
+
+TABLE_NAME           TABLESPACE_NAME
+-------------------- ---------------
+TIS_SMOKE_TEST       TIS_DATA
+
+SQL> 
+SQL> PROMPT
+
+SQL> PROMPT ================= 2. TACTICAL_APP (application) =================
+================= 2. TACTICAL_APP (application) =================
+SQL> CONNECT tactical_app/"&pw_app"@DESKTOP-6K26L23:1521/tactical_intelligence_system
+Connected.
+SQL> 
+SQL> SELECT SYS_CONTEXT('USERENV', 'CON_NAME')	   AS container,
+  2  	    SYS_CONTEXT('USERENV', 'SERVICE_NAME') AS service,
+  3  	    SYS_CONTEXT('USERENV', 'SESSION_USER') AS logged_in_as
+  4  FROM   dual;
+
+CONTAINER                      SERVICE                        LOGGED_IN_AS
+------------------------------ ------------------------------ ----------------
+TACTICAL_INTELLIGENCE_SYSTEM   tactical_intelligence_system   TACTICAL_APP
+
+SQL> 
+SQL> SELECT username, account_status, expiry_date FROM user_users;
+
+USERNAME         ACCOUNT_STATUS  EXPIRY_DA
+---------------- --------------- ---------
+TACTICAL_APP     OPEN
+
+SQL> SELECT privilege FROM session_privs ORDER BY privilege;
+
+PRIVILEGE
+--------------------------
+CREATE SESSION
+
+SQL> SELECT role FROM session_roles;
+
+ROLE
+--------------------
+TIS_APP_ROLE
+
+SQL> 
+SQL> PROMPT EXPECT ORA-01031 (insufficient privileges): app cannot create tables
+EXPECT ORA-01031 (insufficient privileges): app cannot create tables
+SQL> CREATE TABLE app_should_fail (id NUMBER);
+CREATE TABLE app_should_fail (id NUMBER)
+*
+ERROR at line 1:
+ORA-01031: insufficient privileges
+
+
+SQL> 
+SQL> PROMPT EXPECT ORA-00942 (does not exist): app cannot see the owner table directly
+EXPECT ORA-00942 (does not exist): app cannot see the owner table directly
+SQL> SELECT * FROM tactical_admin.tis_smoke_test;
+SELECT * FROM tactical_admin.tis_smoke_test
+                             *
+ERROR at line 1:
+ORA-00942: table or view does not exist
+
+
+SQL> 
+SQL> PROMPT EXPECT ORA-00942: app cannot write to the owner table directly
+EXPECT ORA-00942: app cannot write to the owner table directly
+SQL> INSERT INTO tactical_admin.tis_smoke_test (id, note) VALUES (2, 'app write');
+INSERT INTO tactical_admin.tis_smoke_test (id, note) VALUES (2, 'app write')
+                           *
+ERROR at line 1:
+ORA-00942: table or view does not exist
+
+
+SQL> 
+SQL> PROMPT
+
+SQL> PROMPT ================= 3. AI_READER (read-only AI) =================
+================= 3. AI_READER (read-only AI) =================
+SQL> CONNECT ai_reader/"&pw_ai"@DESKTOP-6K26L23:1521/tactical_intelligence_system
+Connected.
+SQL> 
+SQL> SELECT SYS_CONTEXT('USERENV', 'CON_NAME')	   AS container,
+  2  	    SYS_CONTEXT('USERENV', 'SERVICE_NAME') AS service,
+  3  	    SYS_CONTEXT('USERENV', 'SESSION_USER') AS logged_in_as
+  4  FROM   dual;
+
+CONTAINER                      SERVICE                        LOGGED_IN_AS
+------------------------------ ------------------------------ ----------------
+TACTICAL_INTELLIGENCE_SYSTEM   tactical_intelligence_system   AI_READER
+
+SQL> 
+SQL> SELECT username, account_status, expiry_date FROM user_users;
+
+USERNAME         ACCOUNT_STATUS  EXPIRY_DA
+---------------- --------------- ---------
+AI_READER        OPEN
+
+SQL> SELECT privilege FROM session_privs ORDER BY privilege;
+
+PRIVILEGE
+--------------------------
+CREATE SESSION
+
+SQL> SELECT role FROM session_roles;
+
+ROLE
+--------------------
+TIS_AI_READ_ROLE
+
+SQL> 
+SQL> PROMPT EXPECT ORA-01031: AI cannot create tables
+EXPECT ORA-01031: AI cannot create tables
+SQL> CREATE TABLE ai_should_fail (id NUMBER);
+CREATE TABLE ai_should_fail (id NUMBER)
+*
+ERROR at line 1:
+ORA-01031: insufficient privileges
+
+
+SQL> 
+SQL> PROMPT EXPECT ORA-01031: AI cannot create views
+EXPECT ORA-01031: AI cannot create views
+SQL> CREATE VIEW ai_should_fail_v AS SELECT 1 AS x FROM dual;
+CREATE VIEW ai_should_fail_v AS SELECT 1 AS x FROM dual
+            *
+ERROR at line 1:
+ORA-01031: insufficient privileges
+
+
+SQL> 
+SQL> PROMPT EXPECT ORA-00942: AI cannot read the owner table (no V_AI_ grant yet)
+EXPECT ORA-00942: AI cannot read the owner table (no V_AI_ grant yet)
+SQL> SELECT * FROM tactical_admin.tis_smoke_test;
+SELECT * FROM tactical_admin.tis_smoke_test
+                             *
+ERROR at line 1:
+ORA-00942: table or view does not exist
+
+
+SQL> 
+SQL> PROMPT EXPECT ORA-00942: AI cannot write to the owner table
+EXPECT ORA-00942: AI cannot write to the owner table
+SQL> UPDATE tactical_admin.tis_smoke_test SET note = 'hacked';
+UPDATE tactical_admin.tis_smoke_test SET note = 'hacked'
+                      *
+ERROR at line 1:
+ORA-00942: table or view does not exist
+
+
+SQL> 
+SQL> PROMPT EXPECT ORA-00942: AI cannot drop the owner table
+EXPECT ORA-00942: AI cannot drop the owner table
+SQL> DROP TABLE tactical_admin.tis_smoke_test;
+DROP TABLE tactical_admin.tis_smoke_test
+                          *
+ERROR at line 1:
+ORA-00942: table or view does not exist
+
+
+SQL> 
+SQL> PROMPT
+
+SQL> PROMPT ================= 4. TACTICAL_ADMIN cleanup =================
+================= 4. TACTICAL_ADMIN cleanup =================
+SQL> CONNECT tactical_admin/"&pw_admin"@DESKTOP-6K26L23:1521/tactical_intelligence_system
+Connected.
+SQL> 
+SQL> PROMPT EXPECT row 1 unchanged (nobody else could modify it)
+EXPECT row 1 unchanged (nobody else could modify it)
+SQL> SELECT id, note FROM tis_smoke_test;
+
+        ID NOTE
+---------- ---------------------------------------------
+         1 Written by TACTICAL_ADMIN
+
+SQL> 
+SQL> DROP TABLE tis_smoke_test PURGE;
+
+Table dropped.
+
+SQL> 
+SQL> PROMPT EXPECT no rows: schema is clean again
+EXPECT no rows: schema is clean again
+SQL> SELECT table_name FROM user_tables;
+
+no rows selected
+
+SQL> 
+SQL> SPOOL OFF

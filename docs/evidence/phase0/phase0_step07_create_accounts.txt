@@ -1,0 +1,238 @@
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 1. Safety check: right account, right container.
+SQL> -- ---------------------------------------------------------------------
+SQL> BEGIN
+  2    IF SYS_CONTEXT('USERENV', 'CON_NAME') <> 'TACTICAL_INTELLIGENCE_SYSTEM'
+  3  	  OR SYS_CONTEXT('USERENV', 'SESSION_USER') <> 'TIS_PDB_ADMIN' THEN
+  4  	 RAISE_APPLICATION_ERROR(-20900,
+  5  	   'Run this as TIS_PDB_ADMIN connected to TACTICAL_INTELLIGENCE_SYSTEM.');
+  6    END IF;
+  7  END;
+  8  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 2. Profile for SERVICE accounts (used by programs, not people).
+SQL> --    Their passwords must not silently expire before the demo, but
+SQL> --    repeated wrong passwords still lock the account for 1 hour.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE PROFILE tis_service_profile LIMIT
+  2    FAILED_LOGIN_ATTEMPTS  5
+  3    PASSWORD_LOCK_TIME     1/24
+  4    PASSWORD_LIFE_TIME     UNLIMITED
+  5    INACTIVE_ACCOUNT_TIME  UNLIMITED;
+
+Profile created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 3. Roles: object privileges (SELECT on views, EXECUTE on packages)
+SQL> --    will be granted to these roles later, never directly to users.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE ROLE tis_app_role;
+
+Role created.
+
+SQL> CREATE ROLE tis_ai_read_role;
+
+Role created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 4. Passwords (asked twice, compared, never shown).
+SQL> -- ---------------------------------------------------------------------
+SQL> SET DEFINE ON
+SQL> ACCEPT pw_admin   CHAR PROMPT 'Password for TACTICAL_ADMIN: '	   HIDE
+Password for TACTICAL_ADMIN: 
+SQL> ACCEPT pw_admin2  CHAR PROMPT 'Confirm password for TACTICAL_ADMIN: ' HIDE
+Confirm password for TACTICAL_ADMIN: 
+SQL> ACCEPT pw_app     CHAR PROMPT 'Password for TACTICAL_APP: '	   HIDE
+Password for TACTICAL_APP: 
+SQL> ACCEPT pw_app2    CHAR PROMPT 'Confirm password for TACTICAL_APP: '   HIDE
+Confirm password for TACTICAL_APP: 
+SQL> ACCEPT pw_ai      CHAR PROMPT 'Password for AI_READER: '		   HIDE
+Password for AI_READER: 
+SQL> ACCEPT pw_ai2     CHAR PROMPT 'Confirm password for AI_READER: '	   HIDE
+Confirm password for AI_READER: 
+SQL> 
+SQL> BEGIN
+  2    IF '&pw_admin' IS NULL OR '&pw_admin' <> '&pw_admin2' THEN
+  3  	 RAISE_APPLICATION_ERROR(-20902, 'TACTICAL_ADMIN passwords are empty or do not match.');
+  4    END IF;
+  5    IF '&pw_app' IS NULL OR '&pw_app' <> '&pw_app2' THEN
+  6  	 RAISE_APPLICATION_ERROR(-20902, 'TACTICAL_APP passwords are empty or do not match.');
+  7    END IF;
+  8    IF '&pw_ai' IS NULL OR '&pw_ai' <> '&pw_ai2' THEN
+  9  	 RAISE_APPLICATION_ERROR(-20902, 'AI_READER passwords are empty or do not match.');
+ 10    END IF;
+ 11    DBMS_OUTPUT.PUT_LINE('All three passwords confirmed.');
+ 12  END;
+ 13  /
+All three passwords confirmed.
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 5. TACTICAL_ADMIN: schema owner.
+SQL> --    Privileges are granted DIRECTLY (not via a role) because PL/SQL
+SQL> --    stored code ignores roles; the owner's packages must work.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE USER tactical_admin IDENTIFIED BY "&pw_admin"
+  2    DEFAULT TABLESPACE   tis_data
+  3    TEMPORARY TABLESPACE temp
+  4    QUOTA UNLIMITED ON   tis_data;
+
+User created.
+
+SQL> 
+SQL> GRANT CREATE SESSION,
+  2  	   CREATE TABLE,
+  3  	   CREATE VIEW,
+  4  	   CREATE MATERIALIZED VIEW,
+  5  	   CREATE SEQUENCE,
+  6  	   CREATE PROCEDURE,
+  7  	   CREATE TRIGGER,
+  8  	   CREATE TYPE,
+  9  	   CREATE SYNONYM,
+ 10  	   CREATE JOB
+ 11    TO tactical_admin;
+
+Grant succeeded.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 6. TACTICAL_APP: application backend. Can log in, owns nothing,
+SQL> --    has NO storage quota (cannot create tables), gets object access
+SQL> --    later only through TIS_APP_ROLE.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE USER tactical_app IDENTIFIED BY "&pw_app"
+  2    DEFAULT TABLESPACE   tis_data
+  3    TEMPORARY TABLESPACE temp
+  4    PROFILE		    tis_service_profile;
+
+User created.
+
+SQL> 
+SQL> GRANT CREATE SESSION TO tactical_app;
+
+Grant succeeded.
+
+SQL> GRANT tis_app_role   TO tactical_app;
+
+Grant succeeded.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 7. AI_READER: read-only AI account. Can log in, owns nothing, no
+SQL> --    quota; later only SELECT on V_AI_* views through TIS_AI_READ_ROLE.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE USER ai_reader IDENTIFIED BY "&pw_ai"
+  2    DEFAULT TABLESPACE   tis_data
+  3    TEMPORARY TABLESPACE temp
+  4    PROFILE		    tis_service_profile;
+
+User created.
+
+SQL> 
+SQL> GRANT CREATE SESSION   TO ai_reader;
+
+Grant succeeded.
+
+SQL> GRANT tis_ai_read_role TO ai_reader;
+
+Grant succeeded.
+
+SQL> 
+SQL> -- Forget the passwords.
+SQL> UNDEFINE pw_admin pw_admin2 pw_app pw_app2 pw_ai pw_ai2
+SQL> SET DEFINE OFF
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 8. Verify.
+SQL> -- ---------------------------------------------------------------------
+SQL> PROMPT === Accounts ===
+=== Accounts ===
+SQL> SELECT username, account_status, profile, default_tablespace
+  2  FROM   dba_users
+  3  WHERE  username IN ('TIS_PDB_ADMIN', 'TACTICAL_ADMIN', 'TACTICAL_APP', 'AI_READER')
+  4  ORDER  BY username;
+
+USERNAME         ACCOUNT_STATUS  PROFILE                DEFAULT_TABLESPACE
+---------------- --------------- ---------------------- ------------------
+AI_READER        OPEN            TIS_SERVICE_PROFILE    TIS_DATA
+TACTICAL_ADMIN   OPEN            DEFAULT                TIS_DATA
+TACTICAL_APP     OPEN            TIS_SERVICE_PROFILE    TIS_DATA
+TIS_PDB_ADMIN    OPEN            DEFAULT                TIS_DATA
+
+SQL> 
+SQL> PROMPT === Storage quotas (only TACTICAL_ADMIN should appear; -1 = unlimited) ===
+=== Storage quotas (only TACTICAL_ADMIN should appear; -1 = unlimited) ===
+SQL> SELECT username, tablespace_name, max_bytes
+  2  FROM   dba_ts_quotas
+  3  WHERE  username IN ('TACTICAL_ADMIN', 'TACTICAL_APP', 'AI_READER');
+
+USERNAME         TABLESPACE_NAME  MAX_BYTES
+---------------- --------------- ----------
+TACTICAL_ADMIN   TIS_DATA                -1
+
+SQL> 
+SQL> PROMPT === System privileges ===
+=== System privileges ===
+SQL> SELECT grantee, privilege
+  2  FROM   dba_sys_privs
+  3  WHERE  grantee IN ('TACTICAL_ADMIN', 'TACTICAL_APP', 'AI_READER')
+  4  ORDER  BY grantee, privilege;
+
+GRANTEE          PRIVILEGE
+---------------- --------------------------
+AI_READER        CREATE SESSION
+TACTICAL_ADMIN   CREATE JOB
+TACTICAL_ADMIN   CREATE MATERIALIZED VIEW
+TACTICAL_ADMIN   CREATE PROCEDURE
+TACTICAL_ADMIN   CREATE SEQUENCE
+TACTICAL_ADMIN   CREATE SESSION
+TACTICAL_ADMIN   CREATE SYNONYM
+TACTICAL_ADMIN   CREATE TABLE
+TACTICAL_ADMIN   CREATE TRIGGER
+TACTICAL_ADMIN   CREATE TYPE
+TACTICAL_ADMIN   CREATE VIEW
+TACTICAL_APP     CREATE SESSION
+
+12 rows selected.
+
+SQL> 
+SQL> PROMPT === Roles ===
+=== Roles ===
+SQL> SELECT grantee, granted_role
+  2  FROM   dba_role_privs
+  3  WHERE  grantee IN ('TACTICAL_ADMIN', 'TACTICAL_APP', 'AI_READER')
+  4  ORDER  BY grantee;
+
+GRANTEE          GRANTED_ROLE
+---------------- --------------------
+AI_READER        TIS_AI_READ_ROLE
+TACTICAL_APP     TIS_APP_ROLE
+
+SQL> 
+SQL> PROMPT === Service profile limits ===
+=== Service profile limits ===
+SQL> SELECT resource_name, limit
+  2  FROM   dba_profiles
+  3  WHERE  profile = 'TIS_SERVICE_PROFILE'
+  4  AND    resource_name IN ('FAILED_LOGIN_ATTEMPTS', 'PASSWORD_LOCK_TIME',
+  5  			      'PASSWORD_LIFE_TIME', 'INACTIVE_ACCOUNT_TIME')
+  6  ORDER  BY resource_name;
+
+RESOURCE_NAME              LIMIT
+-------------------------- ------------
+FAILED_LOGIN_ATTEMPTS      5
+INACTIVE_ACCOUNT_TIME      UNLIMITED
+PASSWORD_LIFE_TIME         UNLIMITED
+PASSWORD_LOCK_TIME         .0416
+
+SQL> 
+SQL> SPOOL OFF

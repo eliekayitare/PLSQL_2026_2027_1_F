@@ -1,0 +1,59 @@
+SQL> 
+SQL> PROMPT ===== 1. VERSION (re-run) =====
+===== 1. VERSION (re-run) =====
+SQL> SELECT banner_full FROM v$version;
+
+BANNER_FULL
+------------------------------------------------------------------------------------------
+Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
+
+
+SQL> 
+SQL> PROMPT ===== 2. CDB INFO (re-run) =====
+===== 2. CDB INFO (re-run) =====
+SQL> SELECT name, cdb, open_mode, log_mode FROM v$database;
+
+NAME                           CDB OPEN_MODE            LOG_MODE
+------------------------------ --- -------------------- ------------
+XE                             YES READ WRITE           NOARCHIVELOG
+
+SQL> 
+SQL> PROMPT ===== 3. ALL PDBs KNOWN TO THE DICTIONARY (incl. unplugged) =====
+===== 3. ALL PDBs KNOWN TO THE DICTIONARY (incl. unplugged) =====
+SQL> SELECT pdb_id, pdb_name, status FROM cdb_pdbs ORDER BY pdb_id;
+
+    PDB_ID PDB_NAME                       STATUS
+---------- ------------------------------ ----------
+         2 PDB$SEED                       NORMAL
+         3 XEPDB1                         NORMAL
+         4 STOCK_MANAGEMENT_SYSTEM        NORMAL
+
+SQL> 
+SQL> PROMPT ===== 4. ANY TRACE OF THE OLD PROJECT PDB? (expect: no rows) =====
+===== 4. ANY TRACE OF THE OLD PROJECT PDB? (expect: no rows) =====
+SQL> SELECT pdb_name, status FROM cdb_pdbs WHERE UPPER(pdb_name) LIKE '%TACTICAL%';
+
+no rows selected
+
+SQL> SELECT con_name, state FROM dba_pdb_saved_states WHERE UPPER(con_name) LIKE '%TACTICAL%';
+
+no rows selected
+
+SQL> SELECT name FROM v$services WHERE UPPER(name) LIKE '%TACTICAL%';
+
+no rows selected
+
+SQL> 
+SQL> PROMPT ===== 5. PDB GUIDs (to match the listener's GUID services) =====
+===== 5. PDB GUIDs (to match the listener's GUID services) =====
+SQL> SELECT con_id, name, LOWER(RAWTOHEX(guid)) AS guid FROM v$pdbs ORDER BY con_id;
+
+    CON_ID NAME                           GUID
+---------- ------------------------------ ----------------------------------
+         2 PDB$SEED                       5c7db61e15b1474581ce56b8f4f931c8
+         3 XEPDB1                         2e694308f4e247afa19380202cde7402
+         4 STOCK_MANAGEMENT_SYSTEM        fe9ac4808db244648444619a676777b2
+
+SQL> 
+SQL> SPOOL OFF

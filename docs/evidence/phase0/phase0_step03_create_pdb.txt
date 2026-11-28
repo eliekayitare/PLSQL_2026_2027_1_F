@@ -1,0 +1,91 @@
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 1. Safety check: PDBs can only be created from CDB$ROOT.
+SQL> -- ---------------------------------------------------------------------
+SQL> BEGIN
+  2    IF SYS_CONTEXT('USERENV', 'CON_NAME') <> 'CDB$ROOT' THEN
+  3  	 RAISE_APPLICATION_ERROR(-20900, 'Must be connected to CDB$ROOT as SYSDBA.');
+  4    END IF;
+  5  END;
+  6  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 2. Make sure the target folder for the new PDB's datafiles exists.
+SQL> -- ---------------------------------------------------------------------
+SQL> HOST if not exist "C:\app\Elysee\product\21c\oradata\XE\TACTICAL_INTELLIGENCE_SYSTEM" mkdir "C:\app\Elysee\product\21c\oradata\XE\TACTICAL_INTELLIGENCE_SYSTEM"
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 3. Ask for the PDB admin password (typing is hidden, never spooled).
+SQL> -- ---------------------------------------------------------------------
+SQL> ACCEPT tis_pdb_admin_pw CHAR PROMPT 'Enter a password for TIS_PDB_ADMIN: ' HIDE
+Enter a password for TIS_PDB_ADMIN: 
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 4. Create the PDB.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE PLUGGABLE DATABASE TACTICAL_INTELLIGENCE_SYSTEM
+  2    ADMIN USER tis_pdb_admin IDENTIFIED BY "&tis_pdb_admin_pw"
+  3    DEFAULT TABLESPACE tis_data
+  4  	 DATAFILE 'C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\TACTICAL_INTELLIGENCE_SYSTEM\TIS_DATA01.DBF'
+  5  	 SIZE 500M AUTOEXTEND ON NEXT 100M MAXSIZE 4G
+  6    FILE_NAME_CONVERT = (
+  7  	 'C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\PDBSEED\',
+  8  	 'C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\TACTICAL_INTELLIGENCE_SYSTEM\'
+  9    );
+
+Pluggable database created.
+
+SQL> 
+SQL> -- Forget the password from SQL*Plus memory.
+SQL> UNDEFINE tis_pdb_admin_pw
+SQL> SET DEFINE OFF
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 5. Verify (a newly created PDB is MOUNTED, not yet open).
+SQL> -- ---------------------------------------------------------------------
+SQL> SHOW PDBS
+
+    CON_ID CON_NAME                       OPEN MODE  RESTRICTED
+---------- ------------------------------ ---------- ----------
+         2 PDB$SEED                       READ ONLY  NO
+         3 XEPDB1                         READ WRITE NO
+         4 STOCK_MANAGEMENT_SYSTEM        READ WRITE NO
+         5 TACTICAL_INTELLIGENCE_SYSTEM   MOUNTED
+SQL> 
+SQL> SELECT name, open_mode, restricted
+  2  FROM   v$pdbs
+  3  WHERE  name = 'TACTICAL_INTELLIGENCE_SYSTEM';
+
+NAME                             OPEN_MODE  RES
+-------------------------------- ---------- ---
+TACTICAL_INTELLIGENCE_SYSTEM     MOUNTED
+
+SQL> 
+SQL> SELECT d.name AS file_name, ROUND(d.bytes/1024/1024) AS mb
+  2  FROM   v$datafile d JOIN v$pdbs p ON p.con_id = d.con_id
+  3  WHERE  p.name = 'TACTICAL_INTELLIGENCE_SYSTEM'
+  4  ORDER  BY d.file#;
+
+FILE_NAME                                                                                                    MB
+---------------------------------------------------------------------------------------------------- ----------
+C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\TACTICAL_INTELLIGENCE_SYSTEM\SYSTEM01.DBF                              270
+C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\TACTICAL_INTELLIGENCE_SYSTEM\SYSAUX01.DBF                              320
+C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\TACTICAL_INTELLIGENCE_SYSTEM\UNDOTBS01.DBF                             100
+
+SQL> 
+SQL> SELECT t.name AS file_name
+  2  FROM   v$tempfile t JOIN v$pdbs p ON p.con_id = t.con_id
+  3  WHERE  p.name = 'TACTICAL_INTELLIGENCE_SYSTEM';
+
+FILE_NAME
+----------------------------------------------------------------------------------------------------
+C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\TACTICAL_INTELLIGENCE_SYSTEM\TEMP012026-09-01_22-30-26-601-PM.D
+BF
+
+
+SQL> 
+SQL> SPOOL OFF

@@ -1,0 +1,132 @@
+SQL> 
+SQL> PROMPT ===== 1. VERSION & EDITION =====
+Enter value for edition: SELECT banner_full FROM v$version;
+===== 1. VERSION SELECT banner_full FROM v$version; =====
+SQL> SELECT instance_name, host_name, version_full, edition, status FROM v$instance;
+
+INSTANCE_NAME    HOST_NAME                 VERSION_FULL      EDITION STATUS
+---------------- ------------------------- ----------------- ------- ------------
+xe               DESKTOP-6K26L23           21.3.0.0.0        XE      OPEN
+
+SQL> 
+SQL> PROMPT ===== 2. CDB INFO & CURRENT CONTAINER =====
+Enter value for current: SELECT name, cdb, open_mode, log_mode FROM v$database;
+===== 2. CDB INFO SELECT name, cdb, open_mode, log_mode FROM v$database; CONTAINER =====
+SQL> SHOW CON_NAME
+
+CON_NAME
+------------------------------
+CDB$ROOT
+SQL> SHOW USER
+USER is "SYS"
+SQL> 
+SQL> PROMPT ===== 3. ALL CONTAINERS / PDBs =====
+===== 3. ALL CONTAINERS / PDBs =====
+SQL> SHOW PDBS
+
+    CON_ID CON_NAME                       OPEN MODE  RESTRICTED
+---------- ------------------------------ ---------- ----------
+         2 PDB$SEED                       READ ONLY  NO
+         3 XEPDB1                         READ WRITE NO
+         4 STOCK_MANAGEMENT_SYSTEM        READ WRITE NO
+SQL> SELECT con_id, name, open_mode, restricted FROM v$containers ORDER BY con_id;
+
+    CON_ID NAME                             OPEN_MODE  RES
+---------- -------------------------------- ---------- ---
+         1 CDB$ROOT                         READ WRITE NO
+         2 PDB$SEED                         READ ONLY  NO
+         3 XEPDB1                           READ WRITE NO
+         4 STOCK_MANAGEMENT_SYSTEM          READ WRITE NO
+
+SQL> 
+SQL> PROMPT ===== 4. SAVED PDB OPEN STATES =====
+===== 4. SAVED PDB OPEN STATES =====
+SQL> SELECT con_name, state FROM dba_pdb_saved_states;
+
+CON_NAME                       STATE
+------------------------------ --------------
+XEPDB1                         OPEN
+STOCK_MANAGEMENT_SYSTEM        OPEN
+
+SQL> 
+SQL> PROMPT ===== 5. DATAFILES PER CONTAINER =====
+===== 5. DATAFILES PER CONTAINER =====
+SQL> SELECT d.con_id, c.name AS con_name, d.name AS file_name, ROUND(d.bytes/1024/1024) AS mb
+  2  FROM v$datafile d JOIN v$containers c ON c.con_id = d.con_id
+  3  ORDER BY d.con_id, d.file#;
+
+    CON_ID CON_NAME                       FILE_NAME                                                                                               MB
+---------- ------------------------------ ----------------------------------------------------------------------------------------------- ----------
+         1 CDB$ROOT                       C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\SYSTEM01.DBF                                                     1350
+         1 CDB$ROOT                       C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\SYSAUX01.DBF                                                      830
+         1 CDB$ROOT                       C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\UNDOTBS01.DBF                                                     115
+         1 CDB$ROOT                       C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\USERS01.DBF                                                         5
+         2 PDB$SEED                       C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\PDBSEED\SYSTEM01.DBF                                              270
+         2 PDB$SEED                       C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\PDBSEED\SYSAUX01.DBF                                              320
+         2 PDB$SEED                       C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\PDBSEED\UNDOTBS01.DBF                                             100
+         3 XEPDB1                         C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\XEPDB1\SYSTEM01.DBF                                               290
+         3 XEPDB1                         C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\XEPDB1\SYSAUX01.DBF                                               520
+         3 XEPDB1                         C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\XEPDB1\UNDOTBS01.DBF                                              100
+         3 XEPDB1                         C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\XEPDB1\USERS01.DBF                                                  5
+         4 STOCK_MANAGEMENT_SYSTEM        C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\STOCK_MANAGEMENT_SYSTEM\SYSTEM01.DBF                              290
+         4 STOCK_MANAGEMENT_SYSTEM        C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\STOCK_MANAGEMENT_SYSTEM\SYSAUX01.DBF                              480
+         4 STOCK_MANAGEMENT_SYSTEM        C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\STOCK_MANAGEMENT_SYSTEM\UNDOTBS01.DBF                             100
+         4 STOCK_MANAGEMENT_SYSTEM        C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\STOCK_MANAGEMENT_SYSTEM\USERS01.DBF                                50
+
+15 rows selected.
+
+SQL> 
+SQL> PROMPT ===== 6. TEMP FILES =====
+===== 6. TEMP FILES =====
+SQL> SELECT t.con_id, t.name AS file_name FROM v$tempfile t ORDER BY t.con_id;
+
+    CON_ID FILE_NAME
+---------- -----------------------------------------------------------------------------------------------
+         1 C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\TEMP01.DBF
+         2 C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\PDBSEED\TEMP012026-09-01_22-30-26-601-PM.DBF
+         3 C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\XEPDB1\TEMP01.DBF
+         4 C:\APP\ELYSEE\PRODUCT\21C\ORADATA\XE\STOCK_MANAGEMENT_SYSTEM\TEMP012026-09-01_22-30-26-601-PM.D
+           BF
+
+
+SQL> 
+SQL> PROMPT ===== 7. FILE MANAGEMENT (OMF) PARAMETERS =====
+===== 7. FILE MANAGEMENT (OMF) PARAMETERS =====
+SQL> SHOW PARAMETER db_create_file_dest
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+db_create_file_dest                  string
+SQL> SHOW PARAMETER pdb_file_name_convert
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+pdb_file_name_convert                string
+SQL> SHOW PARAMETER db_name
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+db_name                              string      XE
+SQL> SHOW PARAMETER local_listener
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+local_listener                       string      LISTENER_XE
+SQL> 
+SQL> PROMPT ===== 8. DATABASE SERVICES =====
+===== 8. DATABASE SERVICES =====
+SQL> SELECT con_id, name, network_name, pdb FROM v$services ORDER BY con_id;
+
+    CON_ID NAME                             NETWORK_NAME                             PDB
+---------- -------------------------------- ---------------------------------------- ------------------------------
+         1 xeXDB                            xeXDB                                    CDB$ROOT
+         1 SYS$BACKGROUND                                                            CDB$ROOT
+         1 SYS$USERS                                                                 CDB$ROOT
+         1 xe                               xe                                       CDB$ROOT
+         3 xepdb1                           xepdb1                                   XEPDB1
+         4 stock_management_system          stock_management_system                  STOCK_MANAGEMENT_SYSTEM
+
+6 rows selected.
+
+SQL> 
+SQL> SPOOL OFF

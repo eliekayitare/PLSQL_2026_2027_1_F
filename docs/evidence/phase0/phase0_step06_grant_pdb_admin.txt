@@ -1,0 +1,99 @@
+SQL> 
+SQL> -- 1. Move into our PDB (grants must be made INSIDE the PDB).
+SQL> ALTER SESSION SET CONTAINER = TACTICAL_INTELLIGENCE_SYSTEM;
+
+Session altered.
+
+SQL> SHOW CON_NAME
+
+CON_NAME
+------------------------------
+TACTICAL_INTELLIGENCE_SYSTEM
+SQL> 
+SQL> -- 2. Account management (users, roles, profiles).
+SQL> GRANT CREATE USER, ALTER USER, DROP USER	   TO tis_pdb_admin;
+
+Grant succeeded.
+
+SQL> GRANT CREATE ROLE				   TO tis_pdb_admin;
+
+Grant succeeded.
+
+SQL> GRANT CREATE PROFILE, ALTER PROFILE, DROP PROFILE TO tis_pdb_admin;
+
+Grant succeeded.
+
+SQL> 
+SQL> -- 3. Privileges it may hand on to project accounts (WITH ADMIN OPTION).
+SQL> GRANT CREATE SESSION,
+  2  	   CREATE TABLE,
+  3  	   CREATE VIEW,
+  4  	   CREATE MATERIALIZED VIEW,
+  5  	   CREATE SEQUENCE,
+  6  	   CREATE PROCEDURE,
+  7  	   CREATE TRIGGER,
+  8  	   CREATE TYPE,
+  9  	   CREATE SYNONYM,
+ 10  	   CREATE JOB
+ 11    TO tis_pdb_admin WITH ADMIN OPTION;
+
+Grant succeeded.
+
+SQL> 
+SQL> -- 4. Read-only access to the data dictionary (to verify its own work).
+SQL> GRANT SELECT_CATALOG_ROLE TO tis_pdb_admin;
+
+Grant succeeded.
+
+SQL> 
+SQL> -- 5. Verify.
+SQL> SELECT privilege, admin_option
+  2  FROM   dba_sys_privs
+  3  WHERE  grantee = 'TIS_PDB_ADMIN'
+  4  ORDER  BY privilege;
+
+PRIVILEGE                      ADMIN_OPTION
+------------------------------ ------------
+ALTER PROFILE                  NO
+ALTER USER                     NO
+CREATE JOB                     YES
+CREATE MATERIALIZED VIEW       YES
+CREATE PROCEDURE               YES
+CREATE PROFILE                 NO
+CREATE ROLE                    NO
+CREATE SEQUENCE                YES
+CREATE SESSION                 YES
+CREATE SYNONYM                 YES
+CREATE TABLE                   YES
+CREATE TRIGGER                 YES
+CREATE TYPE                    YES
+CREATE USER                    NO
+CREATE VIEW                    YES
+DROP PROFILE                   NO
+DROP USER                      NO
+
+17 rows selected.
+
+SQL> 
+SQL> SELECT granted_role
+  2  FROM   dba_role_privs
+  3  WHERE  grantee = 'TIS_PDB_ADMIN'
+  4  ORDER  BY granted_role;
+
+GRANTED_ROLE
+-------------------------
+PDB_DBA
+SELECT_CATALOG_ROLE
+
+SQL> 
+SQL> ALTER SESSION SET CONTAINER = CDB$ROOT;
+
+Session altered.
+
+SQL> SHOW CON_NAME
+
+CON_NAME
+------------------------------
+CDB$ROOT
+SQL> 
+SQL> SPOOL OFF
