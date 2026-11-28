@@ -1,22 +1,98 @@
--- ============================================
--- FILE   : 01_setup_and_baseline.sql (Phase 0)
--- Author : Nyakare Shania | ID: 29700
--- ============================================
+-- ============================================================================
+-- SCRIPT: 01_setup_and_baseline.sql
+-- PHASE : Phase 0 - Setup and SQL Baseline
+-- Author: Nyakare Shania | ID: 29700
+-- ============================================================================
 
-set serveroutput on size unlimited
+SET SERVEROUTPUT ON SIZE UNLIMITED;
 
-declare v_n number;
+-- ============================================================================
+-- 0.1 Log table and sequence
+-- ============================================================================
 
-begin
-select count(*) into v_n from user_tables where table_name = 'REGISTRAR_LOG';
-if v_n = 0 then execute immediate 'create table registrar_log (log_id number primary key, action varchar2(30) not null check (action in (''ENROLL'',''ENROLL_REJECTED'',''SCORE'',''SCORE_REJECTED'',''GPA_UPDATE'')), student_id number, course_id number, details varchar2(400), logged_by varchar2(30) default user, logged_at date default sysdate)'; end if;
-select count(*) into v_n from user_sequences where sequence_name = 'REGISTRAR_LOG_SEQ';
-if v_n = 0 then execute immediate 'create sequence registrar_log_seq start with 1 increment by 1'; end if;
-end;
+DECLARE
+    v_count NUMBER;
+
+BEGIN
+
+SELECT COUNT(*)
+    INTO v_count
+    FROM user_tables
+    WHERE table_name = 'REGISTRAR_LOG';
+
+IF v_count = 0 THEN
+    EXECUTE IMMEDIATE
+    'CREATE TABLE registrar_log (
+        log_id     NUMBER PRIMARY KEY,
+        action     VARCHAR2(30) NOT NULL 
+        CHECK (action IN (''ENROLL'', ''ENROLL_REJECTED'', ''SCORE'',''SCORE_REJECTED'', ''GPA_UPDATE'')),
+        student_id NUMBER,
+        course_id  NUMBER,
+        details    VARCHAR2(400),
+        logged_by  VARCHAR2(30) DEFAULT USER,
+        logged_at  DATE DEFAULT SYSDATE
+     )';
+    DBMS_OUTPUT.PUT_LINE('REGISTRAR_LOG created.');
+ELSE
+    DBMS_OUTPUT.PUT_LINE('REGISTRAR_LOG already exists, kept as it is.');
+END IF;
+
+SELECT COUNT(*)
+  INTO v_count
+  FROM user_sequences
+  WHERE sequence_name = 'REGISTRAR_LOG_SEQ';
+
+IF v_count = 0 THEN
+    EXECUTE IMMEDIATE 'CREATE SEQUENCE registrar_log_seq START WITH 1 INCREMENT BY 1';
+    DBMS_OUTPUT.PUT_LINE('REGISTRAR_LOG_SEQ created.');
+ELSE
+    DBMS_OUTPUT.PUT_LINE('REGISTRAR_LOG_SEQ already exists, kept as it is.');
+END IF;
+END;
 /
 
-select s.student_id, s.first_name || ' ' || s.last_name as student_name, count(e.enrollment_id) as active_enrollments, nvl(sum(c.credits), 0) as total_credits, nvl(sum(c.credits), 0) * 150000 as tuition from students s left join enrollments e on e.student_id = s.student_id and e.status = 'Active' left join courses c on c.course_id = e.course_id where s.student_id between 1001 and 1010 group by s.student_id, s.first_name, s.last_name order by s.student_id;
+-- ============================================================================
+-- 0.2 SQL baseline
+-- ============================================================================
 
-select c.course_code, count(case when e.score >= 90 then 1 end) as a_count, count(case when e.score >= 80 and e.score < 90 then 1 end) as b_count, count(case when e.score >= 70 and e.score < 80 then 1 end) as c_count, count(case when e.score >= 60 and e.score < 70 then 1 end) as d_count, count(case when e.score < 60 then 1 end) as f_count, count(case when e.score is null then 1 end) as ungraded from courses c left join enrollments e on e.course_id = c.course_id where c.department = 'Computer Science' group by c.course_code order by c.course_code;
+-- Query 1: Tuition baseline for students 1001 to 1010
 
-select object_name, object_type, status from user_objects where object_type in ('FUNCTION', 'PROCEDURE') order by object_type, object_name;
+SELECT
+    s.student_id,
+    s.first_name || ' ' || s.last_name AS full_name,
+    COUNT(e.enrollment_id) AS active_enrollments,
+    NVL(SUM(c.credits), 0) AS total_credits,
+    NVL(SUM(c.credits), 0) * 150000 AS tuition
+FROM students s
+LEFT JOIN enrollments e
+ON e.student_id = s.student_id
+AND e.status = 'Active'
+LEFT JOIN courses c
+ON c.course_id = e.course_id
+WHERE s.student_id BETWEEN 1001 AND 1010
+GROUP BY s.student_id, s.first_name, s.last_name
+ORDER BY s.student_id;
+
+-- Query 2: Grade distribution for every Computer Science course
+
+SELECT
+    c.course_code,
+    SUM(CASE WHEN e.score >= 90 THEN 1 ELSE 0 END) AS a_count,
+    SUM(CASE WHEN e.score >= 80 AND e.score < 90 THEN 1 ELSE 0 END) AS b_count,
+    SUM(CASE WHEN e.score >= 70 AND e.score < 80 THEN 1 ELSE 0 END) AS c_count,
+    SUM(CASE WHEN e.score >= 60 AND e.score < 70 THEN 1 ELSE 0 END) AS d_count,
+    SUM(CASE WHEN e.score < 60 THEN 1 ELSE 0 END) AS f_count,
+    SUM(CASE WHEN e.enrollment_id IS NOT NULL AND e.score IS NULL THEN 1 ELSE 0 END) AS ungraded
+FROM courses c
+LEFT JOIN enrollments e
+ON e.course_id = c.course_id
+WHERE c.department = 'Computer Science'
+GROUP BY c.course_code
+ORDER BY c.course_code;
+
+-- Query 3: Current standalone functions and procedures
+
+SELECT object_name, object_type, status
+FROM user_objects
+WHERE object_type IN ('FUNCTION', 'PROCEDURE')
+ORDER BY object_type, object_name;
