@@ -29,8 +29,8 @@ BEGIN
       q'[INSERT INTO district VALUES (99, 'Fake', 5)]');
   try('Duplicate district name',
       q'[INSERT INTO district VALUES (14, 'Gasabo', 1)]');
-  try('District with unknown province (FK)',
-      q'[INSERT INTO district VALUES (61, 'Fake', 6)]');
+  try('Load batch for a survey year not loaded (FK)',
+      q'[INSERT INTO load_batch (survey_year, started_by) VALUES (2016, 'admin')]');
   try('Invalid labour status (4)',
       q'[INSERT INTO labour_status VALUES (4, 'Student', 'N')]');
   try('Username not lower case',
