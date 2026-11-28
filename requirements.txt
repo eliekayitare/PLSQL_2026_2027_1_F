@@ -1,0 +1,27 @@
+# =====================================================================
+# Tactical Intelligence System - Python dependencies
+# Python 3.14 (versions verified to have Windows wheels on 2026-11-28)
+#
+# Install inside the virtual environment:
+#     python -m pip install -r requirements.txt
+# =====================================================================
+
+# --- Oracle connectivity ---------------------------------------------
+oracledb==26.2.0          # python-oracledb (Thin mode: no Oracle Client needed)
+
+# --- Configuration ---------------------------------------------------
+python-dotenv==1.2.4      # loads passwords/settings from the .env file
+
+# --- Data processing (ETL + analytics) -------------------------------
+numpy==2.5.5
+pandas==3.1.1
+
+# --- Machine learning ------------------------------------------------
+scikit-learn==1.9.1
+
+# --- Visualisation ---------------------------------------------------
+matplotlib==3.11.2
+plotly==7.2.0
+
+# --- Web application -------------------------------------------------
+streamlit==1.67.0
