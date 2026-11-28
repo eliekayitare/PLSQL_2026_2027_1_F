@@ -1,0 +1,133 @@
+/*
+  NAMES: SEZERANO Pacific 
+  ID: 29732
+  PL/SQL ASSIGNMENT5*/
+  
+  -- PHASE 0: SETUP AND BASELINE 
+
+SET SERVEROUTPUT ON;
+SET VERIFY OFF;
+
+
+--step1: CHECK AND CREATE REGISTRAR_LOG TABLE
+
+DECLARE
+    v_count NUMBER;
+BEGIN
+    SELECT COUNT(*)
+    INTO v_count
+    FROM USER_TABLES
+    WHERE TABLE_NAME = 'REGISTRAR_LOG';
+
+    IF v_count = 0 THEN
+        EXECUTE IMMEDIATE '
+            CREATE TABLE REGISTRAR_LOG (
+                log_id NUMBER PRIMARY KEY,
+                action VARCHAR2(30) NOT NULL,
+                student_id NUMBER,
+                course_id NUMBER,
+                details VARCHAR2(400),
+                logged_by VARCHAR2(30) DEFAULT USER,
+                logged_at DATE DEFAULT SYSDATE
+            )';
+
+        DBMS_OUTPUT.PUT_LINE('REGISTRAR_LOG table created.');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('REGISTRAR_LOG already exists. Preserved.');
+    END IF;
+END;
+/
+
+--CHECK AND CREATE REGISTRAR_LOG_SEQ
+
+
+DECLARE
+    v_count NUMBER;
+    v_start NUMBER;
+BEGIN
+    SELECT COUNT(*)
+    INTO v_count
+    FROM USER_SEQUENCES
+    WHERE SEQUENCE_NAME = 'REGISTRAR_LOG_SEQ';
+
+    IF v_count = 0 THEN
+        SELECT NVL(MAX(LOG_ID), 0) + 1
+        INTO v_start
+        FROM REGISTRAR_LOG;
+
+        EXECUTE IMMEDIATE
+            'CREATE SEQUENCE REGISTRAR_LOG_SEQ START WITH '
+            || v_start || ' INCREMENT BY 1 NOCACHE';
+
+        DBMS_OUTPUT.PUT_LINE('REGISTRAR_LOG_SEQ created.');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('REGISTRAR_LOG_SEQ already exists.');
+    END IF;
+END;
+/
+--step2: sql baseline recap
+--  tuition baseline
+-- Students 1001 to 1010
+--RWF 150,000 per credit
+
+SELECT
+    s.STUDENT_ID,
+    s.FIRST_NAME || ' ' || s.LAST_NAME AS STUDENT_NAME,
+    COUNT(e.ENROLLMENT_ID) AS ACTIVE_ENROLLMENTS,
+    NVL(SUM(c.CREDITS), 0) AS TOTAL_CREDITS,
+    NVL(SUM(c.CREDITS), 0) * 150000 AS TUITION
+FROM STUDENTS s
+LEFT JOIN ENROLLMENTS e
+    ON s.STUDENT_ID = e.STUDENT_ID
+    AND e.STATUS = 'Active'
+LEFT JOIN COURSES c
+    ON e.COURSE_ID = c.COURSE_ID
+WHERE s.STUDENT_ID BETWEEN 1 AND 10
+GROUP BY
+    s.STUDENT_ID,
+    s.FIRST_NAME,
+    s.LAST_NAME
+ORDER BY s.STUDENT_ID;
+
+
+--COMPUTER SCIENCE GRADE DISTRIBUTION
+-- Grades calculated from SCORE using CASE
+
+SELECT
+    c.COURSE_CODE,
+
+    SUM(CASE WHEN e.SCORE >= 90 THEN 1 ELSE 0 END) AS A_COUNT,
+
+    SUM(CASE WHEN e.SCORE >= 80 AND e.SCORE < 90
+        THEN 1 ELSE 0 END) AS B_COUNT,
+
+    SUM(CASE WHEN e.SCORE >= 70 AND e.SCORE < 80
+        THEN 1 ELSE 0 END) AS C_COUNT,
+
+    SUM(CASE WHEN e.SCORE >= 60 AND e.SCORE < 70
+        THEN 1 ELSE 0 END) AS D_COUNT,
+
+    SUM(CASE WHEN e.SCORE < 60
+        THEN 1 ELSE 0 END) AS F_COUNT,
+
+    SUM(CASE WHEN e.SCORE IS NULL
+        THEN 1 ELSE 0 END) AS UNGRADED
+
+FROM COURSES c
+LEFT JOIN ENROLLMENTS e
+    ON c.COURSE_ID = e.COURSE_ID
+WHERE UPPER(c.DEPARTMENT) = 'COMPUTER SCIENCE'
+GROUP BY c.COURSE_ID, c.COURSE_CODE
+ORDER BY c.COURSE_CODE;
+
+-- These are the standalone objects to be replaced
+
+SELECT
+    OBJECT_NAME,
+    OBJECT_TYPE,
+    STATUS
+FROM USER_OBJECTS
+WHERE OBJECT_TYPE IN ('FUNCTION', 'PROCEDURE')
+ORDER BY OBJECT_TYPE, OBJECT_NAME;
+
+
