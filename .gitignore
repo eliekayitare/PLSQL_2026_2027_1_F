@@ -1,0 +1,10 @@
+# Real passwords - never commit
+.streamlit/secrets.toml
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# SQL Developer auto-saved worksheets
+sql/*~*.sql
