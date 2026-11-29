@@ -1,9 +1,10 @@
 -- =====================================================================
--- 04_staging.sql
+-- 05_staging.sql
 -- Cancer Burden and Health Spending Monitor for Africa
 -- Leslie Munana (29638)
 --
--- RUN AS: CANCER_MONITOR
+-- RUN AS: CANCER_MONITOR (after 04_security.sql)
+-- Only a Ministry analyst may stage data (checked by CM_SECURITY_PKG).
 -- 1. Creates the three staging tables
 -- 2. Creates package CM_STAGING_PKG, which copies every raw row from the
 --    external tables into the staging tables using BULK COLLECT + FORALL
@@ -98,10 +99,6 @@ CREATE OR REPLACE PACKAGE cm_staging_pkg AS
   -- Rows fetched from the file per round trip (BULK COLLECT ... LIMIT)
   c_fetch_limit CONSTANT PLS_INTEGER := 1000;
 
-  -- Raised when the username passed in does not exist
-  e_unknown_user EXCEPTION;
-  PRAGMA EXCEPTION_INIT(e_unknown_user, -20101);
-
   -- Each procedure: opens a batch, copies the raw rows into staging,
   -- and returns the new batch id.
   PROCEDURE stage_gbd       (p_username IN VARCHAR2, p_batch_id OUT NUMBER);
@@ -118,21 +115,6 @@ END cm_staging_pkg;
 -- 3. Package body: how it works
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE PACKAGE BODY cm_staging_pkg AS
-
-  -- -------------------------------------------------------------------
-  -- Private: find the user's id from their username
-  -- -------------------------------------------------------------------
-  FUNCTION get_user_id (p_username IN VARCHAR2) RETURN NUMBER IS
-    v_user_id app_users.user_id%TYPE;
-  BEGIN
-    SELECT user_id INTO v_user_id
-    FROM   app_users
-    WHERE  username = LOWER(TRIM(p_username));
-    RETURN v_user_id;
-  EXCEPTION
-    WHEN NO_DATA_FOUND THEN
-      RAISE_APPLICATION_ERROR(-20101, 'Unknown user "' || p_username || '".');
-  END get_user_id;
 
   -- -------------------------------------------------------------------
   -- Private: open a new batch and return its id
@@ -165,8 +147,11 @@ CREATE OR REPLACE PACKAGE BODY cm_staging_pkg AS
     TYPE t_num IS TABLE OF NUMBER INDEX BY PLS_INTEGER;
     v_row_no t_num;                  -- position of each row in the file
     v_total  PLS_INTEGER := 0;
+    v_user   app_users%ROWTYPE;
   BEGIN
-    p_batch_id := open_batch('GBD', 'gbd_africa_women_cancer.csv', get_user_id(p_username));
+    -- Only an active Ministry analyst may load data
+    v_user := cm_security_pkg.check_user(p_username, cm_security_pkg.c_analyst);
+    p_batch_id := open_batch('GBD', 'gbd_africa_women_cancer.csv', v_user.user_id);
     DELETE FROM stg_gbd;
 
     OPEN c_raw;
@@ -216,8 +201,11 @@ CREATE OR REPLACE PACKAGE BODY cm_staging_pkg AS
     TYPE t_num IS TABLE OF NUMBER INDEX BY PLS_INTEGER;
     v_row_no t_num;                  -- position of each row in the file
     v_total  PLS_INTEGER := 0;
+    v_user   app_users%ROWTYPE;
   BEGIN
-    p_batch_id := open_batch('WB', 'worldbank_africa_raw.csv', get_user_id(p_username));
+    -- Only an active Ministry analyst may load data
+    v_user := cm_security_pkg.check_user(p_username, cm_security_pkg.c_analyst);
+    p_batch_id := open_batch('WB', 'worldbank_africa_raw.csv', v_user.user_id);
     DELETE FROM stg_worldbank;
 
     OPEN c_raw;
@@ -264,8 +252,11 @@ CREATE OR REPLACE PACKAGE BODY cm_staging_pkg AS
     TYPE t_num IS TABLE OF NUMBER INDEX BY PLS_INTEGER;
     v_row_no t_num;                  -- position of each row in the file
     v_total  PLS_INTEGER := 0;
+    v_user   app_users%ROWTYPE;
   BEGIN
-    p_batch_id := open_batch('GLOBOCAN', 'cancer_*.csv (4 files)', get_user_id(p_username));
+    -- Only an active Ministry analyst may load data
+    v_user := cm_security_pkg.check_user(p_username, cm_security_pkg.c_analyst);
+    p_batch_id := open_batch('GLOBOCAN', 'cancer_*.csv (4 files)', v_user.user_id);
     DELETE FROM stg_globocan;
 
     OPEN c_raw;
@@ -309,6 +300,7 @@ CREATE OR REPLACE PACKAGE BODY cm_staging_pkg AS
     v_gbd NUMBER;
     v_wb  NUMBER;
     v_glo NUMBER;
+    v_user app_users%ROWTYPE;
 
     PROCEDURE print_line (p_batch_id IN NUMBER) IS
       r load_batches%ROWTYPE;
@@ -318,6 +310,8 @@ CREATE OR REPLACE PACKAGE BODY cm_staging_pkg AS
                            || '   rows read: ' || LPAD(r.rows_read, 6));
     END print_line;
   BEGIN
+    -- check first, so nothing is started for a user who is not allowed
+    v_user := cm_security_pkg.check_user(p_username, cm_security_pkg.c_analyst);
     stage_gbd       (p_username, v_gbd);
     stage_worldbank (p_username, v_wb);
     stage_globocan  (p_username, v_glo);
@@ -336,6 +330,15 @@ END cm_staging_pkg;
 -- ---------------------------------------------------------------------
 SET SERVEROUTPUT ON
 EXEC cm_staging_pkg.stage_all('analyst');
+
+-- A health officer is not allowed to load data, even from SQL Developer
+BEGIN
+  cm_staging_pkg.stage_all('officer_rwa');
+EXCEPTION
+  WHEN cm_security_pkg.e_not_allowed THEN
+    DBMS_OUTPUT.PUT_LINE('BLOCKED as expected: ' || SQLERRM);
+END;
+/
 
 -- Expected: STG_GBD 22032 | STG_WORLDBANK 3569 | STG_GLOBOCAN 2376
 SELECT 'STG_GBD'       AS stg_table, COUNT(*) AS row_count FROM stg_gbd       UNION ALL

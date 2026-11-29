@@ -1,9 +1,11 @@
 -- =====================================================================
--- 05_cleaning.sql
+-- 06_cleaning.sql
 -- Cancer Burden and Health Spending Monitor for Africa
 -- Leslie Munana (29638)
 --
--- RUN AS: CANCER_MONITOR (after 04_staging.sql has staged the raw rows)
+-- RUN AS: CANCER_MONITOR (after 05_staging.sql has staged the raw rows)
+-- Only a Ministry analyst may clean/load data; the load report can be
+-- read by an analyst or an admin (checked by CM_SECURITY_PKG).
 --
 -- Creates package CM_CLEAN_PKG. For each source it reads the staging
 -- rows (BULK COLLECT), checks every row, and then:
@@ -51,7 +53,7 @@ CREATE OR REPLACE PACKAGE cm_clean_pkg AS
   PROCEDURE clean_all (p_username IN VARCHAR2);
 
   -- Prints what was read, loaded and rejected for one batch, with reasons
-  PROCEDURE print_load_report (p_batch_id IN NUMBER);
+  PROCEDURE print_load_report (p_username IN VARCHAR2, p_batch_id IN NUMBER);
 
 END cm_clean_pkg;
 /
@@ -206,7 +208,10 @@ CREATE OR REPLACE PACKAGE BODY cm_clean_pkg AS
     v_dup_key  VARCHAR2(200);
     v_loaded   PLS_INTEGER := 0;
     v_rejected PLS_INTEGER := 0;
+    v_user     app_users%ROWTYPE;
   BEGIN
+    -- Only an active Ministry analyst may load data
+    v_user := cm_security_pkg.check_user(p_username, cm_security_pkg.c_analyst);
     set_number_format;
     v_batch_id := staged_batch('GBD');
     g_rejects.DELETE;
@@ -392,7 +397,10 @@ CREATE OR REPLACE PACKAGE BODY cm_clean_pkg AS
     v_loaded   PLS_INTEGER := 0;
     v_rejected PLS_INTEGER := 0;
     v_missing  PLS_INTEGER := 0;
+    v_user     app_users%ROWTYPE;
   BEGIN
+    -- Only an active Ministry analyst may load data
+    v_user := cm_security_pkg.check_user(p_username, cm_security_pkg.c_analyst);
     set_number_format;
     v_batch_id := staged_batch('WB');
     g_rejects.DELETE;
@@ -533,7 +541,10 @@ CREATE OR REPLACE PACKAGE BODY cm_clean_pkg AS
     v_dup_key  VARCHAR2(200);
     v_loaded   PLS_INTEGER := 0;
     v_rejected PLS_INTEGER := 0;
+    v_user     app_users%ROWTYPE;
   BEGIN
+    -- Only an active Ministry analyst may load data
+    v_user := cm_security_pkg.check_user(p_username, cm_security_pkg.c_analyst);
     set_number_format;
     v_batch_id := staged_batch('GLOBOCAN');
     g_rejects.DELETE;
@@ -651,10 +662,12 @@ CREATE OR REPLACE PACKAGE BODY cm_clean_pkg AS
   -- ===================================================================
   -- Report
   -- ===================================================================
-  PROCEDURE print_load_report (p_batch_id IN NUMBER) IS
+  PROCEDURE print_load_report (p_username IN VARCHAR2, p_batch_id IN NUMBER) IS
     r        load_batches%ROWTYPE;
     v_loader app_users.username%TYPE;
+    v_user   app_users%ROWTYPE;
   BEGIN
+    v_user := cm_security_pkg.check_user(p_username, cm_security_pkg.c_analyst || ',' || cm_security_pkg.c_admin);
     SELECT * INTO r FROM load_batches WHERE batch_id = p_batch_id;
     SELECT username INTO v_loader FROM app_users WHERE user_id = r.loaded_by;
 
@@ -683,9 +696,9 @@ CREATE OR REPLACE PACKAGE BODY cm_clean_pkg AS
     clean_globocan(p_username);
 
     DBMS_OUTPUT.PUT_LINE('=== Load report ===');
-    print_load_report(staged_batch('GBD'));
-    print_load_report(staged_batch('WB'));
-    print_load_report(staged_batch('GLOBOCAN'));
+    print_load_report(p_username, staged_batch('GBD'));
+    print_load_report(p_username, staged_batch('WB'));
+    print_load_report(p_username, staged_batch('GLOBOCAN'));
   END clean_all;
 
 END cm_clean_pkg;
@@ -697,7 +710,8 @@ END cm_clean_pkg;
 SET SERVEROUTPUT ON SIZE UNLIMITED
 EXEC cm_clean_pkg.clean_all('analyst');
 
--- Expected: CANCER_STATS 3672 | HEALTH_INDICATOR_VALUES 19968 | CANCER_PROJECTIONS 2332 | REJECTED_ROWS 49
+-- Expected: CANCER_STATS 3672 | HEALTH_INDICATOR_VALUES 19968 | CANCER_PROJECTIONS 2332
+-- REJECTED_ROWS grows by 49 each time the data is loaded again (each load keeps its own history)
 SELECT 'CANCER_STATS'            AS table_name, COUNT(*) AS row_count FROM cancer_stats            UNION ALL
 SELECT 'HEALTH_INDICATOR_VALUES',                COUNT(*)              FROM health_indicator_values UNION ALL
 SELECT 'CANCER_PROJECTIONS',                     COUNT(*)              FROM cancer_projections      UNION ALL
