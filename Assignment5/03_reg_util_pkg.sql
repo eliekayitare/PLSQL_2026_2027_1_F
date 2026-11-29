@@ -1,8 +1,7 @@
---======================================
 -- PACKAGE: reg_util_pkg
--- Purpose: functions for grades, rounding, names, seats, and RWF formatting (R3, R5, R6, R10)
--- Public : letter_grade, round_score, student_name, seats_left, format_rwf
--- Author : Tuyumvire Elissa  ID: 29736
+-- Purpose: helper functions for grades, rounding, names, seats, and RWF formatting (R3, R5, R6, R10)
+-- Public : letter_grade, round_score, student_name (2 versions), seats_left (2 versions), format_rwf
+-- Author : Tuyumvire Elissa | ID: 29736
 
 CREATE OR REPLACE PACKAGE reg_util_pkg IS
     FUNCTION letter_grade(p_score IN NUMBER) RETURN VARCHAR2;
@@ -20,8 +19,8 @@ END reg_util_pkg;
 
 CREATE OR REPLACE PACKAGE BODY reg_util_pkg IS
 
-    -- Overloading note: Oracle resolves overloaded functions using parameter count and data types
-    -- (e.g., NUMBER vs VARCHAR2). Two versions taking a single NUMBER parameter fail with PLS-00307.
+    -- Overloading note: Oracle chooses the matching subprogram by parameter count and data type
+    -- (NUMBER vs VARCHAR2). Two versions taking a single NUMBER parameter fail with PLS-00307.
 
     -- Purpose: Map score to letter grade | Params: p_score | Rule: R6
     FUNCTION letter_grade(p_score IN NUMBER) RETURN VARCHAR2 IS
@@ -117,28 +116,18 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg IS
 END reg_util_pkg;
 /
 
--- Check compilation status (and print exact compiler error if any)
 SELECT object_name, object_type, status
   FROM user_objects
  WHERE object_name = 'REG_UTIL_PKG';
 
-SELECT line, position, text
-  FROM user_errors
- WHERE name = 'REG_UTIL_PKG'
- ORDER BY sequence;
-
--- Proof: Call all 7 functions inside a single SQL SELECT on real rows
 SELECT reg_util_pkg.student_name(s.student_id)              AS name_by_id,
        reg_util_pkg.student_name(s.first_name, s.last_name) AS name_by_parts,
        reg_util_pkg.seats_left(c.course_id)                 AS seats_by_id,
        reg_util_pkg.seats_left(c.course_code)               AS seats_by_code,
        reg_util_pkg.round_score(e.score)                    AS rounded_score,
        reg_util_pkg.letter_grade(e.score)                   AS grade,
-       reg_util_pkg.format_rwf(c.credits * 150000)          AS fee_rwf
+       reg_util_pkg.format_rwf(1500000)                     AS formatted_sample
   FROM enrollments e
   JOIN students s ON e.student_id = s.student_id
   JOIN courses c  ON e.course_id = c.course_id
  WHERE ROWNUM <= 5;
-
-
- 
