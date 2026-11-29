@@ -185,3 +185,8 @@ ORDER  BY trigger_name;
 SELECT name, line, text
 FROM   user_errors
 WHERE  type = 'TRIGGER';
+
+SELECT (SELECT COUNT(*) FROM enrollments)      AS enrollments,
+       (SELECT COUNT(*) FROM students)         AS students,
+       (SELECT COUNT(*) FROM enrollment_audit) AS audit_rows
+FROM   dual;
