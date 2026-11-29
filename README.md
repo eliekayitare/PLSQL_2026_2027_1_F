@@ -50,3 +50,4 @@ SECTION 5: KEY DATA FINDINGS & TWO-METHOD PREDICTION CHART
 4. Two-Method Forecast Validation: Comparing Random Forest Regressor (MAE = 1.003, RMSE = 1.511) against Ridge Linear Regression (MAE = 0.018, RMSE = 0.023) on an 80/20 time-series split confirmed Ridge Regression as the lower-error production forecaster.
 
 ![Two-Method Fraud Spike Forecast](screenshots/fraud_spike_forecast.png)
+Entity-Relationship Diagram: [View Full 13-Table Vector ERD (PDF)](docs/momoguard_erd_diagram.pdf)

@@ -7,6 +7,21 @@
 
 SET SERVEROUTPUT ON;
 SET DEFINE OFF;
+-- ============================================================================
+-- VERIFICATION: Schema Constraint Summary Across All 13 Tables
+-- ============================================================================
+SELECT table_name,
+       COUNT(CASE WHEN constraint_type = 'P' THEN 1 END) AS pk_count,
+       COUNT(CASE WHEN constraint_type = 'R' THEN 1 END) AS fk_count,
+       COUNT(CASE WHEN constraint_type = 'C' THEN 1 END) AS check_count
+FROM   user_constraints
+WHERE  table_name IN (
+       'ROLES','STAFF_USERS','VELOCITY_RULES','COMPLIANCE_AUDIT_LOG',
+       'WALLETS','MERCHANTS','AGENTS','TRANSACTIONS','FRAUD_ALERTS',
+       'DISPUTE_CASES','STG_PAYSIM_RAW','ETL_ERROR_LOG','FRAUD_FORECASTS'
+)
+GROUP BY table_name
+ORDER BY table_name;
 
 -- 0. Clean up any prior C_DEMO_% test accounts so this demo script is re-runnable
 BEGIN
