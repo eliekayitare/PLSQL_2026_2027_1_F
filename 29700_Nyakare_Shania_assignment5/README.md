@@ -62,19 +62,14 @@ Notes:
 | report_pkg        | reg_constants_pkg, reg_util_pkg |
 
 registrar_pkg and report_pkg do not use each other.
-
 ## Public and Private Elements
 
-| Package           | Public                                                                                           | Private                                                                                   | Why private                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| reg_constants_pkg | All constants                                                                                    | None                                                                                      | -                                                                                                  |
-| reg_util_pkg      | All 7 functions                                                                                  | None                                                                                      | -                                                                                                  |
-| registrar_pkg     | enroll_student (2 versions), record_score, recalculate_gpa, print_session_summary, reset_session | can_enroll                                                                                | It is only a check. Everyone must use enroll_student, so no one can skip the log and the counters. |
-| registrar_pkg     | -                                                                                                | log_action                                                                                | Only this package writes to REGISTRAR_LOG.                                                         |
-| registrar_pkg     | -                                                                                                | The 5 counters (g_enrolled, g_rejected, g_scores_saved, g_scores_rejected, g_gpa_updates) | Only the public procedures should change them.                                                     |
-| registrar_pkg     | -                                                                                                | g_start, g_semester                                                                       | They are set once at the start of the session.                                                     |
-| report_pkg        | All 4 routines                                                                                   | None                                                                                      | -                                                                                                  |
-
+| Package           | Public                                                                                           | Private                                                     | Why private                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| reg_constants_pkg | All constants                                                                                    | None                                                        | -                                                                                                                        |
+| reg_util_pkg      | All 7 functions                                                                                  | None                                                        | -                                                                                                                        |
+| registrar_pkg     | enroll_student (2 versions), record_score, recalculate_gpa, print_session_summary, reset_session | can_enroll, log_action, the 5 counters, g_start, g_semester | can_enroll and log_action are only helpers. The counters and variables should change only through the public procedures. |
+| report_pkg        | All 4 routines                                                                                   | None                                                        | -                                                                                                                        |
 
 ## Design Decisions
 
