@@ -63,14 +63,11 @@ CREATE OR REPLACE PACKAGE BODY report_pkg IS
   PROCEDURE student_transcript(p_student_id IN NUMBER) IS
     v_gpa students.gpa%TYPE;
   BEGIN
-    DBMS_OUTPUT.PUT_LINE('Transcript: '
-                         || reg_util_pkg.student_name(p_student_id));
+    DBMS_OUTPUT.PUT_LINE('Transcript: '|| reg_util_pkg.student_name(p_student_id));
 
     FOR r IN (SELECT c.course_code, c.course_name, c.credits, e.score
-              FROM   enrollments e
-              JOIN   courses c ON c.course_id = e.course_id
-              WHERE  e.student_id = p_student_id
-              ORDER  BY c.course_code) LOOP
+    FROM   enrollments e JOIN   courses c ON c.course_id = e.course_id
+    WHERE  e.student_id = p_student_id ORDER  BY c.course_code) LOOP
       DBMS_OUTPUT.PUT_LINE(
         RPAD(r.course_code, 8) || RPAD(r.course_name, 30) ||
         LPAD(r.credits, 3) || '  ' ||
@@ -83,12 +80,9 @@ CREATE OR REPLACE PACKAGE BODY report_pkg IS
     EXCEPTION
       WHEN NO_DATA_FOUND THEN v_gpa := NULL;
     END;
-
-    DBMS_OUTPUT.PUT_LINE('GPA          : '
-                         || NVL(TO_CHAR(v_gpa, 'FM0.00'), 'n/a'));
+    DBMS_OUTPUT.PUT_LINE('GPA          : '|| NVL(TO_CHAR(v_gpa, 'FM0.00'), 'n/a'));
     DBMS_OUTPUT.PUT_LINE('Total credits: ' || total_credits(p_student_id));
-    DBMS_OUTPUT.PUT_LINE('Tuition      : '
-        || reg_util_pkg.format_rwf(tuition_for_student(p_student_id)));
+    DBMS_OUTPUT.PUT_LINE('Tuition      : ' || reg_util_pkg.format_rwf(tuition_for_student(p_student_id)));
   END student_transcript;
 
   -- -------------------------------------------
@@ -117,7 +111,12 @@ CREATE OR REPLACE PACKAGE BODY report_pkg IS
       FETCH c_courses INTO v_course;
       EXIT WHEN c_courses%NOTFOUND;
 
-      v_a := 0; v_b := 0; v_c := 0; v_d := 0; v_f := 0; v_u := 0;
+      v_a := 0; 
+      v_b := 0; 
+      v_c := 0; 
+      v_d := 0; 
+      v_f := 0; 
+      v_u := 0;
 
       FOR e IN c_enr(v_course.course_id) LOOP
         v_grade := reg_util_pkg.letter_grade(e.score);
