@@ -1,4 +1,4 @@
-# Assignment 5: The AUCA Registrar Module 2.0
+# Assignment 5: Registrar Module
 
 Names: Nyakare Shania
 
