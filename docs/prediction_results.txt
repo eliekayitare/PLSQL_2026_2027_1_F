@@ -1,0 +1,129 @@
+View V_PREDICTION_BACKTEST created.
+
+
+Comment created.
+
+
+View V_PREDICTION_ACCURACY created.
+
+
+Comment created.
+
+
+Package CM_PREDICT_PKG compiled
+
+
+Package Body CM_PREDICT_PKG compiled
+
+
+View V_PREDICTIONS created.
+
+
+Comment created.
+
+
+View V_PREDICTION_WARNINGS created.
+
+
+Comment created.
+
+
+View V_PREDICTION_VS_GLOBOCAN created.
+
+
+Comment created.
+
+
+View V_SPENDING_FORECAST created.
+
+
+Comment created.
+
+1512 predictions saved (2024-2030, both methods) by analyst. Best method in the backtest: MOVING_AVG.
+
+
+PL/SQL procedure successfully completed.
+
+
+=== Which method is more accurate? (backtest: predict 2023 from data up to 2018) ===
+
+METHOD     CANCER                                             AVG_ERROR_PCT MEDIAN_ERROR_PCT
+---------- -------------------------------------------------- ------------- ----------------
+MOVING_AVG Breast cancer                                              17.31            16.05
+LINEAR     Breast cancer                                              20.49             20.6
+MOVING_AVG Cervical cancer                                            14.36            14.17
+LINEAR     Cervical cancer                                            15.56             16.1
+
+
+=== Warnings: deaths expected to rise 25% or more (top 10) ===
+
+COUNTRY_NAME                                                                                         CANCER                                             LATEST_DEATHS FORECAST_YEAR FORECAST_DEATHS
+---------------------------------------------------------------------------------------------------- -------------------------------------------------- ------------- ------------- ---------------
+EXPECTED_RISE_PCT
+-----------------
+Equatorial Guinea                                                                                    Breast cancer                                                230          2030             387 
+             68.2
+
+Senegal                                                                                              Breast cancer                                               1307          2030            2146 
+             64.2
+
+Equatorial Guinea                                                                                    Cervical cancer                                              157          2030             255 
+             62.3
+
+Rwanda                                                                                               Breast cancer                                               1510          2030            2434 
+             61.2
+
+Ethiopia                                                                                             Breast cancer                                               9400          2030           15008 
+             59.7
+
+Republic of the Congo                                                                                Breast cancer                                                762          2030            1216 
+             59.4
+
+Liberia                                                                                              Breast cancer                                                644          2030            1025 
+             59.3
+
+Madagascar                                                                                           Breast cancer                                               2431          2030            3863 
+             58.9
+
+Zambia                                                                                               Breast cancer                                               1978          2030            3139 
+             58.7
+
+Mauritania                                                                                           Breast cancer                                                463          2030             731 
+             57.7
+
+
+10 rows selected. 
+
+
+  WARNINGS
+----------
+        90
+
+
+=== Our forecast vs GLOBOCAN (average % change 2024-2030) ===
+
+CANCER                                             OUR_AVG_CHANGE_PCT GLOBOCAN_AVG_CHANGE_PCT
+-------------------------------------------------- ------------------ -----------------------
+Breast cancer                                                    36.8                    32.4
+Cervical cancer                                                  28.4                    11.3
+
+
+=== Rwanda ===
+
+CANCER                                                   YEAR LINEAR_PRED_DEATHS MOVING_AVG_PRED_DEATHS
+-------------------------------------------------- ---------- ------------------ ----------------------
+Breast cancer                                            2025               1515                   1774
+Breast cancer                                            2030               1942                   2434
+Cervical cancer                                          2025               1777                   2084
+Cervical cancer                                          2030               2211                   2787
+
+
+=== Q5: health spending per person next year (lowest 5 forecasts) ===
+
+COUNTRY_NAME                                                                                          LAST_YEAR LAST_SPENDING_USD FORECAST_YEAR FORECAST_SPENDING_USD LINEAR_FORECAST_USD
+---------------------------------------------------------------------------------------------------- ---------- ----------------- ------------- --------------------- -------------------
+Madagascar                                                                                                 2023             17.44          2024                  16.7               14.58
+Sudan                                                                                                      2023             21.08          2024                 18.52                   0
+Somalia                                                                                                    2023             22.37          2024                 24.29               18.24
+Democratic Republic of the Congo                                                                           2023             23.43          2024                 24.66               23.67
+Niger      

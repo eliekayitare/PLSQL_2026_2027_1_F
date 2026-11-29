@@ -1,0 +1,183 @@
+View V_CANCER_YEARLY created.
+
+
+Comment created.
+
+
+View V_WOMEN_LOST_RANKING created.
+
+
+Comment created.
+
+
+View V_TREND_CHANGE created.
+
+
+Comment created.
+
+
+View V_MIR_RANKING created.
+
+
+Comment created.
+
+
+View V_TOP_CASES_2024 created.
+
+
+Comment created.
+
+
+View V_SPENDING_VS_MIR created.
+
+
+Comment created.
+
+
+View V_LOW_SPEND_HIGH_MIR created.
+
+
+Comment created.
+
+
+View V_OPEN_ALERTS created.
+
+
+Comment created.
+
+
+View V_LOAD_SUMMARY created.
+
+
+Comment created.
+
+
+=== Dashboard: top 10 countries by women lost (total deaths, latest year) ===
+
+       RNK COUNTRY_NAME                                                                                               YEAR DEATHS_TOTAL BREAST_DEATHS CERVICAL_DEATHS DEATH_RATE_AGE_STD RANK_BY_RATE
+---------- ---------------------------------------------------------------------------------------------------- ---------- ------------ ------------- --------------- ------------------ ------------
+         1 Nigeria                                                                                                    2023        38257         26224           12033              55.34           23
+         2 Ethiopia                                                                                                   2023        24841          9400           15440              75.48            6
+         3 Democratic Republic of the Congo                                                                           2023        21854         11268           10586              76.84            5
+         4 South Africa                                                                                               2023        15287          7302            7986              47.65           30
+         5 Tanzania                                                                                                   2023        10815          2849            7967              58.91           19
+         6 Egypt                                                                                                      2023         9048          8092             956              25.44           50
+         7 Uganda                                                                                                     2023         8359          4387            3971              64.65           12
+         7 Kenya                                                                                                      2023         8359          4440            3920              46.11           32
+         9 Madagascar                                                                                                 2023         6183          2431            3751              69.26            8
+        10 Morocco                                                                                                    2023         6164          4380            1784              31.54           42
+
+10 rows selected. 
+
+
+=== Dashboard: top 10 by age-standardised death rate ===
+
+       RNK COUNTRY_NAME                                                                                         DEATH_RATE_AGE_STD DEATHS_TOTAL RANK_BY_DEATHS
+---------- ---------------------------------------------------------------------------------------------------- ------------------ ------------ --------------
+         1 Zambia                                                                                                            94.26         5145             14
+         2 Eswatini                                                                                                           89.8          453             44
+         3 Equatorial Guinea                                                                                                 86.84          387             46
+         4 Malawi                                                                                                            84.25         5541             12
+         5 Democratic Republic of the Congo                                                                                  76.84        21854              3
+         6 Ethiopia                                                                                                          75.48        24841              2
+         7 South Sudan                                                                                                       74.17         2453             22
+         8 Madagascar                                                                                                        69.26         6183              9
+         9 Eritrea                                                                                                           67.69         1698             30
+        10 Gabon                                                                                                             67.33          507             42
+
+10 rows selected. 
+
+
+=== Q1: top 5 countries by new cases in 2024, per cancer ===
+
+CANCER                                                    RNK COUNTRY_NAME                                                                                         NEW_CASES_2024 DEATHS_2024
+-------------------------------------------------- ---------- ---------------------------------------------------------------------------------------------------- -------------- -----------
+Breast cancer                                               1 Nigeria                                                                                                       44196       21309
+Breast cancer                                               2 Egypt                                                                                                         26052        9717
+Breast cancer                                               3 Ethiopia                                                                                                      18840        8812
+Breast cancer                                               4 Algeria                                                                                                       17110        6237
+Breast cancer                                               5 South Africa                                                                                                  13338        5377
+Cervical cancer                                             1 Nigeria                                                                                                       12312        7599
+Cervical cancer                                             2 Democratic Republic of the Congo                                                                              11215        6755
+Cervical cancer                                             3 South Africa                                                                                                   9794        5165
+Cervical cancer                                             4 Ethiopia                                                                                                       8159        5007
+Cervical cancer                                             5 Malawi                                                                                                         6773        3844
+
+10 rows selected. 
+
+
+=== Q2: cervical cancer, biggest rises and falls in death rate since 2000 ===
+
+COUNTRY_NAME                                                                                          RATE_2000 RATE_LATEST RATE_CHANGE_PCT TREND    
+---------------------------------------------------------------------------------------------------- ---------- ----------- --------------- ---------
+Guinea-Bissau                                                                                            13.474     24.5362            82.1 WORSENING
+Equatorial Guinea                                                                                       20.4481     35.5831              74 WORSENING
+South Africa                                                                                            14.2644     24.4813            71.6 WORSENING
+Democratic Republic of the Congo                                                                        21.8889     36.9381            68.8 WORSENING
+Gabon                                                                                                   14.0024      23.448            67.5 WORSENING
+
+
+COUNTRY_NAME                                                                                          RATE_2000 RATE_LATEST RATE_CHANGE_PCT TREND    
+---------------------------------------------------------------------------------------------------- ---------- ----------- --------------- ---------
+Tanzania                                                                                                56.3279     42.9772           -23.7 IMPROVING
+Mozambique                                                                                              28.6458     21.9353           -23.4 IMPROVING
+Botswana                                                                                                 28.073     21.7607           -22.5 IMPROVING
+Comoros                                                                                                 11.2577      9.0104             -20 IMPROVING
+Mauritius                                                                                                7.7162      6.3452           -17.8 IMPROVING
+
+
+CANCER                                             TREND      COUNTRIES
+-------------------------------------------------- --------- ----------
+Breast cancer                                      STABLE             2
+Breast cancer                                      WORSENING         52
+Cervical cancer                                    IMPROVING         11
+Cervical cancer                                    STABLE             4
+Cervical cancer                                    WORSENING         39
+
+
+=== Q3: top 3 MIR per cancer (latest year) ===
+
+CANCER                                                    RNK COUNTRY_NAME                                                                                            MIR_PCT MIR_LIMIT_PCT LIMIT_STATU
+-------------------------------------------------- ---------- ---------------------------------------------------------------------------------------------------- ---------- ------------- -----------
+Breast cancer                                               1 Lesotho                                                                                                   66.42            55 ABOVE LIMIT
+Breast cancer                                               2 Mozambique                                                                                                65.22            55 ABOVE LIMIT
+Breast cancer                                               3 Somalia                                                                                                    63.7            55 ABOVE LIMIT
+Cervical cancer                                             1 Lesotho                                                                                                   57.74            45 ABOVE LIMIT
+Cervical cancer                                             2 Zimbabwe                                                                                                  53.22            45 ABOVE LIMIT
+Cervical cancer                                             3 Central African Republic                                                                                  50.97            45 ABOVE LIMIT
+
+6 rows selected. 
+
+
+=== Q4: does more health spending go with a lower MIR? ===
+
+CORRELATION  COUNTRIES
+----------- ----------
+      -0.35         54
+
+
+=== Q5: low spending AND high MIR ===
+
+COUNTRY_NAME                                                                                         HEALTH_SPENDING_PER_PERSON_USD SPENDING_YEAR MIR_BOTH_CANCERS MEDIAN_SPENDING MEDIAN_MIR
+---------------------------------------------------------------------------------------------------- ------------------------------ ------------- ---------------- --------------- ----------
+Zimbabwe                                                                                                                      62.93          2023             57.3           74.39      46.36
+Central African Republic                                                                                                      53.81          2023             54.5           74.39      46.36
+Burkina Faso                                                                                                                  71.73          2023            53.72           74.39      46.36
+Tanzania                                                                                                                      36.26          2023             51.3           74.39      46.36
+Somalia                                                                                                                       22.37          2023            50.66           74.39      46.36
+Niger                                                                                                                         26.01          2023             50.6           74.39      46.36
+Chad                                                                                                                          47.44          2023            50.07           74.39      46.36
+Mozambique                                                                                                                    52.96          2023            49.72           74.39      46.36
+Togo                                                                                                                          59.61          2023            49.68           74.39      46.36
+Mali                                                                                                                          33.98          2023            48.54           74.39      46.36
+Senegal                                                                                                                       73.23          2023            48.47           74.39      46.36
+Gambia                                                                                                                        25.74          2023            48.19           74.39      46.36
+Guinea                                                                                                                        59.33          2023            48.01           74.39      46.36
+Democratic Republic of the Congo                                                                                              23.43          2023            47.47           74.39      46.36
+South Sudan                                                                                                                   72.76          2023            47.08           74.39      46.36
+Madagascar                                                                                                                    17.44          2023            46.98           74.39      46.36
+Benin                                                                                                                         46.53          2023            46.86           74.39      46.36
+Ghana                                                                                                                         70.26          2023             46.8           74.39      46.36
+Nigeria                                                                                                                       66.82          2023            46.59           74.39      46.36
+
+19 rows selected. 
