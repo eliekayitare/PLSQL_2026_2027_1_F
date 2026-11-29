@@ -10,7 +10,6 @@ BEGIN
 END;
 /
 
--- test conditions
 UPDATE students SET status = 'Suspended' WHERE student_id = 1049;
 UPDATE courses  SET max_students = 3     WHERE course_id  = 115;
 
@@ -79,13 +78,11 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('P13 expected: all counters 0');
   registrar_pkg.print_session_summary;
 
-  -- P14: private routine must not be callable from outside.
-  -- Uncomment, run, take the screenshot (PLS-00302), then comment it out again:
-  -- DECLARE v VARCHAR2(50); BEGIN v := registrar_pkg.can_enroll(1010, 103); END;
+ 
 END;
 /
 
--- P15 (still inside the transaction) then ROLLBACK
+
 ROLLBACK;
 
 SELECT COUNT(*) AS enrollments_after_rollback, :v_enr_before AS expected FROM enrollments;
@@ -93,5 +90,4 @@ SELECT COUNT(*) AS log_rows_after_rollback,    :v_log_before AS expected FROM re
 SELECT student_id, status FROM students WHERE student_id = 1049;
 SELECT course_id, max_students FROM courses WHERE course_id = 115;
 
--- README question 3: run it again BEFORE reset_session and compare with the counters above
--- EXEC registrar_pkg.print_session_summary
+
