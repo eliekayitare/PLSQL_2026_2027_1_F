@@ -1,0 +1,645 @@
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 1. Safety check: right account, right container.
+SQL> -- ---------------------------------------------------------------------
+SQL> BEGIN
+  2    IF SYS_CONTEXT('USERENV', 'CON_NAME') <> 'TACTICAL_INTELLIGENCE_SYSTEM'
+  3  	  OR SYS_CONTEXT('USERENV', 'SESSION_USER') <> 'TACTICAL_ADMIN' THEN
+  4  	 RAISE_APPLICATION_ERROR(-20900,
+  5  	   'Run this as TACTICAL_ADMIN connected to TACTICAL_INTELLIGENCE_SYSTEM.');
+  6    END IF;
+  7  END;
+  8  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 2. COMPETITIONS : one row per league, with the code each source uses.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE competitions (
+  2    competition_id	 NUMBER(6)     GENERATED ALWAYS AS IDENTITY
+  3  				       CONSTRAINT pk_competitions PRIMARY KEY,
+  4    fd_code		 VARCHAR2(10)  CONSTRAINT uk_competitions_fd_code UNIQUE,
+  5    tm_code		 VARCHAR2(10)  CONSTRAINT uk_competitions_tm_code UNIQUE,
+  6    competition_name  VARCHAR2(100) CONSTRAINT nn_competitions_name NOT NULL,
+  7    country		 VARCHAR2(60)  CONSTRAINT nn_competitions_country NOT NULL,
+  8    tier		 NUMBER(2)     CONSTRAINT ck_competitions_tier CHECK (tier BETWEEN 1 AND 10),
+  9    created_at	 TIMESTAMP     DEFAULT SYSTIMESTAMP NOT NULL,
+ 10    CONSTRAINT ck_competitions_has_code CHECK (fd_code IS NOT NULL OR tm_code IS NOT NULL)
+ 11  );
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE  competitions	    IS 'Football leagues, with the code used by each data source';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN competitions.fd_code IS 'football-data.co.uk division code, e.g. E0 = English Premier League';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN competitions.tm_code IS 'Transfermarkt competition id, e.g. GB1 = English Premier League';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN competitions.tier    IS '1 = top division of the country';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 3. SEASONS : split seasons (2025/26) and calendar seasons (2026).
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE seasons (
+  2    season_id     NUMBER(4)	  GENERATED ALWAYS AS IDENTITY
+  3  				  CONSTRAINT pk_seasons PRIMARY KEY,
+  4    season_label  VARCHAR2(7)  CONSTRAINT nn_seasons_label NOT NULL
+  5  				  CONSTRAINT uk_seasons_label UNIQUE,
+  6    start_year    NUMBER(4)	  CONSTRAINT nn_seasons_start NOT NULL,
+  7    end_year      NUMBER(4)	  CONSTRAINT nn_seasons_end NOT NULL,
+  8    CONSTRAINT uk_seasons_years	UNIQUE (start_year, end_year),
+  9    CONSTRAINT ck_seasons_start_year CHECK (start_year BETWEEN 1990 AND 2100),
+ 10    CONSTRAINT ck_seasons_end_year	CHECK (end_year IN (start_year, start_year + 1)),
+ 11    CONSTRAINT ck_seasons_label	CHECK (
+ 12  	    (end_year = start_year     AND season_label = TO_CHAR(start_year))
+ 13  	 OR (end_year = start_year + 1 AND season_label = TO_CHAR(start_year) || '/'
+ 14  							|| SUBSTR(TO_CHAR(end_year), 3, 2)))
+ 15  );
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE  seasons		    IS 'Football seasons: split (2025/26, Europe) or calendar (2026, e.g. Brazil, USA)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN seasons.season_label IS 'Display label, consistent with the years (checked by ck_seasons_label)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 4. TEAMS and TEAM_NAME_MAP : one canonical club + every source spelling.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE teams (
+  2    team_id	   NUMBER(6)	 GENERATED ALWAYS AS IDENTITY
+  3  				 CONSTRAINT pk_teams PRIMARY KEY,
+  4    team_name   VARCHAR2(100) CONSTRAINT nn_teams_name NOT NULL,
+  5    country	   VARCHAR2(60)  CONSTRAINT nn_teams_country NOT NULL,
+  6    tm_club_id  NUMBER(10)	 CONSTRAINT uk_teams_tm_club_id UNIQUE,
+  7    created_at  TIMESTAMP	 DEFAULT SYSTIMESTAMP NOT NULL,
+  8    CONSTRAINT uk_teams_name_country UNIQUE (team_name, country)
+  9  );
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE  teams		IS 'Football clubs, one row per real club with one canonical name';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN teams.tm_club_id IS 'Transfermarkt club id (NULL for clubs not covered by Transfermarkt)';
+
+Comment created.
+
+SQL> 
+SQL> CREATE TABLE team_name_map (
+  2    map_id	    NUMBER(8)	  GENERATED ALWAYS AS IDENTITY
+  3  				  CONSTRAINT pk_team_name_map PRIMARY KEY,
+  4    source	    VARCHAR2(20)  CONSTRAINT nn_team_name_map_source NOT NULL
+  5  				  CONSTRAINT ck_team_name_map_source
+  6  				    CHECK (source IN ('FOOTBALL_DATA', 'TRANSFERMARKT')),
+  7    country	    VARCHAR2(60)  CONSTRAINT nn_team_name_map_country NOT NULL,
+  8    source_name  VARCHAR2(100) CONSTRAINT nn_team_name_map_name NOT NULL,
+  9    team_id	    NUMBER(6)	  CONSTRAINT nn_team_name_map_team NOT NULL
+ 10  				  CONSTRAINT fk_team_name_map_team REFERENCES teams (team_id),
+ 11    CONSTRAINT uk_team_name_map UNIQUE (source, country, source_name)
+ 12  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_team_name_map_team ON team_name_map (team_id);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE  team_name_map		 IS 'How each source spells each club, e.g. Man United -> Manchester United';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN team_name_map.source_name IS 'Exact spelling found in the source file';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 5. REFEREES
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE referees (
+  2    referee_id    NUMBER(6)	   GENERATED ALWAYS AS IDENTITY
+  3  				   CONSTRAINT pk_referees PRIMARY KEY,
+  4    referee_name  VARCHAR2(100) CONSTRAINT nn_referees_name NOT NULL
+  5  				   CONSTRAINT uk_referees_name UNIQUE
+  6  );
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE referees IS 'Match officials (football-data.co.uk spelling first, Transfermarkt otherwise)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 6. MATCHES : the centre of the schema.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE matches (
+  2    match_id        NUMBER(10)   GENERATED ALWAYS AS IDENTITY
+  3  				    CONSTRAINT pk_matches PRIMARY KEY,
+  4    competition_id  NUMBER(6)    CONSTRAINT nn_matches_competition NOT NULL
+  5  				    CONSTRAINT fk_matches_competition REFERENCES competitions (competition_id),
+  6    season_id       NUMBER(4)    CONSTRAINT nn_matches_season NOT NULL
+  7  				    CONSTRAINT fk_matches_season REFERENCES seasons (season_id),
+  8    match_date      DATE	    CONSTRAINT nn_matches_date NOT NULL,
+  9    kickoff_time    VARCHAR2(5)  CONSTRAINT ck_matches_kickoff
+ 10  				      CHECK (REGEXP_LIKE(kickoff_time, '^([01][0-9]|2[0-3]):[0-5][0-9]$')),
+ 11    home_team_id    NUMBER(6)    CONSTRAINT nn_matches_home NOT NULL
+ 12  				    CONSTRAINT fk_matches_home_team REFERENCES teams (team_id),
+ 13    away_team_id    NUMBER(6)    CONSTRAINT nn_matches_away NOT NULL
+ 14  				    CONSTRAINT fk_matches_away_team REFERENCES teams (team_id),
+ 15    referee_id      NUMBER(6)    CONSTRAINT fk_matches_referee REFERENCES referees (referee_id),
+ 16    home_goals      NUMBER(2)    CONSTRAINT ck_matches_home_goals CHECK (home_goals >= 0),
+ 17    away_goals      NUMBER(2)    CONSTRAINT ck_matches_away_goals CHECK (away_goals >= 0),
+ 18    ht_home_goals   NUMBER(2),
+ 19    ht_away_goals   NUMBER(2),
+ 20    result	       CHAR(1)	    CONSTRAINT ck_matches_result CHECK (result IN ('H', 'D', 'A')),
+ 21    match_status    VARCHAR2(10) DEFAULT 'PLAYED'
+ 22  				    CONSTRAINT nn_matches_status NOT NULL
+ 23  				    CONSTRAINT ck_matches_status_value CHECK (match_status IN ('PLAYED', 'SCHEDULED')),
+ 24    attendance      NUMBER(7)    CONSTRAINT ck_matches_attendance CHECK (attendance >= 0),
+ 25    tm_game_id      NUMBER(10)   CONSTRAINT uk_matches_tm_game_id UNIQUE,
+ 26    source_file     VARCHAR2(60),
+ 27    created_at      TIMESTAMP    DEFAULT SYSTIMESTAMP NOT NULL,
+ 28    CONSTRAINT uk_matches_fixture	   UNIQUE (competition_id, match_date, home_team_id, away_team_id),
+ 29    CONSTRAINT ck_matches_teams_differ  CHECK (home_team_id <> away_team_id),
+ 30    -- half-time goals cannot exceed full-time goals (multi-column rule = table-level constraint)
+ 31    CONSTRAINT ck_matches_ht_home	   CHECK (ht_home_goals BETWEEN 0 AND home_goals),
+ 32    CONSTRAINT ck_matches_ht_away	   CHECK (ht_away_goals BETWEEN 0 AND away_goals),
+ 33    -- a played match has a score and a result; a scheduled one has neither
+ 34    CONSTRAINT ck_matches_status_score  CHECK (
+ 35  	    (match_status = 'PLAYED'	AND home_goals IS NOT NULL AND away_goals IS NOT NULL AND result IS NOT NULL)
+ 36  	 OR (match_status = 'SCHEDULED' AND home_goals IS NULL	   AND away_goals IS NULL     AND result IS NULL)),
+ 37    -- the result letter must agree with the score
+ 38    CONSTRAINT ck_matches_result_score  CHECK (
+ 39  	    result IS NULL
+ 40  	 OR (result = 'H' AND home_goals > away_goals)
+ 41  	 OR (result = 'D' AND home_goals = away_goals)
+ 42  	 OR (result = 'A' AND home_goals < away_goals))
+ 43  );
+
+Table created.
+
+SQL> 
+SQL> -- Oracle does not index foreign keys automatically: index the ones we join/filter on.
+SQL> CREATE INDEX ix_matches_home_team ON matches (home_team_id, match_date);
+
+Index created.
+
+SQL> CREATE INDEX ix_matches_away_team ON matches (away_team_id, match_date);
+
+Index created.
+
+SQL> CREATE INDEX ix_matches_season    ON matches (season_id);
+
+Index created.
+
+SQL> CREATE INDEX ix_matches_referee   ON matches (referee_id);
+
+Index created.
+
+SQL> CREATE INDEX ix_matches_date      ON matches (match_date);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE  matches		    IS 'One row per match (played or scheduled)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN matches.result	    IS 'Full-time result: H = home win, D = draw, A = away win';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN matches.match_status IS 'PLAYED (has a score) or SCHEDULED (upcoming fixture, can be predicted)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN matches.tm_game_id   IS 'Transfermarkt game id, links player appearances to this match';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN matches.source_file  IS 'Raw file the row was loaded from (traceability to manifest.csv)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 7. MATCH_TEAM_STATS : one row per team per match (home and away).
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE match_team_stats (
+  2    match_id 	NUMBER(10)   CONSTRAINT fk_mts_match REFERENCES matches (match_id),
+  3    team_id		NUMBER(6)    CONSTRAINT fk_mts_team  REFERENCES teams (team_id),
+  4    is_home		CHAR(1)      CONSTRAINT nn_mts_is_home NOT NULL
+  5  				     CONSTRAINT ck_mts_is_home CHECK (is_home IN ('Y', 'N')),
+  6    shots		NUMBER(3)    CONSTRAINT ck_mts_shots   CHECK (shots >= 0),
+  7    shots_on_target	NUMBER(3)    CONSTRAINT ck_mts_sot     CHECK (shots_on_target >= 0),
+  8    fouls		NUMBER(3)    CONSTRAINT ck_mts_fouls   CHECK (fouls >= 0),
+  9    corners		NUMBER(3)    CONSTRAINT ck_mts_corners CHECK (corners >= 0),
+ 10    yellow_cards	NUMBER(2)    CONSTRAINT ck_mts_yellow  CHECK (yellow_cards >= 0),
+ 11    red_cards	NUMBER(2)    CONSTRAINT ck_mts_red     CHECK (red_cards >= 0),
+ 12    expected_goals	NUMBER(4,2)  CONSTRAINT ck_mts_xg      CHECK (expected_goals >= 0),
+ 13    CONSTRAINT pk_match_team_stats PRIMARY KEY (match_id, team_id),
+ 14    CONSTRAINT uk_mts_match_side   UNIQUE (match_id, is_home),
+ 15    CONSTRAINT ck_mts_sot_le_shots CHECK (shots_on_target <= shots)
+ 16  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_mts_team ON match_team_stats (team_id);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE  match_team_stats 	       IS 'Shots, fouls, corners, cards and xG for each team in each match';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN match_team_stats.expected_goals IS 'xG, only published for recent English matches (NULL otherwise)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 8. MATCH_ODDS : bookmaker decimal odds (the market baseline).
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE match_odds (
+  2    match_id    NUMBER(10)	CONSTRAINT fk_match_odds_match REFERENCES matches (match_id),
+  3    bookmaker   VARCHAR2(10) CONSTRAINT ck_match_odds_bookmaker CHECK (bookmaker = UPPER(bookmaker)),
+  4    home_odds   NUMBER(7,2)	CONSTRAINT nn_match_odds_home NOT NULL CONSTRAINT ck_match_odds_home CHECK (home_odds > 1),
+  5    draw_odds   NUMBER(7,2)	CONSTRAINT nn_match_odds_draw NOT NULL CONSTRAINT ck_match_odds_draw CHECK (draw_odds > 1),
+  6    away_odds   NUMBER(7,2)	CONSTRAINT nn_match_odds_away NOT NULL CONSTRAINT ck_match_odds_away CHECK (away_odds > 1),
+  7    CONSTRAINT pk_match_odds PRIMARY KEY (match_id, bookmaker)
+  8  );
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE  match_odds	    IS 'Pre-match decimal odds per bookmaker (B365 = Bet365, AVG = market average)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN match_odds.home_odds IS 'Decimal odds; implied probability = 1 / odds';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 9. Tests: prove the constraints reject bad data.
+SQL> --    Test rows are clearly labelled and ROLLED BACK - nothing is kept.
+SQL> -- ---------------------------------------------------------------------
+SQL> DECLARE
+  2    v_comp  NUMBER;
+  3    v_ssn   NUMBER;
+  4    v_t1    NUMBER;
+  5    v_t2    NUMBER;
+  6    v_match NUMBER;
+  7    v_pass  PLS_INTEGER := 0;
+  8    v_fail  PLS_INTEGER := 0;
+  9  
+ 10    PROCEDURE expect_reject(p_test VARCHAR2, p_sql VARCHAR2) IS
+ 11    BEGIN
+ 12  	 EXECUTE IMMEDIATE p_sql;
+ 13  	 v_fail := v_fail + 1;
+ 14  	 DBMS_OUTPUT.PUT_LINE('FAIL  ' || p_test || '  (bad row was ACCEPTED)');
+ 15    EXCEPTION
+ 16  	 WHEN OTHERS THEN
+ 17  	   v_pass := v_pass + 1;
+ 18  	   DBMS_OUTPUT.PUT_LINE('PASS  ' || RPAD(p_test, 42) || SUBSTR(SQLERRM, 1, 95));
+ 19    END;
+ 20  
+ 21    FUNCTION match_sql(p_home NUMBER, p_away NUMBER, p_hg VARCHAR2, p_ag VARCHAR2,
+ 22  			  p_res VARCHAR2, p_status VARCHAR2 DEFAULT 'PLAYED',
+ 23  			  p_date VARCHAR2 DEFAULT '2099-01-02') RETURN VARCHAR2 IS
+ 24    BEGIN
+ 25  	 RETURN 'INSERT INTO matches (competition_id, season_id, match_date, home_team_id, away_team_id,'
+ 26  	     || ' home_goals, away_goals, result, match_status) VALUES ('
+ 27  	     || v_comp || ', ' || v_ssn || ', DATE ''' || p_date || ''', ' || p_home || ', ' || p_away || ', '
+ 28  	     || p_hg || ', ' || p_ag || ', ' || p_res || ', ''' || p_status || ''')';
+ 29    END;
+ 30  BEGIN
+ 31    DBMS_OUTPUT.PUT_LINE('--- Constraint tests (test rows are rolled back) ---');
+ 32  
+ 33    INSERT INTO competitions (fd_code, competition_name, country, tier)
+ 34    VALUES ('ZZTEST', 'TEST ONLY - rolled back', 'TEST', 1)
+ 35    RETURNING competition_id INTO v_comp;
+ 36    INSERT INTO seasons (season_label, start_year, end_year) VALUES ('2099/00', 2099, 2100)
+ 37    RETURNING season_id INTO v_ssn;
+ 38    INSERT INTO teams (team_name, country) VALUES ('TEST TEAM A', 'TEST') RETURNING team_id INTO v_t1;
+ 39    INSERT INTO teams (team_name, country) VALUES ('TEST TEAM B', 'TEST') RETURNING team_id INTO v_t2;
+ 40  
+ 41    -- positive test: a valid match must be accepted
+ 42    EXECUTE IMMEDIATE match_sql(v_t1, v_t2, '2', '1', '''H''', p_date => '2099-01-01');
+ 43    SELECT match_id INTO v_match FROM matches WHERE competition_id = v_comp;
+ 44    v_pass := v_pass + 1;
+ 45    DBMS_OUTPUT.PUT_LINE('PASS  ' || RPAD('valid match 2-1 H accepted', 42) || 'match_id ' || v_match);
+ 46  
+ 47    expect_reject('home team = away team',	       match_sql(v_t1, v_t1, '1', '0', '''H'''));
+ 48    expect_reject('negative goals',		       match_sql(v_t1, v_t2, '-1', '0', '''A'''));
+ 49    expect_reject('result H but score 0-1',	       match_sql(v_t1, v_t2, '0', '1', '''H'''));
+ 50    expect_reject('PLAYED match without a score',   match_sql(v_t1, v_t2, 'NULL', 'NULL', 'NULL'));
+ 51    expect_reject('SCHEDULED match with a score',   match_sql(v_t1, v_t2, '1', '1', '''D''', 'SCHEDULED'));
+ 52    expect_reject('duplicate fixture',	       match_sql(v_t1, v_t2, '0', '0', '''D''', p_date => '2099-01-01'));
+ 53    expect_reject('unknown team (foreign key)',     match_sql(v_t1, -1, '1', '0', '''H'''));
+ 54    expect_reject('half-time goals > full-time',
+ 55  	 'UPDATE matches SET ht_home_goals = 3 WHERE match_id = ' || v_match);
+ 56    expect_reject('kick-off time 25:00',
+ 57  	 'UPDATE matches SET kickoff_time = ''25:00'' WHERE match_id = ' || v_match);
+ 58    expect_reject('season label inconsistent with years',
+ 59  	 'INSERT INTO seasons (season_label, start_year, end_year) VALUES (''2098/05'', 2098, 2099)');
+ 60    expect_reject('shots on target > shots',
+ 61  	 'INSERT INTO match_team_stats (match_id, team_id, is_home, shots, shots_on_target) VALUES ('
+ 62  	 || v_match || ', ' || v_t1 || ', ''Y'', 3, 5)');
+ 63    expect_reject('two HOME stat rows for one match',
+ 64  	 'INSERT ALL INTO match_team_stats (match_id, team_id, is_home) VALUES (' || v_match || ', ' || v_t1 || ', ''Y'')'
+ 65  	 || ' INTO match_team_stats (match_id, team_id, is_home) VALUES (' || v_match || ', ' || v_t2 || ', ''Y'')'
+ 66  	 || ' SELECT * FROM dual');
+ 67    expect_reject('odds of 1.00 or less',
+ 68  	 'INSERT INTO match_odds (match_id, bookmaker, home_odds, draw_odds, away_odds) VALUES ('
+ 69  	 || v_match || ', ''B365'', 1, 3.2, 4.5)');
+ 70    expect_reject('same spelling mapped twice',
+ 71  	 'INSERT ALL INTO team_name_map (source, country, source_name, team_id) VALUES (''FOOTBALL_DATA'', ''TEST'', ''Tst'', ' || v_t1 || ')'
+ 72  	 || ' INTO team_name_map (source, country, source_name, team_id) VALUES (''FOOTBALL_DATA'', ''TEST'', ''Tst'', ' || v_t2 || ')'
+ 73  	 || ' SELECT * FROM dual');
+ 74  
+ 75    ROLLBACK;
+ 76    DBMS_OUTPUT.PUT_LINE('--- Result: ' || v_pass || ' passed, ' || v_fail || ' failed. Test rows rolled back. ---');
+ 77    IF v_fail > 0 THEN
+ 78  	 RAISE_APPLICATION_ERROR(-20903, v_fail || ' constraint test(s) failed - see output above.');
+ 79    END IF;
+ 80  END;
+ 81  /
+--- Constraint tests (test rows are rolled back) ---
+PASS  valid match 2-1 H accepted                match_id 1
+PASS  home team = away team                     ORA-02290: check constraint (TACTICAL_ADMIN.CK_MATCHES_TEAMS_DIFFER) violated
+PASS  negative goals                            ORA-02290: check constraint (TACTICAL_ADMIN.CK_MATCHES_HOME_GOALS) violated
+PASS  result H but score 0-1                    ORA-02290: check constraint (TACTICAL_ADMIN.CK_MATCHES_RESULT_SCORE) violated
+PASS  PLAYED match without a score              ORA-02290: check constraint (TACTICAL_ADMIN.CK_MATCHES_STATUS_SCORE) violated
+PASS  SCHEDULED match with a score              ORA-02290: check constraint (TACTICAL_ADMIN.CK_MATCHES_STATUS_SCORE) violated
+PASS  duplicate fixture                         ORA-00001: unique constraint (TACTICAL_ADMIN.UK_MATCHES_FIXTURE) violated
+PASS  unknown team (foreign key)                ORA-02291: integrity constraint (TACTICAL_ADMIN.FK_MATCHES_AWAY_TEAM) violated - parent key not
+PASS  half-time goals > full-time               ORA-02290: check constraint (TACTICAL_ADMIN.CK_MATCHES_HT_HOME) violated
+PASS  kick-off time 25:00                       ORA-02290: check constraint (TACTICAL_ADMIN.CK_MATCHES_KICKOFF) violated
+PASS  season label inconsistent with years      ORA-02290: check constraint (TACTICAL_ADMIN.CK_SEASONS_LABEL) violated
+PASS  shots on target > shots                   ORA-02290: check constraint (TACTICAL_ADMIN.CK_MTS_SOT_LE_SHOTS) violated
+PASS  two HOME stat rows for one match          ORA-00001: unique constraint (TACTICAL_ADMIN.UK_MTS_MATCH_SIDE) violated
+PASS  odds of 1.00 or less                      ORA-02290: check constraint (TACTICAL_ADMIN.CK_MATCH_ODDS_HOME) violated
+PASS  same spelling mapped twice                ORA-00001: unique constraint (TACTICAL_ADMIN.PK_TEAM_NAME_MAP) violated
+--- Result: 15 passed, 0 failed. Test rows rolled back. ---
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 10. Verification
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 10a. The 8 tables exist, live in TIS_DATA and are empty (no fake data).
+SQL> SELECT t.table_name, t.tablespace_name,
+  2  	    (SELECT COUNT(*) FROM user_tab_columns c WHERE c.table_name = t.table_name) AS column_count
+  3  FROM   user_tables t
+  4  ORDER  BY t.table_name;
+
+TABLE_NAME         TABLESPACE_NAME                COLUMN_COUNT
+------------------ ------------------------------ ------------
+COMPETITIONS       TIS_DATA                                  7
+MATCHES            TIS_DATA                                 18
+MATCH_ODDS         TIS_DATA                                  5
+MATCH_TEAM_STATS   TIS_DATA                                 10
+REFEREES           TIS_DATA                                  2
+SEASONS            TIS_DATA                                  4
+TEAMS              TIS_DATA                                  5
+TEAM_NAME_MAP      TIS_DATA                                  5
+
+8 rows selected.
+
+SQL> 
+SQL> SELECT 'competitions' AS table_name, COUNT(*) AS row_count FROM competitions UNION ALL
+  2  SELECT 'seasons',		COUNT(*) FROM seasons	       UNION ALL
+  3  SELECT 'teams',		COUNT(*) FROM teams	       UNION ALL
+  4  SELECT 'team_name_map',	COUNT(*) FROM team_name_map    UNION ALL
+  5  SELECT 'referees', 	COUNT(*) FROM referees	       UNION ALL
+  6  SELECT 'matches',		COUNT(*) FROM matches	       UNION ALL
+  7  SELECT 'match_team_stats', COUNT(*) FROM match_team_stats UNION ALL
+  8  SELECT 'match_odds',	COUNT(*) FROM match_odds;
+
+TABLE_NAME          ROW_COUNT
+------------------ ----------
+competitions                0
+seasons                     0
+teams                       0
+team_name_map               0
+referees                    0
+matches                     0
+match_team_stats            0
+match_odds                  0
+
+8 rows selected.
+
+SQL> 
+SQL> -- 10b. Constraint inspection (lecturer requirement 3):
+SQL> --      every constraint with its type, columns, referenced table and rule.
+SQL> SELECT c.table_name,
+  2  	    c.constraint_name,
+  3  	    DECODE(c.constraint_type, 'P', 'PRIMARY KEY', 'R', 'FOREIGN KEY',
+  4  				      'U', 'UNIQUE',	  'C', 'CHECK', c.constraint_type) AS con_type,
+  5  	    (SELECT LISTAGG(cc.column_name, ', ') WITHIN GROUP (ORDER BY cc.position)
+  6  	     FROM   user_cons_columns cc
+  7  	     WHERE  cc.constraint_name = c.constraint_name) AS col_list,
+  8  	    (SELECT r.table_name FROM user_constraints r
+  9  	     WHERE  r.constraint_name = c.r_constraint_name) AS ref_table,
+ 10  	    c.search_condition_vc AS rule_text
+ 11  FROM   user_constraints c
+ 12  WHERE  c.constraint_name NOT LIKE 'SYS%'
+ 13  ORDER  BY c.table_name, DECODE(c.constraint_type, 'P', 1, 'U', 2, 'R', 3, 4), c.constraint_name;
+
+TABLE_NAME         CONSTRAINT_NAME                CON_TYPE    COL_LIST                                   REF_TABLE          RULE_TEXT
+------------------ ------------------------------ ----------- ------------------------------------------ ------------------ ----------------------------------------------------------------------
+COMPETITIONS       PK_COMPETITIONS                PRIMARY KEY COMPETITION_ID
+COMPETITIONS       UK_COMPETITIONS_FD_CODE        UNIQUE      FD_CODE
+COMPETITIONS       UK_COMPETITIONS_TM_CODE        UNIQUE      TM_CODE
+COMPETITIONS       CK_COMPETITIONS_HAS_CODE       CHECK       FD_CODE, TM_CODE                                              fd_code IS NOT NULL OR tm_code IS NOT NULL
+COMPETITIONS       CK_COMPETITIONS_TIER           CHECK       TIER                                                          tier BETWEEN 1 AND 10
+COMPETITIONS       NN_COMPETITIONS_COUNTRY        CHECK       COUNTRY                                                       "COUNTRY" IS NOT NULL
+COMPETITIONS       NN_COMPETITIONS_NAME           CHECK       COMPETITION_NAME                                              "COMPETITION_NAME" IS NOT NULL
+MATCHES            PK_MATCHES                     PRIMARY KEY MATCH_ID
+MATCHES            UK_MATCHES_FIXTURE             UNIQUE      COMPETITION_ID, MATCH_DATE, HOME_TEAM_ID,
+                                                              AWAY_TEAM_ID
+
+MATCHES            UK_MATCHES_TM_GAME_ID          UNIQUE      TM_GAME_ID
+MATCHES            FK_MATCHES_AWAY_TEAM           FOREIGN KEY AWAY_TEAM_ID                               TEAMS
+MATCHES            FK_MATCHES_COMPETITION         FOREIGN KEY COMPETITION_ID                             COMPETITIONS
+MATCHES            FK_MATCHES_HOME_TEAM           FOREIGN KEY HOME_TEAM_ID                               TEAMS
+MATCHES            FK_MATCHES_REFEREE             FOREIGN KEY REFEREE_ID                                 REFEREES
+MATCHES            FK_MATCHES_SEASON              FOREIGN KEY SEASON_ID                                  SEASONS
+MATCHES            CK_MATCHES_ATTENDANCE          CHECK       ATTENDANCE                                                    attendance >= 0
+MATCHES            CK_MATCHES_AWAY_GOALS          CHECK       AWAY_GOALS                                                    away_goals >= 0
+MATCHES            CK_MATCHES_HOME_GOALS          CHECK       HOME_GOALS                                                    home_goals >= 0
+MATCHES            CK_MATCHES_HT_AWAY             CHECK       AWAY_GOALS, HT_AWAY_GOALS                                     ht_away_goals BETWEEN 0 AND away_goals
+MATCHES            CK_MATCHES_HT_HOME             CHECK       HOME_GOALS, HT_HOME_GOALS                                     ht_home_goals BETWEEN 0 AND home_goals
+MATCHES            CK_MATCHES_KICKOFF             CHECK       KICKOFF_TIME                                                  REGEXP_LIKE(kickoff_time, '^([01][0-9]|2[0-3]):[0-5][0-9]$')
+MATCHES            CK_MATCHES_RESULT              CHECK       RESULT                                                        result IN ('H', 'D', 'A')
+MATCHES            CK_MATCHES_RESULT_SCORE        CHECK       AWAY_GOALS, HOME_GOALS, RESULT                                result IS NULL
+                                                                                                                            OR (result = 'H' AND home_goals > away_goals)
+                                                                                                                            OR (result = 'D' AND home_goals = away_goals)
+                                                                                                                            OR (result = 'A' AND home_goals < away_goals)
+
+MATCHES            CK_MATCHES_STATUS_SCORE        CHECK       AWAY_GOALS, HOME_GOALS, MATCH_STATUS, RESU                    (match_status = 'PLAYED'    AND home_goals IS NOT NULL AND away_goals
+                                                              LT                                                            IS NOT NULL AND result IS NOT NULL)
+                                                                                                                            OR (match_status = 'SCHEDULED' AND home_goals IS NULL     AND
+                                                                                                                            away_goals IS NULL     AND result IS NULL)
+
+MATCHES            CK_MATCHES_STATUS_VALUE        CHECK       MATCH_STATUS                                                  match_status IN ('PLAYED', 'SCHEDULED')
+MATCHES            CK_MATCHES_TEAMS_DIFFER        CHECK       AWAY_TEAM_ID, HOME_TEAM_ID                                    home_team_id <> away_team_id
+MATCHES            NN_MATCHES_AWAY                CHECK       AWAY_TEAM_ID                                                  "AWAY_TEAM_ID" IS NOT NULL
+MATCHES            NN_MATCHES_COMPETITION         CHECK       COMPETITION_ID                                                "COMPETITION_ID" IS NOT NULL
+MATCHES            NN_MATCHES_DATE                CHECK       MATCH_DATE                                                    "MATCH_DATE" IS NOT NULL
+MATCHES            NN_MATCHES_HOME                CHECK       HOME_TEAM_ID                                                  "HOME_TEAM_ID" IS NOT NULL
+MATCHES            NN_MATCHES_SEASON              CHECK       SEASON_ID                                                     "SEASON_ID" IS NOT NULL
+MATCHES            NN_MATCHES_STATUS              CHECK       MATCH_STATUS                                                  "MATCH_STATUS" IS NOT NULL
+MATCH_ODDS         PK_MATCH_ODDS                  PRIMARY KEY MATCH_ID, BOOKMAKER
+MATCH_ODDS         FK_MATCH_ODDS_MATCH            FOREIGN KEY MATCH_ID                                   MATCHES
+MATCH_ODDS         CK_MATCH_ODDS_AWAY             CHECK       AWAY_ODDS                                                     away_odds > 1
+MATCH_ODDS         CK_MATCH_ODDS_BOOKMAKER        CHECK       BOOKMAKER                                                     bookmaker = UPPER(bookmaker)
+MATCH_ODDS         CK_MATCH_ODDS_DRAW             CHECK       DRAW_ODDS                                                     draw_odds > 1
+MATCH_ODDS         CK_MATCH_ODDS_HOME             CHECK       HOME_ODDS                                                     home_odds > 1
+MATCH_ODDS         NN_MATCH_ODDS_AWAY             CHECK       AWAY_ODDS                                                     "AWAY_ODDS" IS NOT NULL
+MATCH_ODDS         NN_MATCH_ODDS_DRAW             CHECK       DRAW_ODDS                                                     "DRAW_ODDS" IS NOT NULL
+MATCH_ODDS         NN_MATCH_ODDS_HOME             CHECK       HOME_ODDS                                                     "HOME_ODDS" IS NOT NULL
+MATCH_TEAM_STATS   PK_MATCH_TEAM_STATS            PRIMARY KEY MATCH_ID, TEAM_ID
+MATCH_TEAM_STATS   UK_MTS_MATCH_SIDE              UNIQUE      MATCH_ID, IS_HOME
+MATCH_TEAM_STATS   FK_MTS_MATCH                   FOREIGN KEY MATCH_ID                                   MATCHES
+MATCH_TEAM_STATS   FK_MTS_TEAM                    FOREIGN KEY TEAM_ID                                    TEAMS
+MATCH_TEAM_STATS   CK_MTS_CORNERS                 CHECK       CORNERS                                                       corners >= 0
+MATCH_TEAM_STATS   CK_MTS_FOULS                   CHECK       FOULS                                                         fouls >= 0
+MATCH_TEAM_STATS   CK_MTS_IS_HOME                 CHECK       IS_HOME                                                       is_home IN ('Y', 'N')
+MATCH_TEAM_STATS   CK_MTS_RED                     CHECK       RED_CARDS                                                     red_cards >= 0
+MATCH_TEAM_STATS   CK_MTS_SHOTS                   CHECK       SHOTS                                                         shots >= 0
+MATCH_TEAM_STATS   CK_MTS_SOT                     CHECK       SHOTS_ON_TARGET                                               shots_on_target >= 0
+MATCH_TEAM_STATS   CK_MTS_SOT_LE_SHOTS            CHECK       SHOTS, SHOTS_ON_TARGET                                        shots_on_target <= shots
+MATCH_TEAM_STATS   CK_MTS_XG                      CHECK       EXPECTED_GOALS                                                expected_goals >= 0
+MATCH_TEAM_STATS   CK_MTS_YELLOW                  CHECK       YELLOW_CARDS                                                  yellow_cards >= 0
+MATCH_TEAM_STATS   NN_MTS_IS_HOME                 CHECK       IS_HOME                                                       "IS_HOME" IS NOT NULL
+REFEREES           PK_REFEREES                    PRIMARY KEY REFEREE_ID
+REFEREES           UK_REFEREES_NAME               UNIQUE      REFEREE_NAME
+REFEREES           NN_REFEREES_NAME               CHECK       REFEREE_NAME                                                  "REFEREE_NAME" IS NOT NULL
+SEASONS            PK_SEASONS                     PRIMARY KEY SEASON_ID
+SEASONS            UK_SEASONS_LABEL               UNIQUE      SEASON_LABEL
+SEASONS            UK_SEASONS_YEARS               UNIQUE      START_YEAR, END_YEAR
+SEASONS            CK_SEASONS_END_YEAR            CHECK       END_YEAR, START_YEAR                                          end_year IN (start_year, start_year + 1)
+SEASONS            CK_SEASONS_LABEL               CHECK       END_YEAR, SEASON_LABEL, START_YEAR                            (end_year = start_year     AND season_label = TO_CHAR(start_year))
+                                                                                                                            OR (end_year = start_year + 1 AND season_label = TO_CHAR(start_year)
+                                                                                                                            || '/'
+                                                                                                                            || SUBSTR(TO_CHAR(end_year), 3, 2))
+
+SEASONS            CK_SEASONS_START_YEAR          CHECK       START_YEAR                                                    start_year BETWEEN 1990 AND 2100
+SEASONS            NN_SEASONS_END                 CHECK       END_YEAR                                                      "END_YEAR" IS NOT NULL
+SEASONS            NN_SEASONS_LABEL               CHECK       SEASON_LABEL                                                  "SEASON_LABEL" IS NOT NULL
+SEASONS            NN_SEASONS_START               CHECK       START_YEAR                                                    "START_YEAR" IS NOT NULL
+TEAMS              PK_TEAMS                       PRIMARY KEY TEAM_ID
+TEAMS              UK_TEAMS_NAME_COUNTRY          UNIQUE      TEAM_NAME, COUNTRY
+TEAMS              UK_TEAMS_TM_CLUB_ID            UNIQUE      TM_CLUB_ID
+TEAMS              NN_TEAMS_COUNTRY               CHECK       COUNTRY                                                       "COUNTRY" IS NOT NULL
+TEAMS              NN_TEAMS_NAME                  CHECK       TEAM_NAME                                                     "TEAM_NAME" IS NOT NULL
+TEAM_NAME_MAP      PK_TEAM_NAME_MAP               PRIMARY KEY MAP_ID
+TEAM_NAME_MAP      UK_TEAM_NAME_MAP               UNIQUE      SOURCE, COUNTRY, SOURCE_NAME
+TEAM_NAME_MAP      FK_TEAM_NAME_MAP_TEAM          FOREIGN KEY TEAM_ID                                    TEAMS
+TEAM_NAME_MAP      CK_TEAM_NAME_MAP_SOURCE        CHECK       SOURCE                                                        source IN ('FOOTBALL_DATA', 'TRANSFERMARKT')
+TEAM_NAME_MAP      NN_TEAM_NAME_MAP_COUNTRY       CHECK       COUNTRY                                                       "COUNTRY" IS NOT NULL
+TEAM_NAME_MAP      NN_TEAM_NAME_MAP_NAME          CHECK       SOURCE_NAME                                                   "SOURCE_NAME" IS NOT NULL
+TEAM_NAME_MAP      NN_TEAM_NAME_MAP_SOURCE        CHECK       SOURCE                                                        "SOURCE" IS NOT NULL
+TEAM_NAME_MAP      NN_TEAM_NAME_MAP_TEAM          CHECK       TEAM_ID                                                       "TEAM_ID" IS NOT NULL
+
+80 rows selected.
+
+SQL> 
+SQL> SELECT constraint_type, COUNT(*) AS how_many
+  2  FROM   user_constraints
+  3  GROUP  BY constraint_type
+  4  ORDER  BY constraint_type;
+
+C   HOW_MANY
+- ----------
+C         61
+P          8
+R          9
+U         11
+
+SQL> 
+SQL> -- 10c. Indexes (primary/unique keys get one automatically; FK indexes are ours).
+SQL> SELECT table_name, index_name, uniqueness
+  2  FROM   user_indexes
+  3  ORDER  BY table_name, index_name;
+
+TABLE_NAME         INDEX_NAME                     UNIQUENES
+------------------ ------------------------------ ---------
+COMPETITIONS       PK_COMPETITIONS                UNIQUE
+COMPETITIONS       UK_COMPETITIONS_FD_CODE        UNIQUE
+COMPETITIONS       UK_COMPETITIONS_TM_CODE        UNIQUE
+MATCHES            IX_MATCHES_AWAY_TEAM           NONUNIQUE
+MATCHES            IX_MATCHES_DATE                NONUNIQUE
+MATCHES            IX_MATCHES_HOME_TEAM           NONUNIQUE
+MATCHES            IX_MATCHES_REFEREE             NONUNIQUE
+MATCHES            IX_MATCHES_SEASON              NONUNIQUE
+MATCHES            PK_MATCHES                     UNIQUE
+MATCHES            UK_MATCHES_FIXTURE             UNIQUE
+MATCHES            UK_MATCHES_TM_GAME_ID          UNIQUE
+MATCH_ODDS         PK_MATCH_ODDS                  UNIQUE
+MATCH_TEAM_STATS   IX_MTS_TEAM                    NONUNIQUE
+MATCH_TEAM_STATS   PK_MATCH_TEAM_STATS            UNIQUE
+MATCH_TEAM_STATS   UK_MTS_MATCH_SIDE              UNIQUE
+REFEREES           PK_REFEREES                    UNIQUE
+REFEREES           UK_REFEREES_NAME               UNIQUE
+SEASONS            PK_SEASONS                     UNIQUE
+SEASONS            UK_SEASONS_LABEL               UNIQUE
+SEASONS            UK_SEASONS_YEARS               UNIQUE
+TEAMS              PK_TEAMS                       UNIQUE
+TEAMS              UK_TEAMS_NAME_COUNTRY          UNIQUE
+TEAMS              UK_TEAMS_TM_CLUB_ID            UNIQUE
+TEAM_NAME_MAP      IX_TEAM_NAME_MAP_TEAM          NONUNIQUE
+TEAM_NAME_MAP      PK_TEAM_NAME_MAP               UNIQUE
+TEAM_NAME_MAP      UK_TEAM_NAME_MAP               UNIQUE
+
+26 rows selected.
+
+SQL> 
+SQL> -- 10d. Table documentation stored in the data dictionary.
+SQL> SELECT table_name, comments FROM user_tab_comments ORDER BY table_name;
+
+TABLE_NAME         COMMENTS
+------------------ --------------------------------------------------------------------------------
+COMPETITIONS       Football leagues, with the code used by each data source
+MATCHES            One row per match (played or scheduled)
+MATCH_ODDS         Pre-match decimal odds per bookmaker (B365 = Bet365, AVG = market average)
+MATCH_TEAM_STATS   Shots, fouls, corners, cards and xG for each team in each match
+REFEREES           Match officials (football-data.co.uk spelling first, Transfermarkt otherwise)
+SEASONS            Football seasons: split (2025/26, Europe) or calendar (2026, e.g. Brazil, USA)
+TEAMS              Football clubs, one row per real club with one canonical name
+TEAM_NAME_MAP      How each source spells each club, e.g. Man United -> Manchester United
+
+8 rows selected.
+
+SQL> 
+SQL> SPOOL OFF

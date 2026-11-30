@@ -40,19 +40,20 @@ erDiagram
     }
     SEASONS {
         number season_id PK
-        varchar2 season_code UK "2526"
-        varchar2 season_label "2025/26"
+        varchar2 season_label UK "2025/26 or 2026"
         number start_year
+        number end_year "same year = calendar season"
     }
     TEAMS {
         number team_id PK
-        varchar2 team_name UK "canonical name"
+        varchar2 team_name "canonical name, UK with country"
         varchar2 country
         number tm_club_id UK "Transfermarkt id, nullable"
     }
     TEAM_NAME_MAP {
         number map_id PK
         varchar2 source "FOOTBALL_DATA or TRANSFERMARKT"
+        varchar2 country
         varchar2 source_name "Man United"
         number team_id FK
     }
@@ -352,10 +353,10 @@ PL/SQL then moves valid rows into the tables above and invalid rows into `REJECT
 | Table | Purpose | Filled by | Key rules |
 |---|---|---|---|
 | `COMPETITIONS` | Leagues (Premier League, La Liga ...) with the code each source uses | ETL | `fd_code`, `tm_code` unique |
-| `SEASONS` | Football seasons 2000/01 - 2026/27 | ETL | `season_code` unique |
-| `TEAMS` | One row per real club, with one canonical name | ETL | `team_name` unique |
-| `TEAM_NAME_MAP` | Every source spelling of a club → `TEAMS` ("Man United", "Manchester United FC") | ETL + admin | `(source, source_name)` unique; unmapped names are rejected |
-| `REFEREES` | Match officials | ETL | name unique |
+| `SEASONS` | Football seasons: split seasons such as 2025/26 (Europe) and calendar seasons such as 2026 (Brazil, USA, Scandinavia) | ETL | `season_label` and `(start_year, end_year)` unique; end year = start year or start year + 1 |
+| `TEAMS` | One row per real club, with one canonical name | ETL | `(team_name, country)` unique: different countries can have clubs with the same name |
+| `TEAM_NAME_MAP` | Every source spelling of a club → `TEAMS` ("Man United", "Manchester United FC") | ETL + admin | `(source, country, source_name)` unique; unmapped names are rejected |
+| `REFEREES` | Match officials | ETL | name unique. Each match takes its referee from one source (football-data.co.uk first, Transfermarkt otherwise), so one person is not split across two spellings ("A Taylor" vs "Anthony Taylor") |
 | `MATCHES` | One row per match, played or scheduled | ETL | home ≠ away; goals ≥ 0; `result` consistent with goals; one match per (competition, date, home, away) |
 | `MATCH_TEAM_STATS` | Shots, fouls, corners, cards, xG per team per match | ETL | values ≥ 0; shots on target ≤ shots |
 | `MATCH_ODDS` | Bookmaker odds: market baseline for predictions | ETL | odds > 1 |
