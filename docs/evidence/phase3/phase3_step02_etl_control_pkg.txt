@@ -1,0 +1,209 @@
+SQL> 
+SQL> BEGIN
+  2    IF SYS_CONTEXT('USERENV', 'CON_NAME') <> 'TACTICAL_INTELLIGENCE_SYSTEM'
+  3  	  OR SYS_CONTEXT('USERENV', 'SESSION_USER') <> 'TACTICAL_ADMIN' THEN
+  4  	 RAISE_APPLICATION_ERROR(-20900,
+  5  	   'Run this as TACTICAL_ADMIN connected to TACTICAL_INTELLIGENCE_SYSTEM.');
+  6    END IF;
+  7  END;
+  8  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 1. Database guarantee: at most ONE running load per source.
+SQL> --    (The package also checks this, but only an index is safe when two
+SQL> --     loaders start at exactly the same moment.)
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE UNIQUE INDEX ux_etl_runs_one_running ON etl_runs (
+  2    CASE WHEN status = 'RUNNING' THEN source END);
+
+Index created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 2. Package specification (the public contract)
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE OR REPLACE PACKAGE etl_control_pkg AUTHID DEFINER AS
+  2  
+  3    e_run_in_progress  EXCEPTION;  PRAGMA EXCEPTION_INIT(e_run_in_progress, -20101);
+  4    e_run_not_open	  EXCEPTION;  PRAGMA EXCEPTION_INIT(e_run_not_open,    -20102);
+  5    e_unknown_source   EXCEPTION;  PRAGMA EXCEPTION_INIT(e_unknown_source,  -20103);
+  6    e_missing_argument EXCEPTION;  PRAGMA EXCEPTION_INIT(e_missing_argument, -20104);
+  7  
+  8    -- Opens a new run for p_source ('FOOTBALL_DATA' or 'TRANSFERMARKT').
+  9    FUNCTION start_run(p_source	 IN VARCHAR2,
+ 10  			  p_triggered_by IN VARCHAR2) RETURN NUMBER;
+ 11  
+ 12    -- Records one raw file read by a RUNNING run.
+ 13    PROCEDURE register_file(p_run_id    IN NUMBER,
+ 14  			       p_file_name IN VARCHAR2,
+ 15  			       p_sha256    IN VARCHAR2,
+ 16  			       p_bytes	   IN NUMBER,
+ 17  			       p_rows_read IN NUMBER);
+ 18  
+ 19    -- Closes a RUNNING run as FAILED, keeping the error message.
+ 20    PROCEDURE fail_run(p_run_id IN NUMBER,
+ 21  			  p_error  IN VARCHAR2);
+ 22  
+ 23    -- 'RUNNING', 'SUCCESS', 'FAILED', or NULL if the run does not exist.
+ 24    FUNCTION run_status(p_run_id IN NUMBER) RETURN VARCHAR2;
+ 25  
+ 26  END etl_control_pkg;
+ 27  /
+
+Package created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 3. Package body (the implementation)
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE OR REPLACE PACKAGE BODY etl_control_pkg AS
+  2  
+  3    -- raises ORA-20102 unless the run exists and is RUNNING; locks the row
+  4    -- so two sessions cannot change the same run at the same time
+  5    PROCEDURE assert_running(p_run_id IN NUMBER) IS
+  6  	 v_status etl_runs.status%TYPE;
+  7    BEGIN
+  8  	 SELECT status INTO v_status
+  9  	 FROM	etl_runs
+ 10  	 WHERE	run_id = p_run_id
+ 11  	 FOR UPDATE;
+ 12  
+ 13  	 IF v_status <> 'RUNNING' THEN
+ 14  	   RAISE_APPLICATION_ERROR(-20102,
+ 15  	     'ETL run ' || p_run_id || ' is ' || v_status || ', not RUNNING.');
+ 16  	 END IF;
+ 17    EXCEPTION
+ 18  	 WHEN NO_DATA_FOUND THEN
+ 19  	   RAISE_APPLICATION_ERROR(-20102, 'ETL run ' || p_run_id || ' does not exist.');
+ 20    END assert_running;
+ 21  
+ 22    FUNCTION start_run(p_source	 IN VARCHAR2,
+ 23  			  p_triggered_by IN VARCHAR2) RETURN NUMBER IS
+ 24  	 -- wider than etl_runs.source on purpose: a long wrong value must reach
+ 25  	 -- the ORA-20103 check instead of failing with a size error here
+ 26  	 v_source  VARCHAR2(200) := UPPER(TRIM(SUBSTR(p_source, 1, 200)));
+ 27  	 v_running NUMBER;
+ 28  	 v_run_id  etl_runs.run_id%TYPE;
+ 29    BEGIN
+ 30  	 IF v_source IS NULL OR TRIM(p_triggered_by) IS NULL THEN
+ 31  	   RAISE_APPLICATION_ERROR(-20104, 'start_run needs a source and who triggered the run.');
+ 32  	 END IF;
+ 33  	 IF v_source NOT IN ('FOOTBALL_DATA', 'TRANSFERMARKT') THEN
+ 34  	   RAISE_APPLICATION_ERROR(-20103,
+ 35  	     'Unknown source "' || p_source || '". Use FOOTBALL_DATA or TRANSFERMARKT.');
+ 36  	 END IF;
+ 37  
+ 38  	 SELECT COUNT(*) INTO v_running
+ 39  	 FROM	etl_runs
+ 40  	 WHERE	source = v_source AND status = 'RUNNING';
+ 41  	 IF v_running > 0 THEN
+ 42  	   RAISE_APPLICATION_ERROR(-20101,
+ 43  	     'A ' || v_source || ' run is already RUNNING. Finish or fail it first.');
+ 44  	 END IF;
+ 45  
+ 46  	 INSERT INTO etl_runs (source, status, triggered_by)
+ 47  	 VALUES (v_source, 'RUNNING', SUBSTR(TRIM(p_triggered_by), 1, 30))
+ 48  	 RETURNING run_id INTO v_run_id;
+ 49  
+ 50  	 RETURN v_run_id;
+ 51    EXCEPTION
+ 52  	 WHEN DUP_VAL_ON_INDEX THEN   -- the unique index caught a simultaneous start
+ 53  	   RAISE_APPLICATION_ERROR(-20101,
+ 54  	     'A ' || v_source || ' run is already RUNNING. Finish or fail it first.');
+ 55    END start_run;
+ 56  
+ 57    PROCEDURE register_file(p_run_id    IN NUMBER,
+ 58  			       p_file_name IN VARCHAR2,
+ 59  			       p_sha256    IN VARCHAR2,
+ 60  			       p_bytes	   IN NUMBER,
+ 61  			       p_rows_read IN NUMBER) IS
+ 62    BEGIN
+ 63  	 IF p_run_id IS NULL OR p_file_name IS NULL OR p_sha256 IS NULL THEN
+ 64  	   RAISE_APPLICATION_ERROR(-20104, 'register_file needs a run id, a file name and a SHA-256.');
+ 65  	 END IF;
+ 66  	 assert_running(p_run_id);
+ 67  
+ 68  	 -- the table's constraints check the SHA-256 format and the counts
+ 69  	 INSERT INTO etl_run_files (run_id, file_name, sha256, file_bytes, rows_read)
+ 70  	 VALUES (p_run_id, p_file_name, LOWER(p_sha256), p_bytes, NVL(p_rows_read, 0));
+ 71    END register_file;
+ 72  
+ 73    PROCEDURE fail_run(p_run_id IN NUMBER,
+ 74  			  p_error  IN VARCHAR2) IS
+ 75    BEGIN
+ 76  	 assert_running(p_run_id);
+ 77  	 UPDATE etl_runs
+ 78  	 SET	status	      = 'FAILED',
+ 79  		finished_at   = SYSTIMESTAMP,
+ 80  		rows_read     = (SELECT NVL(SUM(rows_read), 0) FROM etl_run_files WHERE run_id = p_run_id),
+ 81  		error_message = SUBSTR(NVL(TRIM(p_error), 'No error message given'), 1, 4000)
+ 82  	 WHERE	run_id = p_run_id;
+ 83    END fail_run;
+ 84  
+ 85    FUNCTION run_status(p_run_id IN NUMBER) RETURN VARCHAR2 IS
+ 86  	 v_status etl_runs.status%TYPE;
+ 87    BEGIN
+ 88  	 SELECT status INTO v_status FROM etl_runs WHERE run_id = p_run_id;
+ 89  	 RETURN v_status;
+ 90    EXCEPTION
+ 91  	 WHEN NO_DATA_FOUND THEN
+ 92  	   RETURN NULL;
+ 93    END run_status;
+ 94  
+ 95  END etl_control_pkg;
+ 96  /
+
+Package body created.
+
+SQL> 
+SQL> SHOW ERRORS PACKAGE etl_control_pkg
+No errors.
+SQL> SHOW ERRORS PACKAGE BODY etl_control_pkg
+No errors.
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 4. The loader may EXECUTE the package - and still has no privilege on
+SQL> --    ETL_RUNS / ETL_RUN_FILES themselves.
+SQL> -- ---------------------------------------------------------------------
+SQL> GRANT EXECUTE ON etl_control_pkg TO tis_app_role;
+
+Grant succeeded.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 5. Verification
+SQL> -- ---------------------------------------------------------------------
+SQL> SELECT object_name, object_type, status
+  2  FROM   user_objects
+  3  WHERE  object_name = 'ETL_CONTROL_PKG'
+  4  ORDER  BY object_type;
+
+OBJECT_NAME          OBJECT_TYPE   STATUS
+-------------------- ------------- -------
+ETL_CONTROL_PKG      PACKAGE       VALID
+ETL_CONTROL_PKG      PACKAGE BODY  VALID
+
+SQL> 
+SQL> SELECT table_name, grantee, privilege
+  2  FROM   user_tab_privs_made
+  3  WHERE  table_name IN ('ETL_CONTROL_PKG', 'ETL_RUNS', 'ETL_RUN_FILES');
+
+TABLE_NAME             GRANTEE        PRIVILEGE
+---------------------- -------------- ----------
+ETL_CONTROL_PKG        TIS_APP_ROLE   EXECUTE
+
+SQL> 
+SQL> SELECT i.table_name, i.index_name, e.column_expression
+  2  FROM   user_indexes i
+  3  JOIN   user_ind_expressions e ON e.index_name = i.index_name
+  4  WHERE  i.index_name = 'UX_ETL_RUNS_ONE_RUNNING';
+
+TABLE_NAME             INDEX_NAME                 COLUMN_EXPRESSION
+---------------------- -------------------------- --------------------------------------------------
+ETL_RUNS               UX_ETL_RUNS_ONE_RUNNING    CASE "STATUS" WHEN 'RUNNING' THEN "SOURCE" END
+
+SQL> 
+SQL> SPOOL OFF
