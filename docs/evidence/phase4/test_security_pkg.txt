@@ -1,0 +1,34 @@
+=== TIS_SECURITY_PKG tests (2026-11-30 23:08:04, user TACTICAL_ADMIN) ===
+PASS  catalogue holds ORA-20001..20004                  4
+PASS  nobody signed in                                  ORA-20002: The user is not signed in, or their role is not allowed to perform this action: nobody is signed in to this s
+PASS  signed in as a user that does not exist           ORA-20002: The user is not signed in, or their role is not allowed to perform this action: unknown user "ghost_user"
+PASS  active COACH may EDIT_LINEUP                      allowed (user_id 21)
+PASS  active SCOUT may not EDIT_LINEUP                  ORA-20002: The user is not signed in, or their role is not allowed to perform this action: role SCOUT of user "t_scout"
+PASS  active SCOUT may SUBMIT_SCOUT_REPORT              allowed (user_id 23)
+PASS  active COACH may not EDIT_BUSINESS_RULES          ORA-20002: The user is not signed in, or their role is not allowed to perform this action: role COACH of user "t_coach"
+PASS  active ADMIN may EDIT_BUSINESS_RULES              allowed (user_id 25)
+PASS  active ADMIN may not EDIT_LINEUP                  ORA-20002: The user is not signed in, or their role is not allowed to perform this action: role ADMIN of user "t_admin"
+PASS  INACTIVE coach, action the role allows            ORA-20001: The user account is INACTIVE and cannot perform any action: user "t_coach_off"
+PASS  INACTIVE scout, action the role forbids           ORA-20001: The user account is INACTIVE and cannot perform any action: user "t_scout_off"
+PASS  INACTIVE scout, harmless VIEW_PREDICTIONS         ORA-20001: The user account is INACTIVE and cannot perform any action: user "t_scout_off"
+PASS  unknown action code                               ORA-20009: A procedure asked for an action code that is not in APP_ACTIONS: action "DELETE_EVERYTHING"
+PASS  re-activated coach is allowed at once             allowed (user_id 22)
+PASS  deactivated coach is blocked at once              ORA-20001: The user account is INACTIVE and cannot perform any action: user "t_coach"
+PASS  revoked permission is refused at once             ORA-20002: The user is not signed in, or their role is not allowed to perform this action: role COACH of user "t_coach_o
+PASS  can(): scout EDIT_LINEUP                          N
+PASS  can(): scout SUBMIT_SCOUT_REPORT                  Y
+PASS  can(): inactive user, any action                  N
+PASS  ORA-20001 message is readable                     yes
+=== Result: 20 passed, 0 failed. Test data rolled back, identifier cleared. ===
+
+PL/SQL procedure successfully completed.
+
+
+TEST_USERS COACH_PERMISSIONS
+---------- -----------------
+IDENTIFIER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         0                 7
+(none)
+
+

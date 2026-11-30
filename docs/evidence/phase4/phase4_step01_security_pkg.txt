@@ -1,0 +1,101 @@
+=== 1. ERROR_CODES: the catalogue of custom errors ===
+
+Table created.
+
+
+Comment created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+Commit complete.
+
+=== 2. TIS_SECURITY_PKG ===
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+=== 3. Verification ===
+
+OBJECT_NAME        OBJECT_TYPE   STATUS
+------------------ ------------- -------
+ERROR_CODES        TABLE         VALID
+TIS_SECURITY_PKG   PACKAGE       VALID
+TIS_SECURITY_PKG   PACKAGE BODY  VALID
+
+
+ERROR_NUMBER ERROR_NAME                 AREA           MESSAGE
+------------ -------------------------- -------------- --------------------------------------------------------------------------------
+       20001 USER_INACTIVE              Rule 1         The user account is INACTIVE and cannot perform any action
+       20002 NOT_AUTHORIZED             Rule 2         The user is not signed in, or their role is not allowed to perform this action
+       20003 INVALID_INPUT              Rules          A value given to a procedure breaks a business rule
+       20004 PLAYER_UNAVAILABLE         Rule 5         A SUSPENDED or INJURED player cannot be put in a lineup
+       20009 UNKNOWN_ACTION             Programming    A procedure asked for an action code that is not in APP_ACTIONS
+       20101 ETL_RUN_IN_PROGRESS        ETL            A run for this source is already RUNNING
+       20102 ETL_RUN_NOT_OPEN           ETL            The ETL run does not exist or is not RUNNING
+       20103 ETL_UNKNOWN_SOURCE         ETL            Unknown data source
+       20104 ETL_MISSING_ARGUMENT       ETL            A required argument is missing
+       20105 ETL_WRONG_RUN              ETL            The step needs a RUNNING run of another source
+       20106 ETL_TEAM_IN_USE            ETL            A duplicate team spelling cannot be merged after matches use it
+       20107 ETL_COUNTS_DISAGREE        ETL            Staged, registered and checked row counts disagree
+       20108 ETL_CANNOT_VOID            ETL            Only a SUCCESS run can be voided, with a reason
+       20110 ALREADY_APPLIED            Scripts        A one-time script was already applied; nothing was changed
+       20111 ETL_AMBIGUOUS_LINK         ETL            A Transfermarkt club cannot be linked to one team with clear evidence
+       20900 WRONG_ACCOUNT              Scripts        An installation script was run as the wrong account or in the wrong container
+       20903 TESTS_FAILED               Scripts        At least one automated test failed
+
+17 rows selected.
+
