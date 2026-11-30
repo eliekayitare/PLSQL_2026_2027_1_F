@@ -55,6 +55,12 @@ CREATE OR REPLACE PACKAGE etl_load_pkg AUTHID DEFINER AS
   -- ambiguous (winner < 5 x runner-up) or two clubs claim the same team.
   PROCEDURE link_transfermarkt(p_run_id IN NUMBER);
 
+  -- Step 3.4d: Transfermarkt players, appearances, lineups (started Y/N)
+  -- and match events; every staged row of the run is loaded or rejected
+  -- with a reason, then the run is closed as SUCCESS (balance enforced by
+  -- CK_ETL_RUNS_BALANCE). Requires link_transfermarkt to have run.
+  PROCEDURE load_tm_data(p_run_id IN NUMBER);
+
 END etl_load_pkg;
 /
 
@@ -497,6 +503,143 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
     DBMS_OUTPUT.PUT_LINE('Linked ' || v_linked || ' of ' || v_games || ' Transfermarkt games; '
                          || (v_games - v_linked) || ' not linked.');
   END link_transfermarkt;
+
+  -- -------------------------------------------------------------------
+  -- Step 3.4d
+  -- -------------------------------------------------------------------
+  PROCEDURE load_tm_data(p_run_id IN NUMBER) IS
+    v_n         NUMBER;
+    v_loaded    NUMBER := 0;
+    v_rejected  NUMBER := 0;
+    v_parts     NUMBER;
+    v_read      NUMBER;
+    v_in_files  NUMBER;
+
+    PROCEDURE reject(p_label IN VARCHAR2, p_rows IN NUMBER) IS
+    BEGIN
+      v_rejected := v_rejected + p_rows;
+      say('  rejected ' || p_label, p_rows, 'rows');
+    END reject;
+
+    PROCEDURE loaded(p_label IN VARCHAR2, p_rows IN NUMBER) IS
+    BEGIN
+      v_loaded := v_loaded + p_rows;
+      say('  loaded   ' || p_label, p_rows, 'rows');
+    END loaded;
+  BEGIN
+    assert_run(p_run_id, 'TRANSFERMARKT');
+    SELECT COUNT(*) INTO v_n FROM matches WHERE tm_game_id IS NOT NULL;
+    IF v_n = 0 THEN
+      RAISE_APPLICATION_ERROR(-20105, 'No match is linked to Transfermarkt yet: run link_transfermarkt first.');
+    END IF;
+
+    -- 1. Clubs: a row is "loaded" when the club is linked to a team
+    INSERT INTO rejected_records (run_id, source_file, source_line, target_table, raw_record, reason_code, reason_text)
+    SELECT run_id, source_file, source_line, 'TEAMS', raw_record, reject_reason, etl_util_pkg.reason_text(reject_reason)
+    FROM   v_tm_clubs_checked WHERE run_id = p_run_id AND reject_reason IS NOT NULL;
+    reject('clubs', SQL%ROWCOUNT);
+    SELECT COUNT(*) INTO v_n FROM v_tm_clubs_checked WHERE run_id = p_run_id AND reject_reason IS NULL;
+    loaded('clubs (linked to a team)', v_n);
+
+    -- 2. Games: a row is "loaded" when it is linked to a match
+    INSERT INTO rejected_records (run_id, source_file, source_line, target_table, raw_record, reason_code, reason_text)
+    SELECT run_id, source_file, source_line, 'MATCHES', raw_record, reject_reason, etl_util_pkg.reason_text(reject_reason)
+    FROM   v_tm_games_checked WHERE run_id = p_run_id AND reject_reason IS NOT NULL;
+    reject('games', SQL%ROWCOUNT);
+    SELECT COUNT(*) INTO v_n FROM v_tm_games_checked WHERE run_id = p_run_id AND reject_reason IS NULL;
+    loaded('games (linked to a match)', v_n);
+
+    -- 3. Players (+ secondary values rejected per part)
+    INSERT INTO rejected_records (run_id, source_file, source_line, target_table, raw_record, reason_code, reason_text)
+    SELECT run_id, source_file, source_line, 'PLAYERS', raw_record, reject_reason, etl_util_pkg.reason_text(reject_reason)
+    FROM   v_tm_players_checked WHERE run_id = p_run_id AND reject_reason IS NOT NULL;
+    reject('players', SQL%ROWCOUNT);
+
+    INSERT INTO rejected_records (run_id, source_file, source_line, target_table, raw_record, reason_code, reason_text)
+    SELECT run_id, source_file, source_line, 'PLAYERS', raw_record, issue, etl_util_pkg.reason_text(issue)
+    FROM  (SELECT p.*, p.dob_issue AS issue FROM v_tm_players_checked p
+           WHERE  p.run_id = p_run_id AND p.reject_reason IS NULL AND p.dob_issue IS NOT NULL
+           UNION ALL
+           SELECT p.*, p.height_issue FROM v_tm_players_checked p
+           WHERE  p.run_id = p_run_id AND p.reject_reason IS NULL AND p.height_issue IS NOT NULL
+           UNION ALL
+           SELECT p.*, p.position_issue FROM v_tm_players_checked p
+           WHERE  p.run_id = p_run_id AND p.reject_reason IS NULL AND p.position_issue IS NOT NULL);
+    v_parts := SQL%ROWCOUNT;
+
+    INSERT INTO players (tm_player_id, full_name, date_of_birth, position, sub_position,
+                         preferred_foot, height_cm, nationality, current_team_id)
+    SELECT tm_player_id, full_name, date_of_birth, position, sub_position,
+           preferred_foot, height_cm, nationality, current_team_id
+    FROM   v_tm_players_checked WHERE run_id = p_run_id AND reject_reason IS NULL;
+    loaded('players', SQL%ROWCOUNT);
+
+    -- 4. Appearances (the view now sees the players just loaded)
+    INSERT INTO rejected_records (run_id, source_file, source_line, target_table, raw_record, reason_code, reason_text)
+    SELECT run_id, source_file, source_line, 'PLAYER_APPEARANCES', raw_record, reject_reason,
+           etl_util_pkg.reason_text(reject_reason)
+    FROM   v_tm_appearances_checked WHERE run_id = p_run_id AND reject_reason IS NOT NULL;
+    reject('appearances', SQL%ROWCOUNT);
+
+    INSERT INTO player_appearances (match_id, player_id, team_id, minutes_played, goals, assists,
+                                    yellow_cards, red_cards, tm_appearance_id)
+    SELECT match_id, player_id, team_id, minutes_played, NVL(goals, 0), NVL(assists, 0),
+           NVL(yellow_cards, 0), NVL(red_cards, 0), tm_appearance_id
+    FROM   v_tm_appearances_checked WHERE run_id = p_run_id AND reject_reason IS NULL;
+    loaded('appearances', SQL%ROWCOUNT);
+
+    -- 5. Lineups: set started = Y (starting XI) / N (came on)
+    INSERT INTO rejected_records (run_id, source_file, source_line, target_table, raw_record, reason_code, reason_text)
+    SELECT run_id, source_file, source_line, 'PLAYER_APPEARANCES', raw_record, reject_reason,
+           etl_util_pkg.reason_text(reject_reason)
+    FROM   v_tm_lineups_checked WHERE run_id = p_run_id AND reject_reason IS NOT NULL;
+    reject('lineup rows', SQL%ROWCOUNT);
+
+    MERGE INTO player_appearances pa
+    USING (SELECT appearance_id, started FROM v_tm_lineups_checked
+           WHERE  run_id = p_run_id AND reject_reason IS NULL) src
+    ON (pa.appearance_id = src.appearance_id)
+    WHEN MATCHED THEN UPDATE SET pa.started = src.started;
+    loaded('lineup rows (started Y/N set)', SQL%ROWCOUNT);
+
+    -- 6. Match events (card text parsed in the view)
+    INSERT INTO rejected_records (run_id, source_file, source_line, target_table, raw_record, reason_code, reason_text)
+    SELECT run_id, source_file, source_line, 'MATCH_EVENTS', raw_record, reject_reason,
+           etl_util_pkg.reason_text(reject_reason)
+    FROM   v_tm_events_checked WHERE run_id = p_run_id AND reject_reason IS NOT NULL;
+    reject('events', SQL%ROWCOUNT);
+
+    INSERT INTO match_events (match_id, team_id, player_id, player_in_id, event_minute, event_type,
+                              description_raw, card_type, card_reason, season_card_number, tm_event_id)
+    SELECT match_id, team_id, player_id,
+           CASE WHEN event_type = 'SUBSTITUTION' THEN player_in_id END,
+           event_minute, event_type, description_raw, card_type, card_reason, season_card_number, tm_event_id
+    FROM   v_tm_events_checked WHERE run_id = p_run_id AND reject_reason IS NULL;
+    loaded('events', SQL%ROWCOUNT);
+
+    -- 7. Close the run: staged = registered by the loader = loaded + rejected
+    SELECT (SELECT COUNT(*) FROM stg_tm_clubs       WHERE run_id = p_run_id)
+         + (SELECT COUNT(*) FROM stg_tm_games       WHERE run_id = p_run_id)
+         + (SELECT COUNT(*) FROM stg_tm_players     WHERE run_id = p_run_id)
+         + (SELECT COUNT(*) FROM stg_tm_appearances WHERE run_id = p_run_id)
+         + (SELECT COUNT(*) FROM stg_tm_lineups     WHERE run_id = p_run_id)
+         + (SELECT COUNT(*) FROM stg_tm_events      WHERE run_id = p_run_id)
+    INTO   v_read FROM dual;
+    SELECT NVL(SUM(rows_read), 0) INTO v_in_files FROM etl_run_files WHERE run_id = p_run_id;
+    IF v_read <> v_in_files THEN
+      RAISE_APPLICATION_ERROR(-20107, 'Row counts disagree: staged ' || v_read
+        || ', registered by the loader ' || v_in_files || '.');
+    END IF;
+
+    UPDATE etl_runs
+    SET    status = 'SUCCESS', finished_at = SYSTIMESTAMP,
+           rows_read = v_read, rows_loaded = v_loaded, rows_rejected = v_rejected
+    WHERE  run_id = p_run_id;       -- CK_ETL_RUNS_BALANCE: read = loaded + rejected
+
+    DBMS_OUTPUT.PUT_LINE('Run ' || p_run_id || ' SUCCESS: ' || v_read || ' read = '
+                         || v_loaded || ' loaded + ' || v_rejected || ' rejected  ('
+                         || v_parts || ' player values stored as unknown and logged)');
+  END load_tm_data;
 
 END etl_load_pkg;
 /

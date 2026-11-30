@@ -1,0 +1,139 @@
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.00
+
+Session altered.
+
+Elapsed: 00:00:00.00
+=== 1. Recompile ETL_LOAD_PKG ===
+
+Package created.
+
+Elapsed: 00:00:00.06
+
+Package body created.
+
+Elapsed: 00:00:00.44
+No errors.
+No errors.
+
+OBJECT_NAME                OBJECT_TYPE   STATUS
+-------------------------- ------------- --------
+ETL_LOAD_PKG               PACKAGE       VALID
+ETL_LOAD_PKG               PACKAGE BODY  VALID
+
+Elapsed: 00:00:00.00
+=== 2. Load (one transaction: all or nothing) ===
+TRANSFERMARKT run 8
+rejected clubs.............................     759 rows
+loaded   clubs (linked to a team)..........      37 rows
+rejected games.............................       0 rows
+loaded   games (linked to a match).........    5320 rows
+rejected players...........................       0 rows
+loaded   players...........................    3145 rows
+rejected appearances.......................       0 rows
+loaded   appearances.......................  149751 rows
+rejected lineup rows.......................   47280 rows
+loaded   lineup rows (started Y/N set).....  139366 rows
+rejected events............................      27 rows
+loaded   events............................   67514 rows
+Run 8 SUCCESS: 413199 read = 365133 loaded + 48066 rejected  (0 player values stored as unknown and logged)
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:03:19.95
+
+Commit complete.
+
+Elapsed: 00:00:00.01
+=== 3. Both sources are now loaded and balanced ===
+
+    RUN_ID SOURCE         STATUS    ROWS_READ ROWS_LOADED ROWS_REJECTED    MISSING
+---------- -------------- -------- ---------- ----------- ------------- ----------
+         7 FOOTBALL_DATA  FAILED            0           0             0
+         8 TRANSFERMARKT  SUCCESS      413199      365133         48066          0
+        21 FOOTBALL_DATA  FAILED        27171           0             0
+        22 FOOTBALL_DATA  FAILED       265274           0             0
+        41 FOOTBALL_DATA  FAILED       265274           0             0
+        61 FOOTBALL_DATA  SUCCESS      265274      264996           278          0
+
+6 rows selected.
+
+=== 4. Transfermarkt rejections by target and reason ===
+
+TARGET_TABLE       REASON_CODE                   REJECTED
+------------------ --------------------------- ----------
+MATCH_EVENTS       UNKNOWN_PLAYER                      27
+PLAYER_APPEARANCES NOT_PLAYED                       46751
+PLAYER_APPEARANCES STARTER_WITHOUT_APPEARANCE         437
+PLAYER_APPEARANCES UNKNOWN_PLAYER                      92
+TEAMS              NOT_IN_SCOPE                       759
+
+=== 5. What was loaded ===
+
+TABLE_NAME                                         ROW_COUNT
+------------------------------------------------- ----------
+players                                                 3145
+player_appearances                                    149751
+  of which started = Y                                108182
+  of which started = N                                 31184
+  started unknown (2012/13: no lineups in source)      10385
+match_events                                           67514
+
+6 rows selected.
+
+--- events by type, cards by parsed type
+
+EVENT_TYPE   CARD_TYPE         EVENTS
+------------ ------------- ----------
+CARD         RED                  397
+CARD         SECOND_YELLOW        284
+CARD         YELLOW             18547
+GOAL                            14888
+SUBSTITUTION                    33398
+
+--- the 5 most common parsed card reasons (from free text)
+
+CARD_REASON                 CARDS
+---------------------- ----------
+Foul                        13108
+                             2517
+Dissent                      1197
+Time wasting                  725
+Unsporting behaviour          355
+
+--- spot check: free text -> structured columns
+
+DESCRIPTION_RAW                    CARD_TYPE     CARD_REASON            SEASON_CARD_NUMBER
+---------------------------------- ------------- ---------------------- ------------------
+6. Yellow card  , Foul             YELLOW        Foul                                    6
+5. Yellow card  , Foul             YELLOW        Foul                                    5
+5. Yellow card  , Foul             YELLOW        Foul                                    5
+
+--- players by position (feeds the Starting XI optimiser)
+
+POSITION      PLAYERS
+---------- ----------
+DEFENDER         1024
+MIDFIELD          921
+ATTACK            884
+GOALKEEPER        315
+                    1
+
+--- spot check: most Premier League minutes since 2012/13
+
+FULL_NAME                SUB_POSITION             APPS    MINUTES      GOALS    YELLOWS       REDS
+------------------------ ------------------ ---------- ---------- ---------- ---------- ----------
+David de Gea             Goalkeeper                386      34679          0          6          0
+Kyle Walker              Right-Back                391      32861          5         59          0
+Jordan Pickford          Goalkeeper                362      32533          0         27          0
+Hugo Lloris              Goalkeeper                361      32222          0          5          0
+Lukasz Fabianski         Goalkeeper                349      30852          0         10          1
+
+--- every appearance's team played in that match (expected: 0)
+
+WRONG_TEAM
+----------
+         0
+
