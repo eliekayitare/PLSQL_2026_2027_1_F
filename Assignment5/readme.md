@@ -18,6 +18,7 @@ The project organizes registrar-related functionality into reusable, modular pac
    Demonstrate package compilation and management.
 3. Project Structure
    Assignment5/
+
    │
    ├── 01_setup_and_baseline.sql
 
@@ -57,19 +58,19 @@ The project organizes registrar-related functionality into reusable, modular pac
 5. Execution Order
    Execute the SQL scripts in the following order:
 
-01_setup_and_baseline.sql
+   01_setup_and_baseline.sql
 
-02_reg_constants_pkg.sql
+   02_reg_constants_pkg.sql
 
-03_reg_util_pkg.sql
+   03_reg_util_pkg.sql
 
-04_registrar_pkg.sql
+   04_registrar_pkg.sql
 
-05_report_pkg.sql
+   05_report_pkg.sql
 
-06_integration_test.sql
+   06_integration_test.sql
 
-07_package_management.sql
+   07_package_management.sql
 
 This order follows the project's package dependencies and implementation phases.
 
