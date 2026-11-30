@@ -36,13 +36,14 @@ DECLARE
   f1 forecast%ROWTYPE;  f2 forecast%ROWTYPE;
   v_other forecast.backtest_mae%TYPE;
   v_limit NUMBER;
+  v_h     NUMBER := forecast_pkg.c_horizon;
 BEGIN
   SELECT MAX(survey_year) INTO v_last FROM v_q1_trend;
   SELECT youth_rate INTO v_rate FROM v_q1_trend WHERE survey_year = v_last;
   SELECT * INTO f1 FROM forecast WHERE indicator_code = 'YOUTH_UR' AND group_value = 'ALL'
                                    AND is_selected = 'Y' AND target_year = v_last + 1;
   SELECT * INTO f2 FROM forecast WHERE indicator_code = 'YOUTH_UR' AND group_value = 'ALL'
-                                   AND is_selected = 'Y' AND target_year = v_last + 2;
+                                   AND is_selected = 'Y' AND target_year = v_last + v_h;
   SELECT MIN(backtest_mae) INTO v_other FROM forecast
   WHERE  indicator_code = 'YOUTH_UR' AND group_value = 'ALL' AND is_selected = 'N';
   SELECT num_value INTO v_limit FROM system_parameter WHERE param_code = 'YOUTH_UR_ALERT_PCT';
@@ -51,12 +52,14 @@ BEGIN
                        || f1.backtest_mae || ' points, the other method ' || v_other || ').');
   DBMS_OUTPUT.PUT_LINE('Q6b. Youth unemployment was ' || v_rate || '% in ' || v_last
                        || '; it is predicted at ' || f1.predicted_value || '% in ' || f1.target_year
-                       || ' and ' || f2.predicted_value || '% in ' || f2.target_year
+                       || ', going to ' || f2.predicted_value || '% in ' || f2.target_year
                        || ' (+/- ' || f1.backtest_mae || ' points).');
-  DBMS_OUTPUT.PUT_LINE('Q6c. ' || CASE WHEN GREATEST(f1.predicted_value, f2.predicted_value) > v_limit
-                                       THEN 'Above' ELSE 'Below' END
-                       || ' the alert limit of ' || v_limit || '%. The forecast continues the past'
-                       || ' trend; it cannot see new shocks (like 2020-2021), so use it as a direction.');
+  SELECT MAX(predicted_value) INTO v_rate FROM forecast
+  WHERE  indicator_code = 'YOUTH_UR' AND group_value = 'ALL' AND is_selected = 'Y';
+  DBMS_OUTPUT.PUT_LINE('Q6c. ' || CASE WHEN v_rate > v_limit THEN 'Above' ELSE 'Below' END
+                       || ' the alert limit of ' || v_limit || '% in every year. The backtest covers 3 years'
+                       || ' ahead; the later years and any new shock (like 2020-2021) are not tested,'
+                       || ' so use them as a direction.');
 END;
 /
 

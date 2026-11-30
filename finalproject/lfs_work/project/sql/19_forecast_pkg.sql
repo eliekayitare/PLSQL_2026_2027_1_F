@@ -10,15 +10,20 @@
 
    The two methods
      LINEAR : the best straight line through all past years (least squares)
-     HOLT   : Holt smoothing. Keeps a "level" and a "trend" and updates
-              them every year; recent years count more (alpha = 0.8 for
-              the level, beta = 0.2 for the trend).
+     HOLT   : Holt smoothing with a DAMPED trend. Keeps a "level" and a
+              "trend" and updates them every year; recent years count more
+              (alpha = 0.8 level, beta = 0.2 trend). The trend is damped
+              (phi = 0.8): each year ahead keeps only 80% of the previous
+              year's change, so a 5-year forecast slows down instead of
+              falling in a straight line.
 
    Backtest (how we choose)
      Hide the last 3 years (2023-2025), predict them from 2017-2022 only,
      and measure the average miss = MAE (mean absolute error, in points).
      The method with the smaller MAE is chosen (is_selected = 'Y') and its
      forecast is the official one. The MAE is also the honest "+/-" range.
+     Forecast: the next 5 years (2026-2030). Only 2026-2028 are covered by
+     the backtest; 2029-2030 are a direction, not a tested number.
 
    Errors : -20050 not enough years to backtest
    ===================================================================== */
@@ -39,8 +44,9 @@ SELECT 'SEX', sex, survey_year, youth_rate FROM v_q2_by_sex;
 CREATE OR REPLACE PACKAGE forecast_pkg AS
   c_alpha      CONSTANT NUMBER      := 0.8;  -- Holt: weight of the newest year in the level
   c_beta       CONSTANT NUMBER      := 0.2;  -- Holt: weight of the newest change in the trend
+  c_phi        CONSTANT NUMBER      := 0.8;  -- Holt: damping, share of the trend kept each year
   c_test_years CONSTANT PLS_INTEGER := 3;    -- backtest: hide the last 3 years
-  c_horizon    CONSTANT PLS_INTEGER := 2;    -- forecast 2 years ahead
+  c_horizon    CONSTANT PLS_INTEGER := 5;    -- forecast 5 years ahead (2026-2030)
 
   -- backtest both methods, store the forecasts (needs FORECAST_RUN)
   PROCEDURE run_forecast (p_user IN VARCHAR2);
@@ -56,7 +62,7 @@ CREATE OR REPLACE PACKAGE BODY forecast_pkg AS
   -- value predicted p_h years after the first p_n values of the series
   FUNCTION predict (p_method VARCHAR2, p_val t_num, p_n PLS_INTEGER, p_h PLS_INTEGER) RETURN NUMBER IS
     v_sx NUMBER := 0; v_sy NUMBER := 0; v_sxy NUMBER := 0; v_sxx NUMBER := 0;
-    v_slope NUMBER; v_level NUMBER; v_trend NUMBER; v_prev NUMBER;
+    v_slope NUMBER; v_level NUMBER; v_trend NUMBER; v_prev NUMBER; v_damp NUMBER := 0;
   BEGIN
     IF p_method = 'LINEAR' THEN
       -- least-squares line through the points (1, value1) ... (n, value n)
@@ -67,15 +73,18 @@ CREATE OR REPLACE PACKAGE BODY forecast_pkg AS
       RETURN (v_sy - v_slope * v_sx) / p_n + v_slope * (p_n + p_h);
     END IF;
 
-    -- HOLT: start with level = first value, trend = first change; update year by year
+    -- HOLT (damped): start with level = first value, trend = first change; update year by year
     v_level := p_val(1);
     v_trend := p_val(2) - p_val(1);
     FOR i IN 2 .. p_n LOOP
       v_prev  := v_level;
-      v_level := c_alpha * p_val(i) + (1 - c_alpha) * (v_level + v_trend);
-      v_trend := c_beta * (v_level - v_prev) + (1 - c_beta) * v_trend;
+      v_level := c_alpha * p_val(i) + (1 - c_alpha) * (v_level + c_phi * v_trend);
+      v_trend := c_beta * (v_level - v_prev) + (1 - c_beta) * c_phi * v_trend;
     END LOOP;
-    RETURN v_level + p_h * v_trend;
+    FOR j IN 1 .. p_h LOOP                 -- trend kept: phi + phi^2 + ... + phi^h
+      v_damp := v_damp + POWER(c_phi, j);
+    END LOOP;
+    RETURN v_level + v_damp * v_trend;
   END predict;
 
   -- average miss when the last c_test_years are hidden and predicted
