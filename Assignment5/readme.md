@@ -31,36 +31,46 @@ The project organizes registrar-related functionality into reusable, modular pac
 4. Implementation Phases
    Phase File Description
 
-   0 01_setup_and_baseline.sql Database setup and baseline preparation
+   01_setup_and_baseline.sql Database setup and baseline preparation
 
-   1 02_reg_constants_pkg.sql Implementation of registrar constants
+   02_reg_constants_pkg.sql Implementation of registrar constants
 
-   2 03_reg_util_pkg.sql Reusable utility package
+   03_reg_util_pkg.sql Reusable utility package
 
-   3 04_registrar_pkg.sql Main registrar operations package
+   04_registrar_pkg.sql Main registrar operations package
 
-   4 05_report_pkg.sql Reporting package
+   05_report_pkg.sql Reporting package
 
-   5 06_integration_test.sql Integration testing of the packages
+   06_integration_test.sql Integration testing of the packages
 
-   6 07_package_management.sql Package compilation and management
+   07_package_management.sql Package compilation and management
 
 5. Execution Order
    Execute the SQL scripts in the following order:
 
 01_setup_and_baseline.sql
+
 02_reg_constants_pkg.sql
+
 03_reg_util_pkg.sql
+
 04_registrar_pkg.sql
+
 05_report_pkg.sql
+
 06_integration_test.sql
+
 07_package_management.sql
+
 This order follows the project's package dependencies and implementation phases.
 
 6. Technologies
    Oracle Database
+
    PL/SQL
-   Oracle SQL Developer / SQL\*Plus
+
+   Oracle SQL Developer
+
 7. Testing and Verification
    The integration testing script is used to verify that the implemented packages work together.
 
