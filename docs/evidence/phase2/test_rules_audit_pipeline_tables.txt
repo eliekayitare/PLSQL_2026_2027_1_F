@@ -1,0 +1,265 @@
+SQL> 
+SQL> DECLARE
+  2    c_hash	CONSTANT VARCHAR2(100) := 'pbkdf2_sha256$600000$TESTSALTTESTSALT$TESTHASHTESTHASHTESTHASHTESTHASH';
+  3    c_sha	CONSTANT VARCHAR2(64)  := RPAD('a', 64, 'b');	-- 64 lower-case hex characters, test value only
+  4    v_comp	NUMBER;  v_ssn	 NUMBER;
+  5    v_t1	NUMBER;  v_t2	 NUMBER;
+  6    v_match	NUMBER;  v_player NUMBER;
+  7    v_coach	NUMBER;
+  8    v_run	NUMBER;
+  9    v_model	NUMBER;
+ 10    v_pass	PLS_INTEGER := 0;
+ 11    v_fail	PLS_INTEGER := 0;
+ 12  
+ 13    PROCEDURE expect_reject(p_test VARCHAR2, p_expected VARCHAR2, p_sql VARCHAR2) IS
+ 14    BEGIN
+ 15  	 EXECUTE IMMEDIATE p_sql;
+ 16  	 v_fail := v_fail + 1;
+ 17  	 DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 46) || 'bad row was ACCEPTED');
+ 18    EXCEPTION
+ 19  	 WHEN OTHERS THEN
+ 20  	   IF INSTR(SQLERRM, '.' || p_expected || ')') > 0 THEN
+ 21  	     v_pass := v_pass + 1;
+ 22  	     DBMS_OUTPUT.PUT_LINE('PASS  ' || RPAD(p_test, 46) || 'blocked by ' || p_expected);
+ 23  	   ELSE
+ 24  	     v_fail := v_fail + 1;
+ 25  	     DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 46) || 'expected ' || p_expected
+ 26  				  || ' but got: ' || SUBSTR(SQLERRM, 1, 90));
+ 27  	   END IF;
+ 28    END;
+ 29  
+ 30    PROCEDURE expect_accept(p_test VARCHAR2, p_sql VARCHAR2) IS
+ 31    BEGIN
+ 32  	 EXECUTE IMMEDIATE p_sql;
+ 33  	 v_pass := v_pass + 1;
+ 34  	 DBMS_OUTPUT.PUT_LINE('PASS  ' || RPAD(p_test, 46) || 'accepted');
+ 35    EXCEPTION
+ 36  	 WHEN OTHERS THEN
+ 37  	   v_fail := v_fail + 1;
+ 38  	   DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 46) || 'valid row REJECTED: ' || SUBSTR(SQLERRM, 1, 90));
+ 39    END;
+ 40  
+ 41    PROCEDURE expect_count(p_test VARCHAR2, p_sql VARCHAR2, p_expected NUMBER) IS
+ 42  	 v_n NUMBER;
+ 43    BEGIN
+ 44  	 EXECUTE IMMEDIATE p_sql INTO v_n;
+ 45  	 IF v_n = p_expected THEN
+ 46  	   v_pass := v_pass + 1;
+ 47  	   DBMS_OUTPUT.PUT_LINE('PASS  ' || RPAD(p_test, 46) || 'count = ' || v_n);
+ 48  	 ELSE
+ 49  	   v_fail := v_fail + 1;
+ 50  	   DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 46) || 'expected ' || p_expected || ', got ' || v_n);
+ 51  	 END IF;
+ 52    END;
+ 53  
+ 54    FUNCTION alert_sql(p_type VARCHAR2, p_team VARCHAR2, p_player VARCHAR2, p_severity VARCHAR2 DEFAULT 'WARNING',
+ 55  			  p_status VARCHAR2 DEFAULT 'OPEN') RETURN VARCHAR2 IS
+ 56    BEGIN
+ 57  	 RETURN 'INSERT INTO alerts (alert_type, severity, team_id, player_id, message, status) VALUES ('''
+ 58  	     || p_type || ''', ''' || p_severity || ''', ' || p_team || ', ' || p_player
+ 59  	     || ', ''TEST alert - rolled back'', ''' || p_status || ''')';
+ 60    END;
+ 61  
+ 62    FUNCTION audit_sql(p_op VARCHAR2, p_old VARCHAR2, p_new VARCHAR2) RETURN VARCHAR2 IS
+ 63    BEGIN
+ 64  	 RETURN 'INSERT INTO audit_log (table_name, operation, record_key, old_values, new_values, app_username) VALUES ('
+ 65  	     || '''TEST_TABLE'', ''' || p_op || ''', ''1'', ' || p_old || ', ' || p_new || ', ''test_audit'')';
+ 66    END;
+ 67  
+ 68    FUNCTION run_sql(p_status VARCHAR2, p_read NUMBER, p_loaded NUMBER, p_rejected NUMBER,
+ 69  			p_finished VARCHAR2, p_error VARCHAR2 DEFAULT 'NULL') RETURN VARCHAR2 IS
+ 70    BEGIN
+ 71  	 -- started_at is set one minute earlier so that finished_at >= started_at is never in doubt
+ 72  	 RETURN 'INSERT INTO etl_runs (source, started_at, status, rows_read, rows_loaded, rows_rejected, finished_at, triggered_by, error_message)'
+ 73  	     || ' VALUES (''FOOTBALL_DATA'', SYSTIMESTAMP - INTERVAL ''1'' MINUTE, ''' || p_status || ''', '
+ 74  	     || p_read || ', ' || p_loaded || ', ' || p_rejected
+ 75  	     || ', ' || p_finished || ', ''TEST'', ' || p_error || ')';
+ 76    END;
+ 77  
+ 78    FUNCTION model_sql(p_name VARCHAR2, p_target VARCHAR2, p_active VARCHAR2, p_test_from VARCHAR2,
+ 79  			  p_accuracy VARCHAR2, p_log_loss VARCHAR2, p_mae VARCHAR2) RETURN VARCHAR2 IS
+ 80    BEGIN
+ 81  	 RETURN 'INSERT INTO model_versions (model_name, target, algorithm, train_from, train_to, test_from, test_to,'
+ 82  	     || ' training_rows, test_rows, accuracy, log_loss, mae, is_active) VALUES ('''
+ 83  	     || p_name || ''', ''' || p_target || ''', ''TEST algorithm'', DATE ''2090-01-01'', DATE ''2095-12-31'', DATE '''
+ 84  	     || p_test_from || ''', DATE ''2099-12-31'', 1000, 100, ' || p_accuracy || ', ' || p_log_loss || ', '
+ 85  	     || p_mae || ', ''' || p_active || ''')';
+ 86    END;
+ 87  
+ 88    FUNCTION prediction_sql(p_home VARCHAR2, p_draw VARCHAR2, p_away VARCHAR2,
+ 89  			       p_goals VARCHAR2 DEFAULT 'NULL') RETURN VARCHAR2 IS
+ 90    BEGIN
+ 91  	 RETURN 'INSERT INTO match_predictions (match_id, model_id, prob_home_win, prob_draw, prob_away_win, exp_home_goals)'
+ 92  	     || ' VALUES (' || v_match || ', ' || v_model || ', ' || p_home || ', ' || p_draw || ', ' || p_away
+ 93  	     || ', ' || p_goals || ')';
+ 94    END;
+ 95  BEGIN
+ 96    DBMS_OUTPUT.PUT_LINE('=== Rules / audit / pipeline / prediction tests (' || TO_CHAR(SYSTIMESTAMP, 'YYYY-MM-DD HH24:MI:SS')
+ 97  			    || ', user ' || USER || ') ===');
+ 98  
+ 99    -- ---- Test fixtures (labelled TEST, removed by the ROLLBACK) ------
+100    INSERT INTO competitions (fd_code, competition_name, country, tier)
+101    VALUES ('ZZTEST', 'TEST ONLY - rolled back', 'TEST', 1) RETURNING competition_id INTO v_comp;
+102    INSERT INTO seasons (season_label, start_year, end_year) VALUES ('2099/00', 2099, 2100) RETURNING season_id INTO v_ssn;
+103    INSERT INTO teams (team_name, country) VALUES ('TEST TEAM A', 'TEST') RETURNING team_id INTO v_t1;
+104    INSERT INTO teams (team_name, country) VALUES ('TEST TEAM B', 'TEST') RETURNING team_id INTO v_t2;
+105    INSERT INTO matches (competition_id, season_id, match_date, home_team_id, away_team_id, match_status)
+106    VALUES (v_comp, v_ssn, DATE '2099-06-01', v_t1, v_t2, 'SCHEDULED') RETURNING match_id INTO v_match;
+107    INSERT INTO players (tm_player_id, full_name) VALUES (-1, 'TEST PLAYER - rolled back') RETURNING player_id INTO v_player;
+108    INSERT INTO app_users (username, full_name, role_code, password_hash, team_id)
+109    VALUES ('test_coach', 'TEST USER - rolled back', 'COACH', c_hash, v_t1) RETURNING user_id INTO v_coach;
+110  
+111    -- ---- Business rules (seed + live modification) -------------------
+112    expect_count('9 business rules seeded', 'SELECT COUNT(*) FROM business_rules', 9);
+113    expect_count('YELLOW_CARD_LIMIT seeded as 5',
+114  	 'SELECT rule_value FROM business_rules WHERE rule_code = ''YELLOW_CARD_LIMIT''', 5);
+115    expect_accept('live change: yellow limit 5 -> 3',
+116  	 'UPDATE business_rules SET rule_value = 3, updated_by = ' || v_coach || ', updated_at = SYSTIMESTAMP'
+117  	 || ' WHERE rule_code = ''YELLOW_CARD_LIMIT''');
+118    expect_reject('yellow limit 0 (below allowed range)',   'CK_BUSINESS_RULES_RANGE',
+119  	 'UPDATE business_rules SET rule_value = 0 WHERE rule_code = ''YELLOW_CARD_LIMIT''');
+120    expect_reject('yellow limit 4.5 (not a whole number)',  'CK_BUSINESS_RULES_INTEGER',
+121  	 'UPDATE business_rules SET rule_value = 4.5 WHERE rule_code = ''YELLOW_CARD_LIMIT''');
+122    expect_reject('workload limit 5000 minutes',	       'CK_BUSINESS_RULES_RANGE',
+123  	 'UPDATE business_rules SET rule_value = 5000 WHERE rule_code = ''WORKLOAD_MAX_MINUTES''');
+124    expect_reject('lower-case rule code',		       'CK_BUSINESS_RULES_CODE',
+125  	 'INSERT INTO business_rules (rule_code, rule_value, min_value, max_value, unit, description)'
+126  	 || ' VALUES (''test_rule'', 1, 1, 2, ''x'', ''TEST'')');
+127  
+128    -- ---- Alerts ------------------------------------------------------
+129    expect_accept('losing-streak alert for a team',	       alert_sql('LOSING_STREAK', TO_CHAR(v_t1), 'NULL'));
+130    expect_reject('same open alert twice',		       'UX_ALERTS_ONE_OPEN',
+131  		     alert_sql('LOSING_STREAK', TO_CHAR(v_t1), 'NULL'));
+132    expect_reject('workload alert without a player',        'CK_ALERTS_SUBJECT',  alert_sql('WORKLOAD', TO_CHAR(v_t1), 'NULL'));
+133    expect_reject('severity HIGH',			       'CK_ALERTS_SEVERITY',
+134  		     alert_sql('WORKLOAD', 'NULL', TO_CHAR(v_player), 'HIGH'));
+135    expect_reject('acknowledged without who/when',	       'CK_ALERTS_ACKNOWLEDGED',
+136  		     alert_sql('WORKLOAD', 'NULL', TO_CHAR(v_player), p_status => 'ACKNOWLEDGED'));
+137    expect_accept('coach acknowledges the alert',
+138  	 'UPDATE alerts SET status = ''ACKNOWLEDGED'', acknowledged_by = ' || v_coach
+139  	 || ', acknowledged_at = SYSTIMESTAMP WHERE team_id = ' || v_t1 || ' AND status = ''OPEN''');
+140    expect_accept('new open alert after acknowledgement',   alert_sql('LOSING_STREAK', TO_CHAR(v_t1), 'NULL'));
+141  
+142    -- ---- Audit log ---------------------------------------------------
+143    expect_accept('INSERT audit row (new values as JSON)',
+144  		     audit_sql('INSERT', 'NULL', '''{"rule_value": 5}'''));
+145    expect_accept('UPDATE audit row (old and new JSON)',
+146  		     audit_sql('UPDATE', '''{"rule_value": 5}''', '''{"rule_value": 3}'''));
+147    expect_reject('values that are not JSON',	       'CK_AUDIT_LOG_NEW_JSON',
+148  		     audit_sql('INSERT', 'NULL', '''{rule_value: 5'''));
+149    expect_reject('DELETE audit row with new values',       'CK_AUDIT_LOG_VALUES',
+150  		     audit_sql('DELETE', '''{"a": 1}''', '''{"a": 2}'''));
+151    expect_count('audit rows record the Oracle user automatically',
+152  	 'SELECT COUNT(*) FROM audit_log WHERE app_username = ''test_audit'' AND db_user = ''TACTICAL_ADMIN''', 2);
+153  
+154    -- ---- ETL runs, files, rejected records ---------------------------
+155    expect_accept('ETL run in progress',		       run_sql('RUNNING', 0, 0, 0, 'NULL'));
+156    SELECT run_id INTO v_run FROM etl_runs WHERE triggered_by = 'TEST' AND status = 'RUNNING';
+157    expect_accept('successful run: 10 read = 8 + 2',        run_sql('SUCCESS', 10, 8, 2, 'SYSTIMESTAMP'));
+158    expect_reject('successful run losing a row: 10 <> 7+2', 'CK_ETL_RUNS_BALANCE', run_sql('SUCCESS', 10, 7, 2, 'SYSTIMESTAMP'));
+159    expect_reject('failed run without error message',       'CK_ETL_RUNS_FAILURE_REASON', run_sql('FAILED', 5, 0, 0, 'SYSTIMESTAMP'));
+160    expect_reject('running run with a finish time',	       'CK_ETL_RUNS_FINISHED', run_sql('RUNNING', 0, 0, 0, 'SYSTIMESTAMP'));
+161    expect_accept('file with valid SHA-256',
+162  	 'INSERT INTO etl_run_files (run_id, file_name, sha256, file_bytes, rows_read) VALUES ('
+163  	 || v_run || ', ''TEST.csv'', ''' || c_sha || ''', 100, 10)');
+164    expect_reject('file with malformed SHA-256',	       'CK_ETL_RUN_FILES_SHA256',
+165  	 'INSERT INTO etl_run_files (run_id, file_name, sha256, file_bytes, rows_read) VALUES ('
+166  	 || v_run || ', ''TEST2.csv'', ''' || UPPER(c_sha) || ''', 100, 10)');
+167    expect_accept('rejected record with reason',
+168  	 'INSERT INTO rejected_records (run_id, source_file, source_line, target_table, raw_record, reason_code, reason_text)'
+169  	 || ' VALUES (' || v_run || ', ''TEST.csv'', 7, ''MATCHES'', ''T1,#REF!,,'', ''JUNK_ROW'', ''TEST reject'')');
+170    expect_reject('rejected record, lower-case reason code', 'CK_REJECTED_RECORDS_REASON',
+171  	 'INSERT INTO rejected_records (run_id, source_file, source_line, target_table, raw_record, reason_code, reason_text)'
+172  	 || ' VALUES (' || v_run || ', ''TEST.csv'', 8, ''MATCHES'', ''x'', ''junk_row'', ''TEST reject'')');
+173    expect_reject('rejected record for unknown run',        'FK_REJECTED_RECORDS_RUN',
+174  	 'INSERT INTO rejected_records (run_id, source_file, source_line, target_table, raw_record, reason_code, reason_text)'
+175  	 || ' VALUES (-1, ''TEST.csv'', 9, ''MATCHES'', ''x'', ''JUNK_ROW'', ''TEST reject'')');
+176  
+177    -- ---- Models and predictions --------------------------------------
+178    expect_accept('active result model, tested after training',
+179  		     model_sql('TEST result model', 'MATCH_RESULT', 'Y', '2096-01-01', '0.52', '0.99', 'NULL'));
+180    SELECT model_id INTO v_model FROM model_versions WHERE model_name = 'TEST result model';
+181    expect_reject('test period overlaps training (leakage)', 'CK_MODEL_VERSIONS_NO_LEAKAGE',
+182  		     model_sql('TEST leaky model', 'MATCH_RESULT', 'N', '2095-06-01', '0.60', '0.90', 'NULL'));
+183    expect_reject('result model without log-loss',	       'CK_MODEL_VERSIONS_METRICS',
+184  		     model_sql('TEST no logloss', 'MATCH_RESULT', 'N', '2096-01-01', '0.52', 'NULL', 'NULL'));
+185    expect_reject('second ACTIVE result model',	       'UX_MODEL_VERSIONS_ONE_ACTIVE',
+186  		     model_sql('TEST result model 2', 'MATCH_RESULT', 'Y', '2096-01-01', '0.53', '0.98', 'NULL'));
+187    expect_accept('active goals model (different target)',
+188  		     model_sql('TEST goals model', 'TOTAL_GOALS', 'Y', '2096-01-01', 'NULL', 'NULL', '1.05'));
+189    expect_accept('prediction 0.45 + 0.28 + 0.27 = 1',      prediction_sql('0.45', '0.28', '0.27'));
+190    expect_reject('same match and model predicted twice',   'UK_PREDICTIONS_MATCH_MODEL', prediction_sql('0.40', '0.30', '0.30'));
+191    DELETE FROM match_predictions WHERE match_id = v_match;
+192    expect_reject('probabilities adding up to 1.2',	       'CK_PREDICTIONS_PROBABILITIES', prediction_sql('0.5', '0.4', '0.3'));
+193    expect_reject('only the home-win probability',	       'CK_PREDICTIONS_PROBABILITIES', prediction_sql('0.5', 'NULL', 'NULL', '1.2'));
+194    expect_reject('prediction that predicts nothing',       'CK_PREDICTIONS_NOT_EMPTY',     prediction_sql('NULL', 'NULL', 'NULL'));
+195  
+196    ROLLBACK;
+197    DBMS_OUTPUT.PUT_LINE('=== Result: ' || v_pass || ' passed, ' || v_fail || ' failed. All test rows rolled back. ===');
+198    IF v_fail > 0 THEN
+199  	 RAISE_APPLICATION_ERROR(-20903, v_fail || ' test(s) failed - see output above.');
+200    END IF;
+201  END;
+202  /
+=== Rules / audit / pipeline / prediction tests (2026-11-30 15:23:14, user TACTICAL_ADMIN) ===
+PASS  9 business rules seeded                       count = 9
+PASS  YELLOW_CARD_LIMIT seeded as 5                 count = 5
+PASS  live change: yellow limit 5 -> 3              accepted
+PASS  yellow limit 0 (below allowed range)          blocked by CK_BUSINESS_RULES_RANGE
+PASS  yellow limit 4.5 (not a whole number)         blocked by CK_BUSINESS_RULES_INTEGER
+PASS  workload limit 5000 minutes                   blocked by CK_BUSINESS_RULES_RANGE
+PASS  lower-case rule code                          blocked by CK_BUSINESS_RULES_CODE
+PASS  losing-streak alert for a team                accepted
+PASS  same open alert twice                         blocked by UX_ALERTS_ONE_OPEN
+PASS  workload alert without a player               blocked by CK_ALERTS_SUBJECT
+PASS  severity HIGH                                 blocked by CK_ALERTS_SEVERITY
+PASS  acknowledged without who/when                 blocked by CK_ALERTS_ACKNOWLEDGED
+PASS  coach acknowledges the alert                  accepted
+PASS  new open alert after acknowledgement          accepted
+PASS  INSERT audit row (new values as JSON)         accepted
+PASS  UPDATE audit row (old and new JSON)           accepted
+PASS  values that are not JSON                      blocked by CK_AUDIT_LOG_NEW_JSON
+PASS  DELETE audit row with new values              blocked by CK_AUDIT_LOG_VALUES
+PASS  audit rows record the Oracle user automaticallcount = 2
+PASS  ETL run in progress                           accepted
+PASS  successful run: 10 read = 8 + 2               accepted
+PASS  successful run losing a row: 10 <> 7+2        blocked by CK_ETL_RUNS_BALANCE
+PASS  failed run without error message              blocked by CK_ETL_RUNS_FAILURE_REASON
+PASS  running run with a finish time                blocked by CK_ETL_RUNS_FINISHED
+PASS  file with valid SHA-256                       accepted
+PASS  file with malformed SHA-256                   blocked by CK_ETL_RUN_FILES_SHA256
+PASS  rejected record with reason                   accepted
+PASS  rejected record, lower-case reason code       blocked by CK_REJECTED_RECORDS_REASON
+PASS  rejected record for unknown run               blocked by FK_REJECTED_RECORDS_RUN
+PASS  active result model, tested after training    accepted
+PASS  test period overlaps training (leakage)       blocked by CK_MODEL_VERSIONS_NO_LEAKAGE
+PASS  result model without log-loss                 blocked by CK_MODEL_VERSIONS_METRICS
+PASS  second ACTIVE result model                    blocked by UX_MODEL_VERSIONS_ONE_ACTIVE
+PASS  active goals model (different target)         accepted
+PASS  prediction 0.45 + 0.28 + 0.27 = 1             accepted
+PASS  same match and model predicted twice          blocked by UK_PREDICTIONS_MATCH_MODEL
+PASS  probabilities adding up to 1.2                blocked by CK_PREDICTIONS_PROBABILITIES
+PASS  only the home-win probability                 blocked by CK_PREDICTIONS_PROBABILITIES
+PASS  prediction that predicts nothing              blocked by CK_PREDICTIONS_NOT_EMPTY
+=== Result: 39 passed, 0 failed. All test rows rolled back. ===
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- Proof that nothing was left behind and the live change was rolled back
+SQL> SELECT (SELECT rule_value FROM business_rules WHERE rule_code = 'YELLOW_CARD_LIMIT') AS yellow_limit,
+  2  	    (SELECT COUNT(*) FROM alerts)	     AS alerts,
+  3  	    (SELECT COUNT(*) FROM audit_log)	     AS audit_rows,
+  4  	    (SELECT COUNT(*) FROM etl_runs)	     AS etl_runs,
+  5  	    (SELECT COUNT(*) FROM rejected_records)  AS rejects,
+  6  	    (SELECT COUNT(*) FROM model_versions)    AS models,
+  7  	    (SELECT COUNT(*) FROM match_predictions) AS predictions,
+  8  	    (SELECT COUNT(*) FROM teams WHERE country = 'TEST') AS test_teams
+  9  FROM   dual;
+
+YELLOW_LIMIT     ALERTS AUDIT_ROWS   ETL_RUNS    REJECTS     MODELS PREDICTIONS TEST_TEAMS
+------------ ---------- ---------- ---------- ---------- ---------- ----------- ----------
+           5          0          0          0          0          0           0          0
+
+SQL> 
+SQL> SPOOL OFF
