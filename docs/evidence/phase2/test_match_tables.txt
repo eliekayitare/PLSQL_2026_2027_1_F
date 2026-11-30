@@ -1,0 +1,157 @@
+SQL> 
+SQL> DECLARE
+  2    v_comp  NUMBER;
+  3    v_ssn   NUMBER;
+  4    v_t1    NUMBER;
+  5    v_t2    NUMBER;
+  6    v_match NUMBER;
+  7    v_pass  PLS_INTEGER := 0;
+  8    v_fail  PLS_INTEGER := 0;
+  9  
+ 10    -- p_expected = the constraint that MUST be the one that blocks the row.
+ 11    -- A test only passes if the right rule fired, not just any error.
+ 12    PROCEDURE expect_reject(p_test VARCHAR2, p_expected VARCHAR2, p_sql VARCHAR2) IS
+ 13    BEGIN
+ 14  	 EXECUTE IMMEDIATE p_sql;
+ 15  	 v_fail := v_fail + 1;
+ 16  	 DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 40) || 'bad row was ACCEPTED');
+ 17    EXCEPTION
+ 18  	 WHEN OTHERS THEN
+ 19  	   IF INSTR(SQLERRM, '.' || p_expected || ')') > 0 THEN
+ 20  	     v_pass := v_pass + 1;
+ 21  	     DBMS_OUTPUT.PUT_LINE('PASS  ' || RPAD(p_test, 40) || 'blocked by ' || p_expected);
+ 22  	   ELSE
+ 23  	     v_fail := v_fail + 1;
+ 24  	     DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 40) || 'expected ' || p_expected
+ 25  				  || ' but got: ' || SUBSTR(SQLERRM, 1, 90));
+ 26  	   END IF;
+ 27    END;
+ 28  
+ 29    PROCEDURE expect_accept(p_test VARCHAR2, p_sql VARCHAR2) IS
+ 30    BEGIN
+ 31  	 EXECUTE IMMEDIATE p_sql;
+ 32  	 v_pass := v_pass + 1;
+ 33  	 DBMS_OUTPUT.PUT_LINE('PASS  ' || RPAD(p_test, 40) || 'accepted');
+ 34    EXCEPTION
+ 35  	 WHEN OTHERS THEN
+ 36  	   v_fail := v_fail + 1;
+ 37  	   DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 40) || 'valid row REJECTED: ' || SUBSTR(SQLERRM, 1, 90));
+ 38    END;
+ 39  
+ 40    FUNCTION match_sql(p_home NUMBER, p_away NUMBER, p_hg VARCHAR2, p_ag VARCHAR2,
+ 41  			  p_res VARCHAR2, p_status VARCHAR2 DEFAULT 'PLAYED',
+ 42  			  p_date VARCHAR2 DEFAULT '2099-01-02') RETURN VARCHAR2 IS
+ 43    BEGIN
+ 44  	 RETURN 'INSERT INTO matches (competition_id, season_id, match_date, home_team_id, away_team_id,'
+ 45  	     || ' home_goals, away_goals, result, match_status) VALUES ('
+ 46  	     || v_comp || ', ' || v_ssn || ', DATE ''' || p_date || ''', ' || p_home || ', ' || p_away || ', '
+ 47  	     || p_hg || ', ' || p_ag || ', ' || p_res || ', ''' || p_status || ''')';
+ 48    END;
+ 49  
+ 50    FUNCTION map_sql(p_country VARCHAR2, p_name VARCHAR2, p_team NUMBER) RETURN VARCHAR2 IS
+ 51    BEGIN
+ 52  	 RETURN 'INSERT INTO team_name_map (source, country, source_name, team_id) VALUES '
+ 53  	     || '(''FOOTBALL_DATA'', ''' || p_country || ''', ''' || p_name || ''', ' || p_team || ')';
+ 54    END;
+ 55  BEGIN
+ 56    DBMS_OUTPUT.PUT_LINE('=== Match-data constraint tests (' || TO_CHAR(SYSTIMESTAMP, 'YYYY-MM-DD HH24:MI:SS')
+ 57  			    || ', user ' || USER || ') ===');
+ 58  
+ 59    -- Test fixtures (labelled TEST, removed by the ROLLBACK below)
+ 60    INSERT INTO competitions (fd_code, competition_name, country, tier)
+ 61    VALUES ('ZZTEST', 'TEST ONLY - rolled back', 'TEST', 1)
+ 62    RETURNING competition_id INTO v_comp;
+ 63    INSERT INTO seasons (season_label, start_year, end_year) VALUES ('2099/00', 2099, 2100)
+ 64    RETURNING season_id INTO v_ssn;
+ 65    INSERT INTO teams (team_name, country) VALUES ('TEST TEAM A', 'TEST') RETURNING team_id INTO v_t1;
+ 66    INSERT INTO teams (team_name, country) VALUES ('TEST TEAM B', 'TEST') RETURNING team_id INTO v_t2;
+ 67  
+ 68    -- Valid data must be ACCEPTED
+ 69    expect_accept('valid match 2-1, result H', match_sql(v_t1, v_t2, '2', '1', '''H''', p_date => '2099-01-01'));
+ 70    SELECT match_id INTO v_match FROM matches WHERE competition_id = v_comp;
+ 71    expect_accept('valid scheduled fixture (no score)', match_sql(v_t2, v_t1, 'NULL', 'NULL', 'NULL', 'SCHEDULED', '2099-01-09'));
+ 72    expect_accept('valid calendar season 2099',
+ 73  	 'INSERT INTO seasons (season_label, start_year, end_year) VALUES (''2099'', 2099, 2099)');
+ 74    expect_accept('valid team spelling',		      map_sql('TEST', 'Tst', v_t1));
+ 75    expect_accept('same spelling in another country',      map_sql('TEST2', 'Tst', v_t2));
+ 76  
+ 77    -- Invalid data must be REJECTED by the right constraint
+ 78    expect_reject('home team = away team',	       'CK_MATCHES_TEAMS_DIFFER', match_sql(v_t1, v_t1, '1', '0', '''H'''));
+ 79    expect_reject('negative goals',		       'CK_MATCHES_HOME_GOALS',   match_sql(v_t1, v_t2, '-1', '0', '''A'''));
+ 80    expect_reject('result H but score 0-1',	       'CK_MATCHES_RESULT_SCORE', match_sql(v_t1, v_t2, '0', '1', '''H'''));
+ 81    expect_reject('PLAYED match without a score',   'CK_MATCHES_STATUS_SCORE', match_sql(v_t1, v_t2, 'NULL', 'NULL', 'NULL'));
+ 82    expect_reject('SCHEDULED match with a score',   'CK_MATCHES_STATUS_SCORE', match_sql(v_t1, v_t2, '1', '1', '''D''', 'SCHEDULED'));
+ 83    expect_reject('duplicate fixture',	       'UK_MATCHES_FIXTURE',	  match_sql(v_t1, v_t2, '0', '0', '''D''', p_date => '2099-01-01'));
+ 84    expect_reject('unknown team (foreign key)',     'FK_MATCHES_AWAY_TEAM',	  match_sql(v_t1, -1, '1', '0', '''H'''));
+ 85    expect_reject('half-time goals > full-time',    'CK_MATCHES_HT_HOME',
+ 86  	 'UPDATE matches SET ht_home_goals = 3 WHERE match_id = ' || v_match);
+ 87    expect_reject('kick-off time 25:00',	       'CK_MATCHES_KICKOFF',
+ 88  	 'UPDATE matches SET kickoff_time = ''25:00'' WHERE match_id = ' || v_match);
+ 89    expect_reject('season label 2098/05 for 2098-99', 'CK_SEASONS_LABEL',
+ 90  	 'INSERT INTO seasons (season_label, start_year, end_year) VALUES (''2098/05'', 2098, 2099)');
+ 91    expect_reject('same team name twice in country', 'UK_TEAMS_NAME_COUNTRY',
+ 92  	 'INSERT INTO teams (team_name, country) VALUES (''TEST TEAM A'', ''TEST'')');
+ 93    -- separate statements on purpose: INSERT ALL gives both rows the SAME identity value
+ 94    expect_reject('same spelling mapped twice',     'UK_TEAM_NAME_MAP',	  map_sql('TEST', 'Tst', v_t2));
+ 95    expect_reject('shots on target > shots',        'CK_MTS_SOT_LE_SHOTS',
+ 96  	 'INSERT INTO match_team_stats (match_id, team_id, is_home, shots, shots_on_target) VALUES ('
+ 97  	 || v_match || ', ' || v_t1 || ', ''Y'', 3, 5)');
+ 98    expect_accept('valid home stats row',
+ 99  	 'INSERT INTO match_team_stats (match_id, team_id, is_home, shots, shots_on_target) VALUES ('
+100  	 || v_match || ', ' || v_t1 || ', ''Y'', 10, 4)');
+101    expect_reject('second HOME stats row',	       'UK_MTS_MATCH_SIDE',
+102  	 'INSERT INTO match_team_stats (match_id, team_id, is_home) VALUES (' || v_match || ', ' || v_t2 || ', ''Y'')');
+103    expect_reject('odds of 1.00',		       'CK_MATCH_ODDS_HOME',
+104  	 'INSERT INTO match_odds (match_id, bookmaker, home_odds, draw_odds, away_odds) VALUES ('
+105  	 || v_match || ', ''B365'', 1, 3.2, 4.5)');
+106    expect_reject('lower-case bookmaker code',      'CK_MATCH_ODDS_BOOKMAKER',
+107  	 'INSERT INTO match_odds (match_id, bookmaker, home_odds, draw_odds, away_odds) VALUES ('
+108  	 || v_match || ', ''b365'', 2, 3.2, 4.5)');
+109  
+110    ROLLBACK;
+111    DBMS_OUTPUT.PUT_LINE('=== Result: ' || v_pass || ' passed, ' || v_fail || ' failed. All test rows rolled back. ===');
+112    IF v_fail > 0 THEN
+113  	 RAISE_APPLICATION_ERROR(-20903, v_fail || ' test(s) failed - see output above.');
+114    END IF;
+115  END;
+116  /
+=== Match-data constraint tests (2026-11-30 14:48:02, user TACTICAL_ADMIN) ===
+PASS  valid match 2-1, result H               accepted
+PASS  valid scheduled fixture (no score)      accepted
+PASS  valid calendar season 2099              accepted
+PASS  valid team spelling                     accepted
+PASS  same spelling in another country        accepted
+PASS  home team = away team                   blocked by CK_MATCHES_TEAMS_DIFFER
+PASS  negative goals                          blocked by CK_MATCHES_HOME_GOALS
+PASS  result H but score 0-1                  blocked by CK_MATCHES_RESULT_SCORE
+PASS  PLAYED match without a score            blocked by CK_MATCHES_STATUS_SCORE
+PASS  SCHEDULED match with a score            blocked by CK_MATCHES_STATUS_SCORE
+PASS  duplicate fixture                       blocked by UK_MATCHES_FIXTURE
+PASS  unknown team (foreign key)              blocked by FK_MATCHES_AWAY_TEAM
+PASS  half-time goals > full-time             blocked by CK_MATCHES_HT_HOME
+PASS  kick-off time 25:00                     blocked by CK_MATCHES_KICKOFF
+PASS  season label 2098/05 for 2098-99        blocked by CK_SEASONS_LABEL
+PASS  same team name twice in country         blocked by UK_TEAMS_NAME_COUNTRY
+PASS  same spelling mapped twice              blocked by UK_TEAM_NAME_MAP
+PASS  shots on target > shots                 blocked by CK_MTS_SOT_LE_SHOTS
+PASS  valid home stats row                    accepted
+PASS  second HOME stats row                   blocked by UK_MTS_MATCH_SIDE
+PASS  odds of 1.00                            blocked by CK_MATCH_ODDS_HOME
+PASS  lower-case bookmaker code               blocked by CK_MATCH_ODDS_BOOKMAKER
+=== Result: 22 passed, 0 failed. All test rows rolled back. ===
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- Proof that nothing was left behind
+SQL> SELECT COUNT(*) AS leftover_test_rows
+  2  FROM   (SELECT competition_id FROM competitions WHERE country = 'TEST'
+  3  	     UNION ALL SELECT team_id FROM teams WHERE country IN ('TEST', 'TEST2')
+  4  	     UNION ALL SELECT season_id FROM seasons WHERE start_year >= 2098);
+
+LEFTOVER_TEST_ROWS
+------------------
+                 0
+
+SQL> 
+SQL> SPOOL OFF

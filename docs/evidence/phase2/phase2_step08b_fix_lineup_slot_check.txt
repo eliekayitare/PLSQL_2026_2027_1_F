@@ -1,0 +1,45 @@
+SQL> 
+SQL> BEGIN
+  2    IF SYS_CONTEXT('USERENV', 'CON_NAME') <> 'TACTICAL_INTELLIGENCE_SYSTEM'
+  3  	  OR SYS_CONTEXT('USERENV', 'SESSION_USER') <> 'TACTICAL_ADMIN' THEN
+  4  	 RAISE_APPLICATION_ERROR(-20900,
+  5  	   'Run this as TACTICAL_ADMIN connected to TACTICAL_INTELLIGENCE_SYSTEM.');
+  6    END IF;
+  7  END;
+  8  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- The table is empty, so replacing the constraint cannot affect data.
+SQL> SELECT COUNT(*) AS lineup_player_rows FROM lineup_players;
+
+LINEUP_PLAYER_ROWS
+------------------
+                 0
+
+SQL> 
+SQL> ALTER TABLE lineup_players DROP CONSTRAINT ck_lineup_players_slot;
+
+Table altered.
+
+SQL> 
+SQL> ALTER TABLE lineup_players ADD CONSTRAINT ck_lineup_players_slot CHECK (
+  2  	  (is_starter = 'Y' AND slot_no IS NOT NULL AND slot_no BETWEEN 1 AND 11)
+  3    OR (is_starter = 'N' AND slot_no IS NULL));
+
+Table altered.
+
+SQL> 
+SQL> SELECT constraint_name, search_condition_vc AS rule_text, status, validated
+  2  FROM   user_constraints
+  3  WHERE  constraint_name = 'CK_LINEUP_PLAYERS_SLOT';
+
+CONSTRAINT_NAME                RULE_TEXT                                                                                  STATUS   VALIDATED
+------------------------------ ------------------------------------------------------------------------------------------ -------- -------------
+CK_LINEUP_PLAYERS_SLOT         (is_starter = 'Y' AND slot_no IS NOT NULL AND slot_no BETWEEN 1 AND 11)                    ENABLED  VALIDATED
+                               OR (is_starter = 'N' AND slot_no IS NULL)
+
+
+SQL> 
+SQL> SPOOL OFF

@@ -1,0 +1,738 @@
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 1. Safety check: right account, right container.
+SQL> -- ---------------------------------------------------------------------
+SQL> BEGIN
+  2    IF SYS_CONTEXT('USERENV', 'CON_NAME') <> 'TACTICAL_INTELLIGENCE_SYSTEM'
+  3  	  OR SYS_CONTEXT('USERENV', 'SESSION_USER') <> 'TACTICAL_ADMIN' THEN
+  4  	 RAISE_APPLICATION_ERROR(-20900,
+  5  	   'Run this as TACTICAL_ADMIN connected to TACTICAL_INTELLIGENCE_SYSTEM.');
+  6    END IF;
+  7  END;
+  8  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 2. PLAYERS
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE players (
+  2    player_id	  NUMBER(8)	GENERATED ALWAYS AS IDENTITY
+  3  					CONSTRAINT pk_players PRIMARY KEY,
+  4    tm_player_id	  NUMBER(10)	CONSTRAINT nn_players_tm_id NOT NULL
+  5  					CONSTRAINT uk_players_tm_id UNIQUE,
+  6    full_name	  VARCHAR2(100) CONSTRAINT nn_players_name NOT NULL,
+  7    date_of_birth	  DATE		CONSTRAINT ck_players_dob CHECK (date_of_birth >= DATE '1940-01-01'),
+  8    position 	  VARCHAR2(12)	CONSTRAINT ck_players_position
+  9  					  CHECK (position IN ('GOALKEEPER', 'DEFENDER', 'MIDFIELD', 'ATTACK')),
+ 10    sub_position	  VARCHAR2(30)	CONSTRAINT ck_players_sub_position
+ 11  					  CHECK (sub_position IN ('Goalkeeper', 'Centre-Back', 'Left-Back', 'Right-Back',
+ 12  					    'Defensive Midfield', 'Central Midfield', 'Attacking Midfield',
+ 13  					    'Left Midfield', 'Right Midfield', 'Left Winger', 'Right Winger',
+ 14  					    'Centre-Forward', 'Second Striker')),
+ 15    preferred_foot	  VARCHAR2(5)	CONSTRAINT ck_players_foot CHECK (preferred_foot IN ('LEFT', 'RIGHT', 'BOTH')),
+ 16    height_cm	  NUMBER(3)	CONSTRAINT ck_players_height CHECK (height_cm BETWEEN 140 AND 220),
+ 17    nationality	  VARCHAR2(60),
+ 18    current_team_id	  NUMBER(6)	CONSTRAINT fk_players_current_team REFERENCES teams (team_id),
+ 19    status		  VARCHAR2(10)	DEFAULT 'AVAILABLE'
+ 20  					CONSTRAINT nn_players_status NOT NULL
+ 21  					CONSTRAINT ck_players_status CHECK (status IN ('AVAILABLE', 'INJURED', 'SUSPENDED')),
+ 22    status_changed_at  TIMESTAMP,
+ 23    created_at	  TIMESTAMP	DEFAULT SYSTIMESTAMP NOT NULL
+ 24  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_players_current_team ON players (current_team_id);
+
+Index created.
+
+SQL> CREATE INDEX ix_players_status	  ON players (status);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE  players		    IS 'Real players (source: Transfermarkt datasets, CC0)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN players.date_of_birth IS 'NULL for the few players whose birth date the source does not publish';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN players.sub_position IS 'Detailed position, same vocabulary as FORMATION_SLOTS.sub_position';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN players.status	    IS 'AVAILABLE, INJURED or SUSPENDED. Set by triggers and by the coach';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 3. PLAYER_APPEARANCES : one player in one match.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE player_appearances (
+  2    appearance_id	 NUMBER(10)   GENERATED ALWAYS AS IDENTITY
+  3  				      CONSTRAINT pk_player_appearances PRIMARY KEY,
+  4    match_id 	 NUMBER(10)   CONSTRAINT nn_appearances_match NOT NULL
+  5  				      CONSTRAINT fk_appearances_match REFERENCES matches (match_id),
+  6    player_id	 NUMBER(8)    CONSTRAINT nn_appearances_player NOT NULL
+  7  				      CONSTRAINT fk_appearances_player REFERENCES players (player_id),
+  8    team_id		 NUMBER(6)    CONSTRAINT nn_appearances_team NOT NULL
+  9  				      CONSTRAINT fk_appearances_team REFERENCES teams (team_id),
+ 10    started		 CHAR(1)      CONSTRAINT ck_appearances_started CHECK (started IN ('Y', 'N')),
+ 11    minutes_played	 NUMBER(3)    CONSTRAINT nn_appearances_minutes NOT NULL
+ 12  				      CONSTRAINT ck_appearances_minutes CHECK (minutes_played BETWEEN 0 AND 120),
+ 13    goals		 NUMBER(2)    DEFAULT 0 CONSTRAINT nn_appearances_goals NOT NULL
+ 14  				      CONSTRAINT ck_appearances_goals CHECK (goals >= 0),
+ 15    assists		 NUMBER(2)    DEFAULT 0 CONSTRAINT nn_appearances_assists NOT NULL
+ 16  				      CONSTRAINT ck_appearances_assists CHECK (assists >= 0),
+ 17    yellow_cards	 NUMBER(1)    DEFAULT 0 CONSTRAINT nn_appearances_yellow NOT NULL
+ 18  				      CONSTRAINT ck_appearances_yellow CHECK (yellow_cards BETWEEN 0 AND 2),
+ 19    red_cards	 NUMBER(1)    DEFAULT 0 CONSTRAINT nn_appearances_red NOT NULL
+ 20  				      CONSTRAINT ck_appearances_red CHECK (red_cards BETWEEN 0 AND 1),
+ 21    tm_appearance_id  VARCHAR2(30) CONSTRAINT uk_appearances_tm_id UNIQUE,
+ 22    CONSTRAINT uk_appearances_match_player UNIQUE (match_id, player_id)
+ 23  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_appearances_player ON player_appearances (player_id);
+
+Index created.
+
+SQL> CREATE INDEX ix_appearances_team	ON player_appearances (team_id);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE  player_appearances	  IS 'One player in one match: minutes, goals, assists, cards. Feeds Rule 4 (suspensions) and Rule 6 (workload)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN player_appearances.started IS 'Y = in the starting XI, N = came on as substitute, NULL = lineup not published';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 4. MATCH_EVENTS : structured facts parsed from unstructured text.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE match_events (
+  2    event_id 	   NUMBER(10)	 GENERATED ALWAYS AS IDENTITY
+  3  					 CONSTRAINT pk_match_events PRIMARY KEY,
+  4    match_id 	   NUMBER(10)	 CONSTRAINT nn_match_events_match NOT NULL
+  5  					 CONSTRAINT fk_match_events_match REFERENCES matches (match_id),
+  6    team_id		   NUMBER(6)	 CONSTRAINT fk_match_events_team REFERENCES teams (team_id),
+  7    player_id	   NUMBER(8)	 CONSTRAINT fk_match_events_player REFERENCES players (player_id),
+  8    player_in_id	   NUMBER(8)	 CONSTRAINT fk_match_events_player_in REFERENCES players (player_id),
+  9    event_minute	   NUMBER(3)	 CONSTRAINT ck_match_events_minute CHECK (event_minute BETWEEN 0 AND 130),
+ 10    event_type	   VARCHAR2(12)  CONSTRAINT nn_match_events_type NOT NULL
+ 11  					 CONSTRAINT ck_match_events_type
+ 12  					   CHECK (event_type IN ('GOAL', 'CARD', 'SUBSTITUTION', 'SHOOTOUT')),
+ 13    description_raw	   VARCHAR2(200),
+ 14    card_type	   VARCHAR2(13)  CONSTRAINT ck_match_events_card_type
+ 15  					   CHECK (card_type IN ('YELLOW', 'SECOND_YELLOW', 'RED')),
+ 16    card_reason	   VARCHAR2(40),
+ 17    season_card_number  NUMBER(2)	 CONSTRAINT ck_match_events_card_number CHECK (season_card_number >= 1),
+ 18    tm_event_id	   VARCHAR2(40)  CONSTRAINT uk_match_events_tm_id UNIQUE,
+ 19    -- the parsed card columns are only meaningful for CARD events
+ 20    CONSTRAINT ck_match_events_card_fields CHECK (
+ 21  	    (event_type = 'CARD' AND card_type IS NOT NULL)
+ 22  	 OR (event_type <> 'CARD' AND card_type IS NULL AND card_reason IS NULL AND season_card_number IS NULL)),
+ 23    CONSTRAINT ck_match_events_player_in CHECK (player_in_id IS NULL OR event_type = 'SUBSTITUTION')
+ 24  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_match_events_match  ON match_events (match_id);
+
+Index created.
+
+SQL> CREATE INDEX ix_match_events_player ON match_events (player_id);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE  match_events		       IS 'Goals, cards, substitutions, shoot-out kicks (Transfermarkt). Free text kept and parsed';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN match_events.description_raw    IS 'Unstructured source text, e.g. "5. Yellow card  , Foul" - kept unchanged';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN match_events.card_type	       IS 'Parsed from description_raw: YELLOW, SECOND_YELLOW or RED';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN match_events.card_reason        IS 'Parsed from description_raw: Foul, Dissent, Time wasting ...';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN match_events.season_card_number IS 'Parsed from description_raw: the 5 in "5. Yellow card"';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN match_events.event_minute       IS 'NULL when the source minute is -1 (unknown)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 5. SUSPENSIONS : created by the card trigger (Rule 4, Phase 6).
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE suspensions (
+  2    suspension_id   NUMBER(8)    GENERATED ALWAYS AS IDENTITY
+  3  				    CONSTRAINT pk_suspensions PRIMARY KEY,
+  4    player_id       NUMBER(8)    CONSTRAINT nn_suspensions_player NOT NULL
+  5  				    CONSTRAINT fk_suspensions_player REFERENCES players (player_id),
+  6    appearance_id   NUMBER(10)   CONSTRAINT nn_suspensions_appearance NOT NULL
+  7  				    CONSTRAINT fk_suspensions_appearance REFERENCES player_appearances (appearance_id),
+  8    season_id       NUMBER(4)    CONSTRAINT nn_suspensions_season NOT NULL
+  9  				    CONSTRAINT fk_suspensions_season REFERENCES seasons (season_id),
+ 10    reason	       VARCHAR2(12) CONSTRAINT nn_suspensions_reason NOT NULL
+ 11  				    CONSTRAINT ck_suspensions_reason CHECK (reason IN ('YELLOW_LIMIT', 'RED_CARD')),
+ 12    matches_banned  NUMBER(2)    CONSTRAINT nn_suspensions_banned NOT NULL
+ 13  				    CONSTRAINT ck_suspensions_banned CHECK (matches_banned BETWEEN 1 AND 20),
+ 14    matches_served  NUMBER(2)    DEFAULT 0 CONSTRAINT nn_suspensions_served NOT NULL,
+ 15    status	       VARCHAR2(6)  DEFAULT 'ACTIVE' CONSTRAINT nn_suspensions_status NOT NULL
+ 16  				    CONSTRAINT ck_suspensions_status CHECK (status IN ('ACTIVE', 'SERVED')),
+ 17    created_at      TIMESTAMP    DEFAULT SYSTIMESTAMP NOT NULL,
+ 18    CONSTRAINT uk_suspensions_trigger      UNIQUE (appearance_id, reason),
+ 19    CONSTRAINT ck_suspensions_served_range CHECK (matches_served BETWEEN 0 AND matches_banned),
+ 20    -- SERVED exactly when every banned match has been served
+ 21    CONSTRAINT ck_suspensions_status_served CHECK (
+ 22  	    (status = 'SERVED' AND matches_served = matches_banned)
+ 23  	 OR (status = 'ACTIVE' AND matches_served < matches_banned))
+ 24  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_suspensions_player ON suspensions (player_id, status);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE suspensions IS 'Bans created automatically when a card limit from BUSINESS_RULES is reached (Rule 4)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 6. INJURIES and FITNESS_ASSESSMENTS : entered by the coach.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE injuries (
+  2    injury_id	NUMBER(8)     GENERATED ALWAYS AS IDENTITY
+  3  				      CONSTRAINT pk_injuries PRIMARY KEY,
+  4    player_id	NUMBER(8)     CONSTRAINT nn_injuries_player NOT NULL
+  5  				      CONSTRAINT fk_injuries_player REFERENCES players (player_id),
+  6    injury_type	VARCHAR2(60)  CONSTRAINT nn_injuries_type NOT NULL,
+  7    start_date	DATE	      CONSTRAINT nn_injuries_start NOT NULL,
+  8    expected_return	DATE,
+  9    end_date 	DATE,
+ 10    notes		VARCHAR2(500),
+ 11    recorded_by	NUMBER(6)     CONSTRAINT nn_injuries_recorded_by NOT NULL
+ 12  				      CONSTRAINT fk_injuries_recorded_by REFERENCES app_users (user_id),
+ 13    recorded_at	TIMESTAMP     DEFAULT SYSTIMESTAMP NOT NULL,
+ 14    CONSTRAINT ck_injuries_expected_return CHECK (expected_return >= start_date),
+ 15    CONSTRAINT ck_injuries_end_date	      CHECK (end_date >= start_date)
+ 16  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_injuries_player	  ON injuries (player_id);
+
+Index created.
+
+SQL> CREATE INDEX ix_injuries_recorded_by ON injuries (recorded_by);
+
+Index created.
+
+SQL> -- at most ONE open injury (end_date IS NULL) per player.
+SQL> -- Closed injuries give NULL here and are not indexed, so history is unlimited.
+SQL> CREATE UNIQUE INDEX ux_injuries_one_open ON injuries (CASE WHEN end_date IS NULL THEN player_id END);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE  injuries 	 IS 'Injuries recorded by coaching staff (no public injury data exists - nothing is imported)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN injuries.end_date IS 'NULL = injury still open (player unavailable)';
+
+Comment created.
+
+SQL> 
+SQL> CREATE TABLE fitness_assessments (
+  2    assessment_id	NUMBER(8)     GENERATED ALWAYS AS IDENTITY
+  3  				      CONSTRAINT pk_fitness_assessments PRIMARY KEY,
+  4    player_id	NUMBER(8)     CONSTRAINT nn_fitness_player NOT NULL
+  5  				      CONSTRAINT fk_fitness_player REFERENCES players (player_id),
+  6    assessment_date	DATE	      CONSTRAINT nn_fitness_date NOT NULL,
+  7    -- NUMBER without scale + integer check: 72.5 is rejected instead of silently rounded
+  8    fitness_score	NUMBER	      CONSTRAINT nn_fitness_score NOT NULL
+  9  				      CONSTRAINT ck_fitness_score
+ 10  					CHECK (fitness_score BETWEEN 0 AND 100 AND fitness_score = TRUNC(fitness_score)),
+ 11    notes		VARCHAR2(500),
+ 12    recorded_by	NUMBER(6)     CONSTRAINT nn_fitness_recorded_by NOT NULL
+ 13  				      CONSTRAINT fk_fitness_recorded_by REFERENCES app_users (user_id),
+ 14    recorded_at	TIMESTAMP     DEFAULT SYSTIMESTAMP NOT NULL,
+ 15    CONSTRAINT uk_fitness_player_date UNIQUE (player_id, assessment_date)
+ 16  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_fitness_recorded_by ON fitness_assessments (recorded_by);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE fitness_assessments IS 'Fitness score 0-100 per player per day, recorded by coaching staff (injury-risk input)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 7. SCOUT_REPORTS : post-match grades 1-10.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE scout_reports (
+  2    report_id   NUMBER(8)	  GENERATED ALWAYS AS IDENTITY
+  3  				  CONSTRAINT pk_scout_reports PRIMARY KEY,
+  4    player_id   NUMBER(8)	  CONSTRAINT nn_scout_reports_player NOT NULL
+  5  				  CONSTRAINT fk_scout_reports_player REFERENCES players (player_id),
+  6    match_id    NUMBER(10)	  CONSTRAINT fk_scout_reports_match REFERENCES matches (match_id),
+  7    scout_id    NUMBER(6)	  CONSTRAINT nn_scout_reports_scout NOT NULL
+  8  				  CONSTRAINT fk_scout_reports_scout REFERENCES app_users (user_id),
+  9    grade	   NUMBER	  CONSTRAINT nn_scout_reports_grade NOT NULL
+ 10  				  CONSTRAINT ck_scout_reports_grade CHECK (grade BETWEEN 1 AND 10 AND grade = TRUNC(grade)),
+ 11    comments    VARCHAR2(1000),
+ 12    created_at  TIMESTAMP	  DEFAULT SYSTIMESTAMP NOT NULL,
+ 13    CONSTRAINT uk_scout_reports UNIQUE (scout_id, player_id, match_id)
+ 14  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_scout_reports_player ON scout_reports (player_id);
+
+Index created.
+
+SQL> CREATE INDEX ix_scout_reports_match  ON scout_reports (match_id);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE scout_reports IS 'Post-match player grades (1-10) submitted by scouts';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 8. FORMATIONS and FORMATION_SLOTS
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE formations (
+  2    formation_code  VARCHAR2(20)  CONSTRAINT pk_formations PRIMARY KEY,
+  3    description     VARCHAR2(200) CONSTRAINT nn_formations_description NOT NULL
+  4  );
+
+Table created.
+
+SQL> 
+SQL> CREATE TABLE formation_slots (
+  2    formation_code  VARCHAR2(20)  CONSTRAINT fk_formation_slots_formation REFERENCES formations (formation_code),
+  3    slot_no	       NUMBER(2)     CONSTRAINT ck_formation_slots_no CHECK (slot_no BETWEEN 1 AND 11),
+  4    slot_label      VARCHAR2(3)   CONSTRAINT nn_formation_slots_label NOT NULL,
+  5    sub_position    VARCHAR2(30)  CONSTRAINT nn_formation_slots_position NOT NULL
+  6  				     CONSTRAINT ck_formation_slots_position
+  7  				       CHECK (sub_position IN ('Goalkeeper', 'Centre-Back', 'Left-Back', 'Right-Back',
+  8  					 'Defensive Midfield', 'Central Midfield', 'Attacking Midfield',
+  9  					 'Left Midfield', 'Right Midfield', 'Left Winger', 'Right Winger',
+ 10  					 'Centre-Forward', 'Second Striker')),
+ 11    CONSTRAINT pk_formation_slots PRIMARY KEY (formation_code, slot_no)
+ 12  );
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE formations      IS 'Tactical formations (named as in the Transfermarkt data)';
+
+Comment created.
+
+SQL> COMMENT ON TABLE formation_slots IS 'The 11 positions of each formation, used by the Starting XI optimiser';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 9. LINEUPS and LINEUP_PLAYERS : the coach's Starting XI.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE lineups (
+  2    lineup_id       NUMBER(8)     GENERATED ALWAYS AS IDENTITY
+  3  				     CONSTRAINT pk_lineups PRIMARY KEY,
+  4    team_id	       NUMBER(6)     CONSTRAINT nn_lineups_team NOT NULL
+  5  				     CONSTRAINT fk_lineups_team REFERENCES teams (team_id),
+  6    match_id        NUMBER(10)    CONSTRAINT fk_lineups_match REFERENCES matches (match_id),
+  7    formation_code  VARCHAR2(20)  CONSTRAINT nn_lineups_formation NOT NULL
+  8  				     CONSTRAINT fk_lineups_formation REFERENCES formations (formation_code),
+  9    status	       VARCHAR2(10)  DEFAULT 'DRAFT' CONSTRAINT nn_lineups_status NOT NULL
+ 10  				     CONSTRAINT ck_lineups_status CHECK (status IN ('DRAFT', 'CONFIRMED')),
+ 11    notes	       VARCHAR2(500),
+ 12    created_by      NUMBER(6)     CONSTRAINT nn_lineups_created_by NOT NULL
+ 13  				     CONSTRAINT fk_lineups_created_by REFERENCES app_users (user_id),
+ 14    created_at      TIMESTAMP     DEFAULT SYSTIMESTAMP NOT NULL,
+ 15    confirmed_at    TIMESTAMP,
+ 16    -- a confirmed lineup is for a specific match and has a confirmation time
+ 17    CONSTRAINT ck_lineups_confirmed CHECK (
+ 18  	    (status = 'DRAFT')
+ 19  	 OR (status = 'CONFIRMED' AND match_id IS NOT NULL AND confirmed_at IS NOT NULL))
+ 20  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_lineups_team	ON lineups (team_id);
+
+Index created.
+
+SQL> CREATE INDEX ix_lineups_match	ON lineups (match_id);
+
+Index created.
+
+SQL> CREATE INDEX ix_lineups_created_by ON lineups (created_by);
+
+Index created.
+
+SQL> -- one CONFIRMED lineup per team per match (any number of drafts)
+SQL> CREATE UNIQUE INDEX ux_lineups_one_confirmed ON lineups (
+  2    CASE WHEN status = 'CONFIRMED' THEN team_id  END,
+  3    CASE WHEN status = 'CONFIRMED' THEN match_id END);
+
+Index created.
+
+SQL> 
+SQL> CREATE TABLE lineup_players (
+  2    lineup_id   NUMBER(8)  CONSTRAINT fk_lineup_players_lineup REFERENCES lineups (lineup_id),
+  3    player_id   NUMBER(8)  CONSTRAINT fk_lineup_players_player REFERENCES players (player_id),
+  4    is_starter  CHAR(1)    CONSTRAINT nn_lineup_players_starter NOT NULL
+  5  			      CONSTRAINT ck_lineup_players_starter CHECK (is_starter IN ('Y', 'N')),
+  6    slot_no	   NUMBER(2),
+  7    CONSTRAINT pk_lineup_players PRIMARY KEY (lineup_id, player_id),
+  8    -- starters fill a slot 1-11; substitutes have no slot
+  9    CONSTRAINT ck_lineup_players_slot CHECK (
+ 10  	    (is_starter = 'Y' AND slot_no BETWEEN 1 AND 11)
+ 11  	 OR (is_starter = 'N' AND slot_no IS NULL))
+ 12  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_lineup_players_player ON lineup_players (player_id);
+
+Index created.
+
+SQL> -- each slot used once per lineup -> at most 11 starters.
+SQL> -- (a normal UNIQUE (lineup_id, slot_no) would treat two substitutes with
+SQL> --  NULL slots as duplicates; this index ignores rows without a slot)
+SQL> CREATE UNIQUE INDEX ux_lineup_players_slot ON lineup_players (
+  2    CASE WHEN slot_no IS NOT NULL THEN lineup_id END, slot_no);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE lineups	     IS 'Starting XI plans built by coaches (DRAFT or CONFIRMED)';
+
+Comment created.
+
+SQL> COMMENT ON TABLE lineup_players IS 'Players in a lineup. Rule 5 trigger (Phase 6) blocks SUSPENDED/INJURED players with ORA-20004';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 10. Seed the 11 formations used most in the real data (Transfermarkt
+SQL> --     games.home/away_club_formation), each with its 11 slots.
+SQL> -- ---------------------------------------------------------------------
+SQL> DECLARE
+  2    PROCEDURE add_formation(p_code VARCHAR2, p_description VARCHAR2, p_slots VARCHAR2) IS
+  3  	 v_label VARCHAR2(3);
+  4    BEGIN
+  5  	 INSERT INTO formations (formation_code, description) VALUES (p_code, p_description);
+  6  	 FOR i IN 1 .. 11 LOOP
+  7  	   v_label := REGEXP_SUBSTR(p_slots, '[^,]+', 1, i);
+  8  	   INSERT INTO formation_slots (formation_code, slot_no, slot_label, sub_position)
+  9  	   VALUES (p_code, i, v_label,
+ 10  		   CASE v_label
+ 11  		     WHEN 'GK' THEN 'Goalkeeper'	 WHEN 'CB' THEN 'Centre-Back'
+ 12  		     WHEN 'LB' THEN 'Left-Back' 	 WHEN 'RB' THEN 'Right-Back'
+ 13  		     WHEN 'DM' THEN 'Defensive Midfield' WHEN 'CM' THEN 'Central Midfield'
+ 14  		     WHEN 'AM' THEN 'Attacking Midfield' WHEN 'LM' THEN 'Left Midfield'
+ 15  		     WHEN 'RM' THEN 'Right Midfield'	 WHEN 'LW' THEN 'Left Winger'
+ 16  		     WHEN 'RW' THEN 'Right Winger'	 WHEN 'CF' THEN 'Centre-Forward'
+ 17  		     WHEN 'SS' THEN 'Second Striker'
+ 18  		   END);
+ 19  	 END LOOP;
+ 20    END;
+ 21  BEGIN
+ 22    add_formation('4-2-3-1', 	'Four defenders, two holding midfielders, three attacking midfielders, one striker',
+ 23  		     'GK,RB,CB,CB,LB,DM,DM,RW,AM,LW,CF');
+ 24    add_formation('4-3-3 Attacking', 'Four defenders, two central and one attacking midfielder, wingers and a striker',
+ 25  		     'GK,RB,CB,CB,LB,CM,CM,AM,RW,CF,LW');
+ 26    add_formation('4-4-2 double 6',	'Four defenders, two holding midfielders, two wide midfielders, two strikers',
+ 27  		     'GK,RB,CB,CB,LB,DM,DM,RM,LM,CF,CF');
+ 28    add_formation('4-1-4-1', 	'Four defenders, one holding midfielder, a midfield four, one striker',
+ 29  		     'GK,RB,CB,CB,LB,DM,RM,CM,CM,LM,CF');
+ 30    add_formation('4-3-3 Defending', 'Four defenders, one holding and two central midfielders, wingers and a striker',
+ 31  		     'GK,RB,CB,CB,LB,DM,CM,CM,RW,CF,LW');
+ 32    add_formation('3-4-2-1', 	'Three centre-backs, four midfielders, two attacking midfielders behind one striker',
+ 33  		     'GK,CB,CB,CB,RM,DM,DM,LM,AM,AM,CF');
+ 34    add_formation('4-4-2',		'Four defenders, a flat midfield four, two strikers',
+ 35  		     'GK,RB,CB,CB,LB,RM,CM,CM,LM,CF,CF');
+ 36    add_formation('3-5-2 flat',	'Three centre-backs, a flat midfield five, two strikers',
+ 37  		     'GK,CB,CB,CB,RM,CM,CM,CM,LM,CF,CF');
+ 38    add_formation('3-4-3',		'Three centre-backs, four midfielders, two wingers and a striker',
+ 39  		     'GK,CB,CB,CB,RM,CM,CM,LM,RW,CF,LW');
+ 40    add_formation('5-3-2',		'Five defenders (with wing-backs), three central midfielders, two strikers',
+ 41  		     'GK,RB,CB,CB,CB,LB,CM,CM,CM,CF,CF');
+ 42    add_formation('5-4-1',		'Five defenders (with wing-backs), a midfield four, one striker',
+ 43  		     'GK,RB,CB,CB,CB,LB,RM,CM,CM,LM,CF');
+ 44  END;
+ 45  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 11. Verification
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 11a. Each formation: 11 slots, 1 goalkeeper, and its shape
+SQL> SELECT f.formation_code,
+  2  	    COUNT(*)						    AS slots,
+  3  	    SUM(CASE WHEN s.sub_position = 'Goalkeeper' THEN 1 END) AS goalkeepers,
+  4  	    LISTAGG(s.slot_label, ' ') WITHIN GROUP (ORDER BY s.slot_no) AS lineup
+  5  FROM   formations f
+  6  JOIN   formation_slots s ON s.formation_code = f.formation_code
+  7  GROUP  BY f.formation_code
+  8  ORDER  BY f.formation_code;
+
+FORMATION_CODE        SLOTS GOALKEEPERS LINEUP
+---------------- ---------- ----------- ------------------------------------------------------------
+3-4-2-1                  11           1 GK CB CB CB RM DM DM LM AM AM CF
+3-4-3                    11           1 GK CB CB CB RM CM CM LM RW CF LW
+3-5-2 flat               11           1 GK CB CB CB RM CM CM CM LM CF CF
+4-1-4-1                  11           1 GK RB CB CB LB DM RM CM CM LM CF
+4-2-3-1                  11           1 GK RB CB CB LB DM DM RW AM LW CF
+4-3-3 Attacking          11           1 GK RB CB CB LB CM CM AM RW CF LW
+4-3-3 Defending          11           1 GK RB CB CB LB DM CM CM RW CF LW
+4-4-2                    11           1 GK RB CB CB LB RM CM CM LM CF CF
+4-4-2 double 6           11           1 GK RB CB CB LB DM DM RM LM CF CF
+5-3-2                    11           1 GK RB CB CB CB LB CM CM CM CF CF
+5-4-1                    11           1 GK RB CB CB CB LB RM CM CM LM CF
+
+11 rows selected.
+
+SQL> 
+SQL> -- 11b. Row counts: only the formation seed has rows
+SQL> SELECT 'players' AS table_name, COUNT(*) AS row_count FROM players UNION ALL
+  2  SELECT 'player_appearances',  COUNT(*) FROM player_appearances  UNION ALL
+  3  SELECT 'match_events',	   COUNT(*) FROM match_events	     UNION ALL
+  4  SELECT 'suspensions',	   COUNT(*) FROM suspensions	     UNION ALL
+  5  SELECT 'injuries', 	   COUNT(*) FROM injuries	     UNION ALL
+  6  SELECT 'fitness_assessments', COUNT(*) FROM fitness_assessments UNION ALL
+  7  SELECT 'scout_reports',	   COUNT(*) FROM scout_reports	     UNION ALL
+  8  SELECT 'formations',	   COUNT(*) FROM formations	     UNION ALL
+  9  SELECT 'formation_slots',	   COUNT(*) FROM formation_slots     UNION ALL
+ 10  SELECT 'lineups',		   COUNT(*) FROM lineups	     UNION ALL
+ 11  SELECT 'lineup_players',	   COUNT(*) FROM lineup_players;
+
+TABLE_NAME            ROW_COUNT
+-------------------- ----------
+players                       0
+player_appearances            0
+match_events                  0
+suspensions                   0
+injuries                      0
+fitness_assessments           0
+scout_reports                 0
+formations                   11
+formation_slots             121
+lineups                       0
+lineup_players                0
+
+11 rows selected.
+
+SQL> 
+SQL> -- 11c. Constraint inspection for the new tables
+SQL> SELECT c.table_name,
+  2  	    c.constraint_name,
+  3  	    DECODE(c.constraint_type, 'P', 'PRIMARY KEY', 'R', 'FOREIGN KEY',
+  4  				      'U', 'UNIQUE',	  'C', 'CHECK', c.constraint_type) AS con_type,
+  5  	    (SELECT LISTAGG(cc.column_name, ', ') WITHIN GROUP (ORDER BY cc.position)
+  6  	     FROM   user_cons_columns cc
+  7  	     WHERE  cc.constraint_name = c.constraint_name) AS col_list,
+  8  	    (SELECT r.table_name FROM user_constraints r
+  9  	     WHERE  r.constraint_name = c.r_constraint_name) AS ref_table,
+ 10  	    c.search_condition_vc AS rule_text
+ 11  FROM   user_constraints c
+ 12  WHERE  c.table_name IN ('PLAYERS', 'PLAYER_APPEARANCES', 'MATCH_EVENTS', 'SUSPENSIONS', 'INJURIES',
+ 13  			     'FITNESS_ASSESSMENTS', 'SCOUT_REPORTS', 'FORMATIONS', 'FORMATION_SLOTS',
+ 14  			     'LINEUPS', 'LINEUP_PLAYERS')
+ 15  AND    c.constraint_name NOT LIKE 'SYS%'
+ 16  AND    c.constraint_name NOT LIKE 'NN%'
+ 17  ORDER  BY c.table_name, DECODE(c.constraint_type, 'P', 1, 'U', 2, 'R', 3, 4), c.constraint_name;
+
+TABLE_NAME           CONSTRAINT_NAME                  CON_TYPE    COL_LIST                                 REF_TABLE          RULE_TEXT
+-------------------- -------------------------------- ----------- ---------------------------------------- ------------------ ------------------------------------------------------------
+FITNESS_ASSESSMENTS  PK_FITNESS_ASSESSMENTS           PRIMARY KEY ASSESSMENT_ID
+FITNESS_ASSESSMENTS  UK_FITNESS_PLAYER_DATE           UNIQUE      PLAYER_ID, ASSESSMENT_DATE
+FITNESS_ASSESSMENTS  FK_FITNESS_PLAYER                FOREIGN KEY PLAYER_ID                                PLAYERS
+FITNESS_ASSESSMENTS  FK_FITNESS_RECORDED_BY           FOREIGN KEY RECORDED_BY                              APP_USERS
+FITNESS_ASSESSMENTS  CK_FITNESS_SCORE                 CHECK       FITNESS_SCORE                                               fitness_score BETWEEN 0 AND 100 AND fitness_score =
+                                                                                                                              TRUNC(fitness_score)
+
+FORMATIONS           PK_FORMATIONS                    PRIMARY KEY FORMATION_CODE
+FORMATION_SLOTS      PK_FORMATION_SLOTS               PRIMARY KEY FORMATION_CODE, SLOT_NO
+FORMATION_SLOTS      FK_FORMATION_SLOTS_FORMATION     FOREIGN KEY FORMATION_CODE                           FORMATIONS
+FORMATION_SLOTS      CK_FORMATION_SLOTS_NO            CHECK       SLOT_NO                                                     slot_no BETWEEN 1 AND 11
+FORMATION_SLOTS      CK_FORMATION_SLOTS_POSITION      CHECK       SUB_POSITION                                                sub_position IN ('Goalkeeper', 'Centre-Back', 'Left-Back',
+                                                                                                                              'Right-Back',
+                                                                                                                              'Defensive Midfield', 'Central Midfield', 'Attacking
+                                                                                                                              Midfield',
+                                                                                                                              'Left Midfield', 'Right Midfield', 'Left Winger', 'Right
+                                                                                                                              Winger',
+                                                                                                                              'Centre-Forward', 'Second Striker')
+
+INJURIES             PK_INJURIES                      PRIMARY KEY INJURY_ID
+INJURIES             FK_INJURIES_PLAYER               FOREIGN KEY PLAYER_ID                                PLAYERS
+INJURIES             FK_INJURIES_RECORDED_BY          FOREIGN KEY RECORDED_BY                              APP_USERS
+INJURIES             CK_INJURIES_END_DATE             CHECK       END_DATE, START_DATE                                        end_date >= start_date
+INJURIES             CK_INJURIES_EXPECTED_RETURN      CHECK       EXPECTED_RETURN, START_DATE                                 expected_return >= start_date
+LINEUPS              PK_LINEUPS                       PRIMARY KEY LINEUP_ID
+LINEUPS              FK_LINEUPS_CREATED_BY            FOREIGN KEY CREATED_BY                               APP_USERS
+LINEUPS              FK_LINEUPS_FORMATION             FOREIGN KEY FORMATION_CODE                           FORMATIONS
+LINEUPS              FK_LINEUPS_MATCH                 FOREIGN KEY MATCH_ID                                 MATCHES
+LINEUPS              FK_LINEUPS_TEAM                  FOREIGN KEY TEAM_ID                                  TEAMS
+LINEUPS              CK_LINEUPS_CONFIRMED             CHECK       CONFIRMED_AT, MATCH_ID, STATUS                              (status = 'DRAFT')
+                                                                                                                              OR (status = 'CONFIRMED' AND match_id IS NOT NULL AND
+                                                                                                                              confirmed_at IS NOT NULL)
+
+LINEUPS              CK_LINEUPS_STATUS                CHECK       STATUS                                                      status IN ('DRAFT', 'CONFIRMED')
+LINEUP_PLAYERS       PK_LINEUP_PLAYERS                PRIMARY KEY LINEUP_ID, PLAYER_ID
+LINEUP_PLAYERS       FK_LINEUP_PLAYERS_LINEUP         FOREIGN KEY LINEUP_ID                                LINEUPS
+LINEUP_PLAYERS       FK_LINEUP_PLAYERS_PLAYER         FOREIGN KEY PLAYER_ID                                PLAYERS
+LINEUP_PLAYERS       CK_LINEUP_PLAYERS_SLOT           CHECK       IS_STARTER, SLOT_NO                                         (is_starter = 'Y' AND slot_no BETWEEN 1 AND 11)
+                                                                                                                              OR (is_starter = 'N' AND slot_no IS NULL)
+
+LINEUP_PLAYERS       CK_LINEUP_PLAYERS_STARTER        CHECK       IS_STARTER                                                  is_starter IN ('Y', 'N')
+MATCH_EVENTS         PK_MATCH_EVENTS                  PRIMARY KEY EVENT_ID
+MATCH_EVENTS         UK_MATCH_EVENTS_TM_ID            UNIQUE      TM_EVENT_ID
+MATCH_EVENTS         FK_MATCH_EVENTS_MATCH            FOREIGN KEY MATCH_ID                                 MATCHES
+MATCH_EVENTS         FK_MATCH_EVENTS_PLAYER           FOREIGN KEY PLAYER_ID                                PLAYERS
+MATCH_EVENTS         FK_MATCH_EVENTS_PLAYER_IN        FOREIGN KEY PLAYER_IN_ID                             PLAYERS
+MATCH_EVENTS         FK_MATCH_EVENTS_TEAM             FOREIGN KEY TEAM_ID                                  TEAMS
+MATCH_EVENTS         CK_MATCH_EVENTS_CARD_FIELDS      CHECK       CARD_REASON, CARD_TYPE, EVENT_TYPE, SEAS                    (event_type = 'CARD' AND card_type IS NOT NULL)
+                                                                  ON_CARD_NUMBER                                              OR (event_type <> 'CARD' AND card_type IS NULL AND
+                                                                                                                              card_reason IS NULL AND season_card_number IS NULL)
+
+MATCH_EVENTS         CK_MATCH_EVENTS_CARD_NUMBER      CHECK       SEASON_CARD_NUMBER                                          season_card_number >= 1
+MATCH_EVENTS         CK_MATCH_EVENTS_CARD_TYPE        CHECK       CARD_TYPE                                                   card_type IN ('YELLOW', 'SECOND_YELLOW', 'RED')
+MATCH_EVENTS         CK_MATCH_EVENTS_MINUTE           CHECK       EVENT_MINUTE                                                event_minute BETWEEN 0 AND 130
+MATCH_EVENTS         CK_MATCH_EVENTS_PLAYER_IN        CHECK       EVENT_TYPE, PLAYER_IN_ID                                    player_in_id IS NULL OR event_type = 'SUBSTITUTION'
+MATCH_EVENTS         CK_MATCH_EVENTS_TYPE             CHECK       EVENT_TYPE                                                  event_type IN ('GOAL', 'CARD', 'SUBSTITUTION', 'SHOOTOUT')
+PLAYERS              PK_PLAYERS                       PRIMARY KEY PLAYER_ID
+PLAYERS              UK_PLAYERS_TM_ID                 UNIQUE      TM_PLAYER_ID
+PLAYERS              FK_PLAYERS_CURRENT_TEAM          FOREIGN KEY CURRENT_TEAM_ID                          TEAMS
+PLAYERS              CK_PLAYERS_DOB                   CHECK       DATE_OF_BIRTH                                               date_of_birth >= DATE '1940-01-01'
+PLAYERS              CK_PLAYERS_FOOT                  CHECK       PREFERRED_FOOT                                              preferred_foot IN ('LEFT', 'RIGHT', 'BOTH')
+PLAYERS              CK_PLAYERS_HEIGHT                CHECK       HEIGHT_CM                                                   height_cm BETWEEN 140 AND 220
+PLAYERS              CK_PLAYERS_POSITION              CHECK       POSITION                                                    position IN ('GOALKEEPER', 'DEFENDER', 'MIDFIELD', 'ATTACK')
+PLAYERS              CK_PLAYERS_STATUS                CHECK       STATUS                                                      status IN ('AVAILABLE', 'INJURED', 'SUSPENDED')
+PLAYERS              CK_PLAYERS_SUB_POSITION          CHECK       SUB_POSITION                                                sub_position IN ('Goalkeeper', 'Centre-Back', 'Left-Back',
+                                                                                                                              'Right-Back',
+                                                                                                                              'Defensive Midfield', 'Central Midfield', 'Attacking
+                                                                                                                              Midfield',
+                                                                                                                              'Left Midfield', 'Right Midfield', 'Left Winger', 'Right
+                                                                                                                              Winger',
+                                                                                                                              'Centre-Forward', 'Second Striker')
+
+PLAYER_APPEARANCES   PK_PLAYER_APPEARANCES            PRIMARY KEY APPEARANCE_ID
+PLAYER_APPEARANCES   UK_APPEARANCES_MATCH_PLAYER      UNIQUE      MATCH_ID, PLAYER_ID
+PLAYER_APPEARANCES   UK_APPEARANCES_TM_ID             UNIQUE      TM_APPEARANCE_ID
+PLAYER_APPEARANCES   FK_APPEARANCES_MATCH             FOREIGN KEY MATCH_ID                                 MATCHES
+PLAYER_APPEARANCES   FK_APPEARANCES_PLAYER            FOREIGN KEY PLAYER_ID                                PLAYERS
+PLAYER_APPEARANCES   FK_APPEARANCES_TEAM              FOREIGN KEY TEAM_ID                                  TEAMS
+PLAYER_APPEARANCES   CK_APPEARANCES_ASSISTS           CHECK       ASSISTS                                                     assists >= 0
+PLAYER_APPEARANCES   CK_APPEARANCES_GOALS             CHECK       GOALS                                                       goals >= 0
+PLAYER_APPEARANCES   CK_APPEARANCES_MINUTES           CHECK       MINUTES_PLAYED                                              minutes_played BETWEEN 0 AND 120
+PLAYER_APPEARANCES   CK_APPEARANCES_RED               CHECK       RED_CARDS                                                   red_cards BETWEEN 0 AND 1
+PLAYER_APPEARANCES   CK_APPEARANCES_STARTED           CHECK       STARTED                                                     started IN ('Y', 'N')
+PLAYER_APPEARANCES   CK_APPEARANCES_YELLOW            CHECK       YELLOW_CARDS                                                yellow_cards BETWEEN 0 AND 2
+SCOUT_REPORTS        PK_SCOUT_REPORTS                 PRIMARY KEY REPORT_ID
+SCOUT_REPORTS        UK_SCOUT_REPORTS                 UNIQUE      SCOUT_ID, PLAYER_ID, MATCH_ID
+SCOUT_REPORTS        FK_SCOUT_REPORTS_MATCH           FOREIGN KEY MATCH_ID                                 MATCHES
+SCOUT_REPORTS        FK_SCOUT_REPORTS_PLAYER          FOREIGN KEY PLAYER_ID                                PLAYERS
+SCOUT_REPORTS        FK_SCOUT_REPORTS_SCOUT           FOREIGN KEY SCOUT_ID                                 APP_USERS
+SCOUT_REPORTS        CK_SCOUT_REPORTS_GRADE           CHECK       GRADE                                                       grade BETWEEN 1 AND 10 AND grade = TRUNC(grade)
+SUSPENSIONS          PK_SUSPENSIONS                   PRIMARY KEY SUSPENSION_ID
+SUSPENSIONS          UK_SUSPENSIONS_TRIGGER           UNIQUE      APPEARANCE_ID, REASON
+SUSPENSIONS          FK_SUSPENSIONS_APPEARANCE        FOREIGN KEY APPEARANCE_ID                            PLAYER_APPEARANCES
+SUSPENSIONS          FK_SUSPENSIONS_PLAYER            FOREIGN KEY PLAYER_ID                                PLAYERS
+SUSPENSIONS          FK_SUSPENSIONS_SEASON            FOREIGN KEY SEASON_ID                                SEASONS
+SUSPENSIONS          CK_SUSPENSIONS_BANNED            CHECK       MATCHES_BANNED                                              matches_banned BETWEEN 1 AND 20
+SUSPENSIONS          CK_SUSPENSIONS_REASON            CHECK       REASON                                                      reason IN ('YELLOW_LIMIT', 'RED_CARD')
+SUSPENSIONS          CK_SUSPENSIONS_SERVED_RANGE      CHECK       MATCHES_BANNED, MATCHES_SERVED                              matches_served BETWEEN 0 AND matches_banned
+SUSPENSIONS          CK_SUSPENSIONS_STATUS            CHECK       STATUS                                                      status IN ('ACTIVE', 'SERVED')
+SUSPENSIONS          CK_SUSPENSIONS_STATUS_SERVED     CHECK       MATCHES_BANNED, MATCHES_SERVED, STATUS                      (status = 'SERVED' AND matches_served = matches_banned)
+                                                                                                                              OR (status = 'ACTIVE' AND matches_served < matches_banned)
+
+
+76 rows selected.
+
+SQL> 
+SQL> -- 11d. Function-based unique indexes (rules a plain constraint cannot express)
+SQL> SELECT i.table_name, i.index_name, e.column_expression
+  2  FROM   user_indexes i
+  3  JOIN   user_ind_expressions e ON e.index_name = i.index_name
+  4  WHERE  i.index_name LIKE 'UX%'
+  5  ORDER  BY i.index_name, e.column_position;
+
+TABLE_NAME           INDEX_NAME                     COLUMN_EXPRESSION
+-------------------- ------------------------------ ----------------------------------------------------------------------
+INJURIES             UX_INJURIES_ONE_OPEN           CASE  WHEN "END_DATE" IS NULL THEN "PLAYER_ID" END
+LINEUPS              UX_LINEUPS_ONE_CONFIRMED       CASE "STATUS" WHEN 'CONFIRMED' THEN "TEAM_ID" END
+LINEUPS              UX_LINEUPS_ONE_CONFIRMED       CASE "STATUS" WHEN 'CONFIRMED' THEN "MATCH_ID" END
+LINEUP_PLAYERS       UX_LINEUP_PLAYERS_SLOT         CASE  WHEN "SLOT_NO" IS NOT NULL THEN "LINEUP_ID" END
+
+SQL> 
+SQL> -- 11e. Whole schema so far
+SQL> SELECT COUNT(*) AS tables_in_schema FROM user_tables;
+
+TABLES_IN_SCHEMA
+----------------
+              24
+
+SQL> SELECT constraint_type, COUNT(*) AS how_many FROM user_constraints GROUP BY constraint_type ORDER BY 1;
+
+C   HOW_MANY
+- ----------
+C        173
+P         24
+R         39
+U         19
+
+SQL> 
+SQL> SPOOL OFF
