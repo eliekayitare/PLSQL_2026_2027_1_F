@@ -314,6 +314,16 @@ INSERT INTO business_rules (rule_code, rule_value, min_value, max_value, unit, d
 COMMIT;
 
 -- ---------------------------------------------------------------------
+-- 7b. Lineage: which ETL run loaded each match. MATCHES is created in
+--     script 01, before ETL_RUNS exists, so the column is added here.
+--     (Added 2026-11-30. On the original database it was applied by the
+--      one-time fix sql/phase3/08_fix_duplicate_ranking_and_void_run.sql.)
+-- ---------------------------------------------------------------------
+ALTER TABLE matches ADD (etl_run_id NUMBER(8) CONSTRAINT fk_matches_etl_run REFERENCES etl_runs (run_id));
+CREATE INDEX ix_matches_etl_run ON matches (etl_run_id);
+COMMENT ON COLUMN matches.etl_run_id IS 'ETL run that loaded this match (lineage)';
+
+-- ---------------------------------------------------------------------
 -- 8. Verification
 -- ---------------------------------------------------------------------
 SELECT rule_code, rule_value, min_value, max_value, unit, description

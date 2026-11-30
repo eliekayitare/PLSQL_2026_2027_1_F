@@ -37,7 +37,7 @@ The main interface will be a **Streamlit** web application connected to Oracle.
 sql/         Oracle scripts, numbered in execution order (phase0 = environment, phase2 = schema)
 sql/tests/   Re-runnable constraint tests (test rows are always rolled back)
 database/    Python: Oracle connection layer (connection.py)
-etl/         Python: data download, profiling, cleaning, staging
+etl/         Python: data download, profiling, staging loader, reports
 analytics/   Python: analysis and chart helpers
 ml/          Python: feature engineering, model training, predictions
 ai/          Python: local AI assistant (question -> SQL -> answer)
@@ -116,6 +116,45 @@ python -m database.connection
 
 Expected: one `[OK]` line for the `app` profile (`TACTICAL_APP`) and one for the `ai` profile (`AI_READER`).
 
+### 6. Load the real data (Phase 3)
+
+Raw files are downloaded unchanged into `data/raw/` (not committed) with a SHA-256
+manifest, staged into Oracle as text, then validated and loaded by PL/SQL.
+Every staged row is either loaded or rejected with a reason in `REJECTED_RECORDS`;
+a run can only be closed as SUCCESS when *rows read = rows loaded + rows rejected*.
+
+Fresh install, in this order (SQL scripts as `TACTICAL_ADMIN`, Python with the venv active):
+
+| Step | Command | Does |
+|---|---|---|
+| 1 | `python -m etl.download_sources` | Download 613 raw files + `manifest.csv` |
+| 2 | `sql/phase3/01_create_staging_tables.sql`, `01b_widen_staging_columns.sql` | Staging tables (all text) + loader grants |
+| 3 | `sql/phase3/02_create_etl_control_pkg.sql` | `ETL_CONTROL_PKG`: run life cycle (ORA-20101..20104) |
+| 4 | `sql/phase3/03_seed_competitions.sql` | The 40 competitions in the files |
+| 5 | `sql/phase3/06_create_fd_validation.sql`, `09_create_tm_link_objects.sql`, `12_create_tm_validation.sql` | Validation views and work tables |
+| 6 | `python -m etl.load_staging --source all` | Stage both sources (SHA-256 checked against the manifest) |
+| 7 | `sql/phase3/04_load_reference_data.sql`, `05_merge_team_spellings.sql` | Seasons, teams, referees; one club spelled two ways |
+| 8 | `sql/phase3/07_load_fd_matches.sql` | Validate and load all football-data.co.uk matches |
+| 9 | `sql/phase3/10_link_transfermarkt.sql` | Link Transfermarkt clubs and games by voting (date + score) |
+| 10 | `sql/phase3/13_load_tm_data.sql` | Players, appearances, lineups, parsed match events |
+
+`08`, `08b` and `11` are **one-time corrections** applied to the original database
+(they refuse to run twice); their evidence explains each bug and fix.
+Tests: `python -m tests.test_staging_privileges`, `python -m tests.test_etl_control`.
+
+**Loaded data (2026-11-30):**
+
+| | |
+|---|---|
+| Matches (football-data.co.uk, 40 competitions, Jul 2000 – Nov 2026) | **264,996** |
+| Team statistics / bookmaker odds rows | 273,926 / 419,680 |
+| Premier League matches linked to Transfermarkt (2012/13 – 2025/26) | **5,320 of 5,320** |
+| Players / appearances / match events (Premier League) | 3,145 / 149,751 / 67,514 |
+| Rejected with a reason (whole rows + parts) | 278 + 31 (football-data), 48,066 (Transfermarkt, mostly unused substitutes and out-of-scope clubs) |
+
+Transfermarkt updates were paused by its maintainer on 6 July 2026, so player data
+ends with the 2025/26 season; 2026/27 match results come from football-data.co.uk only.
+
 ## Progress
 
 | Phase | Status |
@@ -123,8 +162,8 @@ Expected: one `[OK]` line for the `app` profile (`TACTICAL_APP`) and one for the
 | 0 – Oracle administration, PDB and accounts | ✅ Complete |
 | 1 – Development environment | ✅ Complete |
 | 2 – Database design and ER diagram | ✅ Complete |
-| 3 – Data acquisition, cleaning and loading | ⏳ Next (raw data downloaded and profiled) |
-| 4 – PL/SQL business rules and custom errors | ☐ |
+| 3 – Data acquisition, cleaning and loading | ✅ Complete |
+| 4 – PL/SQL business rules and custom errors | ⏳ Next |
 | 5 – Authentication and access control | ☐ |
 | 6 – Triggers and automated processes | ☐ |
 | 7 – Audit logging | ☐ |
