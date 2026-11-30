@@ -1,0 +1,14 @@
+=== Staging privilege tests as TACTICAL_APP in TACTICAL_INTELLIGENCE_SYSTEM (2026-11-30 15:54:25, python-oracledb 26.2.0) ===
+PASS  SELECT from staging                           allowed (rows: 0)
+PASS  INSERT into staging (reaches the FK check)    ORA-02291: integrity constraint (TACTICAL_ADMIN.FK_STG_FD_RUN) violated - parent key not found
+PASS  DELETE staging rows                           ORA-01031: insufficient privileges
+PASS  UPDATE staging rows                           ORA-01031: insufficient privileges
+PASS  DROP a staging table                          ORA-01031: insufficient privileges
+PASS  CREATE its own table                          ORA-01031: insufficient privileges
+PASS  INSERT directly into MATCHES (core)           ORA-00942: table or view does not exist
+PASS  read APP_USERS (password hashes)              ORA-00942: table or view does not exist
+PASS  write ETL_RUNS directly                       ORA-00942: table or view does not exist
+PASS  change BUSINESS_RULES                         ORA-00942: table or view does not exist
+PASS  read AUDIT_LOG                                ORA-00942: table or view does not exist
+PASS  no staging rows left behind                   rows: 0
+=== Result: 12 passed, 0 failed ===
