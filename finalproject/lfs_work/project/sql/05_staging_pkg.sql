@@ -32,7 +32,7 @@ CREATE TABLE source_column_map (
   CONSTRAINT ck_map_target CHECK (target_column IN (
      'SOURCE_ROW_ID','PERSON_REF','HOUSEHOLD_REF','ROUND_RAW','PROVINCE_RAW',
      'DISTRICT_RAW','AREA_RAW','SEX_RAW','AGE_RAW','EDU_ATTENDING_RAW',
-     'EDU_YEARS_RAW','ATTAINED_RAW','STATUS_RAW','WEIGHT_RAW','CASH_RAW')),
+     'EDU_YEARS_RAW','ATTAINED_RAW','STATUS_RAW','WEIGHT_RAW','CASH_RAW','SECTOR_RAW')),
   CONSTRAINT ck_map_upper CHECK (source_column = UPPER(source_column))
 );
 COMMENT ON TABLE source_column_map IS 'Which CSV column feeds which staging column, per survey year';
@@ -43,7 +43,8 @@ COMMENT ON TABLE source_column_map IS 'Which CSV column feeds which staging colu
    - annual weight: WEIGHT2, except 2019 where WEIGHT is the annual weight
    - person id: PID; 2019 uses PKEY; 2025 has no PID so HHID is used
    - education completed (ATTAINED) is missing in 2017-18 -> derived in Step 3
-   - income (CASH) is missing in 2019 and 2021                                 */
+   - income (CASH) is missing in 2019 and 2021
+   - economic sector: INDD03 in every year                                     */
 -- 2017
 INSERT INTO source_column_map (survey_year, target_column, source_column) VALUES (2017, 'SOURCE_ROW_ID', 'ID');
 INSERT INTO source_column_map (survey_year, target_column, source_column) VALUES (2017, 'PERSON_REF', 'PID');
@@ -175,6 +176,16 @@ INSERT INTO source_column_map (survey_year, target_column, source_column) VALUES
 INSERT INTO source_column_map (survey_year, target_column, source_column) VALUES (2025, 'WEIGHT_RAW', 'WEIGHT2');
 INSERT INTO source_column_map (survey_year, target_column, source_column) VALUES (2025, 'CASH_RAW', 'CASH');
 
+-- economic sector of the job (ISIC section), same column name in every year
+INSERT INTO source_column_map (survey_year, target_column, source_column) VALUES (2017, 'SECTOR_RAW', 'INDD03');
+INSERT INTO source_column_map (survey_year, target_column, source_column) VALUES (2018, 'SECTOR_RAW', 'INDD03');
+INSERT INTO source_column_map (survey_year, target_column, source_column) VALUES (2019, 'SECTOR_RAW', 'INDD03');
+INSERT INTO source_column_map (survey_year, target_column, source_column) VALUES (2020, 'SECTOR_RAW', 'INDD03');
+INSERT INTO source_column_map (survey_year, target_column, source_column) VALUES (2021, 'SECTOR_RAW', 'INDD03');
+INSERT INTO source_column_map (survey_year, target_column, source_column) VALUES (2022, 'SECTOR_RAW', 'INDD03');
+INSERT INTO source_column_map (survey_year, target_column, source_column) VALUES (2023, 'SECTOR_RAW', 'INDD03');
+INSERT INTO source_column_map (survey_year, target_column, source_column) VALUES (2024, 'SECTOR_RAW', 'INDD03');
+INSERT INTO source_column_map (survey_year, target_column, source_column) VALUES (2025, 'SECTOR_RAW', 'INDD03');
 COMMIT;
 
 /* =====================================================================

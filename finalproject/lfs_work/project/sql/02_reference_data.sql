@@ -65,6 +65,29 @@ INSERT INTO labour_status VALUES (1, 'Employed',               'Y');
 INSERT INTO labour_status VALUES (2, 'Unemployed',             'Y');
 INSERT INTO labour_status VALUES (3, 'Out of labour force',    'N');
 
+/* ---------------- economic sectors (ISIC Rev.4 sections, NISR "indd03" codes 1-21) ---------------- */
+INSERT INTO sector VALUES ( 1, 'A', 'Agriculture, forestry and fishing');
+INSERT INTO sector VALUES ( 2, 'B', 'Mining and quarrying');
+INSERT INTO sector VALUES ( 3, 'C', 'Manufacturing');
+INSERT INTO sector VALUES ( 4, 'D', 'Electricity, gas and steam supply');
+INSERT INTO sector VALUES ( 5, 'E', 'Water supply and waste management');
+INSERT INTO sector VALUES ( 6, 'F', 'Construction');
+INSERT INTO sector VALUES ( 7, 'G', 'Wholesale and retail trade');
+INSERT INTO sector VALUES ( 8, 'H', 'Transportation and storage');
+INSERT INTO sector VALUES ( 9, 'I', 'Accommodation and food services');
+INSERT INTO sector VALUES (10, 'J', 'Information and communication');
+INSERT INTO sector VALUES (11, 'K', 'Financial and insurance activities');
+INSERT INTO sector VALUES (12, 'L', 'Real estate activities');
+INSERT INTO sector VALUES (13, 'M', 'Professional, scientific and technical');
+INSERT INTO sector VALUES (14, 'N', 'Administrative and support services');
+INSERT INTO sector VALUES (15, 'O', 'Public administration and defence');
+INSERT INTO sector VALUES (16, 'P', 'Education');
+INSERT INTO sector VALUES (17, 'Q', 'Human health and social work');
+INSERT INTO sector VALUES (18, 'R', 'Arts, entertainment and recreation');
+INSERT INTO sector VALUES (19, 'S', 'Other service activities');
+INSERT INTO sector VALUES (20, 'T', 'Households as employers (domestic work)');
+INSERT INTO sector VALUES (21, 'U', 'Extraterritorial organizations');
+
 /* ---------------- surveys ----------------
    weight_column = the ANNUAL weight in that file. 2017-2018 were bi-annual
    (weight = round weight, weight2 = annual); 2019 has only one weight
@@ -167,6 +190,7 @@ SELECT 'PROVINCE' AS table_name, COUNT(*) AS row_count FROM province        UNIO
 SELECT 'DISTRICT',               COUNT(*)              FROM district        UNION ALL
 SELECT 'EDUCATION_LEVEL',        COUNT(*)              FROM education_level UNION ALL
 SELECT 'LABOUR_STATUS',          COUNT(*)              FROM labour_status   UNION ALL
+SELECT 'SECTOR',                 COUNT(*)              FROM sector          UNION ALL
 SELECT 'SURVEY',                 COUNT(*)              FROM survey          UNION ALL
 SELECT 'SYSTEM_PARAMETER',       COUNT(*)              FROM system_parameter UNION ALL
 SELECT 'APP_ROLE',               COUNT(*)              FROM app_role        UNION ALL

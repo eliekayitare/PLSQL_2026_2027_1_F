@@ -7,9 +7,9 @@
              check / unique / not-null constraints and indexes.
    WARNING : Re-running this file DROPS all tables (and their data).
    ---------------------------------------------------------------------
-   Table groups (21 tables)
+   Table groups (22 tables; SOURCE_COLUMN_MAP, the 23rd, is in 05)
      A. Reference data ........ PROVINCE, DISTRICT, EDUCATION_LEVEL,
-                                 LABOUR_STATUS, SURVEY, SYSTEM_PARAMETER
+                                 LABOUR_STATUS, SECTOR, SURVEY, SYSTEM_PARAMETER
      B. Users & access ........ APP_ROLE, APP_ACTION, ROLE_PERMISSION,
                                  APP_USER
      C. Loading & cleaning .... LOAD_BATCH, STG_LFS_RAW, REJECTED_RECORD
@@ -71,6 +71,15 @@ CREATE TABLE labour_status (
   CONSTRAINT uq_status_name   UNIQUE (status_name),
   CONSTRAINT ck_status_id     CHECK (status_id IN (1, 2, 3)),
   CONSTRAINT ck_status_in_lf  CHECK (in_labour_force IN ('Y', 'N'))
+);
+
+-- Economic sector of a job: the 21 sections of ISIC Rev.4 (NISR variable "indd03")
+CREATE TABLE sector (
+  sector_id      NUMBER(2)      CONSTRAINT pk_sector PRIMARY KEY,
+  isic_section   CHAR(1)        NOT NULL,
+  sector_name    VARCHAR2(80)   NOT NULL,
+  CONSTRAINT uq_sector_section UNIQUE (isic_section),
+  CONSTRAINT ck_sector_id      CHECK (sector_id BETWEEN 1 AND 21)
 );
 
 -- One row per survey year (one source file each)
@@ -203,6 +212,7 @@ CREATE TABLE stg_lfs_raw (
   status_raw      VARCHAR2(20),
   weight_raw      VARCHAR2(40),
   cash_raw        VARCHAR2(40),
+  sector_raw      VARCHAR2(20),          -- indd03 (ISIC section of the job)
   row_hash        VARCHAR2(64),          -- SHA-256 of all source columns except id (duplicate test)
   raw_record      VARCHAR2(4000),        -- the original line, for the reject report
   staged_at       TIMESTAMP      DEFAULT SYSTIMESTAMP NOT NULL
@@ -295,6 +305,8 @@ CREATE TABLE respondent (
                    CONSTRAINT fk_resp_status REFERENCES labour_status (status_id),
   survey_weight    NUMBER         NOT NULL,       -- annual weight (business rule 7)
   monthly_cash_rwf NUMBER(12,2),
+  sector_id        NUMBER(2)                      -- only for employed people
+                   CONSTRAINT fk_resp_sector REFERENCES sector (sector_id),
   cash_outlier     CHAR(1)        DEFAULT 'N' NOT NULL,
   is_youth         CHAR(1)        DEFAULT 'N' NOT NULL,  -- set by trigger from SYSTEM_PARAMETER
   age_group        VARCHAR2(10),                  -- set by trigger
@@ -313,6 +325,7 @@ CREATE INDEX ix_resp_district   ON respondent (district_id);
 CREATE INDEX ix_resp_edu        ON respondent (edu_level_id);
 CREATE INDEX ix_resp_status     ON respondent (status_id);
 CREATE INDEX ix_resp_batch      ON respondent (batch_id);
+CREATE INDEX ix_resp_sector     ON respondent (sector_id);
 
 /* =====================================================================
    F. DECISIONS AND OUTPUTS
@@ -410,6 +423,7 @@ COMMENT ON TABLE province         IS 'Rwanda provinces (NISR codes 1-5)';
 COMMENT ON TABLE district         IS 'Rwanda districts (NISR codes 11-57); first digit = province';
 COMMENT ON TABLE education_level  IS 'Highest education level completed (NISR attained 1-5)';
 COMMENT ON TABLE labour_status    IS 'Valid labour force status categories (NISR status1)';
+COMMENT ON TABLE sector           IS 'Economic sectors: 21 ISIC Rev.4 sections (NISR indd03)';
 COMMENT ON TABLE survey           IS 'Labour Force Survey years loaded (2017-2025)';
 COMMENT ON TABLE system_parameter IS 'Business rule settings changeable by Admin at run time';
 COMMENT ON TABLE app_role         IS 'Application roles: ADMIN, ANALYST, OFFICER';

@@ -1,4 +1,3 @@
-
 /* =====================================================================
    File    : 08_clean_pkg.sql            Run as: LFS_OWNER
    Purpose : CLEAN_PKG moves rows from STG_LFS_RAW (text) to RESPONDENT
@@ -54,6 +53,7 @@ CREATE OR REPLACE PACKAGE BODY clean_pkg AS
            TO_NUMBER(s.cash_raw     DEFAULT NULL ON CONVERSION ERROR) AS cash,
            TO_NUMBER(s.round_raw    DEFAULT NULL ON CONVERSION ERROR) AS survey_round,
            TO_NUMBER(s.attained_raw DEFAULT NULL ON CONVERSION ERROR) AS attained,
+           TO_NUMBER(s.sector_raw   DEFAULT NULL ON CONVERSION ERROR) AS sector,
            util_pkg.derive_education(
              TO_NUMBER(s.edu_attending_raw DEFAULT NULL ON CONVERSION ERROR),
              TO_NUMBER(s.edu_years_raw     DEFAULT NULL ON CONVERSION ERROR)) AS edu_derived_value,
@@ -70,14 +70,17 @@ CREATE OR REPLACE PACKAGE BODY clean_pkg AS
                   OR VALIDATE_CONVERSION(s.round_raw     AS NUMBER) = 0
                   OR VALIDATE_CONVERSION(s.edu_attending_raw AS NUMBER) = 0
                   OR VALIDATE_CONVERSION(s.edu_years_raw AS NUMBER) = 0
+                  OR VALIDATE_CONVERSION(s.sector_raw    AS NUMBER) = 0
                 THEN 'Y' ELSE 'N' END AS bad_format,
            NVL2(d.district_id, 'Y', 'N') AS district_exists,
            NVL2(l.status_id,   'Y', 'N') AS status_exists,
+           NVL2(c.sector_id,   'Y', 'N') AS sector_exists,
            ROW_NUMBER()  OVER (PARTITION BY s.row_hash ORDER BY s.stg_id) AS copy_no,
            FIRST_VALUE(s.source_row_id) OVER (PARTITION BY s.row_hash ORDER BY s.stg_id) AS first_copy_id
     FROM   stg_lfs_raw s
     LEFT   JOIN district d      ON d.district_id = TO_NUMBER(s.district_raw DEFAULT NULL ON CONVERSION ERROR)
     LEFT   JOIN labour_status l ON l.status_id   = TO_NUMBER(s.status_raw   DEFAULT NULL ON CONVERSION ERROR)
+    LEFT   JOIN sector c        ON c.sector_id   = TO_NUMBER(s.sector_raw   DEFAULT NULL ON CONVERSION ERROR)
     WHERE  s.survey_year = p_year
     ORDER  BY s.stg_id;
 
@@ -107,6 +110,7 @@ CREATE OR REPLACE PACKAGE BODY clean_pkg AS
     ELSIF r.area NOT IN (1, 2)                    THEN RETURN 'INVALID_AREA';
     ELSIF r.attained NOT IN (1, 2, 3, 4, 5)       THEN RETURN 'INVALID_EDUCATION';
     ELSIF r.cash < 0                              THEN RETURN 'INVALID_CASH';
+    ELSIF r.sector IS NOT NULL AND r.sector_exists = 'N' THEN RETURN 'INVALID_SECTOR';
     END IF;
     RETURN NULL;   -- all rules passed
   END check_row;
@@ -130,6 +134,7 @@ CREATE OR REPLACE PACKAGE BODY clean_pkg AS
       WHEN 'INVALID_AREA'          THEN 'Urban/rural code ' || r.area || ' is not 1 or 2'
       WHEN 'INVALID_EDUCATION'     THEN 'Education code ' || r.attained || ' is not 1-5'
       WHEN 'INVALID_CASH'          THEN 'Monthly income ' || r.cash || ' is negative'
+      WHEN 'INVALID_SECTOR'        THEN 'Sector code ' || r.sector || ' is not an ISIC section (1-21)'
     END;
   END reason_text;
 
@@ -183,7 +188,8 @@ CREATE OR REPLACE PACKAGE BODY clean_pkg AS
         FORALL i IN 1 .. l_good.COUNT SAVE EXCEPTIONS
           INSERT INTO respondent
                  (survey_year, source_row_id, batch_id, person_ref, survey_round, district_id,
-                  area_type, sex, age, edu_level_id, edu_derived, status_id, survey_weight, monthly_cash_rwf)
+                  area_type, sex, age, edu_level_id, edu_derived, status_id, survey_weight, monthly_cash_rwf,
+                  sector_id)
           VALUES (p_year, l_good(i).source_row_id, v_batch, l_good(i).person_ref, l_good(i).survey_round,
                   l_good(i).district,
                   CASE l_good(i).area WHEN 1 THEN 'U' WHEN 2 THEN 'R' END,
@@ -192,7 +198,8 @@ CREATE OR REPLACE PACKAGE BODY clean_pkg AS
                   NVL(l_good(i).attained, l_good(i).edu_derived_value),
                   CASE WHEN l_good(i).attained IS NULL AND l_good(i).edu_derived_value IS NOT NULL
                        THEN 'Y' ELSE 'N' END,
-                  l_good(i).status, l_good(i).weight, ROUND(l_good(i).cash, 2));
+                  l_good(i).status, l_good(i).weight, ROUND(l_good(i).cash, 2),
+                  CASE WHEN l_good(i).status = 1 THEN l_good(i).sector END);   -- sector only for a job
       EXCEPTION
         WHEN e_rows_refused THEN               -- move each refused row to the bad list
           FOR j IN 1 .. SQL%BULK_EXCEPTIONS.COUNT LOOP

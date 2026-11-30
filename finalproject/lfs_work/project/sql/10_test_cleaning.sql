@@ -1,7 +1,7 @@
 /* =====================================================================
    File    : 10_test_cleaning.sql        Run as: LFS_OWNER
    Purpose : PROVE each cleaning rule works. The NISR data has no broken
-             codes, so we add 16 TEST rows to staging (2024), each breaking
+             codes, so we add 17 TEST rows to staging (2024), each breaking
              one rule, clean 2024, and show the reason for each row.
              At the end the test rows are removed and 2024 is reloaded.
    ===================================================================== */
@@ -44,6 +44,12 @@ SELECT survey_year, '900004', person_ref, household_ref, province_raw, district_
        weight_raw, cash_raw, row_hash, 'TEST: copy of row 1'
 FROM   stg_lfs_raw
 WHERE  survey_year = 2024 AND source_row_id = '1';
+
+-- sector test: an employed person with a sector code that is not an ISIC section
+INSERT INTO stg_lfs_raw (survey_year, source_row_id, age_raw, sex_raw, district_raw, province_raw, area_raw,
+                         status_raw, weight_raw, attained_raw, sector_raw, row_hash, raw_record)
+VALUES (2024, '900017', '25', '1', '11', '1', '1', '1', '100', '3', '99',
+        RAWTOHEX(STANDARD_HASH('TEST900017', 'SHA256')), 'TEST: sector code 99');
 COMMIT;
 
 -- 2. clean 2024 with the test rows inside
