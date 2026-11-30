@@ -1,0 +1,39 @@
+=== TIS_LINEUP_PKG tests (2026-12-01 00:42:05, user TACTICAL_ADMIN) ===
+PASS  coach creates a practice draft (no match)           done
+PASS  scout cannot create lineups                         ORA-20002: The user is not signed in, or their role is not allowed to perform this action: role SCOUT of user "t_scout" may not ED
+PASS  unknown formation                                   ORA-20003: A value given to a procedure breaks a business rule: unknown formation "2-2-6"
+PASS  match the club does not play in                     ORA-20003: A value given to a procedure breaks a business rule: your club does not play in match 781196
+PASS  match already PLAYED                                ORA-20003: A value given to a procedure breaks a business rule: match 781203 is already PLAYED; a lineup is for an upcoming match
+PASS  lineup for the upcoming match                       done
+PASS  goalkeeper in slot 1                                done
+PASS  INJURED player (Rule 5)                             ORA-20004: A SUSPENDED or INJURED player cannot be put in a lineup: TEST INJURED (player 3182) is INJURED
+PASS  SUSPENDED player (Rule 5)                           ORA-20004: A SUSPENDED or INJURED player cannot be put in a lineup: TEST SUSPENDED (player 3183) is SUSPENDED
+PASS  INJURED player on the bench too                     ORA-20004: A SUSPENDED or INJURED player cannot be put in a lineup: TEST INJURED (player 3182) is INJURED
+PASS  player of another club                              ORA-20002: The user is not signed in, or their role is not allowed to perform this action: player 3184 is not in the squad of your
+PASS  other club's coach edits this lineup                ORA-20002: The user is not signed in, or their role is not allowed to perform this action: lineup 22 belongs to another club
+PASS  slot already taken                                  ORA-20003: A value given to a procedure breaks a business rule: slot 1 is already taken; remove that player first
+PASS  slot 12 does not exist                              ORA-20003: A value given to a procedure breaks a business rule: formation 4-2-3-1 has no slot 12 (slots 1-11)
+PASS  substitute on the bench                             done
+PASS  same player twice                                   ORA-20003: A value given to a procedure breaks a business rule: player 3181 is already in lineup 22
+PASS  confirm with 1 starter                              ORA-20003: A value given to a procedure breaks a business rule: a confirmed lineup needs exactly 11 starters (has 1)
+PASS  XI filled: starters in the lineup                   11
+PASS  confirm a practice draft (no match)                 ORA-20003: A value given to a procedure breaks a business rule: a lineup can only be confirmed for a match; this one is a practice
+PASS  outfield player in the goalkeeper slot              ORA-20003: A value given to a procedure breaks a business rule: the goalkeeper slot must hold a GOALKEEPER
+PASS  starter injured after being picked                  ORA-20004: A SUSPENDED or INJURED player cannot be put in a lineup: TEST OUTFIELD 1 (player 3170) is INJURED
+PASS  remove the injured starter                          done
+PASS  replace them with a fit player                      done
+PASS    (the former substitute takes slot 2)              done
+PASS  confirm the lineup                                  done
+PASS  lineup status                                       CONFIRMED
+PASS  change a CONFIRMED lineup                           ORA-20003: A value given to a procedure breaks a business rule: lineup 22 is already CONFIRMED and cannot change
+PASS  remove from a CONFIRMED lineup                      ORA-20003: A value given to a procedure breaks a business rule: lineup 22 is already CONFIRMED and cannot change
+PASS  second CONFIRMED lineup, same match                 ORA-20003: A value given to a procedure breaks a business rule: your club already has a CONFIRMED lineup for match 781202
+=== Result: 29 passed, 0 failed. Test data rolled back, identifier cleared. ===
+
+PL/SQL procedure successfully completed.
+
+
+   LINEUPS LINEUP_PLAYERS   INJURIES TEST_PLAYERS  APP_USERS
+---------- -------------- ---------- ------------ ----------
+         0              0          0            0          0
+

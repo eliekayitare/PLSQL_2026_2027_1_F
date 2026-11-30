@@ -1,0 +1,40 @@
+=== TIS_SQUAD_PKG / TIS_ADMIN_PKG tests (2026-11-30 23:31:52, user TACTICAL_ADMIN) ===
+PASS  coach records injury for own player                 done
+PASS  player is now INJURED                               INJURED
+PASS  second open injury, same player                     ORA-20003: A value given to a procedure breaks a business rule: player 3166 already has an open injury; close it first
+PASS  coach of ANOTHER club                               ORA-20002: The user is not signed in, or their role is not allowed to perform this action: player 3168 is not in the squad of your
+PASS  scout cannot record injuries                        ORA-20002: The user is not signed in, or their role is not allowed to perform this action: role SCOUT of user "t_scout" may not RE
+PASS  INACTIVE coach (Rule 1)                             ORA-20001: The user account is INACTIVE and cannot perform any action: user "t_coach_off"
+PASS  expected return before start                        ORA-20003: A value given to a procedure breaks a business rule: the expected return cannot be before the start date
+PASS  start date in the future                            ORA-20003: A value given to a procedure breaks a business rule: the start date is required and cannot be in the future
+PASS  unknown player                                      ORA-20003: A value given to a procedure breaks a business rule: player -999 does not exist
+PASS  injury type missing                                 ORA-20003: A value given to a procedure breaks a business rule: the injury type is required
+PASS  closing before the start date                       ORA-20003: A value given to a procedure breaks a business rule: the end date must be between the start date (2026-11-27) and today
+PASS  coach closes the injury                             done
+PASS  player is AVAILABLE again                           AVAILABLE
+PASS  closing it twice                                    ORA-20003: A value given to a procedure breaks a business rule: injury 21 is already closed
+PASS  fitness 85 for own player                           done
+PASS  fitness 101                                         ORA-20003: A value given to a procedure breaks a business rule: the fitness score must be a whole number from 0 to 100 (got 101)
+PASS  fitness 72.5 (not a whole number)                   ORA-20003: A value given to a procedure breaks a business rule: the fitness score must be a whole number from 0 to 100 (got 72.5)
+PASS  second assessment the same day                      ORA-20003: A value given to a procedure breaks a business rule: player 3166 already has a fitness assessment on 2026-11-30
+PASS  scout cannot record fitness                         ORA-20002: The user is not signed in, or their role is not allowed to perform this action: role SCOUT of user "t_scout" may not RE
+PASS  scout grades a player who played                    done
+PASS  grade 11                                            ORA-20003: A value given to a procedure breaks a business rule: the grade must be a whole number from 1 to 10 (got 11)
+PASS  player did not play in that match                   ORA-20003: A value given to a procedure breaks a business rule: player 3166 did not play in match 781196
+PASS  same scout, player and match twice                  ORA-20003: A value given to a procedure breaks a business rule: you already graded player 3166 for match 781201
+PASS  coach cannot submit scout reports                   ORA-20002: The user is not signed in, or their role is not allowed to perform this action: role COACH of user "t_coach_a" may not
+PASS  admin: yellow-card limit 5 -> 3                     done
+PASS  new value stored, with who changed it               3 by t_admin
+PASS  limit 0 (below the safe range)                      ORA-20003: A value given to a procedure breaks a business rule: YELLOW_CARD_LIMIT must be a whole number from 1 to 20 cards (got 0
+PASS  limit 4.5 (not a whole number)                      ORA-20003: A value given to a procedure breaks a business rule: YELLOW_CARD_LIMIT must be a whole number from 1 to 20 cards (got 4
+PASS  unknown rule                                        ORA-20003: A value given to a procedure breaks a business rule: business rule "NO_SUCH_RULE" does not exist
+PASS  coach cannot change rules                           ORA-20002: The user is not signed in, or their role is not allowed to perform this action: role COACH of user "t_coach_a" may not
+=== Result: 30 passed, 0 failed. Test data rolled back, identifier cleared. ===
+
+PL/SQL procedure successfully completed.
+
+
+YELLOW_LIMIT   INJURIES    FITNESS SCOUT_REPORTS  APP_USERS TEST_PLAYERS
+------------ ---------- ---------- ------------- ---------- ------------
+           5          0          0             0          0            0
+

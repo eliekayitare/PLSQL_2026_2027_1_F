@@ -60,6 +60,22 @@ logs/        Runtime logs (not committed)
 Proof that the application and AI accounts cannot create, read, modify or drop
 the schema owner's tables: [`docs/evidence/phase0/phase0_step08_verify_accounts.txt`](docs/evidence/phase0/phase0_step08_verify_accounts.txt).
 
+## Business rules in PL/SQL (Phase 4)
+
+The app has **no table privileges**: it can only call these packages, so no rule can be skipped.
+Every procedure starts with `tis_security_pkg.authorize('<ACTION>')`, which identifies the
+signed-in app user (session `CLIENT_IDENTIFIER`) and checks status and role at call time.
+
+| Package | Procedures | Rules enforced |
+|---|---|---|
+| `TIS_SECURITY_PKG` | `authorize`, `can`, `raise_error` | **ORA-20001** inactive user (Rule 1), **ORA-20002** not signed in / role not allowed (Rule 2) |
+| `TIS_SQUAD_PKG` | `record_injury`, `close_injury`, `record_fitness`, `submit_scout_report` | **ORA-20003** invalid input; coaches manage their own club only; player status derived from injuries and suspensions |
+| `TIS_LINEUP_PKG` | `create_lineup`, `add_player`, `remove_player`, `confirm_lineup` | **ORA-20004** SUSPENDED or INJURED player (Rule 5), re-checked at confirmation; 11 starters; goalkeeper in the goalkeeper slot |
+| `TIS_ADMIN_PKG` | `set_business_rule` | Live rule changes (requirement 13), whole numbers inside each rule's safe range |
+
+All custom errors are listed in the `ERROR_CODES` table. Tests (79, all rolled back):
+`sql/tests/test_security_pkg.sql`, `test_squad_admin_pkgs.sql`, `test_lineup_pkg.sql`.
+
 ## Setup
 
 ### 1. Oracle database (run once, in order)
@@ -163,8 +179,8 @@ ends with the 2025/26 season; 2026/27 match results come from football-data.co.u
 | 1 – Development environment | ✅ Complete |
 | 2 – Database design and ER diagram | ✅ Complete |
 | 3 – Data acquisition, cleaning and loading | ✅ Complete |
-| 4 – PL/SQL business rules and custom errors | ⏳ Next |
-| 5 – Authentication and access control | ☐ |
+| 4 – PL/SQL business rules and custom errors | ✅ Complete |
+| 5 – Authentication and access control | ⏳ Next |
 | 6 – Triggers and automated processes | ☐ |
 | 7 – Audit logging | ☐ |
 | 8 – Analytical views and visualisations | ☐ |
