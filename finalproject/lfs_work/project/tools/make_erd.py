@@ -4,6 +4,8 @@ T = {
  'DISTRICT':[('district_id','PK'),('district_name',''),('province_id','FK')],
  'EDUCATION_LEVEL':[('edu_level_id','PK'),('edu_level_name',''),('sort_order','')],
  'LABOUR_STATUS':[('status_id','PK'),('status_name',''),('in_labour_force','')],
+ 'SECTOR':[('sector_id','PK'),('isic_section','UK'),('sector_name','')],
+ 'SOURCE_COLUMN_MAP':[('survey_year','PK,FK'),('target_column','PK'),('source_column','')],
  'SURVEY':[('survey_year','PK'),('frequency',''),('weight_column',''),('source_file','')],
  'SYSTEM_PARAMETER':[('param_code','PK'),('num_value',''),('min_allowed / max_allowed',''),('updated_by','')],
  'APP_ROLE':[('role_code','PK'),('role_name','')],
@@ -16,24 +18,24 @@ T = {
  'SURVEY_DOCUMENT':[('doc_id','PK'),('survey_year','FK'),('doc_type',''),('content (CLOB)','')],
  'CODEBOOK_ENTRY':[('survey_year','PK,FK'),('variable_name','PK'),('description','')],
  'CODE_LABEL':[('survey_year','PK,FK'),('variable_name','PK,FK'),('code_value','PK'),('code_text','')],
- 'RESPONDENT':[('respondent_id','PK'),('survey_year','FK'),('source_row_id','UK'),('batch_id','FK'),('district_id','FK'),('area_type',''),('sex',''),('age',''),('edu_level_id','FK'),('status_id','FK'),('survey_weight',''),('monthly_cash_rwf',''),('is_youth / age_group','')],
+ 'RESPONDENT':[('respondent_id','PK'),('survey_year','FK'),('source_row_id','UK'),('batch_id','FK'),('district_id','FK'),('area_type',''),('sex',''),('age',''),('edu_level_id','FK'),('status_id','FK'),('sector_id','FK'),('survey_weight',''),('monthly_cash_rwf',''),('is_youth / age_group','')],
  'REPORT':[('report_id','PK'),('title',''),('survey_year','FK'),('status',''),('created_by','FK'),('reviewed_by','FK')],
  'FORECAST':[('forecast_id','PK'),('indicator_code',''),('group_type / group_value',''),('target_year',''),('method',''),('predicted_value',''),('created_by','FK')],
  'ALERT':[('alert_id','PK'),('alert_type',''),('severity',''),('message',''),('status',''),('ack_by','FK')],
  'AUDIT_LOG':[('audit_id','PK'),('event_time',''),('app_username',''),('event_type',''),('table_name',''),('old_value / new_value','')],
 }
-R = [('DISTRICT','PROVINCE'),('RESPONDENT','DISTRICT'),('RESPONDENT','EDUCATION_LEVEL'),('RESPONDENT','LABOUR_STATUS'),
+R = [('DISTRICT','PROVINCE'),('RESPONDENT','DISTRICT'),('RESPONDENT','EDUCATION_LEVEL'),('RESPONDENT','LABOUR_STATUS'),('RESPONDENT','SECTOR'),('SOURCE_COLUMN_MAP','SURVEY'),
      ('RESPONDENT','SURVEY'),('RESPONDENT','LOAD_BATCH'),('LOAD_BATCH','SURVEY'),('REJECTED_RECORD','LOAD_BATCH'),
      ('REJECTED_RECORD','SURVEY'),('SURVEY_DOCUMENT','SURVEY'),('CODEBOOK_ENTRY','SURVEY'),('CODE_LABEL','CODEBOOK_ENTRY'),
      ('ROLE_PERMISSION','APP_ROLE'),('ROLE_PERMISSION','APP_ACTION'),('APP_USER','APP_ROLE'),('REPORT','APP_USER'),
      ('REPORT','SURVEY'),('FORECAST','APP_USER'),('ALERT','APP_USER')]
-groups = {'Reference':['PROVINCE','DISTRICT','EDUCATION_LEVEL','LABOUR_STATUS','SURVEY','SYSTEM_PARAMETER'],
+groups = {'Reference':['PROVINCE','DISTRICT','EDUCATION_LEVEL','LABOUR_STATUS','SECTOR','SURVEY','SYSTEM_PARAMETER'],
           'Users & access':['APP_ROLE','APP_ACTION','ROLE_PERMISSION','APP_USER'],
-          'Loading & cleaning':['LOAD_BATCH','STG_LFS_RAW','REJECTED_RECORD'],
+          'Loading & cleaning':['SOURCE_COLUMN_MAP','LOAD_BATCH','STG_LFS_RAW','REJECTED_RECORD'],
           'Unstructured':['SURVEY_DOCUMENT','CODEBOOK_ENTRY','CODE_LABEL'],
           'Clean data':['RESPONDENT'],'Outputs & history':['REPORT','FORECAST','ALERT','AUDIT_LOG']}
 col = {'Reference':'#E8F1FB','Users & access':'#FDEFE3','Loading & cleaning':'#EEF6EA','Unstructured':'#F3EDFA','Clean data':'#FFF7D6','Outputs & history':'#F1F1F1'}
-out=['digraph ERD {','graph [rankdir=LR, splines=spline, nodesep=0.5, ranksep=1.1, fontname="Helvetica", label="Rwanda Youth Employment & Labour Market Insights System - ERD (21 tables)", labelloc=t, fontsize=20];','node [shape=plaintext, fontname="Helvetica", fontsize=10];','edge [arrowhead=tee, arrowtail=crow, dir=both, color="#555555"];']
+out=['digraph ERD {','graph [rankdir=LR, splines=spline, nodesep=0.5, ranksep=1.1, fontname="Helvetica", label="Rwanda Youth Employment & Labour Market Insights System - ERD (23 tables)", labelloc=t, fontsize=20];','node [shape=plaintext, fontname="Helvetica", fontsize=10];','edge [arrowhead=tee, arrowtail=crow, dir=both, color="#555555"];']
 for i,(g,ts) in enumerate(groups.items()):
     out.append(f'subgraph cluster_{i} {{ label="{g}"; style="rounded,dashed"; color="#999999"; fontsize=12;')
     for t in ts:

@@ -96,7 +96,7 @@ analyst2  Labour-Market Analyst  N
 
 ```
 PASS  District in wrong province (29 in province 1)     -> ORA-02290: check constraint (LFS_OWNER.CK_DISTRICT_PROV) violated
-PASS  District with unknown province (FK)               -> ORA-02291: integrity constraint (LFS_OWNER.FK_DISTRICT_PROVINCE) violated - parent key not found
+PASS  Load batch for a survey year not loaded (FK)     -> ORA-02291: integrity constraint (LFS_OWNER.FK_BATCH_SURVEY) violated - parent key not found
 PASS  Duplicate username                                -> ORA-00001: unique constraint (LFS_OWNER.UQ_USER_USERNAME) violated
 ...
 ```
