@@ -30,13 +30,21 @@ The project organizes registrar-related functionality into reusable, modular pac
    └── 20251SEN244_Rena_Ingabire_Urujeni_assignment5.pdf
 4. Implementation Phases
    Phase File Description
+
    0 01_setup_and_baseline.sql Database setup and baseline preparation
+
    1 02_reg_constants_pkg.sql Implementation of registrar constants
+
    2 03_reg_util_pkg.sql Reusable utility package
+
    3 04_registrar_pkg.sql Main registrar operations package
+
    4 05_report_pkg.sql Reporting package
+
    5 06_integration_test.sql Integration testing of the packages
+
    6 07_package_management.sql Package compilation and management
+
 5. Execution Order
    Execute the SQL scripts in the following order:
 
