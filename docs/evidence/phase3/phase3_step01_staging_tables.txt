@@ -1,0 +1,320 @@
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 1. Safety check: right account, right container.
+SQL> -- ---------------------------------------------------------------------
+SQL> BEGIN
+  2    IF SYS_CONTEXT('USERENV', 'CON_NAME') <> 'TACTICAL_INTELLIGENCE_SYSTEM'
+  3  	  OR SYS_CONTEXT('USERENV', 'SESSION_USER') <> 'TACTICAL_ADMIN' THEN
+  4  	 RAISE_APPLICATION_ERROR(-20900,
+  5  	   'Run this as TACTICAL_ADMIN connected to TACTICAL_INTELLIGENCE_SYSTEM.');
+  6    END IF;
+  7  END;
+  8  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 2. football-data.co.uk, main leagues (one row per CSV line)
+SQL> --    Older files name the average odds BbAvH/D/A, newer ones AvgH/D/A:
+SQL> --    both are kept as-is; the load step decides which to use.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE stg_fd_matches (
+  2    run_id	    NUMBER(8)	   CONSTRAINT nn_stg_fd_run NOT NULL
+  3  				   CONSTRAINT fk_stg_fd_run REFERENCES etl_runs (run_id),
+  4    source_file  VARCHAR2(100)  CONSTRAINT nn_stg_fd_file NOT NULL,
+  5    source_line  NUMBER(9)	   CONSTRAINT nn_stg_fd_line NOT NULL,
+  6    raw_record   VARCHAR2(4000) CONSTRAINT nn_stg_fd_raw NOT NULL,
+  7    parse_error  VARCHAR2(30),
+  8    div	    VARCHAR2(10),   match_date	 VARCHAR2(20),	 kickoff_time VARCHAR2(10),
+  9    home_team    VARCHAR2(100),  away_team	 VARCHAR2(100),
+ 10    fthg	    VARCHAR2(10),   ftag	 VARCHAR2(10),	 ftr	      VARCHAR2(5),
+ 11    hthg	    VARCHAR2(10),   htag	 VARCHAR2(10),	 htr	      VARCHAR2(5),
+ 12    referee	    VARCHAR2(100),  attendance	 VARCHAR2(20),
+ 13    hs	    VARCHAR2(10),   as_ 	 VARCHAR2(10),
+ 14    hst	    VARCHAR2(10),   ast 	 VARCHAR2(10),
+ 15    hf	    VARCHAR2(10),   af		 VARCHAR2(10),
+ 16    hc	    VARCHAR2(10),   ac		 VARCHAR2(10),
+ 17    hy	    VARCHAR2(10),   ay		 VARCHAR2(10),
+ 18    hr	    VARCHAR2(10),   ar		 VARCHAR2(10),
+ 19    hxg	    VARCHAR2(10),   axg 	 VARCHAR2(10),
+ 20    b365h	    VARCHAR2(10),   b365d	 VARCHAR2(10),	 b365a	      VARCHAR2(10),
+ 21    avgh	    VARCHAR2(10),   avgd	 VARCHAR2(10),	 avga	      VARCHAR2(10),
+ 22    bbavh	    VARCHAR2(10),   bbavd	 VARCHAR2(10),	 bbava	      VARCHAR2(10),
+ 23    CONSTRAINT pk_stg_fd_matches PRIMARY KEY (run_id, source_file, source_line)
+ 24  );
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE  stg_fd_matches		  IS 'Staging: football-data.co.uk main-league rows, all values as text';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN stg_fd_matches.parse_error IS 'Set by the loader when a line could not be split into columns (e.g. MALFORMED_LINE, EMPTY_ROW)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN stg_fd_matches.as_	  IS 'Source column AS (away shots); AS is an SQL keyword';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 3. football-data.co.uk, extra leagues (different file layout)
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE stg_fd_extra_matches (
+  2    run_id	    NUMBER(8)	   CONSTRAINT nn_stg_fdx_run NOT NULL
+  3  				   CONSTRAINT fk_stg_fdx_run REFERENCES etl_runs (run_id),
+  4    source_file  VARCHAR2(100)  CONSTRAINT nn_stg_fdx_file NOT NULL,
+  5    source_line  NUMBER(9)	   CONSTRAINT nn_stg_fdx_line NOT NULL,
+  6    raw_record   VARCHAR2(4000) CONSTRAINT nn_stg_fdx_raw NOT NULL,
+  7    parse_error  VARCHAR2(30),
+  8    country	    VARCHAR2(60),   league	 VARCHAR2(100),  season       VARCHAR2(20),
+  9    match_date   VARCHAR2(20),   kickoff_time VARCHAR2(10),
+ 10    home_team    VARCHAR2(100),  away_team	 VARCHAR2(100),
+ 11    hg	    VARCHAR2(10),   ag		 VARCHAR2(10),	 res	      VARCHAR2(5),
+ 12    avgch	    VARCHAR2(10),   avgcd	 VARCHAR2(10),	 avgca	      VARCHAR2(10),
+ 13    b365ch	    VARCHAR2(10),   b365cd	 VARCHAR2(10),	 b365ca       VARCHAR2(10),
+ 14    CONSTRAINT pk_stg_fd_extra_matches PRIMARY KEY (run_id, source_file, source_line)
+ 15  );
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE stg_fd_extra_matches IS 'Staging: football-data.co.uk extra-league rows (results and closing odds only), all values as text';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 4. Transfermarkt (gzip CSV files)
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE stg_tm_clubs (
+  2    run_id			NUMBER(8)      CONSTRAINT nn_stg_tmc_run NOT NULL
+  3  					       CONSTRAINT fk_stg_tmc_run REFERENCES etl_runs (run_id),
+  4    source_file		VARCHAR2(100)  CONSTRAINT nn_stg_tmc_file NOT NULL,
+  5    source_line		NUMBER(9)      CONSTRAINT nn_stg_tmc_line NOT NULL,
+  6    raw_record		VARCHAR2(4000) CONSTRAINT nn_stg_tmc_raw NOT NULL,
+  7    parse_error		VARCHAR2(30),
+  8    club_id			VARCHAR2(20),
+  9    club_name		VARCHAR2(200),
+ 10    domestic_competition_id	VARCHAR2(20),
+ 11    CONSTRAINT pk_stg_tm_clubs PRIMARY KEY (run_id, source_file, source_line)
+ 12  );
+
+Table created.
+
+SQL> 
+SQL> CREATE TABLE stg_tm_games (
+  2    run_id		    NUMBER(8)	   CONSTRAINT nn_stg_tmg_run NOT NULL
+  3  					   CONSTRAINT fk_stg_tmg_run REFERENCES etl_runs (run_id),
+  4    source_file	    VARCHAR2(100)  CONSTRAINT nn_stg_tmg_file NOT NULL,
+  5    source_line	    NUMBER(9)	   CONSTRAINT nn_stg_tmg_line NOT NULL,
+  6    raw_record	    VARCHAR2(4000) CONSTRAINT nn_stg_tmg_raw NOT NULL,
+  7    parse_error	    VARCHAR2(30),
+  8    game_id		    VARCHAR2(20),   competition_id   VARCHAR2(20),  season	  VARCHAR2(10),
+  9    round		    VARCHAR2(50),   game_date	     VARCHAR2(20),
+ 10    home_club_id	    VARCHAR2(20),   away_club_id     VARCHAR2(20),
+ 11    home_club_goals	    VARCHAR2(10),   away_club_goals  VARCHAR2(10),
+ 12    home_club_name	    VARCHAR2(200),  away_club_name   VARCHAR2(200),
+ 13    referee		    VARCHAR2(100),  attendance	     VARCHAR2(20),
+ 14    home_club_formation  VARCHAR2(40),   away_club_formation VARCHAR2(40),
+ 15    CONSTRAINT pk_stg_tm_games PRIMARY KEY (run_id, source_file, source_line)
+ 16  );
+
+Table created.
+
+SQL> 
+SQL> CREATE TABLE stg_tm_players (
+  2    run_id		       NUMBER(8)      CONSTRAINT nn_stg_tmp_run NOT NULL
+  3  					      CONSTRAINT fk_stg_tmp_run REFERENCES etl_runs (run_id),
+  4    source_file	       VARCHAR2(100)  CONSTRAINT nn_stg_tmp_file NOT NULL,
+  5    source_line	       NUMBER(9)      CONSTRAINT nn_stg_tmp_line NOT NULL,
+  6    raw_record	       VARCHAR2(4000) CONSTRAINT nn_stg_tmp_raw NOT NULL,
+  7    parse_error	       VARCHAR2(30),
+  8    player_id	       VARCHAR2(20),   player_name   VARCHAR2(200),
+  9    date_of_birth	       VARCHAR2(30),   position      VARCHAR2(30),   sub_position VARCHAR2(40),
+ 10    foot		       VARCHAR2(10),   height_in_cm  VARCHAR2(10),
+ 11    country_of_citizenship  VARCHAR2(100),  current_club_id VARCHAR2(20),
+ 12    CONSTRAINT pk_stg_tm_players PRIMARY KEY (run_id, source_file, source_line)
+ 13  );
+
+Table created.
+
+SQL> 
+SQL> CREATE TABLE stg_tm_appearances (
+  2    run_id	       NUMBER(8)      CONSTRAINT nn_stg_tma_run NOT NULL
+  3  				      CONSTRAINT fk_stg_tma_run REFERENCES etl_runs (run_id),
+  4    source_file     VARCHAR2(100)  CONSTRAINT nn_stg_tma_file NOT NULL,
+  5    source_line     NUMBER(9)      CONSTRAINT nn_stg_tma_line NOT NULL,
+  6    raw_record      VARCHAR2(4000) CONSTRAINT nn_stg_tma_raw NOT NULL,
+  7    parse_error     VARCHAR2(30),
+  8    appearance_id   VARCHAR2(40),   game_id	      VARCHAR2(20),   player_id     VARCHAR2(20),
+  9    player_club_id  VARCHAR2(20),   game_date      VARCHAR2(20),   competition_id VARCHAR2(20),
+ 10    yellow_cards    VARCHAR2(10),   red_cards      VARCHAR2(10),
+ 11    goals	       VARCHAR2(10),   assists	      VARCHAR2(10),   minutes_played VARCHAR2(10),
+ 12    CONSTRAINT pk_stg_tm_appearances PRIMARY KEY (run_id, source_file, source_line)
+ 13  );
+
+Table created.
+
+SQL> 
+SQL> CREATE TABLE stg_tm_lineups (
+  2    run_id	       NUMBER(8)      CONSTRAINT nn_stg_tml_run NOT NULL
+  3  				      CONSTRAINT fk_stg_tml_run REFERENCES etl_runs (run_id),
+  4    source_file     VARCHAR2(100)  CONSTRAINT nn_stg_tml_file NOT NULL,
+  5    source_line     NUMBER(9)      CONSTRAINT nn_stg_tml_line NOT NULL,
+  6    raw_record      VARCHAR2(4000) CONSTRAINT nn_stg_tml_raw NOT NULL,
+  7    parse_error     VARCHAR2(30),
+  8    game_id	       VARCHAR2(20),   player_id     VARCHAR2(20),   club_id	  VARCHAR2(20),
+  9    lineup_type     VARCHAR2(30),   position      VARCHAR2(40),   shirt_number VARCHAR2(10),
+ 10    team_captain    VARCHAR2(5),
+ 11    CONSTRAINT pk_stg_tm_lineups PRIMARY KEY (run_id, source_file, source_line)
+ 12  );
+
+Table created.
+
+SQL> 
+SQL> CREATE TABLE stg_tm_events (
+  2    run_id		 NUMBER(8)	CONSTRAINT nn_stg_tme_run NOT NULL
+  3  					CONSTRAINT fk_stg_tme_run REFERENCES etl_runs (run_id),
+  4    source_file	 VARCHAR2(100)	CONSTRAINT nn_stg_tme_file NOT NULL,
+  5    source_line	 NUMBER(9)	CONSTRAINT nn_stg_tme_line NOT NULL,
+  6    raw_record	 VARCHAR2(4000) CONSTRAINT nn_stg_tme_raw NOT NULL,
+  7    parse_error	 VARCHAR2(30),
+  8    game_event_id	 VARCHAR2(60),	 game_id       VARCHAR2(20),   event_minute VARCHAR2(10),
+  9    event_type	 VARCHAR2(30),	 club_id       VARCHAR2(20),   player_id    VARCHAR2(20),
+ 10    description	 VARCHAR2(400),  player_in_id  VARCHAR2(20),   player_assist_id VARCHAR2(20),
+ 11    CONSTRAINT pk_stg_tm_events PRIMARY KEY (run_id, source_file, source_line)
+ 12  );
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE stg_tm_clubs	 IS 'Staging: Transfermarkt clubs, all values as text';
+
+Comment created.
+
+SQL> COMMENT ON TABLE stg_tm_games	 IS 'Staging: Transfermarkt games (Premier League scope), all values as text';
+
+Comment created.
+
+SQL> COMMENT ON TABLE stg_tm_players	 IS 'Staging: Transfermarkt players who appeared in scope, all values as text';
+
+Comment created.
+
+SQL> COMMENT ON TABLE stg_tm_appearances IS 'Staging: Transfermarkt appearances (Premier League scope), all values as text';
+
+Comment created.
+
+SQL> COMMENT ON TABLE stg_tm_lineups	 IS 'Staging: Transfermarkt lineups (Premier League scope), all values as text';
+
+Comment created.
+
+SQL> COMMENT ON TABLE stg_tm_events	 IS 'Staging: Transfermarkt match events incl. free-text descriptions (Premier League scope)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 5. Least privilege: the loader (TACTICAL_APP via TIS_APP_ROLE) may
+SQL> --    INSERT and SELECT staging rows - nothing more. Moving data into the
+SQL> --    core tables is done by PL/SQL owned by TACTICAL_ADMIN (Task 3.3).
+SQL> -- ---------------------------------------------------------------------
+SQL> GRANT SELECT, INSERT ON stg_fd_matches	  TO tis_app_role;
+
+Grant succeeded.
+
+SQL> GRANT SELECT, INSERT ON stg_fd_extra_matches TO tis_app_role;
+
+Grant succeeded.
+
+SQL> GRANT SELECT, INSERT ON stg_tm_clubs	  TO tis_app_role;
+
+Grant succeeded.
+
+SQL> GRANT SELECT, INSERT ON stg_tm_games	  TO tis_app_role;
+
+Grant succeeded.
+
+SQL> GRANT SELECT, INSERT ON stg_tm_players	  TO tis_app_role;
+
+Grant succeeded.
+
+SQL> GRANT SELECT, INSERT ON stg_tm_appearances   TO tis_app_role;
+
+Grant succeeded.
+
+SQL> GRANT SELECT, INSERT ON stg_tm_lineups	  TO tis_app_role;
+
+Grant succeeded.
+
+SQL> GRANT SELECT, INSERT ON stg_tm_events	  TO tis_app_role;
+
+Grant succeeded.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 6. Verification
+SQL> -- ---------------------------------------------------------------------
+SQL> SELECT t.table_name,
+  2  	    (SELECT COUNT(*) FROM user_tab_columns c WHERE c.table_name = t.table_name) AS column_count,
+  3  	    (SELECT COUNT(*) FROM user_tab_columns c WHERE c.table_name = t.table_name
+  4  						     AND c.data_type <> 'VARCHAR2') AS non_text_columns
+  5  FROM   user_tables t
+  6  WHERE  t.table_name LIKE 'STG\_%' ESCAPE '\'
+  7  ORDER  BY t.table_name;
+
+TABLE_NAME             COLUMN_COUNT NON_TEXT_COLUMNS
+---------------------- ------------ ----------------
+STG_FD_EXTRA_MATCHES             21                2
+STG_FD_MATCHES                   41                2
+STG_TM_APPEARANCES               16                2
+STG_TM_CLUBS                      8                2
+STG_TM_EVENTS                    14                2
+STG_TM_GAMES                     20                2
+STG_TM_LINEUPS                   12                2
+STG_TM_PLAYERS                   14                2
+
+8 rows selected.
+
+SQL> 
+SQL> -- Every grant this schema has given so far (should be staging only)
+SQL> SELECT table_name, grantee, privilege
+  2  FROM   user_tab_privs_made
+  3  ORDER  BY table_name, privilege;
+
+TABLE_NAME             GRANTEE        PRIVILEGE
+---------------------- -------------- ----------
+STG_FD_EXTRA_MATCHES   TIS_APP_ROLE   INSERT
+STG_FD_EXTRA_MATCHES   TIS_APP_ROLE   SELECT
+STG_FD_MATCHES         TIS_APP_ROLE   INSERT
+STG_FD_MATCHES         TIS_APP_ROLE   SELECT
+STG_TM_APPEARANCES     TIS_APP_ROLE   INSERT
+STG_TM_APPEARANCES     TIS_APP_ROLE   SELECT
+STG_TM_CLUBS           TIS_APP_ROLE   INSERT
+STG_TM_CLUBS           TIS_APP_ROLE   SELECT
+STG_TM_EVENTS          TIS_APP_ROLE   INSERT
+STG_TM_EVENTS          TIS_APP_ROLE   SELECT
+STG_TM_GAMES           TIS_APP_ROLE   INSERT
+STG_TM_GAMES           TIS_APP_ROLE   SELECT
+STG_TM_LINEUPS         TIS_APP_ROLE   INSERT
+STG_TM_LINEUPS         TIS_APP_ROLE   SELECT
+STG_TM_PLAYERS         TIS_APP_ROLE   INSERT
+STG_TM_PLAYERS         TIS_APP_ROLE   SELECT
+TACTICAL_ADMIN         PUBLIC         INHERIT PR
+                                      IVILEGES
+
+
+17 rows selected.
+
+SQL> 
+SQL> SELECT COUNT(*) AS tables_in_schema FROM user_tables;
+
+TABLES_IN_SCHEMA
+----------------
+              40
+
+SQL> 
+SQL> SPOOL OFF

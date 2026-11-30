@@ -1,0 +1,64 @@
+SQL> 
+SQL> BEGIN
+  2    IF SYS_CONTEXT('USERENV', 'CON_NAME') <> 'TACTICAL_INTELLIGENCE_SYSTEM'
+  3  	  OR SYS_CONTEXT('USERENV', 'SESSION_USER') <> 'TACTICAL_ADMIN' THEN
+  4  	 RAISE_APPLICATION_ERROR(-20900,
+  5  	   'Run this as TACTICAL_ADMIN connected to TACTICAL_INTELLIGENCE_SYSTEM.');
+  6    END IF;
+  7  END;
+  8  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> CREATE OR REPLACE VIEW v_tm_games_typed AS
+  2  SELECT s.run_id, s.source_file, s.source_line, s.raw_record, s.parse_error,
+  3  	    TO_NUMBER(TRIM(s.game_id)	   DEFAULT NULL ON CONVERSION ERROR) AS game_id,
+  4  	    TRIM(s.competition_id)					      AS competition_code,
+  5  	    TO_NUMBER(TRIM(s.season)	   DEFAULT NULL ON CONVERSION ERROR) AS season_start,
+  6  	    TO_DATE(TRIM(s.game_date)	   DEFAULT NULL ON CONVERSION ERROR, 'YYYY-MM-DD') AS game_date,
+  7  	    TO_NUMBER(TRIM(s.home_club_id) DEFAULT NULL ON CONVERSION ERROR) AS home_club_id,
+  8  	    TO_NUMBER(TRIM(s.away_club_id) DEFAULT NULL ON CONVERSION ERROR) AS away_club_id,
+  9  	    etl_util_pkg.to_num(s.home_club_goals)			     AS home_goals,
+ 10  	    etl_util_pkg.to_num(s.away_club_goals)			     AS away_goals,
+ 11  	    TRIM(s.home_club_name)					      AS home_club_name,
+ 12  	    TRIM(s.away_club_name)					      AS away_club_name,
+ 13  	    TRIM(s.referee)						      AS referee_name,
+ 14  	    TRIM(s.home_club_formation) 				      AS home_formation,
+ 15  	    TRIM(s.away_club_formation) 				      AS away_formation
+ 16  FROM   stg_tm_games s;
+
+View created.
+
+SQL> 
+SQL> COMMENT ON TABLE v_tm_games_typed IS 'Staged Transfermarkt games with typed values (NULL where a value is not valid)';
+
+Comment created.
+
+SQL> 
+SQL> CREATE GLOBAL TEMPORARY TABLE etl_tm_club_map (
+  2    club_id		NUMBER(10),
+  3    club_name	VARCHAR2(200),
+  4    team_id		NUMBER(6),
+  5    votes		NUMBER,
+  6    runner_up_votes	NUMBER
+  7  ) ON COMMIT DELETE ROWS;
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE etl_tm_club_map IS 'Session work area: Transfermarkt club -> team decision with its votes';
+
+Comment created.
+
+SQL> 
+SQL> SELECT object_name, object_type, status FROM user_objects
+  2  WHERE  object_name IN ('V_TM_GAMES_TYPED', 'ETL_TM_CLUB_MAP') ORDER BY object_name;
+
+OBJECT_NAME          OBJECT_TYPE  STATUS
+-------------------- ------------ -------
+ETL_TM_CLUB_MAP      TABLE        VALID
+V_TM_GAMES_TYPED     VIEW         VALID
+
+SQL> 
+SQL> SPOOL OFF

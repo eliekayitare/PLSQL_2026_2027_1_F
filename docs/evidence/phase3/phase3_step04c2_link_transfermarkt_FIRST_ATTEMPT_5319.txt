@@ -1,0 +1,136 @@
+
+PL/SQL procedure successfully completed.
+
+
+Session altered.
+
+=== 1. Recompile ETL_LOAD_PKG ===
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+
+OBJECT_NAME          OBJECT_TYPE  STATUS
+-------------------- ------------ -------
+ETL_LOAD_PKG         PACKAGE      VALID
+ETL_LOAD_PKG         PACKAGE BODY VALID
+
+=== 2. Link (first call) ===
+TRANSFERMARKT run 8
+Transfermarkt clubs voted on.................      37 clubs
+teams given their Transfermarkt club id......      37 new rows
+team_name_map (TRANSFERMARKT spellings)......      37 new rows
+matches linked to their Transfermarkt game...    5319 new rows
+Linked 5319 of 5320 Transfermarkt games; 1 not linked.
+
+PL/SQL procedure successfully completed.
+
+=== 3. The voting evidence (shown before COMMIT empties the work table) ===
+
+   CLUB_ID CLUB_NAME                  TEAM_NAME               VOTES RUNNER_UP_VOTES      RATIO
+---------- -------------------------- ------------------ ---------- --------------- ----------
+        11 Arsenal FC                 Arsenal                   532              10       53.2
+       405 Aston Villa                Aston Villa               418              10       41.8
+       989 AFC Bournemouth            Bournemouth               342               9         38
+      1148 Brentford FC               Brentford                 190               5         38
+      1237 Brighton & Hove Albion     Brighton                  342              10       34.2
+      1132 Burnley FC                 Burnley                   342               8       42.8
+       603 Cardiff City               Cardiff                    76               4         19
+       631 Chelsea FC                 Chelsea                   532              11       48.4
+       873 Crystal Palace             Crystal Palace            494              11       44.9
+        29 Everton FC                 Everton                   532              11       48.4
+       931 Fulham FC                  Fulham                    304              10       30.4
+      1110 Huddersfield Town          Huddersfield               76               4         19
+      3008 Hull City                  Hull                      114               4       28.5
+       677 Ipswich Town               Ipswich                    38               1         38
+       399 Leeds United               Leeds                     152               6       25.3
+      1003 Leicester City             Leicester                 380               8       47.5
+        31 Liverpool FC               Liverpool                 532              10       53.2
+      1031 Luton Town                 Luton                      38               2         19
+       281 Manchester City            Man City                  532               9       59.1
+       985 Manchester United          Man United                532               8       66.5
+       641 Middlesbrough FC           Middlesbrough              38               3       12.7
+       762 Newcastle United           Newcastle                 493              11       44.8
+      1123 Norwich City               Norwich                   190               6       31.7
+       703 Nottingham Forest          Nott'm Forest             152               4         38
+      1039 Queens Park Rangers        QPR                        76               3       25.3
+      1032 Reading FC                 Reading                    38               2         19
+       350 Sheffield United           Sheffield United          114               4       28.5
+       180 Southampton FC             Southampton               456              10       45.6
+       512 Stoke City                 Stoke                     228               6         38
+       289 Sunderland AFC             Sunderland                228               6         38
+      2288 Swansea City               Swansea                   228               7       32.6
+       148 Tottenham Hotspur          Tottenham                 532              11       48.4
+      1010 Watford FC                 Watford                   228               6         38
+       984 West Bromwich Albion       West Brom                 266               7         38
+       379 West Ham United            West Ham                  531              10       53.1
+      1071 Wigan Athletic             Wigan                      38               2         19
+       543 Wolverhampton Wanderers    Wolves                    304               8         38
+
+37 rows selected.
+
+
+Commit complete.
+
+=== 4. Second call: must change nothing (idempotent) ===
+Transfermarkt clubs voted on.................      37 clubs
+teams given their Transfermarkt club id......       0 new rows
+team_name_map (TRANSFERMARKT spellings)......       0 new rows
+matches linked to their Transfermarkt game...       0 new rows
+Linked 5319 of 5320 Transfermarkt games; 1 not linked.
+
+PL/SQL procedure successfully completed.
+
+
+Commit complete.
+
+=== 5. Verification ===
+
+TEAMS_WITH_TM_ID TM_SPELLINGS LINKED_MATCHES
+---------------- ------------ --------------
+              37           37           5319
+
+--- Premier League matches per season: all / linked to Transfermarkt
+
+SEASON_L PL_MATCHES     LINKED
+-------- ---------- ----------
+2010/11         380          0
+2011/12         380          0
+2012/13         380        380
+2013/14         380        380
+2014/15         380        380
+2015/16         380        380
+2016/17         380        380
+2017/18         380        380
+2018/19         380        380
+2019/20         380        380
+2020/21         380        380
+2021/22         379        379
+2022/23         380        380
+2023/24         380        380
+2024/25         380        380
+2025/26         380        380
+2026/27         110          0
+
+17 rows selected.
+
+--- spot check: one linked match, as both sources describe it
+
+MATCH_DAT HOME           SCORE                                                                             AWAY           TM_GAME_ID
+--------- -------------- --------------------------------------------------------------------------------- -------------- ----------
+TRANSFERMARKT_SAYS
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+24-MAY-26 Crystal Palace 1-2                                                                               Arsenal           4626170
+Crystal Palace 1-2 Arsenal FC
+
+24-MAY-26 Nott'm Forest  1-1                                                                               Bournemouth       4626174
+Nottingham Forest 1-1 AFC Bournemouth
+
+24-MAY-26 Sunderland     2-1                                                                               Chelsea           4626175
+Sunderland AFC 2-1 Chelsea FC
+
+

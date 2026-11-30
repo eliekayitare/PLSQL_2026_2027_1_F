@@ -1,0 +1,130 @@
+SQL> 
+SQL> BEGIN
+  2    IF SYS_CONTEXT('USERENV', 'CON_NAME') <> 'TACTICAL_INTELLIGENCE_SYSTEM'
+  3  	  OR SYS_CONTEXT('USERENV', 'SESSION_USER') <> 'TACTICAL_ADMIN' THEN
+  4  	 RAISE_APPLICATION_ERROR(-20900,
+  5  	   'Run this as TACTICAL_ADMIN connected to TACTICAL_INTELLIGENCE_SYSTEM.');
+  6    END IF;
+  7  END;
+  8  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> DECLARE
+  2    PROCEDURE add(p_fd VARCHAR2, p_tm VARCHAR2, p_name VARCHAR2, p_country VARCHAR2, p_tier NUMBER) IS
+  3    BEGIN
+  4  	 INSERT INTO competitions (fd_code, tm_code, competition_name, country, tier)
+  5  	 VALUES (p_fd, p_tm, p_name, p_country, p_tier);
+  6    END;
+  7  BEGIN
+  8    -- main divisions (football-data.co.uk mmz4281/<season>/<code>.csv)
+  9    add('E0',  'GB1', 'Premier League',	'England',     1);
+ 10    add('E1',  NULL,  'Championship',	'England',     2);
+ 11    add('E2',  NULL,  'League One',		'England',     3);
+ 12    add('E3',  NULL,  'League Two',		'England',     4);
+ 13    add('EC',  NULL,  'National League',	'England',     5);
+ 14    add('SC0', NULL,  'Premiership', 	'Scotland',    1);
+ 15    add('SC1', NULL,  'Championship',	'Scotland',    2);
+ 16    add('SC2', NULL,  'League One',		'Scotland',    3);
+ 17    add('SC3', NULL,  'League Two',		'Scotland',    4);
+ 18    add('D1',  NULL,  'Bundesliga',		'Germany',     1);
+ 19    add('D2',  NULL,  '2. Bundesliga',	'Germany',     2);
+ 20    add('I1',  NULL,  'Serie A',		'Italy',       1);
+ 21    add('I2',  NULL,  'Serie B',		'Italy',       2);
+ 22    add('SP1', NULL,  'La Liga',		'Spain',       1);
+ 23    add('SP2', NULL,  'Segunda Division',	'Spain',       2);
+ 24    add('F1',  NULL,  'Ligue 1',		'France',      1);
+ 25    add('F2',  NULL,  'Ligue 2',		'France',      2);
+ 26    add('N1',  NULL,  'Eredivisie',		'Netherlands', 1);
+ 27    add('B1',  NULL,  'Pro League',		'Belgium',     1);
+ 28    add('P1',  NULL,  'Primeira Liga',	'Portugal',    1);
+ 29    add('T1',  NULL,  'Super Lig',		'Turkey',      1);
+ 30    add('G1',  NULL,  'Super League',	'Greece',      1);
+ 31    -- extra leagues (football-data.co.uk new/<code>.csv); names = source "League" text
+ 32    add('ARG',     NULL, 'Liga Profesional', 	   'Argentina',   1);
+ 33    add('ARG_CUP', NULL, 'Copa De La Liga Profesional', 'Argentina',   NULL);
+ 34    add('AUT',     NULL, 'Bundesliga',		   'Austria',	  1);
+ 35    add('BRA',     NULL, 'Serie A',			   'Brazil',	  1);
+ 36    add('CHN',     NULL, 'Super League',		   'China',	  1);
+ 37    add('DNK',     NULL, 'Superliga',		   'Denmark',	  1);
+ 38    add('FIN',     NULL, 'Veikkausliiga',		   'Finland',	  1);
+ 39    add('IRL',     NULL, 'Premier Division', 	   'Ireland',	  1);
+ 40    add('JPN',     NULL, 'J1 League',		   'Japan',	  1);
+ 41    add('MEX',     NULL, 'Liga MX',			   'Mexico',	  1);
+ 42    add('NOR',     NULL, 'Eliteserien',		   'Norway',	  1);
+ 43    add('POL',     NULL, 'Ekstraklasa',		   'Poland',	  1);
+ 44    add('ROU',     NULL, 'Superliga',		   'Romania',	  1);
+ 45    add('RUS',     NULL, 'Premier League',		   'Russia',	  1);
+ 46    add('SWE',     NULL, 'Allsvenskan',		   'Sweden',	  1);
+ 47    add('SWZ',     NULL, 'Super League',		   'Switzerland', 1);
+ 48    add('SWZ2',    NULL, 'Challenge League', 	   'Switzerland', 2);
+ 49    add('USA',     NULL, 'MLS',			   'USA',	  1);
+ 50  END;
+ 51  /
+
+PL/SQL procedure successfully completed.
+
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> 
+SQL> SELECT fd_code, tm_code, competition_name, country, tier
+  2  FROM   competitions
+  3  ORDER  BY country, tier NULLS LAST, fd_code;
+
+FD_CODE  TM_CODE COMPETITION_NAME               COUNTRY            TIER
+-------- ------- ------------------------------ ------------ ----------
+ARG              Liga Profesional               Argentina             1
+ARG_CUP          Copa De La Liga Profesional    Argentina
+AUT              Bundesliga                     Austria               1
+B1               Pro League                     Belgium               1
+BRA              Serie A                        Brazil                1
+CHN              Super League                   China                 1
+DNK              Superliga                      Denmark               1
+E0       GB1     Premier League                 England               1
+E1               Championship                   England               2
+E2               League One                     England               3
+E3               League Two                     England               4
+EC               National League                England               5
+FIN              Veikkausliiga                  Finland               1
+F1               Ligue 1                        France                1
+F2               Ligue 2                        France                2
+D1               Bundesliga                     Germany               1
+D2               2. Bundesliga                  Germany               2
+G1               Super League                   Greece                1
+IRL              Premier Division               Ireland               1
+I1               Serie A                        Italy                 1
+I2               Serie B                        Italy                 2
+JPN              J1 League                      Japan                 1
+MEX              Liga MX                        Mexico                1
+N1               Eredivisie                     Netherlands           1
+NOR              Eliteserien                    Norway                1
+POL              Ekstraklasa                    Poland                1
+P1               Primeira Liga                  Portugal              1
+ROU              Superliga                      Romania               1
+RUS              Premier League                 Russia                1
+SC0              Premiership                    Scotland              1
+SC1              Championship                   Scotland              2
+SC2              League One                     Scotland              3
+SC3              League Two                     Scotland              4
+SP1              La Liga                        Spain                 1
+SP2              Segunda Division               Spain                 2
+SWE              Allsvenskan                    Sweden                1
+SWZ              Super League                   Switzerland           1
+SWZ2             Challenge League               Switzerland           2
+T1               Super Lig                      Turkey                1
+USA              MLS                            USA                   1
+
+40 rows selected.
+
+SQL> 
+SQL> SELECT COUNT(*) AS competitions, COUNT(tm_code) AS with_transfermarkt_code FROM competitions;
+
+COMPETITIONS WITH_TRANSFERMARKT_CODE
+------------ -----------------------
+          40                       1
+
+SQL> 
+SQL> SPOOL OFF

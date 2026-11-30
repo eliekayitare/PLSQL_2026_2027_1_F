@@ -1,0 +1,79 @@
+
+PL/SQL procedure successfully completed.
+
+
+Session altered.
+
+=== 1. Shared rules (reason catalogue extended) ===
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+
+View created.
+
+
+View created.
+
+
+View created.
+
+=== 2. Transfermarkt views ===
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+OBJECT_NAME                OBJECT_TYPE   STATUS
+-------------------------- ------------- -------
+ETL_UTIL_PKG               PACKAGE       VALID
+ETL_UTIL_PKG               PACKAGE BODY  VALID
+V_TM_APPEARANCES_CHECKED   VIEW          VALID
+V_TM_CLUBS_CHECKED         VIEW          VALID
+V_TM_EVENTS_CHECKED        VIEW          VALID
+V_TM_GAMES_CHECKED         VIEW          VALID
+V_TM_GAMES_TYPED           VIEW          VALID
+V_TM_LINEUPS_CHECKED       VIEW          VALID
+V_TM_PLAYERS_CHECKED       VIEW          VALID
+
+9 rows selected.
+
+=== 3. Card parsing check on three real description formats ===
+
+DESCRIPTION                           CARD_TYPE
+------------------------------------- -------------
+CARD_REASON
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SEASON_CARD_NO
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+5. Yellow card  , Foul                YELLOW
+Foul
+5
+
+Second yellow  , Unsporting behaviour SECOND_YELLOW
+Unsporting behaviour
+
+
+Red card                              RED
+
+
+
+
