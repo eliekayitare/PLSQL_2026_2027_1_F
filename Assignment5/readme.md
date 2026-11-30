@@ -20,14 +20,23 @@ The project organizes registrar-related functionality into reusable, modular pac
    Assignment5/
    │
    ├── 01_setup_and_baseline.sql
+
    ├── 02_reg_constants_pkg.sql
+
    ├── 03_reg_util_pkg.sql
+
    ├── 04_registrar_pkg.sql
+
    ├── 05_report_pkg.sql
+
    ├── 06_integration_test.sql
+
    ├── 07_package_management.sql
+
    ├── README.md
+
    └── 20251SEN244_Rena_Ingabire_Urujeni_assignment5.pdf
+
 4. Implementation Phases
    Phase File Description
 
@@ -65,6 +74,7 @@ The project organizes registrar-related functionality into reusable, modular pac
 This order follows the project's package dependencies and implementation phases.
 
 6. Technologies
+
    Oracle Database
 
    PL/SQL
