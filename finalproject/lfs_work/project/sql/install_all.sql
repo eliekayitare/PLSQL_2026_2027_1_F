@@ -2,7 +2,7 @@
    File    : install_all.sql             Run as: LFS_OWNER  (F5, ~12 minutes)
    Purpose : Builds the WHOLE system from zero, in the right order:
              tables -> reference data -> loader -> packages -> triggers ->
-             load + clean the 9 survey files -> answer views -> checks.
+             load + clean the 9 survey files -> answer views -> forecast -> checks.
              (00_setup_users.sql must have been run once as SYSTEM.)
    WARNING : 01_tables.sql DROPS every table first: all data is rebuilt
              from the CSV files in C:\lfs_data.
@@ -30,9 +30,11 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 @@06_run_staging.sql
 @@09_run_cleaning.sql
 
--- 5. answers
+-- 5. answers and the prediction (Q6)
 @@16_analysis_views.sql
 @@17_answers.sql
+@@19_forecast_pkg.sql
+EXEC forecast_pkg.run_forecast('analyst1')
 
 -- 6. one panel that checks everything
 @@18_check_step6.sql

@@ -9,7 +9,7 @@ code = lambda t: cells.append(nbf.v4.new_code_cell(t))
 md("""# Rwanda Youth Employment – answers, charts and findings
 **INSY 8311 final project – Rwigamba Irakoze Corban (20251SEN254)**
 
-All numbers come from the Oracle **views** (`V_Q1_…` to `V_Q5_…`; Q6, the forecast, is in Step 7), which compute **weighted** rates
+All numbers come from the Oracle **views** (`V_Q1_…` to `V_Q6_…`) and the `FORECAST` table, which hold **weighted** rates
 (business rule 7). This notebook only reads and draws; it never changes data.
 
 Before running: `pip install oracledb pandas matplotlib` and make sure Oracle XE is running.""")
@@ -86,7 +86,8 @@ code("""edu = load("v_q3_by_education")
 order = ["None / incomplete primary", "Primary", "Lower secondary", "Upper secondary", "University"]
 years = [2017, 2021, 2025]
 piv = edu[edu.survey_year.isin(years)].pivot(index="education", columns="survey_year", values="youth_rate").loc[order]
-ax = piv.plot(kind="bar", rot=15, title="Youth unemployment by education completed")
+ax = piv.rename(index={order[0]: "None /\\nincomplete primary"}).plot(
+    kind="bar", rot=0, title="Youth unemployment by education completed")
 ax.legend(title="Year")
 ax.set(xlabel="", ylabel="Unemployment rate (%)"); save(ax.figure, "q3_education.png")
 piv""")
@@ -116,6 +117,39 @@ ax.set(title=f"Sectors: job growth {int(ev.base_year.iloc[0])}-{int(ev.last_year
 save(fig, "q5_sector_evidence.png")
 ev.sort_values(["evidence_score", "growth_pct"], ascending=False)[
     ["sector_name", "jobs", "growth_pct", "youth_share", "median_income", "evidence_score", "evidence"]]""")
+
+md("""## Q6 – What will youth unemployment be in the next 2 years, and which method is more reliable?
+`FORECAST_PKG` (Oracle) tried two methods: a straight **linear** trend and **Holt** smoothing (recent years count more).
+**Backtest:** each method predicted 2023-2025 using only 2017-2022; the smaller average miss (MAE) wins.
+The shaded band is the forecast ± that MAE.""")
+code("""fc = load("forecast").query("indicator_code == 'YOUTH_UR'")
+series = load("v_q6_series")
+limit = load("system_parameter").set_index("param_code").num_value["YOUTH_UR_ALERT_PCT"]
+backtest = fc[fc.target_year == fc.target_year.min()].pivot(index="group_value", columns="method", values="backtest_mae")
+chosen = fc[fc.is_selected == "Y"].sort_values("target_year")
+nat = chosen[chosen.group_value == "ALL"]
+print(f"Better method: {nat.method.iloc[0]} (MAE {nat.backtest_mae.iloc[0]:.2f} points). Youth unemployment forecast: "
+      + ", ".join(f"{r.predicted_value:.1f}% in {r.target_year}" for r in nat.itertuples())
+      + f" (alert limit {limit:g}%).")
+
+fig, ax = plt.subplots(figsize=(10, 5))
+for g, label in [("ALL", "All youth"), ("Female", "Young women"), ("Male", "Young men")]:
+    s = series[series.group_value == g].sort_values("survey_year")
+    f = chosen[chosen.group_value == g]
+    line, = ax.plot(s.survey_year, s.youth_rate, marker="o", lw=2.5 if g == "ALL" else 1.5, label=label)
+    x = [s.survey_year.iloc[-1]] + list(f.target_year)
+    y = [s.youth_rate.iloc[-1]] + list(f.predicted_value)
+    ax.plot(x, y, ls="--", marker="o", c=line.get_color())
+    mae = f.backtest_mae.iloc[0]
+    low  = [y[0]] + [v - mae for v in y[1:]]     # the band opens from the last real value
+    high = [y[0]] + [v + mae for v in y[1:]]
+    ax.fill_between(x, low, high, color=line.get_color(), alpha=.08)
+ax.axhline(limit, c="red", lw=1, ls=":", label=f"Alert limit ({limit:g}%)")
+ax.axvline(s.survey_year.iloc[-1] + .5, c="gray", lw=1)
+ax.set(title="Youth unemployment: actual (solid) and forecast (dashed, ± backtest error)",
+       xlabel="Year", ylabel="Unemployment rate (%)")
+ax.legend(); save(fig, "q6_forecast.png")
+backtest.assign(better=backtest.idxmin(axis=1))""")
 
 md("## The findings (computed, not typed)")
 code("""f_years = (sex["Female"] > sex["Male"]).sum()
@@ -163,7 +197,10 @@ measures = pd.DataFrame([
    "Design a programme specifically for this group"],
   ["Q5", f"{', '.join(best.sector_name)} grow faster than all jobs, hire more youth and pay at least the median",
    "Direct job-creation investment and skills training towards these sectors"],
-  ["Q6", "Forecast of youth unemployment (Step 7)", "Added in Step 7"],
+  ["Q6", f"{nat.method.iloc[0]} forecast (backtest error ±{nat.backtest_mae.iloc[0]:.1f}): "
+         + ", ".join(f"{r.predicted_value:.1f}% in {r.target_year}" for r in nat.itertuples())
+         + f"; {'above' if nat.predicted_value.max() > limit else 'below'} the {limit:g}% alert limit",
+   "Re-run the forecast after every new survey; the trigger raises an alert if a forecast crosses the limit"],
 ], columns=["Question", "Evidence", "Measure to be taken"])
 pd.set_option("display.max_colwidth", None)
 measures""")
