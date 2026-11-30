@@ -6,8 +6,10 @@
 -- FOOTBALL_DATA run and commits. The run can only be closed as SUCCESS if
 -- rows_read = rows_loaded + rows_rejected (enforced by a CHECK constraint).
 --
--- Prediction from an independent Python model of the same rules:
---     265,274 read = 264,964 loaded + 310 rejected
+-- Prediction from an independent Python model of the same rules
+-- (revised rule, script 11):
+--     265,274 read = 264,996 loaded + 278 rejected,
+--     plus 31 rejected parts of loaded matches (20 statistics, 11 odds)
 --
 -- Run AS TACTICAL_ADMIN, from the project folder (after 06):
 --     SQL> @sql/phase3/07_load_fd_matches.sql
@@ -67,11 +69,13 @@ SELECT run_id, source, status, rows_read, rows_loaded, rows_rejected,
        rows_read - rows_loaded - rows_rejected AS missing
 FROM   etl_runs ORDER BY run_id;
 
-PROMPT === 4. Why rows were rejected ===
-SELECT reason_code, COUNT(*) AS rows_rejected, MIN(reason_text) AS reason_text
+PROMPT === 4. Why rows (MATCHES) or parts (MATCH_TEAM_STATS, MATCH_ODDS) were rejected ===
+COLUMN target_table FORMAT A16
+SELECT target_table, reason_code, COUNT(*) AS rejected, MIN(reason_text) AS reason_text
 FROM   rejected_records
-GROUP  BY reason_code
-ORDER  BY rows_rejected DESC, reason_code;
+WHERE  run_id = (SELECT MAX(run_id) FROM etl_runs WHERE source = 'FOOTBALL_DATA' AND status = 'SUCCESS')
+GROUP  BY target_table, reason_code
+ORDER  BY DECODE(target_table, 'MATCHES', 1, 2), rejected DESC, reason_code;
 
 PROMPT --- one example per reason (first 70 characters of the raw line)
 SELECT reason_code, source_file, source_line, SUBSTR(DBMS_LOB.SUBSTR(raw_record, 70, 1), 1, 70) AS raw_start

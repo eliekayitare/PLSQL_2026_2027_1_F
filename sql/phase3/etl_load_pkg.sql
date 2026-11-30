@@ -48,6 +48,13 @@ CREATE OR REPLACE PACKAGE etl_load_pkg AUTHID DEFINER AS
   -- Delete the staging rows of every FAILED run (they are never processed).
   PROCEDURE purge_failed_staging;
 
+  -- Step 3.4c: decide which football-data team each Transfermarkt club is,
+  -- by VOTING over games (same date + same score), then record the club id
+  -- on TEAMS, its Transfermarkt spellings in TEAM_NAME_MAP, and the
+  -- Transfermarkt game id on each linked MATCH. ORA-20111 if any club is
+  -- ambiguous (winner < 5 x runner-up) or two clubs claim the same team.
+  PROCEDURE link_transfermarkt(p_run_id IN NUMBER);
+
 END etl_load_pkg;
 /
 
@@ -217,6 +224,7 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
     v_loaded    NUMBER;
     v_stats     NUMBER;
     v_odds      NUMBER;
+    v_parts     NUMBER;
   BEGIN
     assert_run(p_run_id, 'FOOTBALL_DATA');
 
@@ -226,7 +234,7 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
     v_work := SQL%ROWCOUNT;
     say('rows checked', v_work, 'rows');
 
-    -- 2. Invalid rows -> REJECTED_RECORDS, raw line kept unchanged
+    -- 2. Invalid MATCH rows -> REJECTED_RECORDS, raw line kept unchanged
     INSERT INTO rejected_records (run_id, source_file, source_line, target_table,
                                   raw_record, reason_code, reason_text)
     SELECT run_id, source_file, source_line, 'MATCHES',
@@ -234,7 +242,27 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
     FROM   etl_fd_work
     WHERE  final_reason IS NOT NULL;
     v_rejected := SQL%ROWCOUNT;
-    say('rejected_records', v_rejected);
+    say('rejected_records (whole row)', v_rejected);
+
+    -- 2b. Valid matches whose SECONDARY data is invalid: the match is loaded,
+    --     only the statistics / that bookmaker's odds are rejected and logged
+    INSERT INTO rejected_records (run_id, source_file, source_line, target_table,
+                                  raw_record, reason_code, reason_text)
+    SELECT run_id, source_file, source_line, target_table, raw_record, issue,
+           etl_util_pkg.reason_text(issue)
+    FROM  (SELECT w.run_id, w.source_file, w.source_line, w.raw_record,
+                  'MATCH_TEAM_STATS' AS target_table, w.stats_issue AS issue
+           FROM   etl_fd_work w WHERE w.final_reason IS NULL AND w.stats_issue IS NOT NULL
+           UNION ALL
+           SELECT w.run_id, w.source_file, w.source_line, w.raw_record,
+                  'MATCH_ODDS', w.odds1_issue
+           FROM   etl_fd_work w WHERE w.final_reason IS NULL AND w.odds1_issue IS NOT NULL
+           UNION ALL
+           SELECT w.run_id, w.source_file, w.source_line, w.raw_record,
+                  'MATCH_ODDS', w.odds2_issue
+           FROM   etl_fd_work w WHERE w.final_reason IS NULL AND w.odds2_issue IS NOT NULL);
+    v_parts := SQL%ROWCOUNT;
+    say('rejected_records (statistics/odds part)', v_parts);
 
     -- 3. Valid rows -> MATCHES
     INSERT INTO matches (competition_id, season_id, match_date, kickoff_time,
@@ -261,13 +289,13 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
                   w.home_shots AS shots, w.home_sot AS sot, w.home_fouls AS fouls,
                   w.home_corners AS corners, w.home_yellows AS yellows, w.home_reds AS reds,
                   w.home_xg AS xg
-           FROM   etl_fd_work w WHERE w.final_reason IS NULL
+           FROM   etl_fd_work w WHERE w.final_reason IS NULL AND w.stats_issue IS NULL
            UNION ALL
            SELECT w.competition_id, w.match_date, w.home_team_id, w.away_team_id,
                   w.away_team_id, 'N',
                   w.away_shots, w.away_sot, w.away_fouls, w.away_corners,
                   w.away_yellows, w.away_reds, w.away_xg
-           FROM   etl_fd_work w WHERE w.final_reason IS NULL) x
+           FROM   etl_fd_work w WHERE w.final_reason IS NULL AND w.stats_issue IS NULL) x
     JOIN   matches m
       ON   m.competition_id = x.competition_id AND m.match_date = x.match_date
      AND   m.home_team_id = x.home_team_id     AND m.away_team_id = x.away_team_id
@@ -280,11 +308,11 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
     SELECT m.match_id, o.bookmaker, o.h, o.d, o.a
     FROM  (SELECT w.competition_id, w.match_date, w.home_team_id, w.away_team_id,
                   w.odds1_bookmaker AS bookmaker, w.odds1_home AS h, w.odds1_draw AS d, w.odds1_away AS a
-           FROM   etl_fd_work w WHERE w.final_reason IS NULL
+           FROM   etl_fd_work w WHERE w.final_reason IS NULL AND w.odds1_issue IS NULL
            UNION ALL
            SELECT w.competition_id, w.match_date, w.home_team_id, w.away_team_id,
                   w.odds2_bookmaker, w.odds2_home, w.odds2_draw, w.odds2_away
-           FROM   etl_fd_work w WHERE w.final_reason IS NULL) o
+           FROM   etl_fd_work w WHERE w.final_reason IS NULL AND w.odds2_issue IS NULL) o
     JOIN   matches m
       ON   m.competition_id = o.competition_id AND m.match_date = o.match_date
      AND   m.home_team_id = o.home_team_id     AND m.away_team_id = o.away_team_id
@@ -312,7 +340,8 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
     WHERE  run_id = p_run_id;       -- CK_ETL_RUNS_BALANCE checks read = loaded + rejected
 
     DBMS_OUTPUT.PUT_LINE('Run ' || p_run_id || ' SUCCESS: ' || v_read || ' read = '
-                         || v_loaded || ' loaded + ' || v_rejected || ' rejected');
+                         || v_loaded || ' loaded + ' || v_rejected || ' rejected  ('
+                         || v_parts || ' statistics/odds parts of loaded matches rejected)');
   END load_fd_matches;
 
   PROCEDURE void_run(p_run_id IN NUMBER, p_reason IN VARCHAR2) IS
@@ -357,6 +386,117 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
     DELETE FROM stg_tm_lineups       WHERE run_id IN (SELECT run_id FROM etl_runs WHERE status = 'FAILED');
     DELETE FROM stg_tm_events        WHERE run_id IN (SELECT run_id FROM etl_runs WHERE status = 'FAILED');
   END purge_failed_staging;
+
+  -- -------------------------------------------------------------------
+  -- Step 3.4c
+  -- -------------------------------------------------------------------
+  PROCEDURE link_transfermarkt(p_run_id IN NUMBER) IS
+    v_comp_id  competitions.competition_id%TYPE;
+    v_tm_code  competitions.tm_code%TYPE;
+    v_country  competitions.country%TYPE;
+    v_bad      NUMBER;
+    v_games    NUMBER;
+    v_linked   NUMBER;
+  BEGIN
+    assert_run(p_run_id, 'TRANSFERMARKT');
+    SELECT competition_id, tm_code, country INTO v_comp_id, v_tm_code, v_country
+    FROM   competitions WHERE tm_code IS NOT NULL;      -- scope A: exactly one (GB1)
+
+    -- 1. Votes: same date + same score => this club is that team
+    INSERT INTO etl_tm_club_map (club_id, team_id, votes, runner_up_votes)
+    WITH g AS (SELECT * FROM v_tm_games_typed
+               WHERE  run_id = p_run_id AND parse_error IS NULL AND competition_code = v_tm_code),
+         m AS (SELECT match_date, home_team_id, away_team_id, home_goals, away_goals
+               FROM   matches WHERE competition_id = v_comp_id),
+         v AS (SELECT club_id, team_id, COUNT(*) AS n FROM (
+                 SELECT g.home_club_id AS club_id, m.home_team_id AS team_id
+                 FROM   g JOIN m ON m.match_date = g.game_date
+                               AND m.home_goals = g.home_goals AND m.away_goals = g.away_goals
+                 UNION ALL
+                 SELECT g.away_club_id, m.away_team_id
+                 FROM   g JOIN m ON m.match_date = g.game_date
+                               AND m.home_goals = g.home_goals AND m.away_goals = g.away_goals)
+               GROUP BY club_id, team_id),
+         r AS (SELECT club_id, team_id, n,
+                      ROW_NUMBER() OVER (PARTITION BY club_id ORDER BY n DESC, team_id) AS rn,
+                      LEAD(n)      OVER (PARTITION BY club_id ORDER BY n DESC, team_id) AS next_n
+               FROM v)
+    SELECT club_id, team_id, n, NVL(next_n, 0) FROM r WHERE rn = 1;
+    say('Transfermarkt clubs voted on', SQL%ROWCOUNT, 'clubs');
+
+    -- the club's name: from the clubs file, else as written in its games
+    UPDATE etl_tm_club_map x
+    SET    club_name = COALESCE(
+             (SELECT MAX(TRIM(c.club_name)) FROM stg_tm_clubs c
+              WHERE  c.run_id = p_run_id AND TO_NUMBER(TRIM(c.club_id) DEFAULT NULL ON CONVERSION ERROR) = x.club_id),
+             (SELECT MAX(g.home_club_name) FROM v_tm_games_typed g
+              WHERE  g.run_id = p_run_id AND g.home_club_id = x.club_id));
+
+    -- 2. Refuse any doubtful decision
+    SELECT COUNT(*) INTO v_bad FROM etl_tm_club_map WHERE votes < 5 * GREATEST(runner_up_votes, 1);
+    IF v_bad > 0 THEN
+      RAISE_APPLICATION_ERROR(-20111, v_bad || ' Transfermarkt club(s) have no clear winner (votes < 5 x runner-up).');
+    END IF;
+    SELECT COUNT(*) INTO v_bad FROM (SELECT team_id FROM etl_tm_club_map GROUP BY team_id HAVING COUNT(*) > 1);
+    IF v_bad > 0 THEN
+      RAISE_APPLICATION_ERROR(-20111, v_bad || ' team(s) claimed by more than one Transfermarkt club.');
+    END IF;
+    SELECT COUNT(*) INTO v_bad
+    FROM   etl_tm_club_map x JOIN teams t ON t.team_id = x.team_id
+    WHERE  t.tm_club_id IS NOT NULL AND t.tm_club_id <> x.club_id;
+    IF v_bad > 0 THEN
+      RAISE_APPLICATION_ERROR(-20111, v_bad || ' team(s) already linked to a DIFFERENT Transfermarkt club.');
+    END IF;
+
+    -- 3. Record the decision
+    UPDATE teams t
+    SET    t.tm_club_id = (SELECT x.club_id FROM etl_tm_club_map x WHERE x.team_id = t.team_id)
+    WHERE  t.team_id IN (SELECT team_id FROM etl_tm_club_map)
+    AND    t.tm_club_id IS NULL;
+    say('teams given their Transfermarkt club id', SQL%ROWCOUNT);
+
+    MERGE INTO team_name_map nm
+    USING (SELECT DISTINCT x.team_id, n.source_name
+           FROM   etl_tm_club_map x
+           JOIN  (SELECT home_club_id AS club_id, home_club_name AS source_name
+                  FROM   v_tm_games_typed WHERE run_id = p_run_id
+                  UNION
+                  SELECT away_club_id, away_club_name
+                  FROM   v_tm_games_typed WHERE run_id = p_run_id
+                  UNION
+                  SELECT TO_NUMBER(TRIM(club_id) DEFAULT NULL ON CONVERSION ERROR), TRIM(club_name)
+                  FROM   stg_tm_clubs WHERE run_id = p_run_id) n
+             ON  n.club_id = x.club_id
+           WHERE  n.source_name IS NOT NULL) src
+    ON (nm.source = 'TRANSFERMARKT' AND nm.country = v_country AND nm.source_name = src.source_name)
+    WHEN NOT MATCHED THEN
+      INSERT (source, country, source_name, team_id)
+      VALUES ('TRANSFERMARKT', v_country, src.source_name, src.team_id);
+    say('team_name_map (TRANSFERMARKT spellings)', SQL%ROWCOUNT);
+
+    -- 4. Link each game to its match: same date, same teams AND same score
+    MERGE INTO matches mt
+    USING (SELECT g.game_id, g.game_date, th.team_id AS home_team_id, ta.team_id AS away_team_id,
+                  g.home_goals, g.away_goals
+           FROM   v_tm_games_typed g
+           JOIN   teams th ON th.tm_club_id = g.home_club_id
+           JOIN   teams ta ON ta.tm_club_id = g.away_club_id
+           WHERE  g.run_id = p_run_id AND g.parse_error IS NULL AND g.competition_code = v_tm_code) src
+    ON (mt.competition_id = v_comp_id AND mt.match_date = src.game_date
+        AND mt.home_team_id = src.home_team_id AND mt.away_team_id = src.away_team_id
+        AND mt.home_goals = src.home_goals AND mt.away_goals = src.away_goals)
+    WHEN MATCHED THEN
+      UPDATE SET mt.tm_game_id = src.game_id
+      WHERE  mt.tm_game_id IS NULL;
+    say('matches linked to their Transfermarkt game', SQL%ROWCOUNT);
+
+    SELECT COUNT(*) INTO v_games FROM v_tm_games_typed
+    WHERE  run_id = p_run_id AND parse_error IS NULL AND competition_code = v_tm_code;
+    SELECT COUNT(*) INTO v_linked FROM matches
+    WHERE  tm_game_id IN (SELECT game_id FROM v_tm_games_typed WHERE run_id = p_run_id);
+    DBMS_OUTPUT.PUT_LINE('Linked ' || v_linked || ' of ' || v_games || ' Transfermarkt games; '
+                         || (v_games - v_linked) || ' not linked.');
+  END link_transfermarkt;
 
 END etl_load_pkg;
 /

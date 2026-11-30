@@ -25,17 +25,18 @@ ETL_LOAD_PKG                                                                    
 
 Elapsed: 00:00:00.00
 === 2. Load (one transaction: all or nothing) ===
-FOOTBALL_DATA run 41
-rows checked.................................  265274 new rows
-rejected_records.............................     310 new rows
-matches......................................  264964 new rows
-match_team_stats.............................  273904 new rows
-match_odds...................................  419652 new rows
-Run 41 SUCCESS: 265274 read = 264964 loaded + 310 rejected
+FOOTBALL_DATA run 61
+rows checked.................................  265274 rows
+rejected_records (whole row).................     278 new rows
+rejected_records (statistics/odds part)......      31 new rows
+matches......................................  264996 new rows
+match_team_stats.............................  273926 new rows
+match_odds...................................  419680 new rows
+Run 61 SUCCESS: 265274 read = 264996 loaded + 278 rejected  (31 statistics/odds parts of loaded matches rejected)
 
 PL/SQL procedure successfully completed.
 
-Elapsed: 00:01:16.32
+Elapsed: 00:01:16.96
 
 Commit complete.
 
@@ -48,25 +49,29 @@ Elapsed: 00:00:00.00
          8 TRANSFERMARKT  RUNNING           0           0             0          0
         21 FOOTBALL_DATA  FAILED        27171           0             0      27171
         22 FOOTBALL_DATA  FAILED       265274           0             0     265274
-        41 FOOTBALL_DATA  SUCCESS      265274      264964           310          0
+        41 FOOTBALL_DATA  FAILED       265274           0             0     265274
+        61 FOOTBALL_DATA  SUCCESS      265274      264996           278          0
 
-=== 4. Why rows were rejected ===
+6 rows selected.
 
-REASON_CODE          ROWS_REJECTED REASON_TEXT
--------------------- ------------- ----------------------------------------------------------------------
-EMPTY_ROW                      266 Line has no values (empty spreadsheet row)
-STATS_INCONSISTENT              20 Shots on target exceed total shots
-INVALID_ODDS                    11 Decimal odds must be numbers greater than 1
-MALFORMED_LINE                   7 Line has more values than the header: values cannot be assigned to
-                                   columns
+=== 4. Why rows (MATCHES) or parts (MATCH_TEAM_STATS, MATCH_ODDS) were rejected ===
 
-NO_FINAL_SCORE                   4 Full-time score is missing (match abandoned, awarded or not played)
-INVALID_STATISTIC                1 A shot, foul, corner, card, xG or attendance value is negative or not
-                                   a number
+TARGET_TABLE     REASON_CODE            REJECTED REASON_TEXT
+---------------- -------------------- ---------- ----------------------------------------------------------------------
+MATCHES          EMPTY_ROW                   266 Line has no values (empty spreadsheet row)
+MATCHES          MALFORMED_LINE                7 Line has more values than the header: values cannot be assigned to
+                                                 columns
 
-MISSING_KEY_FIELD                1 Competition, date, home team or away team is missing
+MATCHES          NO_FINAL_SCORE                4 Full-time score is missing (match abandoned, awarded or not played)
+MATCHES          MISSING_KEY_FIELD             1 Competition, date, home team or away team is missing
+MATCH_TEAM_STATS STATS_INCONSISTENT           20 Shots on target exceed total shots: the match is loaded, its
+                                                 statistics are not
 
-7 rows selected.
+MATCH_ODDS       INVALID_ODDS                 11 Decimal odds must be numbers greater than 1: the match is loaded, this
+                                                 bookmaker's prices are not
+
+
+6 rows selected.
 
 --- one example per reason (first 70 characters of the raw line)
 
@@ -74,36 +79,35 @@ REASON_CODE          SOURCE_FILE                  SOURCE_LINE RAW_START
 -------------------- ---------------------------- ----------- ----------------------------------------------------------------------
 EMPTY_ROW            football_data/0102/G1.csv            184 ,,,,,,,,,,,,,,,
 INVALID_ODDS         football_data/1213/E1.csv            532 E1,27/04/13,Blackpool,Derby,2,1,H,1,0,H,14,12,8,6,17,17,3,6,3,3,0,0,0,
-INVALID_STATISTIC    football_data/0001/E2.csv            244 E2,16/12/00,Swindon,Rotherham,2,1,H,1,1,D,NA,David Crick,11,10,5,3,0,2
 MALFORMED_LINE       football_data/0304/I2.csv             86 I2,12/10/03,Atalanta,Triestina,4,1,H,1,1,D,1.66,2.87,5.5,1.63,2.9,6,1.
 MISSING_KEY_FIELD    football_data/1314/T1.csv            308 ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#REF!,,
 NO_FINAL_SCORE       football_data/1415/G1.csv            302 G1,10/05/15,Niki Volos,OFI,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 STATS_INCONSISTENT   football_data/0001/E0.csv             82 E0,14/10/00,Coventry,Tottenham,2,1,H,2,0,H,21435,Peter Jones,0,4,5,5,0
 
-7 rows selected.
+6 rows selected.
 
 === 5. What was loaded ===
 
 TABLE_NAME        ROW_COUNT
 ---------------- ----------
-matches              264964
-match_team_stats     273904
-match_odds           419652
+matches              264996
+match_team_stats     273926
+match_odds           419680
 
 --- matches per competition
 
 COUNTRY      COMPETITION_NAME                MATCHES FIRST_MAT LAST_MATC
 ------------ ---------------------------- ---------- --------- ---------
-England      Championship                      14548 12-AUG-00 25-NOV-26
-England      League Two                        14424 12-AUG-00 24-NOV-26
-England      League One                        14372 12-AUG-00 24-NOV-26
-Spain        Segunda Division                  12173 02-SEP-00 23-NOV-26
-England      National League                   11456 13-AUG-05 25-NOV-26
+England      Championship                      14556 12-AUG-00 25-NOV-26
+England      League Two                        14427 12-AUG-00 24-NOV-26
+England      League One                        14379 12-AUG-00 24-NOV-26
+Spain        Segunda Division                  12174 02-SEP-00 23-NOV-26
+England      National League                   11458 13-AUG-05 25-NOV-26
 Italy        Serie B                           11288 01-SEP-00 25-NOV-26
 Spain        La Liga                           10009 09-SEP-00 23-NOV-26
-England      Premier League                     9987 19-AUG-00 23-NOV-26
+England      Premier League                     9990 19-AUG-00 23-NOV-26
 France       Ligue 2                            9747 28-JUL-00 23-NOV-26
-Italy        Serie A                            9703 30-SEP-00 23-NOV-26
+Italy        Serie A                            9704 30-SEP-00 23-NOV-26
 France       Ligue 1                            9508 28-JUL-00 22-NOV-26
 Turkey       Super Lig                          8363 11-AUG-00 23-NOV-26
 Germany      2. Bundesliga                      8064 11-AUG-00 22-NOV-26
@@ -112,15 +116,15 @@ Netherlands  Eredivisie                         7999 18-AUG-00 22-NOV-26
 Portugal     Primeira Liga                      7525 18-AUG-00 08-NOV-26
 Belgium      Pro League                         7283 12-AUG-00 22-NOV-26
 Greece       Super League                       6377 16-SEP-00 23-NOV-26
-USA          MLS                                6335 10-MAR-12 25-NOV-26
+USA          MLS                                6336 10-MAR-12 25-NOV-26
 Scotland     Premiership                        5962 29-JUL-00 24-NOV-26
 Brazil       Serie A                            5681 19-MAY-12 26-NOV-26
 Argentina    Liga Profesional                   5563 03-AUG-12 26-NOV-26
 Mexico       Liga MX                            4812 21-JUL-12 27-NOV-26
 Japan        J1 League                          4680 10-MAR-12 25-NOV-26
-Scotland     Championship                       4665 05-AUG-00 21-NOV-26
-Scotland     League One                         4647 05-AUG-00 21-NOV-26
-Scotland     League Two                         4640 05-AUG-00 21-NOV-26
+Scotland     Championship                       4669 05-AUG-00 21-NOV-26
+Scotland     League One                         4648 05-AUG-00 21-NOV-26
+Scotland     League Two                         4641 05-AUG-00 21-NOV-26
 Romania      Superliga                          4310 20-JUL-12 23-NOV-26
 Poland       Ekstraklasa                        4215 17-AUG-12 23-NOV-26
 Sweden       Allsvenskan                        3616 31-MAR-12 23-NOV-26
@@ -141,9 +145,9 @@ Switzerland  Challenge League                      2 27-MAY-21 30-MAY-21
 
 BOOKMAKER MATCHES_PRICED
 --------- --------------
-AVG               164671
+AVG               164690
 AVGC               64089
-B365              185154
+B365              185163
 B365C               5738
 
 --- spot check: the last 5 Premier League matches loaded

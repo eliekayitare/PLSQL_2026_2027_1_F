@@ -1,0 +1,115 @@
+
+Session altered.
+
+=== Before ===
+
+    RUN_ID SOURCE         STATUS    ROWS_READ ROWS_LOADED ROWS_REJECTED
+---------- -------------- -------- ---------- ----------- -------------
+         7 FOOTBALL_DATA  FAILED            0           0             0
+         8 TRANSFERMARKT  RUNNING           0           0             0
+        21 FOOTBALL_DATA  FAILED        27171           0             0
+        22 FOOTBALL_DATA  FAILED       265274           0             0
+        41 FOOTBALL_DATA  SUCCESS      265274      264964           310
+
+
+REASON_CODE                    ROWS_REJECTED
+------------------------------ -------------
+EMPTY_ROW                                266
+STATS_INCONSISTENT                        20
+INVALID_ODDS                              11
+MALFORMED_LINE                             7
+NO_FINAL_SCORE                             4
+MISSING_KEY_FIELD                          1
+INVALID_STATISTIC                          1
+
+7 rows selected.
+
+=== 1. Revised validation rules ===
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+
+View created.
+
+
+View created.
+
+
+View created.
+
+=== 2. Rebuild the work table (it has new columns) ===
+
+Table dropped.
+
+
+Table created.
+
+
+Comment created.
+
+=== 3. Recompile ETL_LOAD_PKG ===
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+
+OBJECT_NAME            OBJECT_TYPE   STATUS
+---------------------- ------------- --------
+ETL_FD_WORK            TABLE         VALID
+ETL_LOAD_PKG           PACKAGE       VALID
+ETL_LOAD_PKG           PACKAGE BODY  VALID
+ETL_UTIL_PKG           PACKAGE       VALID
+ETL_UTIL_PKG           PACKAGE BODY  VALID
+V_FD_ALL_CHECKED       VIEW          VALID
+V_FD_EXTRA_CHECKED     VIEW          VALID
+V_FD_MAIN_CHECKED      VIEW          VALID
+V_TM_GAMES_TYPED       VIEW          VALID
+
+9 rows selected.
+
+=== 4. Void run 41 and purge failed staging ===
+voided match_odds............................  419652 deleted rows
+voided match_team_stats......................  273904 deleted rows
+voided matches...............................  264964 deleted rows
+voided rejected_records......................     310 deleted rows
+purged stg_fd_matches........................  201094 deleted rows
+purged stg_fd_extra_matches..................   64180 deleted rows
+
+PL/SQL procedure successfully completed.
+
+
+Commit complete.
+
+=== After ===
+
+    RUN_ID SOURCE         STATUS    ROWS_READ ROWS_LOADED ROWS_REJECTED ERROR_MESSAGE
+---------- -------------- -------- ---------- ----------- ------------- ------------------------------------------------------------------------------------------
+         7 FOOTBALL_DATA  FAILED            0           0             0 KeyError: 'kickoff_time'
+         8 TRANSFERMARKT  RUNNING           0           0             0
+        21 FOOTBALL_DATA  FAILED        27171           0             0 IntegrityError: ORA-01400: cannot insert NULL into
+                                                                        ("TACTICAL_ADMIN"."STG_FD_MATCHES"."RAW_RECORD")
+                                                                        Help: https://docs.oracle.com/error-help/db/ora-01400/
+
+        22 FOOTBALL_DATA  FAILED       265274           0             0 VOIDED after SUCCESS: duplicate ranking spanned runs (leftover staging rows of failed run
+                                                                        21 competed with run 22): 13,749 real matches wrongly rejected as DUPLICATE_MATCH. Fixed
+                                                                        in V_FD_ALL_CHECKED; data re-staged and reloaded.
+
+        41 FOOTBALL_DATA  FAILED       265274           0             0 VOIDED after SUCCESS: validation rule revised: invalid statistics/odds discarded 32 real
+                                                                        match results (e.g. Newcastle 2-4 West Ham 15/08/2021, AST 9 > AS 8). Now only that part
+                                                                        is rejected; data re-staged and reloaded.
+
+
+
+   MATCHES    REJECTS TEAMS_WITH_TM_ID     STG_FD STG_TM_GAMES
+---------- ---------- ---------------- ---------- ------------
+         0          0               37          0         5320
+
