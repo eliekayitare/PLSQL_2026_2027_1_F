@@ -1,0 +1,140 @@
+SQL> 
+SQL> BEGIN
+  2    IF SYS_CONTEXT('USERENV', 'CON_NAME') <> 'TACTICAL_INTELLIGENCE_SYSTEM'
+  3  	  OR SYS_CONTEXT('USERENV', 'SESSION_USER') <> 'TACTICAL_ADMIN' THEN
+  4  	 RAISE_APPLICATION_ERROR(-20900,
+  5  	   'Run this as TACTICAL_ADMIN connected to TACTICAL_INTELLIGENCE_SYSTEM.');
+  6    END IF;
+  7  END;
+  8  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> DECLARE
+  2    v_changed PLS_INTEGER := 0;
+  3  BEGIN
+  4    FOR c IN (SELECT table_name, column_name, char_length
+  5  		 FROM	user_tab_columns
+  6  		 WHERE	table_name LIKE 'STG\_%' ESCAPE '\'
+  7  		 AND	data_type = 'VARCHAR2'
+  8  		 AND	char_length < 30
+  9  		 ORDER	BY table_name, column_id) LOOP
+ 10  	 EXECUTE IMMEDIATE 'ALTER TABLE ' || c.table_name
+ 11  			|| ' MODIFY (' || c.column_name || ' VARCHAR2(30))';
+ 12  	 v_changed := v_changed + 1;
+ 13  	 DBMS_OUTPUT.PUT_LINE('widened ' || RPAD(c.table_name || '.' || c.column_name, 45)
+ 14  			      || c.char_length || ' -> 30');
+ 15    END LOOP;
+ 16    DBMS_OUTPUT.PUT_LINE(v_changed || ' column(s) widened.');
+ 17  END;
+ 18  /
+widened STG_FD_EXTRA_MATCHES.SEASON                  20 -> 30
+widened STG_FD_EXTRA_MATCHES.MATCH_DATE              20 -> 30
+widened STG_FD_EXTRA_MATCHES.KICKOFF_TIME            10 -> 30
+widened STG_FD_EXTRA_MATCHES.HG                      10 -> 30
+widened STG_FD_EXTRA_MATCHES.AG                      10 -> 30
+widened STG_FD_EXTRA_MATCHES.RES                     5 -> 30
+widened STG_FD_EXTRA_MATCHES.AVGCH                   10 -> 30
+widened STG_FD_EXTRA_MATCHES.AVGCD                   10 -> 30
+widened STG_FD_EXTRA_MATCHES.AVGCA                   10 -> 30
+widened STG_FD_EXTRA_MATCHES.B365CH                  10 -> 30
+widened STG_FD_EXTRA_MATCHES.B365CD                  10 -> 30
+widened STG_FD_EXTRA_MATCHES.B365CA                  10 -> 30
+widened STG_FD_MATCHES.DIV                           10 -> 30
+widened STG_FD_MATCHES.MATCH_DATE                    20 -> 30
+widened STG_FD_MATCHES.KICKOFF_TIME                  10 -> 30
+widened STG_FD_MATCHES.FTHG                          10 -> 30
+widened STG_FD_MATCHES.FTAG                          10 -> 30
+widened STG_FD_MATCHES.FTR                           5 -> 30
+widened STG_FD_MATCHES.HTHG                          10 -> 30
+widened STG_FD_MATCHES.HTAG                          10 -> 30
+widened STG_FD_MATCHES.HTR                           5 -> 30
+widened STG_FD_MATCHES.ATTENDANCE                    20 -> 30
+widened STG_FD_MATCHES.HS                            10 -> 30
+widened STG_FD_MATCHES.AS_                           10 -> 30
+widened STG_FD_MATCHES.HST                           10 -> 30
+widened STG_FD_MATCHES.AST                           10 -> 30
+widened STG_FD_MATCHES.HF                            10 -> 30
+widened STG_FD_MATCHES.AF                            10 -> 30
+widened STG_FD_MATCHES.HC                            10 -> 30
+widened STG_FD_MATCHES.AC                            10 -> 30
+widened STG_FD_MATCHES.HY                            10 -> 30
+widened STG_FD_MATCHES.AY                            10 -> 30
+widened STG_FD_MATCHES.HR                            10 -> 30
+widened STG_FD_MATCHES.AR                            10 -> 30
+widened STG_FD_MATCHES.HXG                           10 -> 30
+widened STG_FD_MATCHES.AXG                           10 -> 30
+widened STG_FD_MATCHES.B365H                         10 -> 30
+widened STG_FD_MATCHES.B365D                         10 -> 30
+widened STG_FD_MATCHES.B365A                         10 -> 30
+widened STG_FD_MATCHES.AVGH                          10 -> 30
+widened STG_FD_MATCHES.AVGD                          10 -> 30
+widened STG_FD_MATCHES.AVGA                          10 -> 30
+widened STG_FD_MATCHES.BBAVH                         10 -> 30
+widened STG_FD_MATCHES.BBAVD                         10 -> 30
+widened STG_FD_MATCHES.BBAVA                         10 -> 30
+widened STG_TM_APPEARANCES.GAME_ID                   20 -> 30
+widened STG_TM_APPEARANCES.PLAYER_ID                 20 -> 30
+widened STG_TM_APPEARANCES.PLAYER_CLUB_ID            20 -> 30
+widened STG_TM_APPEARANCES.GAME_DATE                 20 -> 30
+widened STG_TM_APPEARANCES.COMPETITION_ID            20 -> 30
+widened STG_TM_APPEARANCES.YELLOW_CARDS              10 -> 30
+widened STG_TM_APPEARANCES.RED_CARDS                 10 -> 30
+widened STG_TM_APPEARANCES.GOALS                     10 -> 30
+widened STG_TM_APPEARANCES.ASSISTS                   10 -> 30
+widened STG_TM_APPEARANCES.MINUTES_PLAYED            10 -> 30
+widened STG_TM_CLUBS.CLUB_ID                         20 -> 30
+widened STG_TM_CLUBS.DOMESTIC_COMPETITION_ID         20 -> 30
+widened STG_TM_EVENTS.GAME_ID                        20 -> 30
+widened STG_TM_EVENTS.EVENT_MINUTE                   10 -> 30
+widened STG_TM_EVENTS.CLUB_ID                        20 -> 30
+widened STG_TM_EVENTS.PLAYER_ID                      20 -> 30
+widened STG_TM_EVENTS.PLAYER_IN_ID                   20 -> 30
+widened STG_TM_EVENTS.PLAYER_ASSIST_ID               20 -> 30
+widened STG_TM_GAMES.GAME_ID                         20 -> 30
+widened STG_TM_GAMES.COMPETITION_ID                  20 -> 30
+widened STG_TM_GAMES.SEASON                          10 -> 30
+widened STG_TM_GAMES.GAME_DATE                       20 -> 30
+widened STG_TM_GAMES.HOME_CLUB_ID                    20 -> 30
+widened STG_TM_GAMES.AWAY_CLUB_ID                    20 -> 30
+widened STG_TM_GAMES.HOME_CLUB_GOALS                 10 -> 30
+widened STG_TM_GAMES.AWAY_CLUB_GOALS                 10 -> 30
+widened STG_TM_GAMES.ATTENDANCE                      20 -> 30
+widened STG_TM_LINEUPS.GAME_ID                       20 -> 30
+widened STG_TM_LINEUPS.PLAYER_ID                     20 -> 30
+widened STG_TM_LINEUPS.CLUB_ID                       20 -> 30
+widened STG_TM_LINEUPS.SHIRT_NUMBER                  10 -> 30
+widened STG_TM_LINEUPS.TEAM_CAPTAIN                  5 -> 30
+widened STG_TM_PLAYERS.PLAYER_ID                     20 -> 30
+widened STG_TM_PLAYERS.FOOT                          10 -> 30
+widened STG_TM_PLAYERS.HEIGHT_IN_CM                  10 -> 30
+widened STG_TM_PLAYERS.CURRENT_CLUB_ID               20 -> 30
+81 column(s) widened.
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- Proof: no staging text column is shorter than 30 any more
+SQL> SELECT table_name, MIN(char_length) AS shortest_text_column
+  2  FROM   user_tab_columns
+  3  WHERE  table_name LIKE 'STG\_%' ESCAPE '\'
+  4  AND    data_type = 'VARCHAR2'
+  5  GROUP  BY table_name
+  6  ORDER  BY table_name;
+
+TABLE_NAME             SHORTEST_TEXT_COLUMN
+---------------------- --------------------
+STG_FD_EXTRA_MATCHES                     30
+STG_FD_MATCHES                           30
+STG_TM_APPEARANCES                       30
+STG_TM_CLUBS                             30
+STG_TM_EVENTS                            30
+STG_TM_GAMES                             30
+STG_TM_LINEUPS                           30
+STG_TM_PLAYERS                           30
+
+8 rows selected.
+
+SQL> 
+SQL> SPOOL OFF

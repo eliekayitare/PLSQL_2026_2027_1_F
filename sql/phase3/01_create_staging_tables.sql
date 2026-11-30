@@ -16,6 +16,9 @@
 -- PL/SQL validation can see it and send it to REJECTED_RECORDS with a
 -- reason. With typed columns, bad rows would just fail and vanish.
 --
+-- Short text columns are VARCHAR2(30): the source publishes values such as
+-- unrounded odds '3.576470588' (see 01b, which applied this to an existing DB).
+--
 -- Every staging row also records where it came from (run, file, line) and
 -- the raw line exactly as read. Column names follow the source files.
 --
@@ -63,21 +66,21 @@ CREATE TABLE stg_fd_matches (
   source_line  NUMBER(9)      CONSTRAINT nn_stg_fd_line NOT NULL,
   raw_record   VARCHAR2(4000) CONSTRAINT nn_stg_fd_raw NOT NULL,
   parse_error  VARCHAR2(30),
-  div          VARCHAR2(10),   match_date   VARCHAR2(20),   kickoff_time VARCHAR2(10),
+  div          VARCHAR2(30),   match_date   VARCHAR2(30),   kickoff_time VARCHAR2(30),
   home_team    VARCHAR2(100),  away_team    VARCHAR2(100),
-  fthg         VARCHAR2(10),   ftag         VARCHAR2(10),   ftr          VARCHAR2(5),
-  hthg         VARCHAR2(10),   htag         VARCHAR2(10),   htr          VARCHAR2(5),
-  referee      VARCHAR2(100),  attendance   VARCHAR2(20),
-  hs           VARCHAR2(10),   as_          VARCHAR2(10),
-  hst          VARCHAR2(10),   ast          VARCHAR2(10),
-  hf           VARCHAR2(10),   af           VARCHAR2(10),
-  hc           VARCHAR2(10),   ac           VARCHAR2(10),
-  hy           VARCHAR2(10),   ay           VARCHAR2(10),
-  hr           VARCHAR2(10),   ar           VARCHAR2(10),
-  hxg          VARCHAR2(10),   axg          VARCHAR2(10),
-  b365h        VARCHAR2(10),   b365d        VARCHAR2(10),   b365a        VARCHAR2(10),
-  avgh         VARCHAR2(10),   avgd         VARCHAR2(10),   avga         VARCHAR2(10),
-  bbavh        VARCHAR2(10),   bbavd        VARCHAR2(10),   bbava        VARCHAR2(10),
+  fthg         VARCHAR2(30),   ftag         VARCHAR2(30),   ftr          VARCHAR2(30),
+  hthg         VARCHAR2(30),   htag         VARCHAR2(30),   htr          VARCHAR2(30),
+  referee      VARCHAR2(100),  attendance   VARCHAR2(30),
+  hs           VARCHAR2(30),   as_          VARCHAR2(30),
+  hst          VARCHAR2(30),   ast          VARCHAR2(30),
+  hf           VARCHAR2(30),   af           VARCHAR2(30),
+  hc           VARCHAR2(30),   ac           VARCHAR2(30),
+  hy           VARCHAR2(30),   ay           VARCHAR2(30),
+  hr           VARCHAR2(30),   ar           VARCHAR2(30),
+  hxg          VARCHAR2(30),   axg          VARCHAR2(30),
+  b365h        VARCHAR2(30),   b365d        VARCHAR2(30),   b365a        VARCHAR2(30),
+  avgh         VARCHAR2(30),   avgd         VARCHAR2(30),   avga         VARCHAR2(30),
+  bbavh        VARCHAR2(30),   bbavd        VARCHAR2(30),   bbava        VARCHAR2(30),
   CONSTRAINT pk_stg_fd_matches PRIMARY KEY (run_id, source_file, source_line)
 );
 
@@ -95,12 +98,12 @@ CREATE TABLE stg_fd_extra_matches (
   source_line  NUMBER(9)      CONSTRAINT nn_stg_fdx_line NOT NULL,
   raw_record   VARCHAR2(4000) CONSTRAINT nn_stg_fdx_raw NOT NULL,
   parse_error  VARCHAR2(30),
-  country      VARCHAR2(60),   league       VARCHAR2(100),  season       VARCHAR2(20),
-  match_date   VARCHAR2(20),   kickoff_time VARCHAR2(10),
+  country      VARCHAR2(60),   league       VARCHAR2(100),  season       VARCHAR2(30),
+  match_date   VARCHAR2(30),   kickoff_time VARCHAR2(30),
   home_team    VARCHAR2(100),  away_team    VARCHAR2(100),
-  hg           VARCHAR2(10),   ag           VARCHAR2(10),   res          VARCHAR2(5),
-  avgch        VARCHAR2(10),   avgcd        VARCHAR2(10),   avgca        VARCHAR2(10),
-  b365ch       VARCHAR2(10),   b365cd       VARCHAR2(10),   b365ca       VARCHAR2(10),
+  hg           VARCHAR2(30),   ag           VARCHAR2(30),   res          VARCHAR2(30),
+  avgch        VARCHAR2(30),   avgcd        VARCHAR2(30),   avgca        VARCHAR2(30),
+  b365ch       VARCHAR2(30),   b365cd       VARCHAR2(30),   b365ca       VARCHAR2(30),
   CONSTRAINT pk_stg_fd_extra_matches PRIMARY KEY (run_id, source_file, source_line)
 );
 
@@ -116,9 +119,9 @@ CREATE TABLE stg_tm_clubs (
   source_line              NUMBER(9)      CONSTRAINT nn_stg_tmc_line NOT NULL,
   raw_record               VARCHAR2(4000) CONSTRAINT nn_stg_tmc_raw NOT NULL,
   parse_error              VARCHAR2(30),
-  club_id                  VARCHAR2(20),
+  club_id                  VARCHAR2(30),
   club_name                VARCHAR2(200),
-  domestic_competition_id  VARCHAR2(20),
+  domestic_competition_id  VARCHAR2(30),
   CONSTRAINT pk_stg_tm_clubs PRIMARY KEY (run_id, source_file, source_line)
 );
 
@@ -129,12 +132,12 @@ CREATE TABLE stg_tm_games (
   source_line          NUMBER(9)      CONSTRAINT nn_stg_tmg_line NOT NULL,
   raw_record           VARCHAR2(4000) CONSTRAINT nn_stg_tmg_raw NOT NULL,
   parse_error          VARCHAR2(30),
-  game_id              VARCHAR2(20),   competition_id   VARCHAR2(20),  season        VARCHAR2(10),
-  round                VARCHAR2(50),   game_date        VARCHAR2(20),
-  home_club_id         VARCHAR2(20),   away_club_id     VARCHAR2(20),
-  home_club_goals      VARCHAR2(10),   away_club_goals  VARCHAR2(10),
+  game_id              VARCHAR2(30),   competition_id   VARCHAR2(30),  season        VARCHAR2(30),
+  round                VARCHAR2(50),   game_date        VARCHAR2(30),
+  home_club_id         VARCHAR2(30),   away_club_id     VARCHAR2(30),
+  home_club_goals      VARCHAR2(30),   away_club_goals  VARCHAR2(30),
   home_club_name       VARCHAR2(200),  away_club_name   VARCHAR2(200),
-  referee              VARCHAR2(100),  attendance       VARCHAR2(20),
+  referee              VARCHAR2(100),  attendance       VARCHAR2(30),
   home_club_formation  VARCHAR2(40),   away_club_formation VARCHAR2(40),
   CONSTRAINT pk_stg_tm_games PRIMARY KEY (run_id, source_file, source_line)
 );
@@ -146,10 +149,10 @@ CREATE TABLE stg_tm_players (
   source_line             NUMBER(9)      CONSTRAINT nn_stg_tmp_line NOT NULL,
   raw_record              VARCHAR2(4000) CONSTRAINT nn_stg_tmp_raw NOT NULL,
   parse_error             VARCHAR2(30),
-  player_id               VARCHAR2(20),   player_name   VARCHAR2(200),
+  player_id               VARCHAR2(30),   player_name   VARCHAR2(200),
   date_of_birth           VARCHAR2(30),   position      VARCHAR2(30),   sub_position VARCHAR2(40),
-  foot                    VARCHAR2(10),   height_in_cm  VARCHAR2(10),
-  country_of_citizenship  VARCHAR2(100),  current_club_id VARCHAR2(20),
+  foot                    VARCHAR2(30),   height_in_cm  VARCHAR2(30),
+  country_of_citizenship  VARCHAR2(100),  current_club_id VARCHAR2(30),
   CONSTRAINT pk_stg_tm_players PRIMARY KEY (run_id, source_file, source_line)
 );
 
@@ -160,10 +163,10 @@ CREATE TABLE stg_tm_appearances (
   source_line     NUMBER(9)      CONSTRAINT nn_stg_tma_line NOT NULL,
   raw_record      VARCHAR2(4000) CONSTRAINT nn_stg_tma_raw NOT NULL,
   parse_error     VARCHAR2(30),
-  appearance_id   VARCHAR2(40),   game_id        VARCHAR2(20),   player_id     VARCHAR2(20),
-  player_club_id  VARCHAR2(20),   game_date      VARCHAR2(20),   competition_id VARCHAR2(20),
-  yellow_cards    VARCHAR2(10),   red_cards      VARCHAR2(10),
-  goals           VARCHAR2(10),   assists        VARCHAR2(10),   minutes_played VARCHAR2(10),
+  appearance_id   VARCHAR2(40),   game_id        VARCHAR2(30),   player_id     VARCHAR2(30),
+  player_club_id  VARCHAR2(30),   game_date      VARCHAR2(30),   competition_id VARCHAR2(30),
+  yellow_cards    VARCHAR2(30),   red_cards      VARCHAR2(30),
+  goals           VARCHAR2(30),   assists        VARCHAR2(30),   minutes_played VARCHAR2(30),
   CONSTRAINT pk_stg_tm_appearances PRIMARY KEY (run_id, source_file, source_line)
 );
 
@@ -174,9 +177,9 @@ CREATE TABLE stg_tm_lineups (
   source_line     NUMBER(9)      CONSTRAINT nn_stg_tml_line NOT NULL,
   raw_record      VARCHAR2(4000) CONSTRAINT nn_stg_tml_raw NOT NULL,
   parse_error     VARCHAR2(30),
-  game_id         VARCHAR2(20),   player_id     VARCHAR2(20),   club_id      VARCHAR2(20),
-  lineup_type     VARCHAR2(30),   position      VARCHAR2(40),   shirt_number VARCHAR2(10),
-  team_captain    VARCHAR2(5),
+  game_id         VARCHAR2(30),   player_id     VARCHAR2(30),   club_id      VARCHAR2(30),
+  lineup_type     VARCHAR2(30),   position      VARCHAR2(40),   shirt_number VARCHAR2(30),
+  team_captain    VARCHAR2(30),
   CONSTRAINT pk_stg_tm_lineups PRIMARY KEY (run_id, source_file, source_line)
 );
 
@@ -187,9 +190,9 @@ CREATE TABLE stg_tm_events (
   source_line       NUMBER(9)      CONSTRAINT nn_stg_tme_line NOT NULL,
   raw_record        VARCHAR2(4000) CONSTRAINT nn_stg_tme_raw NOT NULL,
   parse_error       VARCHAR2(30),
-  game_event_id     VARCHAR2(60),   game_id       VARCHAR2(20),   event_minute VARCHAR2(10),
-  event_type        VARCHAR2(30),   club_id       VARCHAR2(20),   player_id    VARCHAR2(20),
-  description       VARCHAR2(400),  player_in_id  VARCHAR2(20),   player_assist_id VARCHAR2(20),
+  game_event_id     VARCHAR2(60),   game_id       VARCHAR2(30),   event_minute VARCHAR2(30),
+  event_type        VARCHAR2(30),   club_id       VARCHAR2(30),   player_id    VARCHAR2(30),
+  description       VARCHAR2(400),  player_in_id  VARCHAR2(30),   player_assist_id VARCHAR2(30),
   CONSTRAINT pk_stg_tm_events PRIMARY KEY (run_id, source_file, source_line)
 );
 
