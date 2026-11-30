@@ -40,3 +40,6 @@ worksheet*.sql
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Personal study notes: never committed
+private/
