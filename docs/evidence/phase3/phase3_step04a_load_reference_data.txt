@@ -1,0 +1,175 @@
+
+PL/SQL procedure successfully completed.
+
+=== 1. Compile ETL_LOAD_PKG ===
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+
+OBJECT_NAME                                                                                                                      OBJECT_TYPE             STATUS
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------
+ETL_LOAD_PKG                                                                                                                     PACKAGE                 VALID
+ETL_LOAD_PKG                                                                                                                     PACKAGE BODY            VALID
+
+=== 2. Load reference data (first call) ===
+FOOTBALL_DATA run 22
+seasons......................................      42 new rows
+teams........................................    1262 new rows
+team_name_map (FOOTBALL_DATA spellings)......    1262 new rows
+referees.....................................    1336 new rows
+
+PL/SQL procedure successfully completed.
+
+
+Commit complete.
+
+=== 3. Second call: must add 0 rows everywhere (idempotent) ===
+seasons......................................       0 new rows
+teams........................................       0 new rows
+team_name_map (FOOTBALL_DATA spellings)......       0 new rows
+referees.....................................       0 new rows
+
+PL/SQL procedure successfully completed.
+
+
+Commit complete.
+
+=== 4. Verification ===
+
+TABLE_NAME     ROW_COUNT
+------------- ----------
+competitions          40
+seasons               42
+teams               1262
+team_name_map       1262
+referees            1336
+
+--- seasons (split = Europe, calendar = e.g. Brazil, USA)
+
+SEASON_L START_YEAR   END_YEAR KIND
+-------- ---------- ---------- --------
+2000/01        2000       2001 split
+2001/02        2001       2002 split
+2002/03        2002       2003 split
+2003/04        2003       2004 split
+2004/05        2004       2005 split
+2005/06        2005       2006 split
+2006/07        2006       2007 split
+2007/08        2007       2008 split
+2008/09        2008       2009 split
+2009/10        2009       2010 split
+2010/11        2010       2011 split
+2011/12        2011       2012 split
+2012           2012       2012 calendar
+2012/13        2012       2013 split
+2013           2013       2013 calendar
+2013/14        2013       2014 split
+2014           2014       2014 calendar
+2014/15        2014       2015 split
+2015           2015       2015 calendar
+2015/16        2015       2016 split
+2016           2016       2016 calendar
+2016/17        2016       2017 split
+2017           2017       2017 calendar
+2017/18        2017       2018 split
+2018           2018       2018 calendar
+2018/19        2018       2019 split
+2019           2019       2019 calendar
+2019/20        2019       2020 split
+2020           2020       2020 calendar
+2020/21        2020       2021 split
+2021           2021       2021 calendar
+2021/22        2021       2022 split
+2022           2022       2022 calendar
+2022/23        2022       2023 split
+2023           2023       2023 calendar
+2023/24        2023       2024 split
+2024           2024       2024 calendar
+2024/25        2024       2025 split
+2025           2025       2025 calendar
+2025/26        2025       2026 split
+2026           2026       2026 calendar
+2026/27        2026       2027 split
+
+42 rows selected.
+
+--- teams per country
+
+COUNTRY           TEAMS
+------------ ----------
+England             166
+Spain                92
+Italy                83
+France               70
+Germany              70
+Turkey               57
+Scotland             53
+Greece               47
+Argentina            45
+China                45
+Portugal             43
+Romania              43
+Belgium              40
+Brazil               38
+Russia               38
+Poland               36
+Sweden               36
+Japan                34
+Netherlands          33
+Norway               31
+USA                  31
+Mexico               25
+Finland              24
+Ireland              23
+Denmark              21
+Austria              20
+Switzerland          18
+
+27 rows selected.
+
+--- the 20 Premier League clubs of 2025/26, as football-data.co.uk spells them
+
+TEAM_NAME                       TEAM_ID
+---------------------------- ----------
+Arsenal                             306
+Aston Villa                         875
+Bournemouth                         882
+Brentford                           612
+Brighton                            464
+Burnley                             322
+Chelsea                             329
+Crystal Palace                     1121
+Everton                             347
+Fulham                              215
+Leeds                               133
+Liverpool                           677
+Man City                            528
+Man United                          815
+Newcastle                           690
+Nott'm Forest                      1086
+Sunderland                          856
+Tottenham                           735
+West Ham                            589
+Wolves                              291
+
+20 rows selected.
+
+--- quality check: possible duplicate spellings of one club (same country,
+--- same letters ignoring case, spaces and punctuation). Expected: no rows.
+
+COUNTRY      TEAM_NAME                    OTHER_NAME
+------------ ---------------------------- ----------------------------
+Argentina    Colon Santa FE               Colon Santa Fe
+Norway       HamKam                       Ham-Kam
+
+--- every team has exactly one FOOTBALL_DATA spelling (expected: 0)
+
+TEAMS_WITHOUT_SPELLING
+----------------------
+                     0
+

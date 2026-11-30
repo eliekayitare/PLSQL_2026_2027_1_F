@@ -1,0 +1,89 @@
+
+PL/SQL procedure successfully completed.
+
+=== 1. Recompile ETL_LOAD_PKG (adds merge_team_spelling) ===
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+
+OBJECT_NAME                                                                                                                      OBJECT_TYPE             STATUS
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------
+ETL_LOAD_PKG                                                                                                                     PACKAGE                 VALID
+ETL_LOAD_PKG                                                                                                                     PACKAGE BODY            VALID
+
+=== 2. Evidence: when each spelling is used (home matches per season) ===
+
+TEAM_NAME            SEASON                         HOME_MATCHES
+-------------------- ------------------------------ ------------
+Colon Santa FE       2012/2013                                19
+Colon Santa FE       2013/2014                                20
+Colon Santa FE       2015                                     16
+Colon Santa FE       2016                                      8
+Colon Santa FE       2016/2017                                15
+Colon Santa FE       2017/2018                                14
+Colon Santa FE       2018/2019                                12
+Colon Santa FE       2019/2020                                12
+Colon Santa FE       2020                                      6
+Colon Santa FE       2021                                     21
+Colon Santa FE       2022                                      9
+Colon Santa Fe       2022                                     12
+Colon Santa Fe       2023                                     21
+Ham-Kam              2022                                     15
+Ham-Kam              2023                                     11
+HamKam               2023                                      4
+HamKam               2024                                     15
+HamKam               2025                                     15
+HamKam               2026                                     14
+
+19 rows selected.
+
+=== 3. Merge ===
+merged: Argentina "Colon Santa FE" -> "Colon Santa Fe" (team 1120)
+merged: Norway "Ham-Kam" -> "HamKam" (team 225)
+
+PL/SQL procedure successfully completed.
+
+
+Commit complete.
+
+=== 4. Merge again: must report "already merged" (idempotent) ===
+merged: Argentina "Colon Santa FE" -> "Colon Santa Fe" (team 1120) - already merged
+merged: Norway "Ham-Kam" -> "HamKam" (team 225) - already merged
+
+PL/SQL procedure successfully completed.
+
+=== 5. Reload reference data: must add 0 rows (duplicates do not come back) ===
+seasons......................................       0 new rows
+teams........................................       0 new rows
+team_name_map (FOOTBALL_DATA spellings)......       0 new rows
+referees.....................................       0 new rows
+
+PL/SQL procedure successfully completed.
+
+
+Commit complete.
+
+=== 6. Verification ===
+--- both spellings now point to ONE team
+
+COUNTRY    SOURCE_NAME             TEAM_ID TEAM_NAME
+---------- -------------------- ---------- --------------------
+Argentina  Colon Santa FE             1120 Colon Santa Fe
+Argentina  Colon Santa Fe             1120 Colon Santa Fe
+Norway     Ham-Kam                     225 HamKam
+Norway     HamKam                      225 HamKam
+
+--- duplicate-spelling check again (expected: no rows)
+
+no rows selected
+
+
+     TEAMS  SPELLINGS
+---------- ----------
+      1260       1262
+
