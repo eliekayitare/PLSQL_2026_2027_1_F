@@ -1,0 +1,365 @@
+SQL> 
+SQL> BEGIN
+  2    IF SYS_CONTEXT('USERENV', 'CON_NAME') <> 'TACTICAL_INTELLIGENCE_SYSTEM'
+  3  	  OR SYS_CONTEXT('USERENV', 'SESSION_USER') <> 'TACTICAL_ADMIN' THEN
+  4  	 RAISE_APPLICATION_ERROR(-20900,
+  5  	   'Run this as TACTICAL_ADMIN connected to TACTICAL_INTELLIGENCE_SYSTEM.');
+  6    END IF;
+  7  END;
+  8  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- Decimal point is '.', whatever the client's language settings are
+SQL> ALTER SESSION SET NLS_NUMERIC_CHARACTERS = '.,';
+
+Session altered.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 1. ETL_UTIL_PKG
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE OR REPLACE PACKAGE etl_util_pkg AUTHID DEFINER AS
+  2    -- text -> number, or NULL when the text is not a number (never raises)
+  3    FUNCTION to_num(p_text IN VARCHAR2) RETURN NUMBER DETERMINISTIC;
+  4    -- 1 if empty or a whole number >= 0 (goals, shots, cards ...), else 0
+  5    FUNCTION is_count(p_text IN VARCHAR2) RETURN NUMBER DETERMINISTIC;
+  6    -- 1 if empty or a number >= 0 (expected goals), else 0
+  7    FUNCTION is_non_negative(p_text IN VARCHAR2) RETURN NUMBER DETERMINISTIC;
+  8    -- 1 if empty or decimal odds > 1, else 0
+  9    FUNCTION is_odds(p_text IN VARCHAR2) RETURN NUMBER DETERMINISTIC;
+ 10    -- 'H', 'D' or 'A' from the full-time goals
+ 11    FUNCTION result_of(p_home IN NUMBER, p_away IN NUMBER) RETURN VARCHAR2 DETERMINISTIC;
+ 12    -- human-readable explanation of a reject reason code
+ 13    FUNCTION reason_text(p_code IN VARCHAR2) RETURN VARCHAR2 DETERMINISTIC;
+ 14  END etl_util_pkg;
+ 15  /
+
+Package created.
+
+SQL> 
+SQL> CREATE OR REPLACE PACKAGE BODY etl_util_pkg AS
+  2  
+  3    FUNCTION to_num(p_text IN VARCHAR2) RETURN NUMBER DETERMINISTIC IS
+  4    BEGIN
+  5  	 RETURN TO_NUMBER(TRIM(p_text) DEFAULT NULL ON CONVERSION ERROR);
+  6    END to_num;
+  7  
+  8    FUNCTION is_count(p_text IN VARCHAR2) RETURN NUMBER DETERMINISTIC IS
+  9  	 v NUMBER := to_num(p_text);
+ 10    BEGIN
+ 11  	 RETURN CASE WHEN TRIM(p_text) IS NULL THEN 1
+ 12  		     WHEN v IS NOT NULL AND v >= 0 AND v = TRUNC(v) THEN 1
+ 13  		     ELSE 0 END;
+ 14    END is_count;
+ 15  
+ 16    FUNCTION is_non_negative(p_text IN VARCHAR2) RETURN NUMBER DETERMINISTIC IS
+ 17  	 v NUMBER := to_num(p_text);
+ 18    BEGIN
+ 19  	 RETURN CASE WHEN TRIM(p_text) IS NULL THEN 1
+ 20  		     WHEN v IS NOT NULL AND v >= 0 THEN 1
+ 21  		     ELSE 0 END;
+ 22    END is_non_negative;
+ 23  
+ 24    FUNCTION is_odds(p_text IN VARCHAR2) RETURN NUMBER DETERMINISTIC IS
+ 25  	 v NUMBER := to_num(p_text);
+ 26    BEGIN
+ 27  	 RETURN CASE WHEN TRIM(p_text) IS NULL THEN 1
+ 28  		     WHEN v IS NOT NULL AND v > 1 THEN 1
+ 29  		     ELSE 0 END;
+ 30    END is_odds;
+ 31  
+ 32    FUNCTION result_of(p_home IN NUMBER, p_away IN NUMBER) RETURN VARCHAR2 DETERMINISTIC IS
+ 33    BEGIN
+ 34  	 RETURN CASE WHEN p_home > p_away THEN 'H' WHEN p_home < p_away THEN 'A'
+ 35  		     WHEN p_home = p_away THEN 'D' END;
+ 36    END result_of;
+ 37  
+ 38    FUNCTION reason_text(p_code IN VARCHAR2) RETURN VARCHAR2 DETERMINISTIC IS
+ 39    BEGIN
+ 40  	 RETURN CASE p_code
+ 41  	   WHEN 'EMPTY_ROW'	      THEN 'Line has no values (empty spreadsheet row)'
+ 42  	   WHEN 'MALFORMED_LINE'      THEN 'Line has more values than the header: values cannot be assigned to columns'
+ 43  	   WHEN 'VALUE_TOO_LONG'      THEN 'A value is longer than any valid value for its column'
+ 44  	   WHEN 'MISSING_KEY_FIELD'   THEN 'Competition, date, home team or away team is missing'
+ 45  	   WHEN 'UNKNOWN_COMPETITION' THEN 'Competition code or league name is not in COMPETITIONS'
+ 46  	   WHEN 'INVALID_DATE'	      THEN 'Match date is not a valid DD/MM/YY or DD/MM/YYYY date'
+ 47  	   WHEN 'UNKNOWN_SEASON'      THEN 'Season could not be determined'
+ 48  	   WHEN 'UNKNOWN_TEAM'	      THEN 'Team spelling is not in TEAM_NAME_MAP'
+ 49  	   WHEN 'SAME_TEAMS'	      THEN 'Home team and away team are the same club'
+ 50  	   WHEN 'NO_FINAL_SCORE'      THEN 'Full-time score is missing (match abandoned, awarded or not played)'
+ 51  	   WHEN 'INVALID_SCORE'       THEN 'Goals are not whole numbers >= 0, or half-time goals exceed full-time goals'
+ 52  	   WHEN 'RESULT_MISMATCH'     THEN 'Result letter (H/D/A) is missing or contradicts the score'
+ 53  	   WHEN 'INVALID_STATISTIC'   THEN 'A shot, foul, corner, card, xG or attendance value is negative or not a number'
+ 54  	   WHEN 'STATS_INCONSISTENT'  THEN 'Shots on target exceed total shots'
+ 55  	   WHEN 'INVALID_ODDS'	      THEN 'Decimal odds must be numbers greater than 1'
+ 56  	   WHEN 'INVALID_TIME'	      THEN 'Kick-off time is not a valid HH:MM time'
+ 57  	   WHEN 'DUPLICATE_MATCH'     THEN 'Same competition, date and teams as an earlier row (the earliest file/line is kept)'
+ 58  	   WHEN 'ALREADY_LOADED'      THEN 'This match is already in MATCHES from an earlier run'
+ 59  	   ELSE 'Unknown reason'
+ 60  	 END;
+ 61    END reason_text;
+ 62  
+ 63  END etl_util_pkg;
+ 64  /
+
+Package body created.
+
+SQL> 
+SQL> SHOW ERRORS PACKAGE etl_util_pkg
+No errors.
+SQL> SHOW ERRORS PACKAGE BODY etl_util_pkg
+No errors.
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 2. Main leagues: typed values + first broken rule
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE OR REPLACE VIEW v_fd_main_checked AS
+  2  SELECT t.*,
+  3  	    CASE
+  4  	      WHEN t.parse_error IS NOT NULL			THEN t.parse_error
+  5  	      WHEN t.comp_txt IS NULL OR t.match_date_txt IS NULL
+  6  		OR t.home_txt IS NULL OR t.away_txt IS NULL	THEN 'MISSING_KEY_FIELD'
+  7  	      WHEN t.competition_id IS NULL			THEN 'UNKNOWN_COMPETITION'
+  8  	      WHEN t.match_date IS NULL 			THEN 'INVALID_DATE'
+  9  	      WHEN t.season_id IS NULL				THEN 'UNKNOWN_SEASON'
+ 10  	      WHEN t.home_team_id IS NULL OR t.away_team_id IS NULL THEN 'UNKNOWN_TEAM'
+ 11  	      WHEN t.home_team_id = t.away_team_id		THEN 'SAME_TEAMS'
+ 12  	      WHEN t.home_goals_txt IS NULL OR t.away_goals_txt IS NULL THEN 'NO_FINAL_SCORE'
+ 13  	      WHEN t.goals_ok = 0				THEN 'INVALID_SCORE'
+ 14  	      WHEN t.result IS NULL
+ 15  		OR t.result <> etl_util_pkg.result_of(t.home_goals, t.away_goals) THEN 'RESULT_MISMATCH'
+ 16  	      WHEN t.ht_home_goals > t.home_goals
+ 17  		OR t.ht_away_goals > t.away_goals		THEN 'INVALID_SCORE'
+ 18  	      WHEN t.stats_ok = 0				THEN 'INVALID_STATISTIC'
+ 19  	      WHEN t.home_sot > t.home_shots
+ 20  		OR t.away_sot > t.away_shots			THEN 'STATS_INCONSISTENT'
+ 21  	      WHEN t.odds_ok = 0				THEN 'INVALID_ODDS'
+ 22  	      WHEN t.kickoff_time IS NOT NULL
+ 23  		AND NOT REGEXP_LIKE(t.kickoff_time, '^([01][0-9]|2[0-3]):[0-5][0-9]$') THEN 'INVALID_TIME'
+ 24  	    END AS reject_reason
+ 25  FROM (
+ 26    SELECT s.run_id, s.source_file, s.source_line, s.raw_record, s.parse_error,
+ 27  	      CAST('STG_FD_MATCHES' AS VARCHAR2(30))	   AS source_table,
+ 28  	      TRIM(s.div)					 AS comp_txt,
+ 29  	      TRIM(s.match_date)				 AS match_date_txt,
+ 30  	      TRIM(s.home_team) 				 AS home_txt,
+ 31  	      TRIM(s.away_team) 				 AS away_txt,
+ 32  	      TRIM(s.fthg)					 AS home_goals_txt,
+ 33  	      TRIM(s.ftag)					 AS away_goals_txt,
+ 34  	      TRIM(s.ftr)					 AS result,
+ 35  	      TRIM(s.kickoff_time)				 AS kickoff_time,
+ 36  	      TRIM(s.referee)					 AS referee_name,
+ 37  	      c.competition_id,
+ 38  	      se.season_id,
+ 39  	      TO_DATE(TRIM(s.match_date) DEFAULT NULL ON CONVERSION ERROR, 'DD/MM/RR') AS match_date,
+ 40  	      hm.team_id					 AS home_team_id,
+ 41  	      am.team_id					 AS away_team_id,
+ 42  	      etl_util_pkg.to_num(s.fthg) AS home_goals,     etl_util_pkg.to_num(s.ftag) AS away_goals,
+ 43  	      etl_util_pkg.to_num(s.hthg) AS ht_home_goals,  etl_util_pkg.to_num(s.htag) AS ht_away_goals,
+ 44  	      etl_util_pkg.to_num(s.hs)   AS home_shots,     etl_util_pkg.to_num(s.as_)  AS away_shots,
+ 45  	      etl_util_pkg.to_num(s.hst)  AS home_sot,	     etl_util_pkg.to_num(s.ast)  AS away_sot,
+ 46  	      etl_util_pkg.to_num(s.hf)   AS home_fouls,     etl_util_pkg.to_num(s.af)	 AS away_fouls,
+ 47  	      etl_util_pkg.to_num(s.hc)   AS home_corners,   etl_util_pkg.to_num(s.ac)	 AS away_corners,
+ 48  	      etl_util_pkg.to_num(s.hy)   AS home_yellows,   etl_util_pkg.to_num(s.ay)	 AS away_yellows,
+ 49  	      etl_util_pkg.to_num(s.hr)   AS home_reds,      etl_util_pkg.to_num(s.ar)	 AS away_reds,
+ 50  	      etl_util_pkg.to_num(s.hxg)  AS home_xg,	     etl_util_pkg.to_num(s.axg)  AS away_xg,
+ 51  	      etl_util_pkg.to_num(s.attendance) AS attendance,
+ 52  	      CAST('B365' AS VARCHAR2(10)) AS odds1_bookmaker,
+ 53  	      etl_util_pkg.to_num(s.b365h) AS odds1_home, etl_util_pkg.to_num(s.b365d) AS odds1_draw,
+ 54  	      etl_util_pkg.to_num(s.b365a) AS odds1_away,
+ 55  	      -- market average: newer files AvgH/D/A, older files BbAvH/D/A
+ 56  	      CAST('AVG' AS VARCHAR2(10)) AS odds2_bookmaker,
+ 57  	      etl_util_pkg.to_num(COALESCE(TRIM(s.avgh), TRIM(s.bbavh))) AS odds2_home,
+ 58  	      etl_util_pkg.to_num(COALESCE(TRIM(s.avgd), TRIM(s.bbavd))) AS odds2_draw,
+ 59  	      etl_util_pkg.to_num(COALESCE(TRIM(s.avga), TRIM(s.bbava))) AS odds2_away,
+ 60  	      etl_util_pkg.is_count(s.fthg) * etl_util_pkg.is_count(s.ftag)
+ 61  		* etl_util_pkg.is_count(s.hthg) * etl_util_pkg.is_count(s.htag) AS goals_ok,
+ 62  	      etl_util_pkg.is_count(s.hs) * etl_util_pkg.is_count(s.as_) * etl_util_pkg.is_count(s.hst)
+ 63  		* etl_util_pkg.is_count(s.ast) * etl_util_pkg.is_count(s.hf) * etl_util_pkg.is_count(s.af)
+ 64  		* etl_util_pkg.is_count(s.hc) * etl_util_pkg.is_count(s.ac) * etl_util_pkg.is_count(s.hy)
+ 65  		* etl_util_pkg.is_count(s.ay) * etl_util_pkg.is_count(s.hr) * etl_util_pkg.is_count(s.ar)
+ 66  		* etl_util_pkg.is_count(s.attendance)
+ 67  		* etl_util_pkg.is_non_negative(s.hxg) * etl_util_pkg.is_non_negative(s.axg) AS stats_ok,
+ 68  	      etl_util_pkg.is_odds(s.b365h) * etl_util_pkg.is_odds(s.b365d) * etl_util_pkg.is_odds(s.b365a)
+ 69  		* etl_util_pkg.is_odds(s.avgh) * etl_util_pkg.is_odds(s.avgd) * etl_util_pkg.is_odds(s.avga)
+ 70  		* etl_util_pkg.is_odds(s.bbavh) * etl_util_pkg.is_odds(s.bbavd) * etl_util_pkg.is_odds(s.bbava) AS odds_ok
+ 71    FROM   stg_fd_matches s
+ 72    LEFT   JOIN competitions c  ON c.fd_code = TRIM(s.div)
+ 73    LEFT   JOIN seasons se	   ON se.start_year = 2000 + TO_NUMBER(SUBSTR(s.source_file, 15, 2) DEFAULT NULL ON CONVERSION ERROR)
+ 74  				  AND se.end_year   = se.start_year + 1
+ 75    LEFT   JOIN team_name_map hm ON hm.source = 'FOOTBALL_DATA' AND hm.country = c.country
+ 76  				   AND hm.source_name = TRIM(s.home_team)
+ 77    LEFT   JOIN team_name_map am ON am.source = 'FOOTBALL_DATA' AND am.country = c.country
+ 78  				   AND am.source_name = TRIM(s.away_team)
+ 79  ) t;
+
+View created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 3. Extra leagues: results and closing odds only (no statistics)
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE OR REPLACE VIEW v_fd_extra_checked AS
+  2  SELECT t.*,
+  3  	    CASE
+  4  	      WHEN t.parse_error IS NOT NULL			THEN t.parse_error
+  5  	      WHEN t.comp_txt IS NULL OR t.match_date_txt IS NULL
+  6  		OR t.home_txt IS NULL OR t.away_txt IS NULL	THEN 'MISSING_KEY_FIELD'
+  7  	      WHEN t.competition_id IS NULL			THEN 'UNKNOWN_COMPETITION'
+  8  	      WHEN t.match_date IS NULL 			THEN 'INVALID_DATE'
+  9  	      WHEN t.season_id IS NULL				THEN 'UNKNOWN_SEASON'
+ 10  	      WHEN t.home_team_id IS NULL OR t.away_team_id IS NULL THEN 'UNKNOWN_TEAM'
+ 11  	      WHEN t.home_team_id = t.away_team_id		THEN 'SAME_TEAMS'
+ 12  	      WHEN t.home_goals_txt IS NULL OR t.away_goals_txt IS NULL THEN 'NO_FINAL_SCORE'
+ 13  	      WHEN t.goals_ok = 0				THEN 'INVALID_SCORE'
+ 14  	      WHEN t.result IS NULL
+ 15  		OR t.result <> etl_util_pkg.result_of(t.home_goals, t.away_goals) THEN 'RESULT_MISMATCH'
+ 16  	      WHEN t.odds_ok = 0				THEN 'INVALID_ODDS'
+ 17  	      WHEN t.kickoff_time IS NOT NULL
+ 18  		AND NOT REGEXP_LIKE(t.kickoff_time, '^([01][0-9]|2[0-3]):[0-5][0-9]$') THEN 'INVALID_TIME'
+ 19  	    END AS reject_reason
+ 20  FROM (
+ 21    SELECT s.run_id, s.source_file, s.source_line, s.raw_record, s.parse_error,
+ 22  	      CAST('STG_FD_EXTRA_MATCHES' AS VARCHAR2(30)) AS source_table,
+ 23  	      TRIM(s.league)					 AS comp_txt,
+ 24  	      TRIM(s.match_date)				 AS match_date_txt,
+ 25  	      TRIM(s.home_team) 				 AS home_txt,
+ 26  	      TRIM(s.away_team) 				 AS away_txt,
+ 27  	      TRIM(s.hg)					 AS home_goals_txt,
+ 28  	      TRIM(s.ag)					 AS away_goals_txt,
+ 29  	      TRIM(s.res)					 AS result,
+ 30  	      TRIM(s.kickoff_time)				 AS kickoff_time,
+ 31  	      CAST(NULL AS VARCHAR2(100))			 AS referee_name,
+ 32  	      c.competition_id,
+ 33  	      se.season_id,
+ 34  	      TO_DATE(TRIM(s.match_date) DEFAULT NULL ON CONVERSION ERROR, 'DD/MM/RR') AS match_date,
+ 35  	      hm.team_id					 AS home_team_id,
+ 36  	      am.team_id					 AS away_team_id,
+ 37  	      etl_util_pkg.to_num(s.hg) AS home_goals,	etl_util_pkg.to_num(s.ag) AS away_goals,
+ 38  	      CAST(NULL AS NUMBER) AS ht_home_goals,   CAST(NULL AS NUMBER) AS ht_away_goals,
+ 39  	      CAST(NULL AS NUMBER) AS home_shots,      CAST(NULL AS NUMBER) AS away_shots,
+ 40  	      CAST(NULL AS NUMBER) AS home_sot,        CAST(NULL AS NUMBER) AS away_sot,
+ 41  	      CAST(NULL AS NUMBER) AS home_fouls,      CAST(NULL AS NUMBER) AS away_fouls,
+ 42  	      CAST(NULL AS NUMBER) AS home_corners,    CAST(NULL AS NUMBER) AS away_corners,
+ 43  	      CAST(NULL AS NUMBER) AS home_yellows,    CAST(NULL AS NUMBER) AS away_yellows,
+ 44  	      CAST(NULL AS NUMBER) AS home_reds,       CAST(NULL AS NUMBER) AS away_reds,
+ 45  	      CAST(NULL AS NUMBER) AS home_xg,	       CAST(NULL AS NUMBER) AS away_xg,
+ 46  	      CAST(NULL AS NUMBER) AS attendance,
+ 47  	      -- closing odds (the last prices before kick-off)
+ 48  	      CAST('B365C' AS VARCHAR2(10)) AS odds1_bookmaker,
+ 49  	      etl_util_pkg.to_num(s.b365ch) AS odds1_home, etl_util_pkg.to_num(s.b365cd) AS odds1_draw,
+ 50  	      etl_util_pkg.to_num(s.b365ca) AS odds1_away,
+ 51  	      CAST('AVGC' AS VARCHAR2(10)) AS odds2_bookmaker,
+ 52  	      etl_util_pkg.to_num(s.avgch) AS odds2_home, etl_util_pkg.to_num(s.avgcd) AS odds2_draw,
+ 53  	      etl_util_pkg.to_num(s.avgca) AS odds2_away,
+ 54  	      etl_util_pkg.is_count(s.hg) * etl_util_pkg.is_count(s.ag) AS goals_ok,
+ 55  	      CAST(1 AS NUMBER) AS stats_ok,
+ 56  	      etl_util_pkg.is_odds(s.b365ch) * etl_util_pkg.is_odds(s.b365cd) * etl_util_pkg.is_odds(s.b365ca)
+ 57  		* etl_util_pkg.is_odds(s.avgch) * etl_util_pkg.is_odds(s.avgcd) * etl_util_pkg.is_odds(s.avgca) AS odds_ok
+ 58    FROM   stg_fd_extra_matches s
+ 59    LEFT   JOIN competitions c   ON c.country = TRIM(s.country) AND c.competition_name = TRIM(s.league)
+ 60    LEFT   JOIN seasons se	    ON se.start_year = TO_NUMBER(SUBSTR(TRIM(s.season), 1, 4) DEFAULT NULL ON CONVERSION ERROR)
+ 61  				   AND se.end_year   = se.start_year + CASE WHEN INSTR(s.season, '/') > 0 THEN 1 ELSE 0 END
+ 62    LEFT   JOIN team_name_map hm ON hm.source = 'FOOTBALL_DATA' AND hm.country = TRIM(s.country)
+ 63  				   AND hm.source_name = TRIM(s.home_team)
+ 64    LEFT   JOIN team_name_map am ON am.source = 'FOOTBALL_DATA' AND am.country = TRIM(s.country)
+ 65  				   AND am.source_name = TRIM(s.away_team)
+ 66  ) t;
+
+View created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- (text literals are CAST to VARCHAR2: a CHAR literal in a UNION would be
+SQL> --  blank-padded, storing 'B365 ' instead of 'B365')
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 4. Both sources in one shape + duplicate detection
+SQL> --    Among VALID rows with the same competition, date and teams, the
+SQL> --    earliest (file, line) is kept; later copies are DUPLICATE_MATCH.
+SQL> --    A match already in MATCHES (from an earlier run) is ALREADY_LOADED.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE OR REPLACE VIEW v_fd_all_checked AS
+  2  SELECT u.*,
+  3  	    CASE
+  4  	      WHEN u.reject_reason IS NOT NULL THEN u.reject_reason
+  5  	      WHEN ROW_NUMBER() OVER (
+  6  		     PARTITION BY CASE WHEN u.reject_reason IS NULL THEN u.competition_id END,
+  7  				  CASE WHEN u.reject_reason IS NULL THEN u.match_date END,
+  8  				  CASE WHEN u.reject_reason IS NULL THEN u.home_team_id END,
+  9  				  CASE WHEN u.reject_reason IS NULL THEN u.away_team_id END
+ 10  		     ORDER BY u.source_file, u.source_line) > 1 THEN 'DUPLICATE_MATCH'
+ 11  	      WHEN EXISTS (SELECT 1 FROM matches m
+ 12  			   WHERE  m.competition_id = u.competition_id AND m.match_date = u.match_date
+ 13  			   AND	  m.home_team_id = u.home_team_id     AND m.away_team_id = u.away_team_id)
+ 14  					       THEN 'ALREADY_LOADED'
+ 15  	    END AS final_reason
+ 16  FROM (SELECT * FROM v_fd_main_checked
+ 17  	   UNION ALL
+ 18  	   SELECT * FROM v_fd_extra_checked) u;
+
+View created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 5. Work table: the checked rows of ONE load, computed once.
+SQL> --    ON COMMIT DELETE ROWS: emptied automatically when the load commits.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE GLOBAL TEMPORARY TABLE etl_fd_work
+  2  ON COMMIT DELETE ROWS
+  3  AS SELECT * FROM v_fd_all_checked WHERE 1 = 0;
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE etl_fd_work IS 'Session work area for ETL_LOAD_PKG.load_fd_matches (rows vanish at commit)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 6. Verification: objects valid, helper functions behave
+SQL> -- ---------------------------------------------------------------------
+SQL> SELECT object_name, object_type, status
+  2  FROM   user_objects
+  3  WHERE  object_name IN ('ETL_UTIL_PKG', 'V_FD_MAIN_CHECKED', 'V_FD_EXTRA_CHECKED',
+  4  			    'V_FD_ALL_CHECKED', 'ETL_FD_WORK')
+  5  ORDER  BY object_name, object_type;
+
+OBJECT_NAME            OBJECT_TYPE   STATUS
+---------------------- ------------- -------
+ETL_FD_WORK            TABLE         VALID
+ETL_UTIL_PKG           PACKAGE       VALID
+ETL_UTIL_PKG           PACKAGE BODY  VALID
+V_FD_ALL_CHECKED       VIEW          VALID
+V_FD_EXTRA_CHECKED     VIEW          VALID
+V_FD_MAIN_CHECKED      VIEW          VALID
+
+6 rows selected.
+
+SQL> 
+SQL> SELECT 'to_num(''3.576470588'')'  AS check_name, TO_CHAR(etl_util_pkg.to_num('3.576470588')) AS result FROM dual UNION ALL
+  2  SELECT 'to_num(''#REF!'')',	 NVL(TO_CHAR(etl_util_pkg.to_num('#REF!')), 'NULL')	FROM dual UNION ALL
+  3  SELECT 'is_count(''12'')', 	 TO_CHAR(etl_util_pkg.is_count('12'))			FROM dual UNION ALL
+  4  SELECT 'is_count(''-1'')', 	 TO_CHAR(etl_util_pkg.is_count('-1'))			FROM dual UNION ALL
+  5  SELECT 'is_count(''2.5'')',	 TO_CHAR(etl_util_pkg.is_count('2.5'))			FROM dual UNION ALL
+  6  SELECT 'is_odds(''1'')',		 TO_CHAR(etl_util_pkg.is_odds('1'))			FROM dual UNION ALL
+  7  SELECT 'is_odds(''1.01'')',	 TO_CHAR(etl_util_pkg.is_odds('1.01'))			FROM dual UNION ALL
+  8  SELECT 'result_of(2, 1)',		 etl_util_pkg.result_of(2, 1)				FROM dual;
+
+CHECK_NAME                               RESULT
+---------------------------------------- --------------------
+to_num('3.576470588')                    3.576470588
+to_num('#REF!')                          NULL
+is_count('12')                           1
+is_count('-1')                           0
+is_count('2.5')                          0
+is_odds('1')                             0
+is_odds('1.01')                          1
+result_of(2, 1)                          H
+
+8 rows selected.
+
+SQL> 
+SQL> SPOOL OFF

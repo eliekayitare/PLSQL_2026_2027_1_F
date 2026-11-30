@@ -1,0 +1,107 @@
+NOTE - RECONSTRUCTED EVIDENCE
+=============================
+The original spool of sql/phase3/08_fix_duplicate_ranking_and_void_run.sql
+(run 2026-11-30 16:40) was overwritten at 18:51 when the one-time script was
+accidentally run a second time. The second run changed nothing: it stopped
+with ORA-01430 (column already exists) and rolled back. The script now checks
+whether it was already applied BEFORE it starts spooling (ORA-20110).
+
+Section A below contains the lines of the original output exactly as they
+were read and verified on 2026-11-30 at 16:40 (key lines only - the full
+original spool is lost). Section B is the current state queried from the
+database, which remains the authoritative record: ETL_RUNS still holds run 22
+as FAILED with the full explanation in ERROR_MESSAGE.
+
+A. Original output, key lines (verified 2026-11-30 16:40)
+---------------------------------------------------------
+251215 matches recorded as loaded by run 22
+voided match_odds............................  413402 new rows
+voided match_team_stats......................  261814 new rows
+voided matches...............................  251215 new rows
+voided rejected_records......................   14059 new rows
+purged stg_fd_matches........................  228265 new rows
+purged stg_fd_extra_matches..................   64180 new rows
+
+=== After ===
+    RUN_ID SOURCE         STATUS    ROWS_READ ROWS_LOADED ROWS_REJECTED ERROR_MESSAGE
+---------- -------------- -------- ---------- ----------- ------------- ------------------------------------------------------------------------------------------
+         7 FOOTBALL_DATA  FAILED            0           0             0 KeyError: 'kickoff_time'
+         8 TRANSFERMARKT  RUNNING           0           0             0
+        21 FOOTBALL_DATA  FAILED        27171           0             0 IntegrityError: ORA-01400: cannot insert NULL into
+                                                                        ("TACTICAL_ADMIN"."STG_FD_MATCHES"."RAW_RECORD")
+        22 FOOTBALL_DATA  FAILED       265274           0             0 VOIDED after SUCCESS: duplicate ranking spanned runs (leftover staging rows of failed run
+                                                                        21 competed with run 22): 13,749 real matches wrongly rejected as DUPLICATE_MATCH. Fixed
+                                                                        in V_FD_ALL_CHECKED; data re-staged and reloaded.
+
+   MATCHES TEAM_STATS       ODDS    REJECTS     STG_FD STG_TM_GAMES
+---------- ---------- ---------- ---------- ---------- ------------
+         0          0          0          0          0         5320
+
+("voided ... new rows" is a wording error in the procedure's message: these
+are DELETED rows. Corrected in the package.)
+
+B. Current state, queried from the database
+============================================
+
+QUERIED_AT          QUERIED_BY
+------------------- --------------------------------------------------------------------------------------------------------------------------------
+2026-11-30 19:05:58 TACTICAL_ADMIN
+
+
+    RUN_ID SOURCE         STATUS    ROWS_READ ROWS_LOADED ROWS_REJECTED ERROR_MESSAGE
+---------- -------------- -------- ---------- ----------- ------------- ------------------------------------------------------------------------------------------
+         7 FOOTBALL_DATA  FAILED            0           0             0 KeyError: 'kickoff_time'
+         8 TRANSFERMARKT  RUNNING           0           0             0
+        21 FOOTBALL_DATA  FAILED        27171           0             0 IntegrityError: ORA-01400: cannot insert NULL into
+                                                                        ("TACTICAL_ADMIN"."STG_FD_MATCHES"."RAW_RECORD")
+                                                                        Help: https://docs.oracle.com/error-help/db/ora-01400/
+
+        22 FOOTBALL_DATA  FAILED       265274           0             0 VOIDED after SUCCESS: duplicate ranking spanned runs (leftover staging rows of failed run
+                                                                        21 competed with run 22): 13,749 real matches wrongly rejected as DUPLICATE_MATCH. Fixed
+                                                                        in V_FD_ALL_CHECKED; data re-staged and reloaded.
+
+        41 FOOTBALL_DATA  SUCCESS      265274      264964           310
+
+
+ETL_RUN_ID    MATCHES
+---------- ----------
+        41     264964
+
+
+   MATCHES    REJECTS REJECTS_OF_RUN_22 STAGING_OF_FAILED_RUNS
+---------- ---------- ----------------- ----------------------
+    264964        310                 0                      0
+
+
+B. Current state, queried from the database
+============================================
+
+QUERIED_AT          QUERIED_BY
+------------------- --------------------------------------------------------------------------------------------------------------------------------
+2026-11-30 22:25:20 TACTICAL_ADMIN
+
+
+    RUN_ID SOURCE         STATUS    ROWS_READ ROWS_LOADED ROWS_REJECTED ERROR_MESSAGE
+---------- -------------- -------- ---------- ----------- ------------- ------------------------------------------------------------------------------------------
+         7 FOOTBALL_DATA  FAILED            0           0             0 KeyError: 'kickoff_time'
+         8 TRANSFERMARKT  RUNNING           0           0             0
+        21 FOOTBALL_DATA  FAILED        27171           0             0 IntegrityError: ORA-01400: cannot insert NULL into
+                                                                        ("TACTICAL_ADMIN"."STG_FD_MATCHES"."RAW_RECORD")
+                                                                        Help: https://docs.oracle.com/error-help/db/ora-01400/
+
+        22 FOOTBALL_DATA  FAILED       265274           0             0 VOIDED after SUCCESS: duplicate ranking spanned runs (leftover staging rows of failed run
+                                                                        21 competed with run 22): 13,749 real matches wrongly rejected as DUPLICATE_MATCH. Fixed
+                                                                        in V_FD_ALL_CHECKED; data re-staged and reloaded.
+
+        41 FOOTBALL_DATA  SUCCESS      265274      264964           310
+
+
+ETL_RUN_ID    MATCHES
+---------- ----------
+        41     264964
+
+
+   MATCHES    REJECTS REJECTS_OF_RUN_22 STAGING_OF_FAILED_RUNS
+---------- ---------- ----------------- ----------------------
+    264964        310                 0                      0
+

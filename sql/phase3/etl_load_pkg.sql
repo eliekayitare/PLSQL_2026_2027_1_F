@@ -33,6 +33,21 @@ CREATE OR REPLACE PACKAGE etl_load_pkg AUTHID DEFINER AS
                                 p_keep_name    IN VARCHAR2,
                                 p_variant_name IN VARCHAR2);
 
+  -- Step 3.4b: every staged football-data row is either loaded into
+  -- MATCHES (+ MATCH_TEAM_STATS, MATCH_ODDS) or written to
+  -- REJECTED_RECORDS with its reason; then the run is closed as SUCCESS.
+  -- The ETL_RUNS check constraint refuses SUCCESS unless
+  -- rows_read = rows_loaded + rows_rejected, so no row can go missing.
+  PROCEDURE load_fd_matches(p_run_id IN NUMBER);
+
+  -- Undo a SUCCESS run whose load was wrong: delete what it loaded
+  -- (odds, statistics, matches, rejected records) and mark it FAILED with
+  -- the reason, so the history stays honest. ORA-20108 unless SUCCESS.
+  PROCEDURE void_run(p_run_id IN NUMBER, p_reason IN VARCHAR2);
+
+  -- Delete the staging rows of every FAILED run (they are never processed).
+  PROCEDURE purge_failed_staging;
+
 END etl_load_pkg;
 /
 
@@ -54,9 +69,9 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
       RAISE_APPLICATION_ERROR(-20105, 'Run ' || p_run_id || ' does not exist.');
   END assert_run;
 
-  PROCEDURE say(p_label IN VARCHAR2, p_rows IN NUMBER) IS
+  PROCEDURE say(p_label IN VARCHAR2, p_rows IN NUMBER, p_what IN VARCHAR2 DEFAULT 'new rows') IS
   BEGIN
-    DBMS_OUTPUT.PUT_LINE(RPAD(p_label, 45, '.') || LPAD(p_rows, 8) || ' new rows');
+    DBMS_OUTPUT.PUT_LINE(RPAD(p_label, 45, '.') || LPAD(p_rows, 8) || ' ' || p_what);
   END say;
 
   -- -------------------------------------------------------------------
@@ -190,6 +205,158 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
       RAISE_APPLICATION_ERROR(-20106, 'Team to keep "' || p_keep_name || '" (' || p_country
                               || ') does not exist.');
   END merge_team_spelling;
+
+  -- -------------------------------------------------------------------
+  -- Step 3.4b
+  -- -------------------------------------------------------------------
+  PROCEDURE load_fd_matches(p_run_id IN NUMBER) IS
+    v_read      NUMBER;
+    v_in_files  NUMBER;
+    v_work      NUMBER;
+    v_rejected  NUMBER;
+    v_loaded    NUMBER;
+    v_stats     NUMBER;
+    v_odds      NUMBER;
+  BEGIN
+    assert_run(p_run_id, 'FOOTBALL_DATA');
+
+    -- 1. Check every staged row ONCE (functions, joins, duplicate ranking)
+    INSERT INTO etl_fd_work
+    SELECT * FROM v_fd_all_checked WHERE run_id = p_run_id;
+    v_work := SQL%ROWCOUNT;
+    say('rows checked', v_work, 'rows');
+
+    -- 2. Invalid rows -> REJECTED_RECORDS, raw line kept unchanged
+    INSERT INTO rejected_records (run_id, source_file, source_line, target_table,
+                                  raw_record, reason_code, reason_text)
+    SELECT run_id, source_file, source_line, 'MATCHES',
+           raw_record, final_reason, etl_util_pkg.reason_text(final_reason)
+    FROM   etl_fd_work
+    WHERE  final_reason IS NOT NULL;
+    v_rejected := SQL%ROWCOUNT;
+    say('rejected_records', v_rejected);
+
+    -- 3. Valid rows -> MATCHES
+    INSERT INTO matches (competition_id, season_id, match_date, kickoff_time,
+                         home_team_id, away_team_id, referee_id,
+                         home_goals, away_goals, ht_home_goals, ht_away_goals,
+                         result, match_status, attendance, source_file, etl_run_id)
+    SELECT w.competition_id, w.season_id, w.match_date, w.kickoff_time,
+           w.home_team_id, w.away_team_id,
+           (SELECT r.referee_id FROM referees r WHERE r.referee_name = w.referee_name),
+           w.home_goals, w.away_goals, w.ht_home_goals, w.ht_away_goals,
+           w.result, 'PLAYED', w.attendance, w.source_file, p_run_id
+    FROM   etl_fd_work w
+    WHERE  w.final_reason IS NULL;
+    v_loaded := SQL%ROWCOUNT;
+    say('matches', v_loaded);
+
+    -- 4. Team statistics: one row per side, only when the file has any
+    INSERT INTO match_team_stats (match_id, team_id, is_home, shots, shots_on_target,
+                                  fouls, corners, yellow_cards, red_cards, expected_goals)
+    SELECT m.match_id, x.team_id, x.is_home, x.shots, x.sot, x.fouls, x.corners,
+           x.yellows, x.reds, x.xg
+    FROM  (SELECT w.competition_id, w.match_date, w.home_team_id, w.away_team_id,
+                  w.home_team_id AS team_id, 'Y' AS is_home,
+                  w.home_shots AS shots, w.home_sot AS sot, w.home_fouls AS fouls,
+                  w.home_corners AS corners, w.home_yellows AS yellows, w.home_reds AS reds,
+                  w.home_xg AS xg
+           FROM   etl_fd_work w WHERE w.final_reason IS NULL
+           UNION ALL
+           SELECT w.competition_id, w.match_date, w.home_team_id, w.away_team_id,
+                  w.away_team_id, 'N',
+                  w.away_shots, w.away_sot, w.away_fouls, w.away_corners,
+                  w.away_yellows, w.away_reds, w.away_xg
+           FROM   etl_fd_work w WHERE w.final_reason IS NULL) x
+    JOIN   matches m
+      ON   m.competition_id = x.competition_id AND m.match_date = x.match_date
+     AND   m.home_team_id = x.home_team_id     AND m.away_team_id = x.away_team_id
+    WHERE  COALESCE(x.shots, x.sot, x.fouls, x.corners, x.yellows, x.reds, x.xg) IS NOT NULL;
+    v_stats := SQL%ROWCOUNT;
+    say('match_team_stats', v_stats);
+
+    -- 5. Odds: a bookmaker row only when all three prices are present
+    INSERT INTO match_odds (match_id, bookmaker, home_odds, draw_odds, away_odds)
+    SELECT m.match_id, o.bookmaker, o.h, o.d, o.a
+    FROM  (SELECT w.competition_id, w.match_date, w.home_team_id, w.away_team_id,
+                  w.odds1_bookmaker AS bookmaker, w.odds1_home AS h, w.odds1_draw AS d, w.odds1_away AS a
+           FROM   etl_fd_work w WHERE w.final_reason IS NULL
+           UNION ALL
+           SELECT w.competition_id, w.match_date, w.home_team_id, w.away_team_id,
+                  w.odds2_bookmaker, w.odds2_home, w.odds2_draw, w.odds2_away
+           FROM   etl_fd_work w WHERE w.final_reason IS NULL) o
+    JOIN   matches m
+      ON   m.competition_id = o.competition_id AND m.match_date = o.match_date
+     AND   m.home_team_id = o.home_team_id     AND m.away_team_id = o.away_team_id
+    WHERE  o.h IS NOT NULL AND o.d IS NOT NULL AND o.a IS NOT NULL;
+    v_odds := SQL%ROWCOUNT;
+    say('match_odds', v_odds);
+
+    -- 6. Close the run. Two independent counts must agree:
+    --    rows staged in Oracle, and rows the loader registered per file.
+    SELECT (SELECT COUNT(*) FROM stg_fd_matches       WHERE run_id = p_run_id)
+         + (SELECT COUNT(*) FROM stg_fd_extra_matches WHERE run_id = p_run_id)
+    INTO   v_read FROM dual;
+    SELECT NVL(SUM(rows_read), 0) INTO v_in_files FROM etl_run_files WHERE run_id = p_run_id;
+    IF v_read <> v_in_files OR v_read <> v_work THEN
+      RAISE_APPLICATION_ERROR(-20107, 'Row counts disagree: staged ' || v_read
+        || ', registered by the loader ' || v_in_files || ', checked ' || v_work || '.');
+    END IF;
+
+    UPDATE etl_runs
+    SET    status        = 'SUCCESS',
+           finished_at   = SYSTIMESTAMP,
+           rows_read     = v_read,
+           rows_loaded   = v_loaded,
+           rows_rejected = v_rejected
+    WHERE  run_id = p_run_id;       -- CK_ETL_RUNS_BALANCE checks read = loaded + rejected
+
+    DBMS_OUTPUT.PUT_LINE('Run ' || p_run_id || ' SUCCESS: ' || v_read || ' read = '
+                         || v_loaded || ' loaded + ' || v_rejected || ' rejected');
+  END load_fd_matches;
+
+  PROCEDURE void_run(p_run_id IN NUMBER, p_reason IN VARCHAR2) IS
+    v_status etl_runs.status%TYPE;
+  BEGIN
+    SELECT status INTO v_status FROM etl_runs WHERE run_id = p_run_id FOR UPDATE;
+    IF v_status <> 'SUCCESS' OR TRIM(p_reason) IS NULL THEN
+      RAISE_APPLICATION_ERROR(-20108, 'Only a SUCCESS run can be voided, and a reason is required (run '
+                              || p_run_id || ' is ' || v_status || ').');
+    END IF;
+
+    DELETE FROM match_odds
+    WHERE  match_id IN (SELECT match_id FROM matches WHERE etl_run_id = p_run_id);
+    say('voided match_odds', SQL%ROWCOUNT, 'deleted rows');
+    DELETE FROM match_team_stats
+    WHERE  match_id IN (SELECT match_id FROM matches WHERE etl_run_id = p_run_id);
+    say('voided match_team_stats', SQL%ROWCOUNT, 'deleted rows');
+    DELETE FROM matches WHERE etl_run_id = p_run_id;
+    say('voided matches', SQL%ROWCOUNT, 'deleted rows');
+    DELETE FROM rejected_records WHERE run_id = p_run_id;
+    say('voided rejected_records', SQL%ROWCOUNT, 'deleted rows');
+
+    UPDATE etl_runs
+    SET    status = 'FAILED', rows_loaded = 0, rows_rejected = 0,
+           error_message = SUBSTR('VOIDED after SUCCESS: ' || p_reason, 1, 4000)
+    WHERE  run_id = p_run_id;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      RAISE_APPLICATION_ERROR(-20108, 'Run ' || p_run_id || ' does not exist.');
+  END void_run;
+
+  PROCEDURE purge_failed_staging IS
+  BEGIN
+    DELETE FROM stg_fd_matches       WHERE run_id IN (SELECT run_id FROM etl_runs WHERE status = 'FAILED');
+    say('purged stg_fd_matches', SQL%ROWCOUNT, 'deleted rows');
+    DELETE FROM stg_fd_extra_matches WHERE run_id IN (SELECT run_id FROM etl_runs WHERE status = 'FAILED');
+    say('purged stg_fd_extra_matches', SQL%ROWCOUNT, 'deleted rows');
+    DELETE FROM stg_tm_clubs         WHERE run_id IN (SELECT run_id FROM etl_runs WHERE status = 'FAILED');
+    DELETE FROM stg_tm_games         WHERE run_id IN (SELECT run_id FROM etl_runs WHERE status = 'FAILED');
+    DELETE FROM stg_tm_players       WHERE run_id IN (SELECT run_id FROM etl_runs WHERE status = 'FAILED');
+    DELETE FROM stg_tm_appearances   WHERE run_id IN (SELECT run_id FROM etl_runs WHERE status = 'FAILED');
+    DELETE FROM stg_tm_lineups       WHERE run_id IN (SELECT run_id FROM etl_runs WHERE status = 'FAILED');
+    DELETE FROM stg_tm_events        WHERE run_id IN (SELECT run_id FROM etl_runs WHERE status = 'FAILED');
+  END purge_failed_staging;
 
 END etl_load_pkg;
 /
