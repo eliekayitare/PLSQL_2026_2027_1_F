@@ -1,0 +1,25 @@
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+
+Grant succeeded.
+
+
+OBJECT_NAME      OBJECT_TYPE   STATUS
+---------------- ------------- -------
+TIS_LINEUP_PKG   PACKAGE       VALID
+TIS_LINEUP_PKG   PACKAGE BODY  VALID
+
+
+TABLE_NAME         GRANTEE        PRIVILEGE
+------------------ -------------- ----------
+ETL_CONTROL_PKG    TIS_APP_ROLE   EXECUTE
+TIS_ADMIN_PKG      TIS_APP_ROLE   EXECUTE
+TIS_LINEUP_PKG     TIS_APP_ROLE   EXECUTE
+TIS_SQUAD_PKG      TIS_APP_ROLE   EXECUTE
+
