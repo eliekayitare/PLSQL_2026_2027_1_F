@@ -1,0 +1,149 @@
+SQL> 
+SQL> DECLARE
+  2    c_hash  CONSTANT VARCHAR2(100) := 'pbkdf2_sha256$600000$TESTSALTTESTSALT$TESTHASHTESTHASHTESTHASHTESTHASH';
+  3    v_team  NUMBER;
+  4    v_user  NUMBER;
+  5    v_pass  PLS_INTEGER := 0;
+  6    v_fail  PLS_INTEGER := 0;
+  7  
+  8    PROCEDURE expect_reject(p_test VARCHAR2, p_expected VARCHAR2, p_sql VARCHAR2) IS
+  9    BEGIN
+ 10  	 EXECUTE IMMEDIATE p_sql;
+ 11  	 v_fail := v_fail + 1;
+ 12  	 DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 42) || 'bad row was ACCEPTED');
+ 13    EXCEPTION
+ 14  	 WHEN OTHERS THEN
+ 15  	   IF INSTR(SQLERRM, '.' || p_expected || ')') > 0 THEN
+ 16  	     v_pass := v_pass + 1;
+ 17  	     DBMS_OUTPUT.PUT_LINE('PASS  ' || RPAD(p_test, 42) || 'blocked by ' || p_expected);
+ 18  	   ELSE
+ 19  	     v_fail := v_fail + 1;
+ 20  	     DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 42) || 'expected ' || p_expected
+ 21  				  || ' but got: ' || SUBSTR(SQLERRM, 1, 90));
+ 22  	   END IF;
+ 23    END;
+ 24  
+ 25    PROCEDURE expect_accept(p_test VARCHAR2, p_sql VARCHAR2) IS
+ 26    BEGIN
+ 27  	 EXECUTE IMMEDIATE p_sql;
+ 28  	 v_pass := v_pass + 1;
+ 29  	 DBMS_OUTPUT.PUT_LINE('PASS  ' || RPAD(p_test, 42) || 'accepted');
+ 30    EXCEPTION
+ 31  	 WHEN OTHERS THEN
+ 32  	   v_fail := v_fail + 1;
+ 33  	   DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 42) || 'valid row REJECTED: ' || SUBSTR(SQLERRM, 1, 90));
+ 34    END;
+ 35  
+ 36    PROCEDURE expect_count(p_test VARCHAR2, p_sql VARCHAR2, p_expected NUMBER) IS
+ 37  	 v_n NUMBER;
+ 38    BEGIN
+ 39  	 EXECUTE IMMEDIATE p_sql INTO v_n;
+ 40  	 IF v_n = p_expected THEN
+ 41  	   v_pass := v_pass + 1;
+ 42  	   DBMS_OUTPUT.PUT_LINE('PASS  ' || RPAD(p_test, 42) || 'count = ' || v_n);
+ 43  	 ELSE
+ 44  	   v_fail := v_fail + 1;
+ 45  	   DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 42) || 'expected ' || p_expected || ', got ' || v_n);
+ 46  	 END IF;
+ 47    END;
+ 48  
+ 49    FUNCTION user_sql(p_username VARCHAR2, p_role VARCHAR2, p_team VARCHAR2 DEFAULT 'NULL',
+ 50  			 p_hash VARCHAR2 DEFAULT NULL, p_status VARCHAR2 DEFAULT 'ACTIVE') RETURN VARCHAR2 IS
+ 51    BEGIN
+ 52  	 RETURN 'INSERT INTO app_users (username, full_name, role_code, password_hash, status, team_id) VALUES ('''
+ 53  	     || p_username || ''', ''TEST USER - rolled back'', ''' || p_role || ''', '''
+ 54  	     || NVL(p_hash, c_hash) || ''', ''' || p_status || ''', ' || p_team || ')';
+ 55    END;
+ 56  
+ 57    FUNCTION login_sql(p_user VARCHAR2, p_success VARCHAR2, p_reason VARCHAR2) RETURN VARCHAR2 IS
+ 58    BEGIN
+ 59  	 RETURN 'INSERT INTO login_history (username_attempted, user_id, success, failure_reason) VALUES ('
+ 60  	     || '''test_login'', ' || p_user || ', ''' || p_success || ''', ' || p_reason || ')';
+ 61    END;
+ 62  BEGIN
+ 63    DBMS_OUTPUT.PUT_LINE('=== Security table tests (' || TO_CHAR(SYSTIMESTAMP, 'YYYY-MM-DD HH24:MI:SS')
+ 64  			    || ', user ' || USER || ') ===');
+ 65  
+ 66    INSERT INTO teams (team_name, country) VALUES ('TEST TEAM A', 'TEST') RETURNING team_id INTO v_team;
+ 67  
+ 68    -- Seeded configuration matches the proposal
+ 69    expect_count('3 roles seeded',		      'SELECT COUNT(*) FROM app_roles', 3);
+ 70    expect_count('COACH may EDIT_LINEUP',
+ 71  	 'SELECT COUNT(*) FROM role_permissions WHERE role_code = ''COACH'' AND action_code = ''EDIT_LINEUP''', 1);
+ 72    expect_count('SCOUT may NOT EDIT_LINEUP',
+ 73  	 'SELECT COUNT(*) FROM role_permissions WHERE role_code = ''SCOUT'' AND action_code = ''EDIT_LINEUP''', 0);
+ 74    expect_count('only ADMIN may EDIT_BUSINESS_RULES',
+ 75  	 'SELECT COUNT(*) FROM role_permissions WHERE action_code = ''EDIT_BUSINESS_RULES'' AND role_code <> ''ADMIN''', 0);
+ 76  
+ 77    -- Valid rows must be ACCEPTED
+ 78    expect_accept('valid scout (no club needed)',  user_sql('test_scout', 'SCOUT'));
+ 79    expect_accept('valid coach linked to a club',  user_sql('test_coach', 'COACH', TO_CHAR(v_team)));
+ 80    SELECT user_id INTO v_user FROM app_users WHERE username = 'test_coach';
+ 81    expect_accept('successful login',	      login_sql(TO_CHAR(v_user), 'Y', 'NULL'));
+ 82    expect_accept('failed login, unknown username', login_sql('NULL', 'N', '''UNKNOWN_USER'''));
+ 83  
+ 84    -- Invalid rows must be REJECTED by the right constraint
+ 85    expect_reject('plain-text password',	      'CK_APP_USERS_PASSWORD_FORMAT',
+ 86  		     user_sql('test_plain', 'SCOUT', p_hash => 'Password123'));
+ 87    expect_reject('username with capitals/space',  'CK_APP_USERS_USERNAME',	user_sql('Test User', 'SCOUT'));
+ 88    expect_reject('duplicate username',	      'UK_APP_USERS_USERNAME',	user_sql('test_scout', 'SCOUT'));
+ 89    expect_reject('coach without a club',	      'CK_APP_USERS_COACH_TEAM', user_sql('test_coach2', 'COACH'));
+ 90    expect_reject('unknown role',		      'FK_APP_USERS_ROLE',	user_sql('test_player', 'PLAYER'));
+ 91    expect_reject('unknown club',		      'FK_APP_USERS_TEAM',	user_sql('test_coach3', 'COACH', '-1'));
+ 92    expect_reject('status BLOCKED',		      'CK_APP_USERS_STATUS',
+ 93  		     user_sql('test_blocked', 'SCOUT', p_status => 'BLOCKED'));
+ 94    expect_reject('failed login without a reason', 'CK_LOGIN_HISTORY_OUTCOME', login_sql('NULL', 'N', 'NULL'));
+ 95    expect_reject('successful login with a reason', 'CK_LOGIN_HISTORY_OUTCOME',
+ 96  		     login_sql(TO_CHAR(v_user), 'Y', '''LOCKED'''));
+ 97    expect_reject('unknown failure reason',	      'CK_LOGIN_HISTORY_REASON', login_sql('NULL', 'N', '''TYPO'''));
+ 98    expect_reject('permission for unknown action', 'FK_ROLE_PERMISSIONS_ACTION',
+ 99  	 'INSERT INTO role_permissions (role_code, action_code) VALUES (''ADMIN'', ''DELETE_EVERYTHING'')');
+100    expect_reject('same permission granted twice', 'PK_ROLE_PERMISSIONS',
+101  	 'INSERT INTO role_permissions (role_code, action_code) VALUES (''ADMIN'', ''MANAGE_USERS'')');
+102  
+103    ROLLBACK;
+104    DBMS_OUTPUT.PUT_LINE('=== Result: ' || v_pass || ' passed, ' || v_fail || ' failed. All test rows rolled back. ===');
+105    IF v_fail > 0 THEN
+106  	 RAISE_APPLICATION_ERROR(-20903, v_fail || ' test(s) failed - see output above.');
+107    END IF;
+108  END;
+109  /
+=== Security table tests (2026-11-30 14:58:45, user TACTICAL_ADMIN) ===
+PASS  3 roles seeded                            count = 3
+PASS  COACH may EDIT_LINEUP                     count = 1
+PASS  SCOUT may NOT EDIT_LINEUP                 count = 0
+PASS  only ADMIN may EDIT_BUSINESS_RULES        count = 0
+PASS  valid scout (no club needed)              accepted
+PASS  valid coach linked to a club              accepted
+PASS  successful login                          accepted
+PASS  failed login, unknown username            accepted
+PASS  plain-text password                       blocked by CK_APP_USERS_PASSWORD_FORMAT
+PASS  username with capitals/space              blocked by CK_APP_USERS_USERNAME
+PASS  duplicate username                        blocked by UK_APP_USERS_USERNAME
+PASS  coach without a club                      blocked by CK_APP_USERS_COACH_TEAM
+PASS  unknown role                              blocked by FK_APP_USERS_ROLE
+PASS  unknown club                              blocked by FK_APP_USERS_TEAM
+PASS  status BLOCKED                            blocked by CK_APP_USERS_STATUS
+PASS  failed login without a reason             blocked by CK_LOGIN_HISTORY_OUTCOME
+PASS  successful login with a reason            blocked by CK_LOGIN_HISTORY_OUTCOME
+PASS  unknown failure reason                    blocked by CK_LOGIN_HISTORY_REASON
+PASS  permission for unknown action             blocked by FK_ROLE_PERMISSIONS_ACTION
+PASS  same permission granted twice             blocked by PK_ROLE_PERMISSIONS
+=== Result: 20 passed, 0 failed. All test rows rolled back. ===
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- Proof that nothing was left behind (and that no real users exist yet)
+SQL> SELECT (SELECT COUNT(*) FROM app_users)			    AS app_users,
+  2  	    (SELECT COUNT(*) FROM login_history)		    AS login_rows,
+  3  	    (SELECT COUNT(*) FROM teams WHERE country = 'TEST')     AS test_teams,
+  4  	    (SELECT COUNT(*) FROM role_permissions)		    AS permissions
+  5  FROM   dual;
+
+ APP_USERS LOGIN_ROWS TEST_TEAMS PERMISSIONS
+---------- ---------- ---------- -----------
+         0          0          0          19
+
+SQL> 
+SQL> SPOOL OFF

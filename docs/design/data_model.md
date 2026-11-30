@@ -217,8 +217,9 @@ erDiagram
 erDiagram
     APP_ROLES ||--o{ APP_USERS : "is assigned to"
     APP_ROLES ||--o{ ROLE_PERMISSIONS : "grants"
+    APP_ACTIONS ||--o{ ROLE_PERMISSIONS : "is granted by"
     TEAMS     |o--o{ APP_USERS : "coach works for"
-    APP_USERS ||--o{ LOGIN_HISTORY : "attempts"
+    APP_USERS |o--o{ LOGIN_HISTORY : "attempts"
     APP_USERS |o--o{ BUSINESS_RULES : "last changed"
     APP_USERS |o--o{ ALERTS : "acknowledges"
     TEAMS     |o--o{ ALERTS : "concerns"
@@ -227,26 +228,32 @@ erDiagram
 
     APP_ROLES {
         varchar2 role_code PK "ADMIN COACH SCOUT"
+        varchar2 role_name
+        varchar2 description
+    }
+    APP_ACTIONS {
+        varchar2 action_code PK "EDIT_LINEUP, RECORD_INJURY ..."
         varchar2 description
     }
     ROLE_PERMISSIONS {
         varchar2 role_code PK, FK
-        varchar2 action_code PK "EDIT_LINEUP, RECORD_INJURY ..."
+        varchar2 action_code PK, FK
     }
     APP_USERS {
         number user_id PK
         varchar2 username UK
         varchar2 full_name
         varchar2 role_code FK
-        varchar2 password_hash
-        varchar2 password_salt
+        varchar2 password_hash "algorithm, iterations, salt and hash in one string"
         varchar2 status "ACTIVE INACTIVE"
-        number team_id FK
+        number team_id FK "required for COACH"
         number failed_attempts
+        timestamp last_login_at
     }
     LOGIN_HISTORY {
         number login_id PK
-        varchar2 username
+        varchar2 username_attempted
+        number user_id FK "NULL if the username is unknown"
         timestamp attempted_at
         char success
         varchar2 failure_reason
@@ -379,9 +386,9 @@ PL/SQL then moves valid rows into the tables above and invalid rows into `REJECT
 
 | Table | Purpose | Filled by | Key rules |
 |---|---|---|---|
-| `APP_ROLES` / `ROLE_PERMISSIONS` | ADMIN, COACH, SCOUT and the actions each may perform | Seed script; admin | used by **ORA-20002** (Rule 2) |
+| `APP_ROLES` / `APP_ACTIONS` / `ROLE_PERMISSIONS` | The 3 roles, the catalogue of protected actions, and which role may perform which action | Seed script (from the proposal); admin | used by **ORA-20002** (Rule 2) |
 | `APP_USERS` | People who log in to the Streamlit app | Admin | passwords stored as salted hashes only; INACTIVE → **ORA-20001** (Rule 1) |
-| `LOGIN_HISTORY` | Every login attempt, successful or not | Login procedure | append-only |
+| `LOGIN_HISTORY` | Every login attempt, successful or not, including attempts with unknown usernames | Login procedure | append-only; failed attempts must give a reason |
 | `BUSINESS_RULES` | Thresholds the system enforces (card limit, age range, loss streak, minutes limit) | Admin via app | changing a value changes system behaviour live (requirement 13); every change audited |
 | `ALERTS` | Losing-streak and workload warnings | Triggers / scheduled procedure (Rule 6) | acknowledged by coach |
 | `AUDIT_LOG` | Who changed what, when, old and new values | Audit triggers | append-only; no UPDATE/DELETE granted to anyone |

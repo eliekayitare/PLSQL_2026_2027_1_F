@@ -1,0 +1,418 @@
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 1. Safety check: right account, right container.
+SQL> -- ---------------------------------------------------------------------
+SQL> BEGIN
+  2    IF SYS_CONTEXT('USERENV', 'CON_NAME') <> 'TACTICAL_INTELLIGENCE_SYSTEM'
+  3  	  OR SYS_CONTEXT('USERENV', 'SESSION_USER') <> 'TACTICAL_ADMIN' THEN
+  4  	 RAISE_APPLICATION_ERROR(-20900,
+  5  	   'Run this as TACTICAL_ADMIN connected to TACTICAL_INTELLIGENCE_SYSTEM.');
+  6    END IF;
+  7  END;
+  8  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 2. APP_ROLES : ADMIN, COACH, SCOUT (from the proposal, section 2).
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE app_roles (
+  2    role_code    VARCHAR2(10)  CONSTRAINT pk_app_roles PRIMARY KEY
+  3  				  CONSTRAINT ck_app_roles_code CHECK (REGEXP_LIKE(role_code, '^[A-Z_]+$')),
+  4    role_name    VARCHAR2(50)  CONSTRAINT nn_app_roles_name NOT NULL,
+  5    description  VARCHAR2(300) CONSTRAINT nn_app_roles_description NOT NULL
+  6  );
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE app_roles IS 'Application roles: ADMIN, COACH, SCOUT';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 3. APP_ACTIONS : catalogue of protected actions.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE app_actions (
+  2    action_code  VARCHAR2(30)  CONSTRAINT pk_app_actions PRIMARY KEY
+  3  				  CONSTRAINT ck_app_actions_code CHECK (REGEXP_LIKE(action_code, '^[A-Z_]+$')),
+  4    description  VARCHAR2(300) CONSTRAINT nn_app_actions_description NOT NULL
+  5  );
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE app_actions IS 'Protected actions that PL/SQL checks before allowing them (Rule 2)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 4. ROLE_PERMISSIONS : which role may perform which action.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE role_permissions (
+  2    role_code    VARCHAR2(10)  CONSTRAINT fk_role_permissions_role	REFERENCES app_roles (role_code),
+  3    action_code  VARCHAR2(30)  CONSTRAINT fk_role_permissions_action REFERENCES app_actions (action_code),
+  4    CONSTRAINT pk_role_permissions PRIMARY KEY (role_code, action_code)
+  5  );
+
+Table created.
+
+SQL> 
+SQL> -- the PK index starts with role_code; this one serves FK checks on action_code
+SQL> CREATE INDEX ix_role_permissions_action ON role_permissions (action_code);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE role_permissions IS 'Role -> allowed action. No row = not allowed (ORA-20002)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 5. APP_USERS : people who log in to the Streamlit app.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE app_users (
+  2    user_id		    NUMBER(6)	  GENERATED ALWAYS AS IDENTITY
+  3  					  CONSTRAINT pk_app_users PRIMARY KEY,
+  4    username 	    VARCHAR2(30)  CONSTRAINT nn_app_users_username NOT NULL
+  5  					  CONSTRAINT uk_app_users_username UNIQUE
+  6  					  CONSTRAINT ck_app_users_username
+  7  					    CHECK (REGEXP_LIKE(username, '^[a-z][a-z0-9_.]{2,29}$')),
+  8    full_name	    VARCHAR2(100) CONSTRAINT nn_app_users_full_name NOT NULL,
+  9    role_code	    VARCHAR2(10)  CONSTRAINT nn_app_users_role NOT NULL
+ 10  					  CONSTRAINT fk_app_users_role REFERENCES app_roles (role_code),
+ 11    -- one string: algorithm$iterations$salt$hash. A plain-text password can
+ 12    -- never be stored by mistake: it would not match this pattern.
+ 13    password_hash	    VARCHAR2(255) CONSTRAINT nn_app_users_password NOT NULL
+ 14  					  CONSTRAINT ck_app_users_password_format
+ 15  					    CHECK (REGEXP_LIKE(password_hash, '^pbkdf2_sha256\$[0-9]{5,7}\$[^$]{16,}\$[^$]{32,}$')),
+ 16    status		    VARCHAR2(10)  DEFAULT 'ACTIVE'
+ 17  					  CONSTRAINT nn_app_users_status NOT NULL
+ 18  					  CONSTRAINT ck_app_users_status CHECK (status IN ('ACTIVE', 'INACTIVE')),
+ 19    team_id		    NUMBER(6)	  CONSTRAINT fk_app_users_team REFERENCES teams (team_id),
+ 20    failed_attempts	    NUMBER(2)	  DEFAULT 0
+ 21  					  CONSTRAINT nn_app_users_failed NOT NULL
+ 22  					  CONSTRAINT ck_app_users_failed CHECK (failed_attempts BETWEEN 0 AND 99),
+ 23    last_login_at	    TIMESTAMP,
+ 24    password_changed_at  TIMESTAMP	  DEFAULT SYSTIMESTAMP NOT NULL,
+ 25    created_at	    TIMESTAMP	  DEFAULT SYSTIMESTAMP NOT NULL,
+ 26    -- a coach manages exactly one club's squad
+ 27    CONSTRAINT ck_app_users_coach_team CHECK (role_code <> 'COACH' OR team_id IS NOT NULL)
+ 28  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_app_users_role ON app_users (role_code);
+
+Index created.
+
+SQL> CREATE INDEX ix_app_users_team ON app_users (team_id);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE  app_users	       IS 'People who log in to the Streamlit app (not Oracle accounts)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN app_users.password_hash IS 'PBKDF2-SHA256 hash: algorithm$iterations$salt$hash. The password itself is never stored';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN app_users.status        IS 'INACTIVE users are blocked from every action (Rule 1, ORA-20001)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN app_users.team_id       IS 'Club a COACH manages (required for COACH, optional otherwise)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 6. LOGIN_HISTORY : every login attempt (security evidence trail).
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE login_history (
+  2    login_id 	   NUMBER(10)	 GENERATED ALWAYS AS IDENTITY
+  3  					 CONSTRAINT pk_login_history PRIMARY KEY,
+  4    username_attempted  VARCHAR2(100) CONSTRAINT nn_login_history_username NOT NULL,
+  5    user_id		   NUMBER(6)	 CONSTRAINT fk_login_history_user REFERENCES app_users (user_id),
+  6    attempted_at	   TIMESTAMP	 DEFAULT SYSTIMESTAMP
+  7  					 CONSTRAINT nn_login_history_time NOT NULL,
+  8    success		   CHAR(1)	 CONSTRAINT nn_login_history_success NOT NULL
+  9  					 CONSTRAINT ck_login_history_success CHECK (success IN ('Y', 'N')),
+ 10    failure_reason	   VARCHAR2(20)  CONSTRAINT ck_login_history_reason
+ 11  					   CHECK (failure_reason IN ('UNKNOWN_USER', 'WRONG_PASSWORD',
+ 12  								     'INACTIVE_ACCOUNT', 'LOCKED')),
+ 13    -- success has no reason; a failure must say why
+ 14    CONSTRAINT ck_login_history_outcome CHECK (
+ 15  	    (success = 'Y' AND failure_reason IS NULL AND user_id IS NOT NULL)
+ 16  	 OR (success = 'N' AND failure_reason IS NOT NULL))
+ 17  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_login_history_user ON login_history (user_id, attempted_at);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE  login_history			IS 'Every login attempt, successful or not (append-only)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN login_history.username_attempted IS 'Username as typed, kept even when no such user exists';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 7. Seed configuration from the proposal (section 2 "User roles").
+SQL> -- ---------------------------------------------------------------------
+SQL> INSERT INTO app_roles (role_code, role_name, description) VALUES
+  2    ('ADMIN', 'Administrator', 'Manages user accounts, runs the data import and cleaning pipeline, reviews system logs and rejected data rows');
+
+1 row created.
+
+SQL> INSERT INTO app_roles (role_code, role_name, description) VALUES
+  2    ('COACH', 'Head Coach', 'Builds starting lineups, updates player injury and fitness statuses, responds to warning alerts, views match predictions');
+
+1 row created.
+
+SQL> INSERT INTO app_roles (role_code, role_name, description) VALUES
+  2    ('SCOUT', 'Club Scout', 'Submits post-match player grades (1-10), studies opponent trends, checks referee statistics, uses the read-only query tool');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO app_actions (action_code, description) VALUES ('MANAGE_USERS', 	 'Create, deactivate and change application users');
+
+1 row created.
+
+SQL> INSERT INTO app_actions (action_code, description) VALUES ('RUN_ETL',		 'Run the data import and cleaning pipeline');
+
+1 row created.
+
+SQL> INSERT INTO app_actions (action_code, description) VALUES ('VIEW_REJECTED_RECORDS', 'Review data rows rejected by validation');
+
+1 row created.
+
+SQL> INSERT INTO app_actions (action_code, description) VALUES ('VIEW_AUDIT_LOG',	 'Review the audit log and login history');
+
+1 row created.
+
+SQL> INSERT INTO app_actions (action_code, description) VALUES ('EDIT_BUSINESS_RULES',	 'Change business-rule thresholds while the system runs');
+
+1 row created.
+
+SQL> INSERT INTO app_actions (action_code, description) VALUES ('EDIT_LINEUP',		 'Create and change starting lineups');
+
+1 row created.
+
+SQL> INSERT INTO app_actions (action_code, description) VALUES ('RECORD_INJURY',	 'Record and close player injuries');
+
+1 row created.
+
+SQL> INSERT INTO app_actions (action_code, description) VALUES ('RECORD_FITNESS',	 'Record player fitness assessments');
+
+1 row created.
+
+SQL> INSERT INTO app_actions (action_code, description) VALUES ('ACKNOWLEDGE_ALERT',	 'Acknowledge losing-streak and workload alerts');
+
+1 row created.
+
+SQL> INSERT INTO app_actions (action_code, description) VALUES ('SUBMIT_SCOUT_REPORT',	 'Submit post-match player grades');
+
+1 row created.
+
+SQL> INSERT INTO app_actions (action_code, description) VALUES ('VIEW_PREDICTIONS',	 'View match outcome predictions');
+
+1 row created.
+
+SQL> INSERT INTO app_actions (action_code, description) VALUES ('VIEW_REFEREE_STATS',	 'View referee and disciplinary statistics');
+
+1 row created.
+
+SQL> INSERT INTO app_actions (action_code, description) VALUES ('USE_AI_ASSISTANT',	 'Ask questions through the read-only AI assistant');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO role_permissions (role_code, action_code)
+  2  SELECT 'ADMIN', action_code FROM app_actions
+  3  WHERE  action_code IN ('MANAGE_USERS', 'RUN_ETL', 'VIEW_REJECTED_RECORDS', 'VIEW_AUDIT_LOG',
+  4  			    'EDIT_BUSINESS_RULES', 'VIEW_PREDICTIONS', 'VIEW_REFEREE_STATS', 'USE_AI_ASSISTANT');
+
+8 rows created.
+
+SQL> INSERT INTO role_permissions (role_code, action_code)
+  2  SELECT 'COACH', action_code FROM app_actions
+  3  WHERE  action_code IN ('EDIT_LINEUP', 'RECORD_INJURY', 'RECORD_FITNESS', 'ACKNOWLEDGE_ALERT',
+  4  			    'VIEW_PREDICTIONS', 'VIEW_REFEREE_STATS', 'USE_AI_ASSISTANT');
+
+7 rows created.
+
+SQL> INSERT INTO role_permissions (role_code, action_code)
+  2  SELECT 'SCOUT', action_code FROM app_actions
+  3  WHERE  action_code IN ('SUBMIT_SCOUT_REPORT', 'VIEW_PREDICTIONS', 'VIEW_REFEREE_STATS', 'USE_AI_ASSISTANT');
+
+4 rows created.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 8. Verification
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 8a. Permission matrix: which role may do what
+SQL> SELECT a.action_code,
+  2  	    MAX(CASE WHEN p.role_code = 'ADMIN' THEN 'YES' END) AS admin,
+  3  	    MAX(CASE WHEN p.role_code = 'COACH' THEN 'YES' END) AS coach,
+  4  	    MAX(CASE WHEN p.role_code = 'SCOUT' THEN 'YES' END) AS scout
+  5  FROM   app_actions a
+  6  LEFT   JOIN role_permissions p ON p.action_code = a.action_code
+  7  GROUP  BY a.action_code
+  8  ORDER  BY a.action_code;
+
+ACTION_CODE            ADMIN COACH SCOUT
+---------------------- ----- ----- -----
+ACKNOWLEDGE_ALERT            YES
+EDIT_BUSINESS_RULES    YES
+EDIT_LINEUP                  YES
+MANAGE_USERS           YES
+RECORD_FITNESS               YES
+RECORD_INJURY                YES
+RUN_ETL                YES
+SUBMIT_SCOUT_REPORT                YES
+USE_AI_ASSISTANT       YES   YES   YES
+VIEW_AUDIT_LOG         YES
+VIEW_PREDICTIONS       YES   YES   YES
+VIEW_REFEREE_STATS     YES   YES   YES
+VIEW_REJECTED_RECORDS  YES
+
+13 rows selected.
+
+SQL> 
+SQL> SELECT role_code, role_name, description FROM app_roles ORDER BY role_code;
+
+ROLE_C ROLE_NAME       DESCRIPTION
+------ --------------- ----------------------------------------------------------------------
+ADMIN  Administrator   Manages user accounts, runs the data import and cleaning pipeline,
+                       reviews system logs and rejected data rows
+
+COACH  Head Coach      Builds starting lineups, updates player injury and fitness statuses,
+                       responds to warning alerts, views match predictions
+
+SCOUT  Club Scout      Submits post-match player grades (1-10), studies opponent trends,
+                       checks referee statistics, uses the read-only query tool
+
+
+SQL> 
+SQL> -- 8b. Row counts: roles/actions/permissions seeded, NO users yet
+SQL> SELECT 'app_roles' AS table_name, COUNT(*) AS row_count FROM app_roles UNION ALL
+  2  SELECT 'app_actions',	COUNT(*) FROM app_actions      UNION ALL
+  3  SELECT 'role_permissions', COUNT(*) FROM role_permissions UNION ALL
+  4  SELECT 'app_users',	COUNT(*) FROM app_users        UNION ALL
+  5  SELECT 'login_history',	COUNT(*) FROM login_history;
+
+TABLE_NAME        ROW_COUNT
+---------------- ----------
+app_roles                 3
+app_actions              13
+role_permissions         19
+app_users                 0
+login_history             0
+
+SQL> 
+SQL> -- 8c. Constraint inspection for the new tables
+SQL> SELECT c.table_name,
+  2  	    c.constraint_name,
+  3  	    DECODE(c.constraint_type, 'P', 'PRIMARY KEY', 'R', 'FOREIGN KEY',
+  4  				      'U', 'UNIQUE',	  'C', 'CHECK', c.constraint_type) AS con_type,
+  5  	    (SELECT LISTAGG(cc.column_name, ', ') WITHIN GROUP (ORDER BY cc.position)
+  6  	     FROM   user_cons_columns cc
+  7  	     WHERE  cc.constraint_name = c.constraint_name) AS col_list,
+  8  	    (SELECT r.table_name FROM user_constraints r
+  9  	     WHERE  r.constraint_name = c.r_constraint_name) AS ref_table,
+ 10  	    c.search_condition_vc AS rule_text
+ 11  FROM   user_constraints c
+ 12  WHERE  c.table_name IN ('APP_ROLES', 'APP_ACTIONS', 'ROLE_PERMISSIONS', 'APP_USERS', 'LOGIN_HISTORY')
+ 13  AND    c.constraint_name NOT LIKE 'SYS%'
+ 14  ORDER  BY c.table_name, DECODE(c.constraint_type, 'P', 1, 'U', 2, 'R', 3, 4), c.constraint_name;
+
+TABLE_NAME       CONSTRAINT_NAME                CON_TYPE    COL_LIST                             REF_TABLE    RULE_TEXT
+---------------- ------------------------------ ----------- ------------------------------------ ------------ ----------------------------------------------------------------------
+APP_ACTIONS      PK_APP_ACTIONS                 PRIMARY KEY ACTION_CODE
+APP_ACTIONS      CK_APP_ACTIONS_CODE            CHECK       ACTION_CODE                                       REGEXP_LIKE(action_code, '^[A-Z_]+$')
+APP_ACTIONS      NN_APP_ACTIONS_DESCRIPTION     CHECK       DESCRIPTION                                       "DESCRIPTION" IS NOT NULL
+APP_ROLES        PK_APP_ROLES                   PRIMARY KEY ROLE_CODE
+APP_ROLES        CK_APP_ROLES_CODE              CHECK       ROLE_CODE                                         REGEXP_LIKE(role_code, '^[A-Z_]+$')
+APP_ROLES        NN_APP_ROLES_DESCRIPTION       CHECK       DESCRIPTION                                       "DESCRIPTION" IS NOT NULL
+APP_ROLES        NN_APP_ROLES_NAME              CHECK       ROLE_NAME                                         "ROLE_NAME" IS NOT NULL
+APP_USERS        PK_APP_USERS                   PRIMARY KEY USER_ID
+APP_USERS        UK_APP_USERS_USERNAME          UNIQUE      USERNAME
+APP_USERS        FK_APP_USERS_ROLE              FOREIGN KEY ROLE_CODE                            APP_ROLES
+APP_USERS        FK_APP_USERS_TEAM              FOREIGN KEY TEAM_ID                              TEAMS
+APP_USERS        CK_APP_USERS_COACH_TEAM        CHECK       ROLE_CODE, TEAM_ID                                role_code <> 'COACH' OR team_id IS NOT NULL
+APP_USERS        CK_APP_USERS_FAILED            CHECK       FAILED_ATTEMPTS                                   failed_attempts BETWEEN 0 AND 99
+APP_USERS        CK_APP_USERS_PASSWORD_FORMAT   CHECK       PASSWORD_HASH                                     REGEXP_LIKE(password_hash,
+                                                                                                              '^pbkdf2_sha256\$[0-9]{5,7}\$[^$]{16,}\$[^$]{32,}$')
+
+APP_USERS        CK_APP_USERS_STATUS            CHECK       STATUS                                            status IN ('ACTIVE', 'INACTIVE')
+APP_USERS        CK_APP_USERS_USERNAME          CHECK       USERNAME                                          REGEXP_LIKE(username, '^[a-z][a-z0-9_.]{2,29}$')
+APP_USERS        NN_APP_USERS_FAILED            CHECK       FAILED_ATTEMPTS                                   "FAILED_ATTEMPTS" IS NOT NULL
+APP_USERS        NN_APP_USERS_FULL_NAME         CHECK       FULL_NAME                                         "FULL_NAME" IS NOT NULL
+APP_USERS        NN_APP_USERS_PASSWORD          CHECK       PASSWORD_HASH                                     "PASSWORD_HASH" IS NOT NULL
+APP_USERS        NN_APP_USERS_ROLE              CHECK       ROLE_CODE                                         "ROLE_CODE" IS NOT NULL
+APP_USERS        NN_APP_USERS_STATUS            CHECK       STATUS                                            "STATUS" IS NOT NULL
+APP_USERS        NN_APP_USERS_USERNAME          CHECK       USERNAME                                          "USERNAME" IS NOT NULL
+LOGIN_HISTORY    PK_LOGIN_HISTORY               PRIMARY KEY LOGIN_ID
+LOGIN_HISTORY    FK_LOGIN_HISTORY_USER          FOREIGN KEY USER_ID                              APP_USERS
+LOGIN_HISTORY    CK_LOGIN_HISTORY_OUTCOME       CHECK       FAILURE_REASON, SUCCESS, USER_ID                  (success = 'Y' AND failure_reason IS NULL AND user_id IS NOT NULL)
+                                                                                                              OR (success = 'N' AND failure_reason IS NOT NULL)
+
+LOGIN_HISTORY    CK_LOGIN_HISTORY_REASON        CHECK       FAILURE_REASON                                    failure_reason IN ('UNKNOWN_USER', 'WRONG_PASSWORD',
+                                                                                                              'INACTIVE_ACCOUNT', 'LOCKED')
+
+LOGIN_HISTORY    CK_LOGIN_HISTORY_SUCCESS       CHECK       SUCCESS                                           success IN ('Y', 'N')
+LOGIN_HISTORY    NN_LOGIN_HISTORY_SUCCESS       CHECK       SUCCESS                                           "SUCCESS" IS NOT NULL
+LOGIN_HISTORY    NN_LOGIN_HISTORY_TIME          CHECK       ATTEMPTED_AT                                      "ATTEMPTED_AT" IS NOT NULL
+LOGIN_HISTORY    NN_LOGIN_HISTORY_USERNAME      CHECK       USERNAME_ATTEMPTED                                "USERNAME_ATTEMPTED" IS NOT NULL
+ROLE_PERMISSIONS PK_ROLE_PERMISSIONS            PRIMARY KEY ROLE_CODE, ACTION_CODE
+ROLE_PERMISSIONS FK_ROLE_PERMISSIONS_ACTION     FOREIGN KEY ACTION_CODE                          APP_ACTIONS
+ROLE_PERMISSIONS FK_ROLE_PERMISSIONS_ROLE       FOREIGN KEY ROLE_CODE                            APP_ROLES
+
+33 rows selected.
+
+SQL> 
+SQL> -- 8d. All tables in the schema so far
+SQL> SELECT table_name, tablespace_name FROM user_tables ORDER BY table_name;
+
+TABLE_NAME       TABLESPACE_NAME
+---------------- ------------------------------
+APP_ACTIONS      TIS_DATA
+APP_ROLES        TIS_DATA
+APP_USERS        TIS_DATA
+COMPETITIONS     TIS_DATA
+LOGIN_HISTORY    TIS_DATA
+MATCHES          TIS_DATA
+MATCH_ODDS       TIS_DATA
+MATCH_TEAM_STATS TIS_DATA
+REFEREES         TIS_DATA
+ROLE_PERMISSIONS TIS_DATA
+SEASONS          TIS_DATA
+TEAMS            TIS_DATA
+TEAM_NAME_MAP    TIS_DATA
+
+13 rows selected.
+
+SQL> 
+SQL> SPOOL OFF
