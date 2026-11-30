@@ -23,12 +23,14 @@ CHARTS = Path("../docs/charts"); CHARTS.mkdir(parents=True, exist_ok=True)
 
 def load(view):
     \"\"\"Read one view into a table (column names in lower case).\"\"\"
-    df = pd.read_sql(f"SELECT * FROM {view}", conn)
-    df.columns = [c.lower() for c in df.columns]
-    return df
+    with conn.cursor() as cur:
+        cur.execute(f"SELECT * FROM {view}")
+        return pd.DataFrame(cur.fetchall(), columns=[d[0].lower() for d in cur.description])
 
 def save(fig, name):
     fig.tight_layout(); fig.savefig(CHARTS / name, dpi=120); plt.show()
+
+YEAR = 2025   # the year for the district and group charts: change to any year 2017-2025, then Run All
 
 plt.rcParams.update({"figure.figsize": (9, 4.5), "axes.grid": True, "grid.alpha": .3,
                      "axes.spines.top": False, "axes.spines.right": False})""")
@@ -36,7 +38,8 @@ plt.rcParams.update({"figure.figsize": (9, 4.5), "axes.grid": True, "grid.alpha"
 md("## Q1 – What is youth unemployment today, and how has it changed since 2017?")
 code("""trend = load("v_q1_trend").sort_values("survey_year")
 last = trend.iloc[-1]
-print(f"Youth (16-30) unemployment in {int(last.survey_year)}: {last.youth_rate:.1f}%  (all ages: {last.unemployment_rate:.1f}%)")
+for r in trend.itertuples():
+    print(f"Youth (16-30) unemployment in {r.survey_year}: {r.youth_rate:.1f}%  (all ages: {r.unemployment_rate:.1f}%)")
 fig, ax = plt.subplots()
 ax.plot(trend.survey_year, trend.youth_rate, marker="o", lw=2.5, label="Youth 16-30")
 ax.plot(trend.survey_year, trend.unemployment_rate, marker="o", label="All 16+")
@@ -69,14 +72,14 @@ ax = area.plot(kind="bar", rot=0, title="Youth unemployment, urban vs rural (201
 ax.set(xlabel="Survey year", ylabel="Unemployment rate (%)"); save(ax.figure, "q2_area.png")
 area""")
 
-code("""dist = load("v_q2_by_district").query("survey_year == 2025").sort_values("youth_rate")
+code("""dist = load("v_q2_by_district").query("survey_year == @YEAR").sort_values("youth_rate")
 fig, ax = plt.subplots(figsize=(8, 8))
 ax.barh(dist.district_name, dist.youth_rate)
 for i, (r, n) in enumerate(zip(dist.youth_rate, dist.youth_sample)):
     ax.text(r + .2, i, f"{r:.1f}%  (n={n})", va="center", fontsize=8)
-ax.set(title="Youth unemployment by district, 2025", xlabel="Unemployment rate (%)",
+ax.set(title=f"Youth unemployment by district, {YEAR}", xlabel="Unemployment rate (%)",
        xlim=(0, dist.youth_rate.max() * 1.3))
-save(fig, "q2_district_2025.png")""")
+save(fig, f"q2_district_{YEAR}.png")""")
 
 md("## Q3 – How do employment outcomes differ by education level?")
 code("""edu = load("v_q3_by_education")
@@ -88,13 +91,13 @@ ax.legend(title="Year")
 ax.set(xlabel="", ylabel="Unemployment rate (%)"); save(ax.figure, "q3_education.png")
 piv""")
 
-md("## Q4 – Which groups of young people face the highest unemployment? (2025, groups of ≥100 people)")
-code("""grp = load("v_q4_high_risk_groups").query("survey_year == 2025").sort_values("rank_in_year").head(10)
+md("## Q4 – Which groups of young people face the highest unemployment? (chosen YEAR, groups of ≥100 people)")
+code("""grp = load("v_q4_high_risk_groups").query("survey_year == @YEAR").sort_values("rank_in_year").head(10)
 grp["group"] = grp.sex + ", " + grp.area + ", " + grp.education
 fig, ax = plt.subplots(figsize=(9, 5))
 ax.barh(grp.group[::-1], grp.youth_rate[::-1])
-ax.set(title="Top 10 youth groups by unemployment rate, 2025", xlabel="Unemployment rate (%)")
-save(fig, "q4_groups_2025.png")
+ax.set(title=f"Top 10 youth groups by unemployment rate, {YEAR}", xlabel="Unemployment rate (%)")
+save(fig, f"q4_groups_{YEAR}.png")
 grp[["rank_in_year", "group", "youth_rate", "sample_size"]]""")
 
 md("## Q5 – Which sectors are creating jobs for young people, and what evidence supports investing in them?")
