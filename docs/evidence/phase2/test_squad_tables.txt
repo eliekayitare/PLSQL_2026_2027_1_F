@@ -1,0 +1,271 @@
+SQL> 
+SQL> DECLARE
+  2    c_hash  CONSTANT VARCHAR2(100) := 'pbkdf2_sha256$600000$TESTSALTTESTSALT$TESTHASHTESTHASHTESTHASHTESTHASH';
+  3    v_comp	NUMBER;  v_ssn	  NUMBER;
+  4    v_t1	NUMBER;  v_t2	  NUMBER;
+  5    v_match	NUMBER;
+  6    v_coach	NUMBER;  v_scout  NUMBER;
+  7    v_p1	NUMBER;  v_p2	  NUMBER;  v_p3 NUMBER;  v_p4 NUMBER;
+  8    v_app	NUMBER;
+  9    v_lineup NUMBER;
+ 10    v_pass	PLS_INTEGER := 0;
+ 11    v_fail	PLS_INTEGER := 0;
+ 12  
+ 13    PROCEDURE expect_reject(p_test VARCHAR2, p_expected VARCHAR2, p_sql VARCHAR2) IS
+ 14    BEGIN
+ 15  	 EXECUTE IMMEDIATE p_sql;
+ 16  	 v_fail := v_fail + 1;
+ 17  	 DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 44) || 'bad row was ACCEPTED');
+ 18    EXCEPTION
+ 19  	 WHEN OTHERS THEN
+ 20  	   IF INSTR(SQLERRM, '.' || p_expected || ')') > 0 THEN
+ 21  	     v_pass := v_pass + 1;
+ 22  	     DBMS_OUTPUT.PUT_LINE('PASS  ' || RPAD(p_test, 44) || 'blocked by ' || p_expected);
+ 23  	   ELSE
+ 24  	     v_fail := v_fail + 1;
+ 25  	     DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 44) || 'expected ' || p_expected
+ 26  				  || ' but got: ' || SUBSTR(SQLERRM, 1, 90));
+ 27  	   END IF;
+ 28    END;
+ 29  
+ 30    PROCEDURE expect_accept(p_test VARCHAR2, p_sql VARCHAR2) IS
+ 31    BEGIN
+ 32  	 EXECUTE IMMEDIATE p_sql;
+ 33  	 v_pass := v_pass + 1;
+ 34  	 DBMS_OUTPUT.PUT_LINE('PASS  ' || RPAD(p_test, 44) || 'accepted');
+ 35    EXCEPTION
+ 36  	 WHEN OTHERS THEN
+ 37  	   v_fail := v_fail + 1;
+ 38  	   DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 44) || 'valid row REJECTED: ' || SUBSTR(SQLERRM, 1, 90));
+ 39    END;
+ 40  
+ 41    PROCEDURE expect_count(p_test VARCHAR2, p_sql VARCHAR2, p_expected NUMBER) IS
+ 42  	 v_n NUMBER;
+ 43    BEGIN
+ 44  	 EXECUTE IMMEDIATE p_sql INTO v_n;
+ 45  	 IF v_n = p_expected THEN
+ 46  	   v_pass := v_pass + 1;
+ 47  	   DBMS_OUTPUT.PUT_LINE('PASS  ' || RPAD(p_test, 44) || 'count = ' || v_n);
+ 48  	 ELSE
+ 49  	   v_fail := v_fail + 1;
+ 50  	   DBMS_OUTPUT.PUT_LINE('FAIL  ' || RPAD(p_test, 44) || 'expected ' || p_expected || ', got ' || v_n);
+ 51  	 END IF;
+ 52    END;
+ 53  
+ 54    FUNCTION player_sql(p_tm VARCHAR2, p_position VARCHAR2 DEFAULT 'ATTACK',
+ 55  			   p_height VARCHAR2 DEFAULT '180') RETURN VARCHAR2 IS
+ 56    BEGIN
+ 57  	 RETURN 'INSERT INTO players (tm_player_id, full_name, date_of_birth, position, sub_position, height_cm) VALUES ('
+ 58  	     || p_tm || ', ''TEST PLAYER - rolled back'', DATE ''2000-01-01'', ''' || p_position
+ 59  	     || ''', ''Centre-Forward'', ' || p_height || ')';
+ 60    END;
+ 61  
+ 62    FUNCTION app_sql(p_player NUMBER, p_minutes VARCHAR2 DEFAULT '90', p_yellow VARCHAR2 DEFAULT '0',
+ 63  			p_goals VARCHAR2 DEFAULT '0') RETURN VARCHAR2 IS
+ 64    BEGIN
+ 65  	 RETURN 'INSERT INTO player_appearances (match_id, player_id, team_id, started, minutes_played, goals, yellow_cards) VALUES ('
+ 66  	     || v_match || ', ' || p_player || ', ' || v_t1 || ', ''Y'', ' || p_minutes || ', ' || p_goals || ', ' || p_yellow || ')';
+ 67    END;
+ 68  
+ 69    FUNCTION event_sql(p_type VARCHAR2, p_card VARCHAR2 DEFAULT 'NULL', p_reason VARCHAR2 DEFAULT 'NULL',
+ 70  			  p_minute VARCHAR2 DEFAULT '30', p_player_in VARCHAR2 DEFAULT 'NULL') RETURN VARCHAR2 IS
+ 71    BEGIN
+ 72  	 RETURN 'INSERT INTO match_events (match_id, team_id, player_id, player_in_id, event_minute, event_type,'
+ 73  	     || ' description_raw, card_type, card_reason) VALUES ('
+ 74  	     || v_match || ', ' || v_t1 || ', ' || v_p1 || ', ' || p_player_in || ', ' || p_minute || ', '''
+ 75  	     || p_type || ''', ''TEST event'', ' || p_card || ', ' || p_reason || ')';
+ 76    END;
+ 77  
+ 78    FUNCTION injury_sql(p_start VARCHAR2, p_end VARCHAR2) RETURN VARCHAR2 IS
+ 79    BEGIN
+ 80  	 RETURN 'INSERT INTO injuries (player_id, injury_type, start_date, end_date, recorded_by) VALUES ('
+ 81  	     || v_p1 || ', ''TEST injury'', DATE ''' || p_start || ''', ' || p_end || ', ' || v_coach || ')';
+ 82    END;
+ 83  
+ 84    FUNCTION slot_sql(p_player NUMBER, p_starter VARCHAR2, p_slot VARCHAR2) RETURN VARCHAR2 IS
+ 85    BEGIN
+ 86  	 RETURN 'INSERT INTO lineup_players (lineup_id, player_id, is_starter, slot_no) VALUES ('
+ 87  	     || v_lineup || ', ' || p_player || ', ''' || p_starter || ''', ' || p_slot || ')';
+ 88    END;
+ 89  
+ 90    FUNCTION lineup_sql(p_status VARCHAR2, p_match VARCHAR2, p_formation VARCHAR2 DEFAULT '4-2-3-1') RETURN VARCHAR2 IS
+ 91    BEGIN
+ 92  	 RETURN 'INSERT INTO lineups (team_id, match_id, formation_code, status, created_by, confirmed_at) VALUES ('
+ 93  	     || v_t1 || ', ' || p_match || ', ''' || p_formation || ''', ''' || p_status || ''', ' || v_coach || ', '
+ 94  	     || CASE WHEN p_status = 'CONFIRMED' THEN 'SYSTIMESTAMP' ELSE 'NULL' END || ')';
+ 95    END;
+ 96  
+ 97    FUNCTION suspension_sql(p_reason VARCHAR2, p_banned VARCHAR2, p_served VARCHAR2, p_status VARCHAR2) RETURN VARCHAR2 IS
+ 98    BEGIN
+ 99  	 RETURN 'INSERT INTO suspensions (player_id, appearance_id, season_id, reason, matches_banned, matches_served, status)'
+100  	     || ' VALUES (' || v_p1 || ', ' || v_app || ', ' || v_ssn || ', ''' || p_reason || ''', '
+101  	     || p_banned || ', ' || p_served || ', ''' || p_status || ''')';
+102    END;
+103  BEGIN
+104    DBMS_OUTPUT.PUT_LINE('=== Squad table tests (' || TO_CHAR(SYSTIMESTAMP, 'YYYY-MM-DD HH24:MI:SS')
+105  			    || ', user ' || USER || ') ===');
+106  
+107    -- ---- Test fixtures (labelled TEST, removed by the ROLLBACK) ------
+108    INSERT INTO competitions (fd_code, competition_name, country, tier)
+109    VALUES ('ZZTEST', 'TEST ONLY - rolled back', 'TEST', 1) RETURNING competition_id INTO v_comp;
+110    INSERT INTO seasons (season_label, start_year, end_year) VALUES ('2099/00', 2099, 2100)
+111    RETURNING season_id INTO v_ssn;
+112    INSERT INTO teams (team_name, country) VALUES ('TEST TEAM A', 'TEST') RETURNING team_id INTO v_t1;
+113    INSERT INTO teams (team_name, country) VALUES ('TEST TEAM B', 'TEST') RETURNING team_id INTO v_t2;
+114    INSERT INTO matches (competition_id, season_id, match_date, home_team_id, away_team_id, home_goals, away_goals, result)
+115    VALUES (v_comp, v_ssn, DATE '2099-01-01', v_t1, v_t2, 1, 0, 'H') RETURNING match_id INTO v_match;
+116    INSERT INTO app_users (username, full_name, role_code, password_hash, team_id)
+117    VALUES ('test_coach', 'TEST USER - rolled back', 'COACH', c_hash, v_t1) RETURNING user_id INTO v_coach;
+118    INSERT INTO app_users (username, full_name, role_code, password_hash)
+119    VALUES ('test_scout', 'TEST USER - rolled back', 'SCOUT', c_hash) RETURNING user_id INTO v_scout;
+120  
+121    -- ---- Seeded formations -------------------------------------------
+122    expect_count('11 formations seeded', 'SELECT COUNT(*) FROM formations', 11);
+123    expect_count('formations without exactly 11 slots',
+124  	 'SELECT COUNT(*) FROM (SELECT formation_code FROM formation_slots GROUP BY formation_code HAVING COUNT(*) <> 11)', 0);
+125    expect_count('formations without exactly 1 goalkeeper',
+126  	 'SELECT COUNT(*) FROM formations f WHERE (SELECT COUNT(*) FROM formation_slots s WHERE s.formation_code = f.formation_code'
+127  	 || ' AND s.sub_position = ''Goalkeeper'') <> 1', 0);
+128  
+129    -- ---- Players -----------------------------------------------------
+130    expect_accept('valid player', player_sql('-1'));
+131    SELECT player_id INTO v_p1 FROM players WHERE tm_player_id = -1;
+132    EXECUTE IMMEDIATE player_sql('-2'); SELECT player_id INTO v_p2 FROM players WHERE tm_player_id = -2;
+133    EXECUTE IMMEDIATE player_sql('-3'); SELECT player_id INTO v_p3 FROM players WHERE tm_player_id = -3;
+134    EXECUTE IMMEDIATE player_sql('-4'); SELECT player_id INTO v_p4 FROM players WHERE tm_player_id = -4;
+135    expect_reject('height 17 cm (real source error)',   'CK_PLAYERS_HEIGHT',   player_sql('-5', p_height => '17'));
+136    expect_reject('unknown position STRIKER',	   'CK_PLAYERS_POSITION', player_sql('-6', p_position => 'STRIKER'));
+137    expect_reject('same Transfermarkt id twice',	   'UK_PLAYERS_TM_ID',	  player_sql('-1'));
+138  
+139    -- ---- Appearances -------------------------------------------------
+140    expect_accept('valid appearance (90 min, 1 yellow)', app_sql(v_p1, '90', '1'));
+141    SELECT appearance_id INTO v_app FROM player_appearances WHERE player_id = v_p1;
+142    expect_reject('121 minutes in one match',	   'CK_APPEARANCES_MINUTES',  app_sql(v_p2, '121'));
+143    expect_reject('3 yellow cards in one match',	   'CK_APPEARANCES_YELLOW',   app_sql(v_p2, '90', '3'));
+144    expect_reject('negative goals',			   'CK_APPEARANCES_GOALS',    app_sql(v_p2, '90', '0', '-1'));
+145    expect_reject('same player twice in one match',	   'UK_APPEARANCES_MATCH_PLAYER', app_sql(v_p1));
+146  
+147    -- ---- Match events (parsed unstructured text) ---------------------
+148    expect_accept('valid yellow card, reason Foul',	   event_sql('CARD', '''YELLOW''', '''Foul'''));
+149    expect_accept('valid substitution',		   event_sql('SUBSTITUTION', p_player_in => TO_CHAR(v_p2)));
+150    expect_reject('CARD event without card type',	   'CK_MATCH_EVENTS_CARD_FIELDS', event_sql('CARD'));
+151    expect_reject('GOAL event with a card reason',	   'CK_MATCH_EVENTS_CARD_FIELDS', event_sql('GOAL', p_reason => '''Foul'''));
+152    expect_reject('card type BLUE',			   'CK_MATCH_EVENTS_CARD_TYPE',   event_sql('CARD', '''BLUE'''));
+153    expect_reject('player coming on during a GOAL',	   'CK_MATCH_EVENTS_PLAYER_IN',
+154  		     event_sql('GOAL', p_player_in => TO_CHAR(v_p2)));
+155    expect_reject('event in minute 150',		   'CK_MATCH_EVENTS_MINUTE',	  event_sql('GOAL', p_minute => '150'));
+156  
+157    -- ---- Suspensions -------------------------------------------------
+158    expect_accept('valid active suspension (1 match)',  suspension_sql('YELLOW_LIMIT', '1', '0', 'ACTIVE'));
+159    expect_reject('SERVED although 0 of 1 served',	   'CK_SUSPENSIONS_STATUS_SERVED', suspension_sql('RED_CARD', '1', '0', 'SERVED'));
+160    expect_reject('unknown reason FIGHT',		   'CK_SUSPENSIONS_REASON',	   suspension_sql('FIGHT', '1', '0', 'ACTIVE'));
+161  
+162    -- ---- Injuries and fitness ----------------------------------------
+163    expect_accept('closed injury (history)', 	   injury_sql('2099-01-01', 'DATE ''2099-01-10'''));
+164    expect_accept('open injury',			   injury_sql('2099-02-01', 'NULL'));
+165    expect_reject('second open injury, same player',    'UX_INJURIES_ONE_OPEN',  injury_sql('2099-03-01', 'NULL'));
+166    expect_reject('injury ending before it starts',	   'CK_INJURIES_END_DATE',  injury_sql('2099-04-10', 'DATE ''2099-04-01'''));
+167    expect_accept('valid fitness score 85',
+168  	 'INSERT INTO fitness_assessments (player_id, assessment_date, fitness_score, recorded_by) VALUES ('
+169  	 || v_p1 || ', DATE ''2099-01-05'', 85, ' || v_coach || ')');
+170    expect_reject('fitness 72.5 (not silently rounded)', 'CK_FITNESS_SCORE',
+171  	 'INSERT INTO fitness_assessments (player_id, assessment_date, fitness_score, recorded_by) VALUES ('
+172  	 || v_p1 || ', DATE ''2099-01-06'', 72.5, ' || v_coach || ')');
+173    expect_reject('fitness 101',			   'CK_FITNESS_SCORE',
+174  	 'INSERT INTO fitness_assessments (player_id, assessment_date, fitness_score, recorded_by) VALUES ('
+175  	 || v_p1 || ', DATE ''2099-01-07'', 101, ' || v_coach || ')');
+176  
+177    -- ---- Scout reports -----------------------------------------------
+178    expect_accept('valid scout grade 7',
+179  	 'INSERT INTO scout_reports (player_id, match_id, scout_id, grade) VALUES ('
+180  	 || v_p1 || ', ' || v_match || ', ' || v_scout || ', 7)');
+181    expect_reject('scout grade 11',			   'CK_SCOUT_REPORTS_GRADE',
+182  	 'INSERT INTO scout_reports (player_id, match_id, scout_id, grade) VALUES ('
+183  	 || v_p2 || ', ' || v_match || ', ' || v_scout || ', 11)');
+184  
+185    -- ---- Lineups -----------------------------------------------------
+186    expect_accept('valid draft lineup (no match yet)',  lineup_sql('DRAFT', 'NULL'));
+187    SELECT lineup_id INTO v_lineup FROM lineups WHERE team_id = v_t1 AND status = 'DRAFT';
+188    expect_accept('starter in slot 1',		   slot_sql(v_p1, 'Y', '1'));
+189    expect_accept('substitute without slot', 	   slot_sql(v_p2, 'N', 'NULL'));
+190    expect_accept('second substitute without slot',	   slot_sql(v_p3, 'N', 'NULL'));
+191    expect_reject('second starter in slot 1',	   'UX_LINEUP_PLAYERS_SLOT', slot_sql(v_p4, 'Y', '1'));
+192    expect_reject('starter without a slot',		   'CK_LINEUP_PLAYERS_SLOT', slot_sql(v_p4, 'Y', 'NULL'));
+193    expect_reject('substitute given a slot', 	   'CK_LINEUP_PLAYERS_SLOT', slot_sql(v_p4, 'N', '2'));
+194    expect_reject('slot 12', 			   'CK_LINEUP_PLAYERS_SLOT', slot_sql(v_p4, 'Y', '12'));
+195    expect_accept('valid confirmed lineup for a match', lineup_sql('CONFIRMED', TO_CHAR(v_match)));
+196    expect_reject('second confirmed lineup, same match', 'UX_LINEUPS_ONE_CONFIRMED', lineup_sql('CONFIRMED', TO_CHAR(v_match)));
+197    expect_reject('confirmed lineup without a match',   'CK_LINEUPS_CONFIRMED',     lineup_sql('CONFIRMED', 'NULL'));
+198    expect_reject('unknown formation 2-2-6', 	   'FK_LINEUPS_FORMATION',     lineup_sql('DRAFT', 'NULL', '2-2-6'));
+199  
+200    ROLLBACK;
+201    DBMS_OUTPUT.PUT_LINE('=== Result: ' || v_pass || ' passed, ' || v_fail || ' failed. All test rows rolled back. ===');
+202    IF v_fail > 0 THEN
+203  	 RAISE_APPLICATION_ERROR(-20903, v_fail || ' test(s) failed - see output above.');
+204    END IF;
+205  END;
+206  /
+=== Squad table tests (2026-11-30 15:11:47, user TACTICAL_ADMIN) ===
+PASS  11 formations seeded                        count = 11
+PASS  formations without exactly 11 slots         count = 0
+PASS  formations without exactly 1 goalkeeper     count = 0
+PASS  valid player                                accepted
+PASS  height 17 cm (real source error)            blocked by CK_PLAYERS_HEIGHT
+PASS  unknown position STRIKER                    blocked by CK_PLAYERS_POSITION
+PASS  same Transfermarkt id twice                 blocked by UK_PLAYERS_TM_ID
+PASS  valid appearance (90 min, 1 yellow)         accepted
+PASS  121 minutes in one match                    blocked by CK_APPEARANCES_MINUTES
+PASS  3 yellow cards in one match                 blocked by CK_APPEARANCES_YELLOW
+PASS  negative goals                              blocked by CK_APPEARANCES_GOALS
+PASS  same player twice in one match              blocked by UK_APPEARANCES_MATCH_PLAYER
+PASS  valid yellow card, reason Foul              accepted
+PASS  valid substitution                          accepted
+PASS  CARD event without card type                blocked by CK_MATCH_EVENTS_CARD_FIELDS
+PASS  GOAL event with a card reason               blocked by CK_MATCH_EVENTS_CARD_FIELDS
+PASS  card type BLUE                              blocked by CK_MATCH_EVENTS_CARD_TYPE
+PASS  player coming on during a GOAL              blocked by CK_MATCH_EVENTS_PLAYER_IN
+PASS  event in minute 150                         blocked by CK_MATCH_EVENTS_MINUTE
+PASS  valid active suspension (1 match)           accepted
+PASS  SERVED although 0 of 1 served               blocked by CK_SUSPENSIONS_STATUS_SERVED
+PASS  unknown reason FIGHT                        blocked by CK_SUSPENSIONS_REASON
+PASS  closed injury (history)                     accepted
+PASS  open injury                                 accepted
+PASS  second open injury, same player             blocked by UX_INJURIES_ONE_OPEN
+PASS  injury ending before it starts              blocked by CK_INJURIES_END_DATE
+PASS  valid fitness score 85                      accepted
+PASS  fitness 72.5 (not silently rounded)         blocked by CK_FITNESS_SCORE
+PASS  fitness 101                                 blocked by CK_FITNESS_SCORE
+PASS  valid scout grade 7                         accepted
+PASS  scout grade 11                              blocked by CK_SCOUT_REPORTS_GRADE
+PASS  valid draft lineup (no match yet)           accepted
+PASS  starter in slot 1                           accepted
+PASS  substitute without slot                     accepted
+PASS  second substitute without slot              accepted
+PASS  second starter in slot 1                    blocked by UX_LINEUP_PLAYERS_SLOT
+PASS  starter without a slot                      blocked by CK_LINEUP_PLAYERS_SLOT
+PASS  substitute given a slot                     blocked by CK_LINEUP_PLAYERS_SLOT
+PASS  slot 12                                     blocked by CK_LINEUP_PLAYERS_SLOT
+PASS  valid confirmed lineup for a match          accepted
+PASS  second confirmed lineup, same match         blocked by UX_LINEUPS_ONE_CONFIRMED
+PASS  confirmed lineup without a match            blocked by CK_LINEUPS_CONFIRMED
+PASS  unknown formation 2-2-6                     blocked by FK_LINEUPS_FORMATION
+=== Result: 43 passed, 0 failed. All test rows rolled back. ===
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- Proof that nothing was left behind
+SQL> SELECT (SELECT COUNT(*) FROM players)	      AS players,
+  2  	    (SELECT COUNT(*) FROM player_appearances) AS appearances,
+  3  	    (SELECT COUNT(*) FROM injuries)	      AS injuries,
+  4  	    (SELECT COUNT(*) FROM lineups)	      AS lineups,
+  5  	    (SELECT COUNT(*) FROM app_users)	      AS app_users,
+  6  	    (SELECT COUNT(*) FROM teams WHERE country = 'TEST') AS test_teams
+  7  FROM   dual;
+
+   PLAYERS APPEARANCES   INJURIES    LINEUPS  APP_USERS TEST_TEAMS
+---------- ----------- ---------- ---------- ---------- ----------
+         0           0          0          0          0          0
+
+SQL> 
+SQL> SPOOL OFF

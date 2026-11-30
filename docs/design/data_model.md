@@ -99,11 +99,13 @@ erDiagram
         number match_id FK
         number player_id FK
         number team_id FK
-        number event_minute
-        varchar2 event_type "CARD GOAL SUBSTITUTION"
+        number event_minute "NULL when unknown"
+        varchar2 event_type "GOAL CARD SUBSTITUTION SHOOTOUT"
         varchar2 description_raw "unstructured source text"
-        varchar2 card_colour "parsed: YELLOW RED"
+        varchar2 card_type "parsed: YELLOW SECOND_YELLOW RED"
         varchar2 card_reason "parsed: Foul, Dissent ..."
+        number season_card_number "parsed: the 5 in 5. Yellow card"
+        number player_in_id FK "substitute coming on"
     }
 ```
 
@@ -206,7 +208,7 @@ erDiagram
     LINEUP_PLAYERS {
         number lineup_id PK, FK
         number player_id PK, FK
-        number slot_no
+        number slot_no "1-11 for starters, NULL for substitutes"
         char is_starter
     }
 ```
@@ -367,20 +369,20 @@ PL/SQL then moves valid rows into the tables above and invalid rows into `REJECT
 | `MATCHES` | One row per match, played or scheduled | ETL | home ≠ away; goals ≥ 0; `result` consistent with goals; one match per (competition, date, home, away) |
 | `MATCH_TEAM_STATS` | Shots, fouls, corners, cards, xG per team per match | ETL | values ≥ 0; shots on target ≤ shots |
 | `MATCH_ODDS` | Bookmaker odds: market baseline for predictions | ETL | odds > 1 |
-| `MATCH_EVENTS` | Cards, goals, substitutions with minute; free-text description parsed into card colour and reason | ETL | minute 0-130 |
+| `MATCH_EVENTS` | Goals, cards, substitutions, shoot-out kicks with minute; the free-text description (`"5. Yellow card  , Foul"`) is kept and parsed into card type, reason and season card number | ETL | minute 0-130 (source `-1` = unknown → NULL); card columns only for CARD events |
 
 ### Players and squad
 
 | Table | Purpose | Filled by | Key rules |
 |---|---|---|---|
-| `PLAYERS` | Real players with birth date, position, current club and availability status | ETL; status by triggers / coach | age at match 15-45 (Rule 3) |
+| `PLAYERS` | Real players with birth date, position, current club and availability status | ETL; status by triggers / coach | height 140-220 cm (the source has a 17 cm error); age at match 15-45 checked at load (Rule 3) |
 | `PLAYER_APPEARANCES` | One player in one match: minutes, goals, cards | ETL | minutes 0-120, yellow 0-2, red 0-1; one row per (match, player). Its trigger applies **Rule 4** |
 | `SUSPENSIONS` | Bans created automatically when card limits are reached | Trigger (Rule 4) | limits read from `BUSINESS_RULES` |
-| `INJURIES` | Injuries recorded by the coach (no public source exists) | Coach via app | `end_date ≥ start_date` |
+| `INJURIES` | Injuries recorded by the coach (no public source exists) | Coach via app | `end_date ≥ start_date`; at most one open injury per player |
 | `FITNESS_ASSESSMENTS` | Fitness score per player per date (injury-risk input) | Coach via app | score 0-100 |
 | `SCOUT_REPORTS` | Post-match grades from scouts | Scout via app | grade 1-10 |
-| `FORMATIONS` / `FORMATION_SLOTS` | Tactical shapes (4-3-3, 4-2-3-1 ...) and the position of each of the 11 slots | Seed script (real formations) | exactly 11 slots |
-| `LINEUPS` / `LINEUP_PLAYERS` | Starting XI chosen by the coach | Coach via app | trigger raises **ORA-20004** for SUSPENDED or INJURED players (Rule 5); max 11 starters |
+| `FORMATIONS` / `FORMATION_SLOTS` | The 11 formations used most in the real data (4-2-3-1, 4-3-3 Attacking ...) and the position of each of the 11 slots | Seed script | exactly 11 slots, exactly 1 goalkeeper |
+| `LINEUPS` / `LINEUP_PLAYERS` | Starting XI chosen by the coach | Coach via app | trigger raises **ORA-20004** for SUSPENDED or INJURED players (Rule 5); each slot 1-11 used once; one confirmed lineup per team per match |
 
 ### Users, rules, alerts, audit
 
