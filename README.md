@@ -34,7 +34,8 @@ The main interface will be a **Streamlit** web application connected to Oracle.
 ## Project structure
 
 ```text
-sql/         Oracle scripts, numbered in execution order (sql/phase0 = environment setup)
+sql/         Oracle scripts, numbered in execution order (phase0 = environment, phase2 = schema)
+sql/tests/   Re-runnable constraint tests (test rows are always rolled back)
 database/    Python: Oracle connection layer (connection.py)
 etl/         Python: data download, profiling, cleaning, staging
 analytics/   Python: analysis and chart helpers
@@ -42,7 +43,7 @@ ml/          Python: feature engineering, model training, predictions
 ai/          Python: local AI assistant (question -> SQL -> answer)
 app/         Streamlit web application (Home.py, pages/, components/, styles/)
 tests/       Automated tests
-docs/        Proposal, ER diagram, documentation, evidence of each phase
+docs/        Proposal, data model and ER diagrams (docs/design), evidence of each phase
 data/        Downloaded datasets (not committed)
 logs/        Runtime logs (not committed)
 ```
@@ -76,7 +77,21 @@ Each script records its output in a spool file (see `docs/evidence/phase0/`).
 | `07_create_project_accounts.sql` | Create the profile, roles and the three project accounts |
 | `08_verify_accounts.sql` | Positive and negative tests for every account |
 
-### 2. Python environment (Python 3.14)
+### 2. Database schema (run as `TACTICAL_ADMIN`, in order)
+
+The design and the explanation of every table are in
+[`docs/design/data_model.md`](docs/design/data_model.md).
+
+| Script | Creates | Tests |
+|---|---|---|
+| `sql/phase2/01_create_match_tables.sql` | Competitions, seasons, teams, name mapping, referees, matches, team stats, odds | `sql/tests/test_match_tables.sql` |
+| `sql/phase2/02_create_security_tables.sql` | App roles, actions, permissions, users, login history | `sql/tests/test_security_tables.sql` |
+| `sql/phase2/03_create_squad_tables.sql` (+ `03b` fix) | Players, appearances, match events, suspensions, injuries, fitness, scout reports, formations, lineups | `sql/tests/test_squad_tables.sql` |
+| `sql/phase2/04_create_rules_audit_pipeline_tables.sql` | Business rules, alerts, audit log, ETL runs/files, rejected records, models, predictions | `sql/tests/test_rules_audit_pipeline_tables.sql` |
+
+Result: 32 tables, 373 named and system constraints, 124 tests passing.
+
+### 3. Python environment (Python 3.14)
 
 ```powershell
 python -m venv .venv
@@ -84,7 +99,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-### 3. Configuration
+### 4. Configuration
 
 ```powershell
 Copy-Item .env.example .env   # then fill in host and passwords
@@ -93,7 +108,7 @@ Copy-Item .env.example .env   # then fill in host and passwords
 `.env` holds passwords and is excluded from Git. The schema owner's password is
 deliberately not part of it: Python code never connects as `TACTICAL_ADMIN`.
 
-### 4. Check the connection
+### 5. Check the connection
 
 ```powershell
 python -m database.connection
@@ -107,8 +122,8 @@ Expected: one `[OK]` line for the `app` profile (`TACTICAL_APP`) and one for the
 |---|---|
 | 0 – Oracle administration, PDB and accounts | ✅ Complete |
 | 1 – Development environment | ✅ Complete |
-| 2 – Database design and ER diagram | ⏳ Next |
-| 3 – Data acquisition, cleaning and loading | ☐ |
+| 2 – Database design and ER diagram | ✅ Complete |
+| 3 – Data acquisition, cleaning and loading | ⏳ Next (raw data downloaded and profiled) |
 | 4 – PL/SQL business rules and custom errors | ☐ |
 | 5 – Authentication and access control | ☐ |
 | 6 – Triggers and automated processes | ☐ |

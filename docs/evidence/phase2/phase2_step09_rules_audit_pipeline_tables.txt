@@ -1,0 +1,633 @@
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 1. Safety check: right account, right container.
+SQL> -- ---------------------------------------------------------------------
+SQL> BEGIN
+  2    IF SYS_CONTEXT('USERENV', 'CON_NAME') <> 'TACTICAL_INTELLIGENCE_SYSTEM'
+  3  	  OR SYS_CONTEXT('USERENV', 'SESSION_USER') <> 'TACTICAL_ADMIN' THEN
+  4  	 RAISE_APPLICATION_ERROR(-20900,
+  5  	   'Run this as TACTICAL_ADMIN connected to TACTICAL_INTELLIGENCE_SYSTEM.');
+  6    END IF;
+  7  END;
+  8  /
+
+PL/SQL procedure successfully completed.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 2. BUSINESS_RULES : thresholds read at run time (live modification).
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE business_rules (
+  2    rule_code    VARCHAR2(30)  CONSTRAINT pk_business_rules PRIMARY KEY
+  3  				  CONSTRAINT ck_business_rules_code CHECK (REGEXP_LIKE(rule_code, '^[A-Z_]+$')),
+  4    rule_value   NUMBER	  CONSTRAINT nn_business_rules_value NOT NULL,
+  5    min_value    NUMBER	  CONSTRAINT nn_business_rules_min NOT NULL,
+  6    max_value    NUMBER	  CONSTRAINT nn_business_rules_max NOT NULL,
+  7    unit	    VARCHAR2(10)  CONSTRAINT nn_business_rules_unit NOT NULL,
+  8    description  VARCHAR2(300) CONSTRAINT nn_business_rules_description NOT NULL,
+  9    is_active    CHAR(1)	  DEFAULT 'Y' CONSTRAINT nn_business_rules_active NOT NULL
+ 10  				  CONSTRAINT ck_business_rules_active CHECK (is_active IN ('Y', 'N')),
+ 11    updated_by   NUMBER(6)	  CONSTRAINT fk_business_rules_updated_by REFERENCES app_users (user_id),
+ 12    updated_at   TIMESTAMP	  DEFAULT SYSTIMESTAMP CONSTRAINT nn_business_rules_updated_at NOT NULL,
+ 13    -- an admin can change the value live, but only inside a safe range
+ 14    CONSTRAINT ck_business_rules_range   CHECK (rule_value BETWEEN min_value AND max_value),
+ 15    CONSTRAINT ck_business_rules_bounds  CHECK (min_value <= max_value),
+ 16    CONSTRAINT ck_business_rules_integer CHECK (rule_value = TRUNC(rule_value))
+ 17  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_business_rules_updated_by ON business_rules (updated_by);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE  business_rules		 IS 'Thresholds enforced by triggers/procedures, read at run time: changing a value changes behaviour live';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN business_rules.min_value  IS 'Lowest value an admin may set (prevents e.g. a yellow-card limit of 0)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN business_rules.updated_by IS 'App user who last changed the value (full history in AUDIT_LOG)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 3. ALERTS : losing streaks, workload, suspensions (Rule 6).
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE alerts (
+  2    alert_id 	NUMBER(10)    GENERATED ALWAYS AS IDENTITY
+  3  				      CONSTRAINT pk_alerts PRIMARY KEY,
+  4    alert_type	VARCHAR2(15)  CONSTRAINT nn_alerts_type NOT NULL
+  5  				      CONSTRAINT ck_alerts_type CHECK (alert_type IN ('LOSING_STREAK', 'WORKLOAD', 'SUSPENSION')),
+  6    severity 	VARCHAR2(8)   CONSTRAINT nn_alerts_severity NOT NULL
+  7  				      CONSTRAINT ck_alerts_severity CHECK (severity IN ('INFO', 'WARNING', 'CRITICAL')),
+  8    team_id		NUMBER(6)     CONSTRAINT fk_alerts_team REFERENCES teams (team_id),
+  9    player_id	NUMBER(8)     CONSTRAINT fk_alerts_player REFERENCES players (player_id),
+ 10    match_id 	NUMBER(10)    CONSTRAINT fk_alerts_match REFERENCES matches (match_id),
+ 11    message		VARCHAR2(500) CONSTRAINT nn_alerts_message NOT NULL,
+ 12    status		VARCHAR2(12)  DEFAULT 'OPEN' CONSTRAINT nn_alerts_status NOT NULL
+ 13  				      CONSTRAINT ck_alerts_status CHECK (status IN ('OPEN', 'ACKNOWLEDGED')),
+ 14    created_at	TIMESTAMP     DEFAULT SYSTIMESTAMP CONSTRAINT nn_alerts_created_at NOT NULL,
+ 15    acknowledged_by	NUMBER(6)     CONSTRAINT fk_alerts_acknowledged_by REFERENCES app_users (user_id),
+ 16    acknowledged_at	TIMESTAMP,
+ 17    -- a team alert names a team; a player alert names a player
+ 18    CONSTRAINT ck_alerts_subject CHECK (
+ 19  	    (alert_type = 'LOSING_STREAK'	      AND team_id IS NOT NULL)
+ 20  	 OR (alert_type IN ('WORKLOAD', 'SUSPENSION') AND player_id IS NOT NULL)),
+ 21    -- acknowledged <=> who and when are recorded
+ 22    CONSTRAINT ck_alerts_acknowledged CHECK (
+ 23  	    (status = 'OPEN'	     AND acknowledged_by IS NULL     AND acknowledged_at IS NULL)
+ 24  	 OR (status = 'ACKNOWLEDGED' AND acknowledged_by IS NOT NULL AND acknowledged_at IS NOT NULL))
+ 25  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_alerts_team	    ON alerts (team_id, status);
+
+Index created.
+
+SQL> CREATE INDEX ix_alerts_player	    ON alerts (player_id, status);
+
+Index created.
+
+SQL> CREATE INDEX ix_alerts_match	    ON alerts (match_id);
+
+Index created.
+
+SQL> CREATE INDEX ix_alerts_acknowledged_by ON alerts (acknowledged_by);
+
+Index created.
+
+SQL> -- no duplicate OPEN alert of the same type for the same team/player
+SQL> CREATE UNIQUE INDEX ux_alerts_one_open ON alerts (
+  2    CASE WHEN status = 'OPEN' THEN alert_type END,
+  3    CASE WHEN status = 'OPEN' THEN team_id	 END,
+  4    CASE WHEN status = 'OPEN' THEN player_id  END);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE alerts IS 'Warnings for coaches: losing streaks, excessive minutes, suspensions (Rule 6)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 4. AUDIT_LOG : who changed what, when (filled by triggers in Phase 7).
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE audit_log (
+  2    audit_id      NUMBER(12)     GENERATED ALWAYS AS IDENTITY
+  3  				    CONSTRAINT pk_audit_log PRIMARY KEY,
+  4    table_name    VARCHAR2(30)   CONSTRAINT nn_audit_log_table NOT NULL,
+  5    operation     VARCHAR2(6)    CONSTRAINT nn_audit_log_operation NOT NULL
+  6  				    CONSTRAINT ck_audit_log_operation CHECK (operation IN ('INSERT', 'UPDATE', 'DELETE')),
+  7    record_key    VARCHAR2(100)  CONSTRAINT nn_audit_log_record_key NOT NULL,
+  8    old_values    CLOB	    CONSTRAINT ck_audit_log_old_json CHECK (old_values IS JSON),
+  9    new_values    CLOB	    CONSTRAINT ck_audit_log_new_json CHECK (new_values IS JSON),
+ 10    -- snapshot of the app user (no FK on purpose: audit history must survive
+ 11    -- any later change to APP_USERS)
+ 12    app_username  VARCHAR2(30),
+ 13    db_user	     VARCHAR2(128)  DEFAULT SYS_CONTEXT('USERENV', 'SESSION_USER')
+ 14  				    CONSTRAINT nn_audit_log_db_user NOT NULL,
+ 15    os_user	     VARCHAR2(128)  DEFAULT SYS_CONTEXT('USERENV', 'OS_USER'),
+ 16    client_host   VARCHAR2(128)  DEFAULT SYS_CONTEXT('USERENV', 'HOST'),
+ 17    changed_at    TIMESTAMP	    DEFAULT SYSTIMESTAMP CONSTRAINT nn_audit_log_changed_at NOT NULL,
+ 18    -- INSERT has no old values, DELETE has no new values, UPDATE has both
+ 19    CONSTRAINT ck_audit_log_values CHECK (
+ 20  	    (operation = 'INSERT' AND old_values IS NULL     AND new_values IS NOT NULL)
+ 21  	 OR (operation = 'UPDATE' AND old_values IS NOT NULL AND new_values IS NOT NULL)
+ 22  	 OR (operation = 'DELETE' AND old_values IS NOT NULL AND new_values IS NULL))
+ 23  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_audit_log_table_time ON audit_log (table_name, changed_at);
+
+Index created.
+
+SQL> CREATE INDEX ix_audit_log_user_time  ON audit_log (app_username, changed_at);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE  audit_log	    IS 'Append-only change history: table, operation, old/new values (JSON), who and when';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN audit_log.old_values IS 'Row before the change, as JSON (NULL for INSERT)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN audit_log.new_values IS 'Row after the change, as JSON (NULL for DELETE)';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 5. ETL_RUNS, ETL_RUN_FILES, REJECTED_RECORDS : pipeline evidence.
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE etl_runs (
+  2    run_id	      NUMBER(8)      GENERATED ALWAYS AS IDENTITY
+  3  				     CONSTRAINT pk_etl_runs PRIMARY KEY,
+  4    source	      VARCHAR2(20)   CONSTRAINT nn_etl_runs_source NOT NULL
+  5  				     CONSTRAINT ck_etl_runs_source CHECK (source IN ('FOOTBALL_DATA', 'TRANSFERMARKT')),
+  6    started_at     TIMESTAMP      DEFAULT SYSTIMESTAMP CONSTRAINT nn_etl_runs_started NOT NULL,
+  7    finished_at    TIMESTAMP,
+  8    status	      VARCHAR2(8)    DEFAULT 'RUNNING' CONSTRAINT nn_etl_runs_status NOT NULL
+  9  				     CONSTRAINT ck_etl_runs_status CHECK (status IN ('RUNNING', 'SUCCESS', 'FAILED')),
+ 10    rows_read      NUMBER(10)     DEFAULT 0 CONSTRAINT nn_etl_runs_read NOT NULL
+ 11  				     CONSTRAINT ck_etl_runs_read CHECK (rows_read >= 0),
+ 12    rows_loaded    NUMBER(10)     DEFAULT 0 CONSTRAINT nn_etl_runs_loaded NOT NULL
+ 13  				     CONSTRAINT ck_etl_runs_loaded CHECK (rows_loaded >= 0),
+ 14    rows_rejected  NUMBER(10)     DEFAULT 0 CONSTRAINT nn_etl_runs_rejected NOT NULL
+ 15  				     CONSTRAINT ck_etl_runs_rejected CHECK (rows_rejected >= 0),
+ 16    triggered_by   VARCHAR2(30),
+ 17    error_message  VARCHAR2(4000),
+ 18    CONSTRAINT ck_etl_runs_finish_time CHECK (finished_at >= started_at),
+ 19    -- a finished run has an end time; a running one does not
+ 20    CONSTRAINT ck_etl_runs_finished CHECK (
+ 21  	    (status = 'RUNNING' 	    AND finished_at IS NULL)
+ 22  	 OR (status IN ('SUCCESS', 'FAILED') AND finished_at IS NOT NULL)),
+ 23    -- nothing goes missing: every row read is either loaded or rejected
+ 24    CONSTRAINT ck_etl_runs_balance CHECK (status <> 'SUCCESS' OR rows_read = rows_loaded + rows_rejected),
+ 25    CONSTRAINT ck_etl_runs_failure_reason CHECK (status <> 'FAILED' OR error_message IS NOT NULL)
+ 26  );
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE etl_runs IS 'One row per data load. A successful run must satisfy rows_read = rows_loaded + rows_rejected';
+
+Comment created.
+
+SQL> 
+SQL> CREATE TABLE etl_run_files (
+  2    run_id	   NUMBER(8)	  CONSTRAINT fk_etl_run_files_run REFERENCES etl_runs (run_id),
+  3    file_name   VARCHAR2(100),
+  4    sha256	   CHAR(64)	  CONSTRAINT nn_etl_run_files_sha256 NOT NULL
+  5  				  CONSTRAINT ck_etl_run_files_sha256 CHECK (REGEXP_LIKE(sha256, '^[0-9a-f]{64}$')),
+  6    file_bytes  NUMBER(12)	  CONSTRAINT ck_etl_run_files_bytes CHECK (file_bytes > 0),
+  7    rows_read   NUMBER(10)	  DEFAULT 0 CONSTRAINT nn_etl_run_files_rows NOT NULL
+  8  				  CONSTRAINT ck_etl_run_files_rows CHECK (rows_read >= 0),
+  9    CONSTRAINT pk_etl_run_files PRIMARY KEY (run_id, file_name)
+ 10  );
+
+Table created.
+
+SQL> 
+SQL> COMMENT ON TABLE  etl_run_files	    IS 'Raw files read by each run, with their SHA-256 (matches data/raw/manifest.csv)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN etl_run_files.sha256 IS 'Fingerprint of the exact file loaded: proves the data was not altered';
+
+Comment created.
+
+SQL> 
+SQL> CREATE TABLE rejected_records (
+  2    reject_id     NUMBER(10)     GENERATED ALWAYS AS IDENTITY
+  3  				    CONSTRAINT pk_rejected_records PRIMARY KEY,
+  4    run_id	     NUMBER(8)	    CONSTRAINT nn_rejected_records_run NOT NULL
+  5  				    CONSTRAINT fk_rejected_records_run REFERENCES etl_runs (run_id),
+  6    source_file   VARCHAR2(100)  CONSTRAINT nn_rejected_records_file NOT NULL,
+  7    source_line   NUMBER(9)	    CONSTRAINT ck_rejected_records_line CHECK (source_line >= 1),
+  8    target_table  VARCHAR2(30)   CONSTRAINT nn_rejected_records_target NOT NULL,
+  9    raw_record    CLOB	    CONSTRAINT nn_rejected_records_raw NOT NULL,
+ 10    reason_code   VARCHAR2(30)   CONSTRAINT nn_rejected_records_reason NOT NULL
+ 11  				    CONSTRAINT ck_rejected_records_reason CHECK (REGEXP_LIKE(reason_code, '^[A-Z_]+$')),
+ 12    reason_text   VARCHAR2(400)  CONSTRAINT nn_rejected_records_text NOT NULL,
+ 13    rejected_at   TIMESTAMP	    DEFAULT SYSTIMESTAMP CONSTRAINT nn_rejected_records_time NOT NULL
+ 14  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_rejected_records_run    ON rejected_records (run_id);
+
+Index created.
+
+SQL> CREATE INDEX ix_rejected_records_reason ON rejected_records (reason_code);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE  rejected_records 	   IS 'Every invalid source row, kept unchanged with the reason it was rejected (Rule 3)';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN rejected_records.raw_record IS 'The source row exactly as read';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 6. MODEL_VERSIONS and MATCH_PREDICTIONS
+SQL> -- ---------------------------------------------------------------------
+SQL> CREATE TABLE model_versions (
+  2    model_id       NUMBER(6)      GENERATED ALWAYS AS IDENTITY
+  3  				     CONSTRAINT pk_model_versions PRIMARY KEY,
+  4    model_name     VARCHAR2(60)   CONSTRAINT nn_model_versions_name NOT NULL
+  5  				     CONSTRAINT uk_model_versions_name UNIQUE,
+  6    target	      VARCHAR2(15)   CONSTRAINT nn_model_versions_target NOT NULL
+  7  				     CONSTRAINT ck_model_versions_target
+  8  				       CHECK (target IN ('MATCH_RESULT', 'TOTAL_GOALS', 'TOTAL_CARDS')),
+  9    algorithm      VARCHAR2(80)   CONSTRAINT nn_model_versions_algorithm NOT NULL,
+ 10    features       VARCHAR2(1000),
+ 11    trained_at     TIMESTAMP      DEFAULT SYSTIMESTAMP CONSTRAINT nn_model_versions_trained NOT NULL,
+ 12    train_from     DATE	     CONSTRAINT nn_model_versions_train_from NOT NULL,
+ 13    train_to       DATE	     CONSTRAINT nn_model_versions_train_to NOT NULL,
+ 14    test_from      DATE	     CONSTRAINT nn_model_versions_test_from NOT NULL,
+ 15    test_to	      DATE	     CONSTRAINT nn_model_versions_test_to NOT NULL,
+ 16    training_rows  NUMBER(8)      CONSTRAINT nn_model_versions_train_rows NOT NULL
+ 17  				     CONSTRAINT ck_model_versions_train_rows CHECK (training_rows > 0),
+ 18    test_rows      NUMBER(8)      CONSTRAINT nn_model_versions_test_rows NOT NULL
+ 19  				     CONSTRAINT ck_model_versions_test_rows CHECK (test_rows > 0),
+ 20    accuracy       NUMBER(5,4)    CONSTRAINT ck_model_versions_accuracy CHECK (accuracy BETWEEN 0 AND 1),
+ 21    log_loss       NUMBER(8,5)    CONSTRAINT ck_model_versions_log_loss CHECK (log_loss >= 0),
+ 22    mae	      NUMBER(7,4)    CONSTRAINT ck_model_versions_mae CHECK (mae >= 0),
+ 23    is_active      CHAR(1)	     DEFAULT 'N' CONSTRAINT nn_model_versions_active NOT NULL
+ 24  				     CONSTRAINT ck_model_versions_active CHECK (is_active IN ('Y', 'N')),
+ 25    CONSTRAINT ck_model_versions_train_period CHECK (train_to >= train_from),
+ 26    CONSTRAINT ck_model_versions_test_period  CHECK (test_to >= test_from),
+ 27    -- honest evaluation: the model is tested on matches played AFTER its training data
+ 28    CONSTRAINT ck_model_versions_no_leakage	 CHECK (test_from > train_to),
+ 29    -- a result model reports accuracy and log-loss; goals/cards models report MAE
+ 30    CONSTRAINT ck_model_versions_metrics CHECK (
+ 31  	    (target = 'MATCH_RESULT'		    AND accuracy IS NOT NULL AND log_loss IS NOT NULL)
+ 32  	 OR (target IN ('TOTAL_GOALS', 'TOTAL_CARDS') AND mae IS NOT NULL))
+ 33  );
+
+Table created.
+
+SQL> 
+SQL> -- only one ACTIVE model per target
+SQL> CREATE UNIQUE INDEX ux_model_versions_one_active ON model_versions (
+  2    CASE WHEN is_active = 'Y' THEN target END);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE  model_versions		IS 'Every trained model with its real, held-out test metrics';
+
+Comment created.
+
+SQL> COMMENT ON COLUMN model_versions.test_from IS 'Test matches start after train_to: no information from the future is used';
+
+Comment created.
+
+SQL> 
+SQL> CREATE TABLE match_predictions (
+  2    prediction_id	NUMBER(10)    GENERATED ALWAYS AS IDENTITY
+  3  				      CONSTRAINT pk_match_predictions PRIMARY KEY,
+  4    match_id 	NUMBER(10)    CONSTRAINT nn_predictions_match NOT NULL
+  5  				      CONSTRAINT fk_predictions_match REFERENCES matches (match_id),
+  6    model_id 	NUMBER(6)     CONSTRAINT nn_predictions_model NOT NULL
+  7  				      CONSTRAINT fk_predictions_model REFERENCES model_versions (model_id),
+  8    prob_home_win	NUMBER(5,4)   CONSTRAINT ck_predictions_p_home CHECK (prob_home_win BETWEEN 0 AND 1),
+  9    prob_draw	NUMBER(5,4)   CONSTRAINT ck_predictions_p_draw CHECK (prob_draw     BETWEEN 0 AND 1),
+ 10    prob_away_win	NUMBER(5,4)   CONSTRAINT ck_predictions_p_away CHECK (prob_away_win BETWEEN 0 AND 1),
+ 11    exp_home_goals	NUMBER(4,2)   CONSTRAINT ck_predictions_home_goals CHECK (exp_home_goals >= 0),
+ 12    exp_away_goals	NUMBER(4,2)   CONSTRAINT ck_predictions_away_goals CHECK (exp_away_goals >= 0),
+ 13    exp_total_cards	NUMBER(4,2)   CONSTRAINT ck_predictions_cards CHECK (exp_total_cards >= 0),
+ 14    predicted_at	TIMESTAMP     DEFAULT SYSTIMESTAMP CONSTRAINT nn_predictions_time NOT NULL,
+ 15    CONSTRAINT uk_predictions_match_model UNIQUE (match_id, model_id),
+ 16    -- the three probabilities come together and add up to 1 (rounding tolerance)
+ 17    CONSTRAINT ck_predictions_probabilities CHECK (
+ 18  	    (prob_home_win IS NULL AND prob_draw IS NULL AND prob_away_win IS NULL)
+ 19  	 OR (prob_home_win IS NOT NULL AND prob_draw IS NOT NULL AND prob_away_win IS NOT NULL
+ 20  	     AND ABS(prob_home_win + prob_draw + prob_away_win - 1) <= 0.001)),
+ 21    -- a prediction must predict something
+ 22    CONSTRAINT ck_predictions_not_empty CHECK (
+ 23  	    prob_home_win IS NOT NULL OR exp_home_goals IS NOT NULL OR exp_total_cards IS NOT NULL)
+ 24  );
+
+Table created.
+
+SQL> 
+SQL> CREATE INDEX ix_predictions_model ON match_predictions (model_id);
+
+Index created.
+
+SQL> 
+SQL> COMMENT ON TABLE match_predictions IS 'Probabilities and expected values per fixture, each linked to the model version that produced it';
+
+Comment created.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 7. Seed BUSINESS_RULES (values decided 2026-11-30; ranges are the
+SQL> --    limits within which an admin may change them live).
+SQL> -- ---------------------------------------------------------------------
+SQL> INSERT INTO business_rules (rule_code, rule_value, min_value, max_value, unit, description) VALUES
+  2    ('YELLOW_CARD_LIMIT',	5,   1,   20, 'cards',	 'Yellow cards in one season that trigger a suspension (Rule 4)');
+
+1 row created.
+
+SQL> INSERT INTO business_rules (rule_code, rule_value, min_value, max_value, unit, description) VALUES
+  2    ('YELLOW_BAN_MATCHES',	1,   1,   10, 'matches', 'Matches banned after reaching the yellow-card limit');
+
+1 row created.
+
+SQL> INSERT INTO business_rules (rule_code, rule_value, min_value, max_value, unit, description) VALUES
+  2    ('RED_CARD_LIMIT',	1,   1,    5, 'cards',	 'Red cards that trigger a suspension (Rule 4)');
+
+1 row created.
+
+SQL> INSERT INTO business_rules (rule_code, rule_value, min_value, max_value, unit, description) VALUES
+  2    ('RED_BAN_MATCHES',	1,   1,   10, 'matches', 'Matches banned after a red card');
+
+1 row created.
+
+SQL> INSERT INTO business_rules (rule_code, rule_value, min_value, max_value, unit, description) VALUES
+  2    ('MIN_PLAYER_AGE',      15,  10,   20, 'years',	 'Youngest valid player age at match date (Rule 3)');
+
+1 row created.
+
+SQL> INSERT INTO business_rules (rule_code, rule_value, min_value, max_value, unit, description) VALUES
+  2    ('MAX_PLAYER_AGE',      45,  35,   60, 'years',	 'Oldest valid player age at match date (Rule 3)');
+
+1 row created.
+
+SQL> INSERT INTO business_rules (rule_code, rule_value, min_value, max_value, unit, description) VALUES
+  2    ('LOSING_STREAK_ALERT',	3,   2,   10, 'losses',  'Consecutive losses that create a LOSING_STREAK alert (Rule 6)');
+
+1 row created.
+
+SQL> INSERT INTO business_rules (rule_code, rule_value, min_value, max_value, unit, description) VALUES
+  2    ('WORKLOAD_MAX_MINUTES', 270, 90, 1000, 'minutes', 'Minutes played within the window that create a WORKLOAD alert (Rule 6)');
+
+1 row created.
+
+SQL> INSERT INTO business_rules (rule_code, rule_value, min_value, max_value, unit, description) VALUES
+  2    ('WORKLOAD_WINDOW_DAYS', 7,   1,   30, 'days',	 'Length of the workload window in days (Rule 6)');
+
+1 row created.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> 
+SQL> -- ---------------------------------------------------------------------
+SQL> -- 8. Verification
+SQL> -- ---------------------------------------------------------------------
+SQL> SELECT rule_code, rule_value, min_value, max_value, unit, description
+  2  FROM   business_rules
+  3  ORDER  BY rule_code;
+
+RULE_CODE              RULE_VALUE  MIN_VALUE  MAX_VALUE UNIT     DESCRIPTION
+---------------------- ---------- ---------- ---------- -------- --------------------------------------------------------------
+LOSING_STREAK_ALERT             3          2         10 losses   Consecutive losses that create a LOSING_STREAK alert (Rule 6)
+MAX_PLAYER_AGE                 45         35         60 years    Oldest valid player age at match date (Rule 3)
+MIN_PLAYER_AGE                 15         10         20 years    Youngest valid player age at match date (Rule 3)
+RED_BAN_MATCHES                 1          1         10 matches  Matches banned after a red card
+RED_CARD_LIMIT                  1          1          5 cards    Red cards that trigger a suspension (Rule 4)
+WORKLOAD_MAX_MINUTES          270         90       1000 minutes  Minutes played within the window that create a WORKLOAD alert
+                                                                 (Rule 6)
+
+WORKLOAD_WINDOW_DAYS            7          1         30 days     Length of the workload window in days (Rule 6)
+YELLOW_BAN_MATCHES              1          1         10 matches  Matches banned after reaching the yellow-card limit
+YELLOW_CARD_LIMIT               5          1         20 cards    Yellow cards in one season that trigger a suspension (Rule 4)
+
+9 rows selected.
+
+SQL> 
+SQL> SELECT 'business_rules' AS table_name, COUNT(*) AS row_count FROM business_rules UNION ALL
+  2  SELECT 'alerts',		 COUNT(*) FROM alerts		 UNION ALL
+  3  SELECT 'audit_log',	 COUNT(*) FROM audit_log	 UNION ALL
+  4  SELECT 'etl_runs', 	 COUNT(*) FROM etl_runs 	 UNION ALL
+  5  SELECT 'etl_run_files',	 COUNT(*) FROM etl_run_files	 UNION ALL
+  6  SELECT 'rejected_records',  COUNT(*) FROM rejected_records  UNION ALL
+  7  SELECT 'model_versions',	 COUNT(*) FROM model_versions	 UNION ALL
+  8  SELECT 'match_predictions', COUNT(*) FROM match_predictions;
+
+TABLE_NAME          ROW_COUNT
+------------------ ----------
+business_rules              9
+alerts                      0
+audit_log                   0
+etl_runs                    0
+etl_run_files               0
+rejected_records            0
+model_versions              0
+match_predictions           0
+
+8 rows selected.
+
+SQL> 
+SQL> SELECT c.table_name,
+  2  	    c.constraint_name,
+  3  	    DECODE(c.constraint_type, 'P', 'PRIMARY KEY', 'R', 'FOREIGN KEY',
+  4  				      'U', 'UNIQUE',	  'C', 'CHECK', c.constraint_type) AS con_type,
+  5  	    (SELECT LISTAGG(cc.column_name, ', ') WITHIN GROUP (ORDER BY cc.position)
+  6  	     FROM   user_cons_columns cc
+  7  	     WHERE  cc.constraint_name = c.constraint_name) AS col_list,
+  8  	    (SELECT r.table_name FROM user_constraints r
+  9  	     WHERE  r.constraint_name = c.r_constraint_name) AS ref_table,
+ 10  	    c.search_condition_vc AS rule_text
+ 11  FROM   user_constraints c
+ 12  WHERE  c.table_name IN ('BUSINESS_RULES', 'ALERTS', 'AUDIT_LOG', 'ETL_RUNS', 'ETL_RUN_FILES',
+ 13  			     'REJECTED_RECORDS', 'MODEL_VERSIONS', 'MATCH_PREDICTIONS')
+ 14  AND    c.constraint_name NOT LIKE 'SYS%'
+ 15  AND    c.constraint_name NOT LIKE 'NN%'
+ 16  ORDER  BY c.table_name, DECODE(c.constraint_type, 'P', 1, 'U', 2, 'R', 3, 4), c.constraint_name;
+
+TABLE_NAME         CONSTRAINT_NAME                  CON_TYPE    COL_LIST                                 REF_TABLE      RULE_TEXT
+------------------ -------------------------------- ----------- ---------------------------------------- -------------- ------------------------------------------------------------
+ALERTS             PK_ALERTS                        PRIMARY KEY ALERT_ID
+ALERTS             FK_ALERTS_ACKNOWLEDGED_BY        FOREIGN KEY ACKNOWLEDGED_BY                          APP_USERS
+ALERTS             FK_ALERTS_MATCH                  FOREIGN KEY MATCH_ID                                 MATCHES
+ALERTS             FK_ALERTS_PLAYER                 FOREIGN KEY PLAYER_ID                                PLAYERS
+ALERTS             FK_ALERTS_TEAM                   FOREIGN KEY TEAM_ID                                  TEAMS
+ALERTS             CK_ALERTS_ACKNOWLEDGED           CHECK       ACKNOWLEDGED_AT, ACKNOWLEDGED_BY, STATUS                (status = 'OPEN'         AND acknowledged_by IS NULL     AND
+                                                                                                                        acknowledged_at IS NULL)
+                                                                                                                        OR (status = 'ACKNOWLEDGED' AND acknowledged_by IS NOT NULL
+                                                                                                                        AND acknowledged_at IS NOT NULL)
+
+ALERTS             CK_ALERTS_SEVERITY               CHECK       SEVERITY                                                severity IN ('INFO', 'WARNING', 'CRITICAL')
+ALERTS             CK_ALERTS_STATUS                 CHECK       STATUS                                                  status IN ('OPEN', 'ACKNOWLEDGED')
+ALERTS             CK_ALERTS_SUBJECT                CHECK       ALERT_TYPE, PLAYER_ID, TEAM_ID                          (alert_type = 'LOSING_STREAK'             AND team_id IS NOT
+                                                                                                                        NULL)
+                                                                                                                        OR (alert_type IN ('WORKLOAD', 'SUSPENSION') AND player_id
+                                                                                                                        IS NOT NULL)
+
+ALERTS             CK_ALERTS_TYPE                   CHECK       ALERT_TYPE                                              alert_type IN ('LOSING_STREAK', 'WORKLOAD', 'SUSPENSION')
+AUDIT_LOG          PK_AUDIT_LOG                     PRIMARY KEY AUDIT_ID
+AUDIT_LOG          CK_AUDIT_LOG_NEW_JSON            CHECK       NEW_VALUES                                              new_values IS JSON
+AUDIT_LOG          CK_AUDIT_LOG_OLD_JSON            CHECK       OLD_VALUES                                              old_values IS JSON
+AUDIT_LOG          CK_AUDIT_LOG_OPERATION           CHECK       OPERATION                                               operation IN ('INSERT', 'UPDATE', 'DELETE')
+AUDIT_LOG          CK_AUDIT_LOG_VALUES              CHECK       NEW_VALUES, OLD_VALUES, OPERATION                       (operation = 'INSERT' AND old_values IS NULL     AND
+                                                                                                                        new_values IS NOT NULL)
+                                                                                                                        OR (operation = 'UPDATE' AND old_values IS NOT NULL AND
+                                                                                                                        new_values IS NOT NULL)
+                                                                                                                        OR (operation = 'DELETE' AND old_values IS NOT NULL AND
+                                                                                                                        new_values IS NULL)
+
+BUSINESS_RULES     PK_BUSINESS_RULES                PRIMARY KEY RULE_CODE
+BUSINESS_RULES     FK_BUSINESS_RULES_UPDATED_BY     FOREIGN KEY UPDATED_BY                               APP_USERS
+BUSINESS_RULES     CK_BUSINESS_RULES_ACTIVE         CHECK       IS_ACTIVE                                               is_active IN ('Y', 'N')
+BUSINESS_RULES     CK_BUSINESS_RULES_BOUNDS         CHECK       MAX_VALUE, MIN_VALUE                                    min_value <= max_value
+BUSINESS_RULES     CK_BUSINESS_RULES_CODE           CHECK       RULE_CODE                                               REGEXP_LIKE(rule_code, '^[A-Z_]+$')
+BUSINESS_RULES     CK_BUSINESS_RULES_INTEGER        CHECK       RULE_VALUE                                              rule_value = TRUNC(rule_value)
+BUSINESS_RULES     CK_BUSINESS_RULES_RANGE          CHECK       MAX_VALUE, MIN_VALUE, RULE_VALUE                        rule_value BETWEEN min_value AND max_value
+ETL_RUNS           PK_ETL_RUNS                      PRIMARY KEY RUN_ID
+ETL_RUNS           CK_ETL_RUNS_BALANCE              CHECK       ROWS_LOADED, ROWS_READ, ROWS_REJECTED, S                status <> 'SUCCESS' OR rows_read = rows_loaded +
+                                                                TATUS                                                   rows_rejected
+
+ETL_RUNS           CK_ETL_RUNS_FAILURE_REASON       CHECK       ERROR_MESSAGE, STATUS                                   status <> 'FAILED' OR error_message IS NOT NULL
+ETL_RUNS           CK_ETL_RUNS_FINISHED             CHECK       FINISHED_AT, STATUS                                     (status = 'RUNNING'             AND finished_at IS NULL)
+                                                                                                                        OR (status IN ('SUCCESS', 'FAILED') AND finished_at IS NOT
+                                                                                                                        NULL)
+
+ETL_RUNS           CK_ETL_RUNS_FINISH_TIME          CHECK       FINISHED_AT, STARTED_AT                                 finished_at >= started_at
+ETL_RUNS           CK_ETL_RUNS_LOADED               CHECK       ROWS_LOADED                                             rows_loaded >= 0
+ETL_RUNS           CK_ETL_RUNS_READ                 CHECK       ROWS_READ                                               rows_read >= 0
+ETL_RUNS           CK_ETL_RUNS_REJECTED             CHECK       ROWS_REJECTED                                           rows_rejected >= 0
+ETL_RUNS           CK_ETL_RUNS_SOURCE               CHECK       SOURCE                                                  source IN ('FOOTBALL_DATA', 'TRANSFERMARKT')
+ETL_RUNS           CK_ETL_RUNS_STATUS               CHECK       STATUS                                                  status IN ('RUNNING', 'SUCCESS', 'FAILED')
+ETL_RUN_FILES      PK_ETL_RUN_FILES                 PRIMARY KEY RUN_ID, FILE_NAME
+ETL_RUN_FILES      FK_ETL_RUN_FILES_RUN             FOREIGN KEY RUN_ID                                   ETL_RUNS
+ETL_RUN_FILES      CK_ETL_RUN_FILES_BYTES           CHECK       FILE_BYTES                                              file_bytes > 0
+ETL_RUN_FILES      CK_ETL_RUN_FILES_ROWS            CHECK       ROWS_READ                                               rows_read >= 0
+ETL_RUN_FILES      CK_ETL_RUN_FILES_SHA256          CHECK       SHA256                                                  REGEXP_LIKE(sha256, '^[0-9a-f]{64}$')
+MATCH_PREDICTIONS  PK_MATCH_PREDICTIONS             PRIMARY KEY PREDICTION_ID
+MATCH_PREDICTIONS  UK_PREDICTIONS_MATCH_MODEL       UNIQUE      MATCH_ID, MODEL_ID
+MATCH_PREDICTIONS  FK_PREDICTIONS_MATCH             FOREIGN KEY MATCH_ID                                 MATCHES
+MATCH_PREDICTIONS  FK_PREDICTIONS_MODEL             FOREIGN KEY MODEL_ID                                 MODEL_VERSIONS
+MATCH_PREDICTIONS  CK_PREDICTIONS_AWAY_GOALS        CHECK       EXP_AWAY_GOALS                                          exp_away_goals >= 0
+MATCH_PREDICTIONS  CK_PREDICTIONS_CARDS             CHECK       EXP_TOTAL_CARDS                                         exp_total_cards >= 0
+MATCH_PREDICTIONS  CK_PREDICTIONS_HOME_GOALS        CHECK       EXP_HOME_GOALS                                          exp_home_goals >= 0
+MATCH_PREDICTIONS  CK_PREDICTIONS_NOT_EMPTY         CHECK       EXP_HOME_GOALS, EXP_TOTAL_CARDS, PROB_HO                prob_home_win IS NOT NULL OR exp_home_goals IS NOT NULL OR
+                                                                ME_WIN                                                  exp_total_cards IS NOT NULL
+
+MATCH_PREDICTIONS  CK_PREDICTIONS_PROBABILITIES     CHECK       PROB_AWAY_WIN, PROB_DRAW, PROB_HOME_WIN                 (prob_home_win IS NULL AND prob_draw IS NULL AND
+                                                                                                                        prob_away_win IS NULL)
+                                                                                                                        OR (prob_home_win IS NOT NULL AND prob_draw IS NOT NULL AND
+                                                                                                                        prob_away_win IS NOT NULL
+                                                                                                                        AND ABS(prob_home_win + prob_draw + prob_away_win - 1) <=
+                                                                                                                        0.001)
+
+MATCH_PREDICTIONS  CK_PREDICTIONS_P_AWAY            CHECK       PROB_AWAY_WIN                                           prob_away_win BETWEEN 0 AND 1
+MATCH_PREDICTIONS  CK_PREDICTIONS_P_DRAW            CHECK       PROB_DRAW                                               prob_draw     BETWEEN 0 AND 1
+MATCH_PREDICTIONS  CK_PREDICTIONS_P_HOME            CHECK       PROB_HOME_WIN                                           prob_home_win BETWEEN 0 AND 1
+MODEL_VERSIONS     PK_MODEL_VERSIONS                PRIMARY KEY MODEL_ID
+MODEL_VERSIONS     UK_MODEL_VERSIONS_NAME           UNIQUE      MODEL_NAME
+MODEL_VERSIONS     CK_MODEL_VERSIONS_ACCURACY       CHECK       ACCURACY                                                accuracy BETWEEN 0 AND 1
+MODEL_VERSIONS     CK_MODEL_VERSIONS_ACTIVE         CHECK       IS_ACTIVE                                               is_active IN ('Y', 'N')
+MODEL_VERSIONS     CK_MODEL_VERSIONS_LOG_LOSS       CHECK       LOG_LOSS                                                log_loss >= 0
+MODEL_VERSIONS     CK_MODEL_VERSIONS_MAE            CHECK       MAE                                                     mae >= 0
+MODEL_VERSIONS     CK_MODEL_VERSIONS_METRICS        CHECK       ACCURACY, LOG_LOSS, MAE, TARGET                         (target = 'MATCH_RESULT'                AND accuracy IS NOT
+                                                                                                                        NULL AND log_loss IS NOT NULL)
+                                                                                                                        OR (target IN ('TOTAL_GOALS', 'TOTAL_CARDS') AND mae IS NOT
+                                                                                                                        NULL)
+
+MODEL_VERSIONS     CK_MODEL_VERSIONS_NO_LEAKAGE     CHECK       TEST_FROM, TRAIN_TO                                     test_from > train_to
+MODEL_VERSIONS     CK_MODEL_VERSIONS_TARGET         CHECK       TARGET                                                  target IN ('MATCH_RESULT', 'TOTAL_GOALS', 'TOTAL_CARDS')
+MODEL_VERSIONS     CK_MODEL_VERSIONS_TEST_PERIOD    CHECK       TEST_FROM, TEST_TO                                      test_to >= test_from
+MODEL_VERSIONS     CK_MODEL_VERSIONS_TEST_ROWS      CHECK       TEST_ROWS                                               test_rows > 0
+MODEL_VERSIONS     CK_MODEL_VERSIONS_TRAIN_PERIOD   CHECK       TRAIN_FROM, TRAIN_TO                                    train_to >= train_from
+MODEL_VERSIONS     CK_MODEL_VERSIONS_TRAIN_ROWS     CHECK       TRAINING_ROWS                                           training_rows > 0
+REJECTED_RECORDS   PK_REJECTED_RECORDS              PRIMARY KEY REJECT_ID
+REJECTED_RECORDS   FK_REJECTED_RECORDS_RUN          FOREIGN KEY RUN_ID                                   ETL_RUNS
+REJECTED_RECORDS   CK_REJECTED_RECORDS_LINE         CHECK       SOURCE_LINE                                             source_line >= 1
+REJECTED_RECORDS   CK_REJECTED_RECORDS_REASON       CHECK       REASON_CODE                                             REGEXP_LIKE(reason_code, '^[A-Z_]+$')
+
+66 rows selected.
+
+SQL> 
+SQL> SELECT i.table_name, i.index_name, e.column_expression
+  2  FROM   user_indexes i
+  3  JOIN   user_ind_expressions e ON e.index_name = i.index_name
+  4  WHERE  i.table_name IN ('ALERTS', 'MODEL_VERSIONS')
+  5  ORDER  BY i.index_name, e.column_position;
+
+TABLE_NAME         INDEX_NAME
+------------------ --------------------------------------------------------------------------------------------------------------------------------
+COLUMN_EXPRESSION
+------------------------------------------------------------
+ALERTS             UX_ALERTS_ONE_OPEN
+CASE "STATUS" WHEN 'OPEN' THEN "ALERT_TYPE" END
+
+ALERTS             UX_ALERTS_ONE_OPEN
+CASE "STATUS" WHEN 'OPEN' THEN "TEAM_ID" END
+
+ALERTS             UX_ALERTS_ONE_OPEN
+CASE "STATUS" WHEN 'OPEN' THEN "PLAYER_ID" END
+
+MODEL_VERSIONS     UX_MODEL_VERSIONS_ONE_ACTIVE
+CASE  WHEN "IS_ACTIVE"='Y' THEN "TARGET" END
+
+
+SQL> 
+SQL> -- The whole logical model is now in place
+SQL> SELECT COUNT(*) AS tables_in_schema FROM user_tables;
+
+TABLES_IN_SCHEMA
+----------------
+              32
+
+SQL> SELECT constraint_type, COUNT(*) AS how_many FROM user_constraints GROUP BY constraint_type ORDER BY 1;
+
+C   HOW_MANY
+- ----------
+C        272
+P         32
+R         48
+U         21
+
+SQL> SELECT COUNT(*) AS indexes_in_schema FROM user_indexes;
+
+INDEXES_IN_SCHEMA
+-----------------
+               98
+
+SQL> 
+SQL> SPOOL OFF

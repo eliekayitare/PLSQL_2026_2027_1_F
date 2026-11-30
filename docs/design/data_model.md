@@ -226,7 +226,6 @@ erDiagram
     APP_USERS |o--o{ ALERTS : "acknowledges"
     TEAMS     |o--o{ ALERTS : "concerns"
     PLAYERS   |o--o{ ALERTS : "concerns"
-    APP_USERS |o--o{ AUDIT_LOG : "performed"
 
     APP_ROLES {
         varchar2 role_code PK "ADMIN COACH SCOUT"
@@ -263,6 +262,9 @@ erDiagram
     BUSINESS_RULES {
         varchar2 rule_code PK "YELLOW_CARD_LIMIT ..."
         number rule_value
+        number min_value "lowest value an admin may set"
+        number max_value "highest value an admin may set"
+        varchar2 unit
         varchar2 description
         char is_active
         number updated_by FK
@@ -273,6 +275,7 @@ erDiagram
         varchar2 alert_type "LOSING_STREAK WORKLOAD SUSPENSION"
         number team_id FK
         number player_id FK
+        number match_id FK "match that triggered it"
         varchar2 message
         varchar2 severity
         varchar2 status "OPEN ACKNOWLEDGED"
@@ -285,7 +288,7 @@ erDiagram
         varchar2 record_key
         clob old_values "JSON"
         clob new_values "JSON"
-        number app_user_id FK
+        varchar2 app_username "snapshot, no FK: history survives"
         varchar2 db_user
         timestamp changed_at
     }
@@ -309,6 +312,7 @@ erDiagram
         number rows_read
         number rows_loaded
         number rows_rejected
+        varchar2 error_message
     }
     ETL_RUN_FILES {
         number run_id PK, FK
@@ -321,18 +325,25 @@ erDiagram
         number run_id FK
         varchar2 source_file
         number source_line
+        varchar2 target_table
         clob raw_record
         varchar2 reason_code "AGE_OUT_OF_RANGE ..."
         varchar2 reason_text
     }
     MODEL_VERSIONS {
         number model_id PK
-        varchar2 model_name
+        varchar2 model_name UK
+        varchar2 target "MATCH_RESULT TOTAL_GOALS TOTAL_CARDS"
         varchar2 algorithm
         timestamp trained_at
+        date train_to "training data ends here"
+        date test_from "test data starts later"
         number training_rows
+        number test_rows
         number accuracy
         number log_loss
+        number mae
+        char is_active "one active model per target"
     }
     MATCH_PREDICTIONS {
         number prediction_id PK
