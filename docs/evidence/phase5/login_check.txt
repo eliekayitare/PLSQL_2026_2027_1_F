@@ -1,0 +1,7 @@
+=== Login check 2026-12-01 09:32:35 (connected as TACTICAL_APP) ===
+[OK] signed in through Oracle as 'elysee.admin'
+     full name : Hirwa Elysee
+     role      : ADMIN
+     user_id   : 39
+     club      : -
+[OK] signed out; session identity now: (none)
