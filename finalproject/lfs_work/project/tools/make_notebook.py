@@ -118,10 +118,11 @@ save(fig, "q5_sector_evidence.png")
 ev.sort_values(["evidence_score", "growth_pct"], ascending=False)[
     ["sector_name", "jobs", "growth_pct", "youth_share", "median_income", "evidence_score", "evidence"]]""")
 
-md("""## Q6 – What will youth unemployment be in the next 2 years, and which method is more reliable?
-`FORECAST_PKG` (Oracle) tried two methods: a straight **linear** trend and **Holt** smoothing (recent years count more).
+md("""## Q6 – What will youth unemployment be up to 2030, and which method is more reliable?
+`FORECAST_PKG` (Oracle) tried two methods: a straight **linear** trend and **Holt** smoothing with a damped trend
+(recent years count more, and the trend slows down further ahead).
 **Backtest:** each method predicted 2023-2025 using only 2017-2022; the smaller average miss (MAE) wins.
-The shaded band is the forecast ± that MAE.""")
+The shaded band is the forecast ± that MAE. The backtest covers 3 years ahead, so 2029-2030 are a direction, not a tested number.""")
 code("""fc = load("forecast").query("indicator_code == 'YOUTH_UR'")
 series = load("v_q6_series")
 limit = load("system_parameter").set_index("param_code").num_value["YOUTH_UR_ALERT_PCT"]
@@ -198,8 +199,9 @@ measures = pd.DataFrame([
   ["Q5", f"{', '.join(best.sector_name)} grow faster than all jobs, hire more youth and pay at least the median",
    "Direct job-creation investment and skills training towards these sectors"],
   ["Q6", f"{nat.method.iloc[0]} forecast (backtest error ±{nat.backtest_mae.iloc[0]:.1f}): "
-         + ", ".join(f"{r.predicted_value:.1f}% in {r.target_year}" for r in nat.itertuples())
-         + f"; {'above' if nat.predicted_value.max() > limit else 'below'} the {limit:g}% alert limit",
+         f"{nat.predicted_value.iloc[0]:.1f}% in {nat.target_year.iloc[0]} going to "
+         f"{nat.predicted_value.iloc[-1]:.1f}% in {nat.target_year.iloc[-1]}; "
+         f"{'above' if nat.predicted_value.max() > limit else 'below'} the {limit:g}% alert limit",
    "Re-run the forecast after every new survey; the trigger raises an alert if a forecast crosses the limit"],
 ], columns=["Question", "Evidence", "Measure to be taken"])
 pd.set_option("display.max_colwidth", None)

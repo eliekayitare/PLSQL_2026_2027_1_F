@@ -1,0 +1,66 @@
+"""Step 8 checks:  python ai/test_ask.py
+1. LFS_AI is read-only (break the rules: every change must FAIL)
+2. 14 questions in keyword mode (no Ollama): right question type and right number
+3. The same questions with Ollama: which type it chose, and how long it took
+"""
+import time
+import oracledb
+import ask
+
+def ok(cond):
+    return "OK   " if cond else "WRONG"
+
+print("---- 1. The AI account can only read ----")
+conn = oracledb.connect(user="lfs_ai", password=ask.AI_PWD, dsn=ask.DSN)
+attempts = [
+    ("read the answer view V_Q1_TREND",       "SELECT COUNT(*) FROM lfs_owner.v_q1_trend", True),
+    ("read the RESPONDENT table",             "SELECT COUNT(*) FROM lfs_owner.respondent", False),
+    ("read user passwords (APP_USER)",        "SELECT password_hash FROM lfs_owner.app_user", False),
+    ("delete survey data",                    "DELETE FROM lfs_owner.respondent", False),
+    ("change a business rule",                "UPDATE lfs_owner.system_parameter SET num_value = 99", False),
+    ("change an answer view",                 "UPDATE lfs_owner.v_q1_trend SET youth_rate = 0", False),
+    ("drop a table",                          "DROP TABLE lfs_owner.forecast", False),
+]
+with conn.cursor() as cur:
+    for label, sql, allowed in attempts:
+        try:
+            cur.execute(sql)
+            result = "allowed"
+            conn.rollback()
+        except oracledb.DatabaseError as e:
+            result = str(e).split("\n")[0][:70]
+        print(f"{ok((result == 'allowed') == allowed)} {label:38} -> {result}")
+conn.close()
+
+QUESTIONS = [   # question, expected type, text the answer must contain
+    ("What was the youth unemployment rate in 2025?",                 "youth_rate",     "14.7%"),
+    ("How has youth unemployment changed since 2017?",                "trend",          "26.5% in 2021"),
+    ("How does unemployment differ between women and men in 2025?",   "by_sex",         "17.4%"),
+    ("Is unemployment higher in urban or rural areas?",               "by_area",        "rural"),
+    ("Urban vs rural in 2019",                                        "by_area",        "not recorded"),
+    ("Which district had the highest youth unemployment in 2025?",    "districts_high", "Gicumbi"),
+    ("How does education level affect youth unemployment?",           "education",      "Upper secondary 22.6%"),
+    ("Which groups of young people are most affected?",               "groups",         "female, urban, upper secondary"),
+    ("Which sectors should investors put money in?",                  "sectors",        "Mining"),
+    ("What will youth unemployment be in 2030?",                      "forecast",       "12.0%"),
+    ("Forecast for young women in 2027",                              "forecast",       "young women"),
+    ("Compare 2021 and 2025",                                         "compare",        "down 11.8 points"),
+    ("Which forecasting method performed better in backtesting?",     "method",         "Holt"),
+    ("What is the capital of France?",                                "unknown",        "only answer questions"),
+]
+
+for use_llm in (False, True):
+    print(f"\n---- {'3. With Ollama (' + ask.MODEL + ')' if use_llm else '2. Keyword mode (no Ollama)'} ----")
+    if use_llm and ask.by_ollama("test") is None:
+        print("Ollama is not running or the model is missing: start Ollama, run "
+              f"'ollama pull {ask.MODEL}', then run this test again.")
+        break
+    right = 0
+    for q, intent, must in QUESTIONS:
+        t = time.time()
+        r = ask.ask(q, use_llm)
+        good = r["intent"] == intent and must in r["answer"]
+        right += good
+        print(f"{ok(good)} {time.time() - t:4.1f}s [{r['intent']:14}] {q}")
+        print(f"            {r['answer']}")
+    print(f"Result: {right} of {len(QUESTIONS)} answered correctly")
