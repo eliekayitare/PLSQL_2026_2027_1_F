@@ -11,6 +11,10 @@
 --  Then:       SET SERVEROUTPUT ON
 --              EXEC pkg_etl.run_all;
 --  run_all is safe to run again: rows that already exist are skipped.
+--  Data problems are never deleted: each run ADDS its rows to
+--  data_quality_log (script 23 tags them with the load run).
+--  For the demo, use the checked entry point of script 23:
+--              EXEC pkg_load.run_load(p_user_id => 1);
 -- =====================================================================
 
 
@@ -258,8 +262,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_etl AS
 
         say('referee nationalities set', SQL%ROWCOUNT);
 
-        DELETE FROM data_quality_log WHERE issue_type = 'REFEREE_NO_NATIONALITY';
-
+        -- flag (never delete): each run records who is still missing
         INSERT INTO data_quality_log (source_table, source_key, issue_type, details, action_taken)
         SELECT 'REFEREES', full_name, 'REFEREE_NO_NATIONALITY',
                'Fill referee_country_template.csv', 'FLAGGED'
@@ -298,8 +301,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_etl AS
 
         say('stub players (name from lineups)', SQL%ROWCOUNT);
 
-        DELETE FROM data_quality_log WHERE issue_type = 'PLAYER_NOT_IN_PLAYERS_CSV';
-
+        -- record (never delete): every player we only know from lineups
         INSERT INTO data_quality_log (source_table, source_key, issue_type, details, action_taken)
         SELECT 'PLAYERS', player_id, 'PLAYER_NOT_IN_PLAYERS_CSV', full_name, 'STUBBED'
         FROM   players
@@ -511,7 +513,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_etl AS
         -- tell the rule triggers this is the historical load (rules apply to new work only)
         DBMS_APPLICATION_INFO.SET_CLIENT_INFO('ETL');
 
-        DELETE FROM data_quality_log;    -- the log describes the latest load only
+        -- data_quality_log is NOT emptied: problems of every run are kept
 
         v_step := 'countries';      load_countries;
         v_step := 'clubs';          load_clubs;
