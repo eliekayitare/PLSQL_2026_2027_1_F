@@ -1,0 +1,54 @@
+=== TIS_AUTH_PKG tests (2026-12-01 09:24:07, user TACTICAL_ADMIN) ===
+PASS  params of a real user = its salt                    pbkdf2_sha256$600000$SALTCOACH0000000
+PASS  unknown user: same shape, stable fake salt          stable, 24-char salt
+PASS  correct password signs in                           done
+PASS  session now identifies the user                     t_coach
+PASS  whoami: role                                        COACH
+PASS  logout clears the identity                          (null)
+PASS  username is case-insensitive                        done
+PASS  wrong password                                      ORA-20005: Invalid username or password
+PASS  a failed login also signs OUT                       (null)
+PASS  failed attempt counted (kept after error)           1
+PASS  unknown user: same answer as wrong password         ORA-20005: Invalid username or password
+PASS  unknown-user attempt is in the history              1
+PASS  INACTIVE account (Rule 1)                           ORA-20001: The user account is INACTIVE and cannot perform any action: user "t_off"
+PASS  wrong password 1 of 5                               ORA-20005: Invalid username or password
+PASS  wrong password 2 of 5                               ORA-20005: Invalid username or password
+PASS  wrong password 3 of 5                               ORA-20005: Invalid username or password
+PASS  wrong password 4 of 5                               ORA-20005: Invalid username or password
+PASS  5th wrong password locks the account                ORA-20006: The account is locked after too many failed logins: too many failed attempts; locked for 15 minutes
+PASS  even the RIGHT password while locked                ORA-20006: The account is locked after too many failed logins: try again after 09:39
+PASS  after the lock expires, login works                 done
+PASS  successful login resets the counter                 0
+PASS  history of t_lock                                   LOCKED:1 WRONG_PASSWORD:5 SUCCESS:1
+PASS  bootstrap refused once an ADMIN exists              ORA-20002: The user is not signed in, or their role is not allowed to perform this action: an ADMIN already exists; ask
+PASS  admin signs in                                      done
+PASS  admin creates a coach                               done
+PASS  duplicate username                                  ORA-20003: A value given to a procedure breaks a business rule: the username "t_new_coach" is already taken
+PASS  plain-text password refused                         ORA-20003: A value given to a procedure breaks a business rule: the password must be hashed by the application (PBKDF2),
+PASS  coach without a club                                ORA-20003: A value given to a procedure breaks a business rule: a COACH must be linked to a club
+PASS  admin cannot deactivate self                        ORA-20003: A value given to a procedure breaks a business rule: you cannot deactivate your own account
+PASS  admin deactivates a coach                           done
+PASS  deactivated coach cannot sign in                    ORA-20001: The user account is INACTIVE and cannot perform any action: user "t_coach"
+PASS  admin signs in again                                done
+PASS  admin re-activates the coach                        done
+PASS  admin resets the coach's password                   done
+PASS  old password no longer works                        ORA-20005: Invalid username or password
+PASS  new password works                                  done
+PASS  coach cannot create users                           ORA-20002: The user is not signed in, or their role is not allowed to perform this action: role COACH of user "t_coach"
+PASS  change own password: wrong current one              ORA-20005: Invalid username or password: the current password is not correct
+PASS  change own password                                 done
+PASS  sign in with the changed password                   done
+=== Result: 40 passed, 0 failed. Test accounts and their history deleted. ===
+
+PL/SQL procedure successfully completed.
+
+
+ APP_USERS LOGIN_HISTORY TEST_TEAMS
+---------- ------------- ----------
+IDENTIFIER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         0             0          0
+(none)
+
+
