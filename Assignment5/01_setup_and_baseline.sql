@@ -1,23 +1,17 @@
--- ===========================================
--- Phase 0: Setup and SQL Baseline
--- Author: [Your Name] | ID: [Your ID]
--- ===========================================
-
 SET SERVEROUTPUT ON;
 SET LINESIZE 200;
 SET PAGESIZE 100;
 
--- 0.1 (3 pts): Log table setup
 DECLARE
     v_table_exists NUMBER;
 BEGIN
-    -- Check if REGISTRAR_LOG exists
+    
     SELECT COUNT(*) INTO v_table_exists
     FROM USER_TABLES
     WHERE TABLE_NAME = 'REGISTRAR_LOG';
     
     IF v_table_exists = 0 THEN
-        -- Create the table
+      
         EXECUTE IMMEDIATE '
             CREATE TABLE REGISTRAR_LOG (
                 log_id NUMBER PRIMARY KEY,
@@ -30,7 +24,7 @@ BEGIN
             )';
         DBMS_OUTPUT.PUT_LINE('REGISTRAR_LOG table created.');
         
-        -- Create sequence
+       
         EXECUTE IMMEDIATE '
             CREATE SEQUENCE REGISTRAR_LOG_SEQ
             START WITH 1
@@ -43,7 +37,7 @@ BEGIN
 END;
 /
 
--- 0.2 (7 pts): SQL Baseline Queries
+
 
 PROMPT ============================================
 PROMPT Baseline Query 1: Tuition for Students 1001-1010
