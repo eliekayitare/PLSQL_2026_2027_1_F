@@ -109,6 +109,7 @@ CREATE OR REPLACE PACKAGE BODY etl_util_pkg AS
       WHEN 'INVALID_TIME'        THEN 'Kick-off time is not a valid HH:MM time'
       WHEN 'DUPLICATE_MATCH'     THEN 'Same competition, date and teams as an earlier row (the earliest file/line is kept)'
       WHEN 'ALREADY_LOADED'      THEN 'This match is already in MATCHES from an earlier run'
+      WHEN 'ALREADY_PLAYED'      THEN 'Fixture is already in MATCHES as a PLAYED match (its result is known)'
       WHEN 'INVALID_STATISTIC'   THEN 'A shot, foul, corner, card, xG or attendance value is negative or not a number: '
                                       || 'the match is loaded, its statistics are not'
       WHEN 'STATS_INCONSISTENT'  THEN 'Shots on target exceed total shots: the match is loaded, its statistics are not'

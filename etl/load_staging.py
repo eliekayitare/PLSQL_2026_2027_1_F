@@ -27,6 +27,7 @@ Usage (project root, venv active):
     python -m etl.load_staging --dry-run          # parse only, no database
     python -m etl.load_staging --source football
     python -m etl.load_staging --source transfermarkt
+    python -m etl.load_staging --source fixtures      # newest fixtures folder (Phase 9)
 """
 
 from __future__ import annotations
@@ -95,6 +96,21 @@ FD_EXTRA = Target("stg_fd_extra_matches", {
     "HG": ("hg", N), "AG": ("ag", N), "Res": ("res", N),
     "AvgCH": ("avgch", N), "AvgCD": ("avgcd", N), "AvgCA": ("avgca", N),
     "B365CH": ("b365ch", N), "B365CD": ("b365cd", N), "B365CA": ("b365ca", N),
+})
+
+# Upcoming fixtures (Phase 9): both layouts go to one staging table
+FD_FIX_MAIN = Target("stg_fd_fixtures", {
+    "Div": ("div", N), "Date": ("match_date", T), "Time": ("kickoff_time", N),
+    "HomeTeam": ("home_team", NAME), "AwayTeam": ("away_team", NAME), "Referee": ("referee", NAME),
+    "B365H": ("b365h", N), "B365D": ("b365d", N), "B365A": ("b365a", N),
+    "AvgH": ("avgh", N), "AvgD": ("avgd", N), "AvgA": ("avga", N),
+})
+FD_FIX_EXTRA = Target("stg_fd_fixtures", {
+    "Country": ("country", 60), "League": ("league", NAME),
+    "Date": ("match_date", T), "Time": ("kickoff_time", N),
+    "Home": ("home_team", NAME), "Away": ("away_team", NAME),
+    "B365H": ("b365h", N), "B365D": ("b365d", N), "B365A": ("b365a", N),
+    "AvgH": ("avgh", N), "AvgD": ("avgd", N), "AvgA": ("avga", N),
 })
 
 TM_CLUBS = Target("stg_tm_clubs", {
@@ -246,6 +262,19 @@ def football_jobs() -> list[FileJob]:
     return jobs
 
 
+def fixture_jobs(folder: str | None) -> list[FileJob]:
+    """The two fixture files of one dated download (default: the newest)."""
+    base = RAW / "football_data" / "fixtures"
+    dated = sorted(p for p in base.glob("????-??-??") if p.is_dir()) if base.exists() else []
+    if folder:
+        dated = [p for p in dated if p.name == folder]
+    if not dated:
+        raise SystemExit(f"No fixtures folder {folder or ''} under {base} - run "
+                         "python -m etl.download_sources --source fixtures first")
+    return [FileJob(dated[-1] / "fixtures.csv", FD_FIX_MAIN),
+            FileJob(dated[-1] / "new_league_fixtures.csv", FD_FIX_EXTRA)]
+
+
 def transfermarkt_jobs(scope: dict[str, set[str]]) -> list[FileJob]:
     tm = RAW / "transfermarkt"
     in_comp = lambda v: v.get("competition_id") == SCOPE_COMPETITION
@@ -317,10 +346,12 @@ def stage_file(cur, run_id: int | None, job: FileJob) -> tuple[int, Counter]:
     return staged, errors
 
 
-def load_source(source: str, dry_run: bool) -> int:
+def load_source(source: str, dry_run: bool, fixtures_folder: str | None = None) -> int:
     manifest = load_manifest()
     if source == "FOOTBALL_DATA":
         jobs = football_jobs()
+    elif source == "FD_FIXTURES":
+        jobs = fixture_jobs(fixtures_folder)
     else:
         log.info("Building the Premier League scope (game and player ids) ...")
         scope = build_tm_scope()
@@ -379,8 +410,9 @@ def load_source(source: str, dry_run: bool) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--source", choices=["football", "transfermarkt", "all"], default="all")
+    parser.add_argument("--source", choices=["football", "transfermarkt", "fixtures", "all"], default="all")
     parser.add_argument("--dry-run", action="store_true", help="parse and count only; no database")
+    parser.add_argument("--fixtures-date", help="fixtures folder to load, YYYY-MM-DD (default: newest)")
     args = parser.parse_args(argv)
 
     (PROJECT_ROOT / "logs").mkdir(exist_ok=True)
@@ -389,9 +421,9 @@ def main(argv: list[str] | None = None) -> int:
         handlers=[logging.StreamHandler(sys.stdout),
                   logging.FileHandler(PROJECT_ROOT / "logs" / "load_staging.log", encoding="utf-8")])
 
-    sources = {"football": ["FOOTBALL_DATA"], "transfermarkt": ["TRANSFERMARKT"],
+    sources = {"football": ["FOOTBALL_DATA"], "transfermarkt": ["TRANSFERMARKT"], "fixtures": ["FD_FIXTURES"],
                "all": ["FOOTBALL_DATA", "TRANSFERMARKT"]}[args.source]
-    return max(load_source(s, args.dry_run) for s in sources)
+    return max(load_source(s, args.dry_run, args.fixtures_date) for s in sources)
 
 
 if __name__ == "__main__":

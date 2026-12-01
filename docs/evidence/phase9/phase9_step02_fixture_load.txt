@@ -1,0 +1,97 @@
+=== 1. New ETL source FD_FIXTURES ===
+
+Table altered.
+
+
+Table altered.
+
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+
+Grant succeeded.
+
+=== 2. Staging table (created once; kept on re-runs) ===
+STG_FD_FIXTURES created
+
+PL/SQL procedure successfully completed.
+
+
+Grant succeeded.
+
+=== 3. Reject reason ALREADY_PLAYED (ETL_UTIL_PKG.reason_text) ===
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+
+View created.
+
+
+View created.
+
+
+View created.
+
+=== 4. Validation view ===
+
+View created.
+
+
+Comment created.
+
+=== 5. Work table (session-private, emptied at commit) ===
+
+PL/SQL procedure successfully completed.
+
+
+Table created.
+
+
+Comment created.
+
+=== 6. ETL_FIXTURES_PKG ===
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+=== 7. Verification ===
+
+OBJECT_NAME              OBJECT_TYPE   STATUS
+------------------------ ------------- -------
+ETL_CONTROL_PKG          PACKAGE       VALID
+ETL_CONTROL_PKG          PACKAGE BODY  VALID
+ETL_FIXTURES_PKG         PACKAGE       VALID
+ETL_FIXTURES_PKG         PACKAGE BODY  VALID
+ETL_FX_WORK              TABLE         VALID
+ETL_UTIL_PKG             PACKAGE       VALID
+ETL_UTIL_PKG             PACKAGE BODY  VALID
+STG_FD_FIXTURES          TABLE         VALID
+V_FD_FIXTURES_CHECKED    VIEW          VALID
+
+9 rows selected.
+
+
+SEARCH_CONDITION
+------------------------------------------------------------------------------------------
+source IN ('FOOTBALL_DATA', 'TRANSFERMARKT', 'FD_FIXTURES')
+
+
+TABLE_NAME           GRANTEE        PRIVILEGE
+-------------------- -------------- ----------
+STG_FD_FIXTURES      TIS_APP_ROLE   INSERT
+STG_FD_FIXTURES      TIS_APP_ROLE   SELECT
+

@@ -1,0 +1,139 @@
+
+==== Load fixtures ====
+
+RUN_AT
+-------------------
+2026-12-01 11:27:13
+
+=== 1. Load (one transaction: all or nothing) ===
+FD_FIXTURES run 84
+rows checked.................................     261 rows
+rejected_records (whole row).................       1 rows
+rejected_records (odds part).................       2 rows
+referees.....................................       0 new rows
+matches (new SCHEDULED)......................     260 new rows
+matches (already scheduled, refreshed).......       0 updated rows
+match_odds (new or updated)..................     518 rows
+Run 84 SUCCESS: 261 read = 260 loaded + 1 rejected  (2 odds parts of loaded fixtures rejected)
+
+PL/SQL procedure successfully completed.
+
+
+Commit complete.
+
+=== 2. The run is closed and balanced ===
+
+    RUN_ID SOURCE       STATUS    ROWS_READ ROWS_LOADED ROWS_REJECTED    MISSING
+---------- ------------ -------- ---------- ----------- ------------- ----------
+        84 FD_FIXTURES  SUCCESS         261         260             1          0
+
+=== 3. Why rows of this run were rejected ===
+
+TARGET_TABLE REASON_CODE            REJECTED REASON_TEXT
+------------ -------------------- ---------- ----------------------------------------------------------------------
+MATCHES      DUPLICATE_MATCH               1 Same competition, date and teams as an earlier row (the earliest file/
+                                             line is kept)
+
+MATCH_ODDS   INVALID_ODDS                  2 Decimal odds must be numbers greater than 1: the match is loaded, this
+                                              bookmaker's prices are not
+
+
+--- every rejected fixture, as it appears in the source file
+SELECT source_line AS line, reason_code, SUBSTR(raw_record, 1, 110) AS raw
+                                                                       *
+ERROR at line 1:
+ORA-00923: FROM keyword not found where expected
+
+
+
+==== Load fixtures ====
+
+RUN_AT
+-------------------
+2026-12-01 11:30:04
+
+=== 1. Load (one transaction: all or nothing) ===
+No RUNNING FD_FIXTURES run - nothing new to load (to load new fixtures: python -m etl.load_staging --source fixtures). Report on the latest load:
+
+PL/SQL procedure successfully completed.
+
+
+Commit complete.
+
+=== 2. The run is closed and balanced ===
+
+    RUN_ID SOURCE       STATUS    ROWS_READ ROWS_LOADED ROWS_REJECTED    MISSING
+---------- ------------ -------- ---------- ----------- ------------- ----------
+        84 FD_FIXTURES  SUCCESS         261         260             1          0
+
+=== 3. Why rows of this run were rejected ===
+
+TARGET_TABLE REASON_CODE            REJECTED REASON_TEXT
+------------ -------------------- ---------- ----------------------------------------------------------------------
+MATCHES      DUPLICATE_MATCH               1 Same competition, date and teams as an earlier row (the earliest file/
+                                             line is kept)
+
+MATCH_ODDS   INVALID_ODDS                  2 Decimal odds must be numbers greater than 1: the match is loaded, this
+                                              bookmaker's prices are not
+
+
+--- every rejected fixture, as it appears in the source file
+
+      LINE REASON_CODE          SOURCE_TEXT
+---------- -------------------- --------------------------------------------------------------------------------------------------------------
+        50 DUPLICATE_MATCH      Poland,Ekstraklasa,27/11/2026,19:30,Gornik Zabrze,Wisla Plock,,,,1.48,4.35,7.2,1
+
+=== 4. Scheduled matches per competition ===
+
+COUNTRY      COMPETITION           SCHEDULED FIRST_DATE LAST_DATE
+------------ -------------------- ---------- ---------- ----------
+Argentina    Liga Profesional              4 2026-11-28 2026-11-29
+Austria      Bundesliga                    6 2026-11-27 2026-11-29
+Belgium      Pro League                    9 2026-11-27 2026-11-29
+Brazil       Serie A                       8 2026-11-27 2026-11-29
+Denmark      Superliga                     6 2026-11-27 2026-11-30
+England      Championship                 12 2026-11-27 2026-11-29
+England      League One                   12 2026-11-26 2026-11-28
+England      League Two                   12 2026-11-28 2026-11-28
+England      National League              12 2026-11-27 2026-11-28
+England      Premier League               10 2026-11-27 2026-11-29
+France       Ligue 1                       9 2026-11-27 2026-11-29
+Germany      2. Bundesliga                 9 2026-11-27 2026-11-29
+Germany      Bundesliga                    9 2026-11-27 2026-11-29
+Greece       Super League                  7 2026-11-28 2026-11-29
+Italy        Serie A                      10 2026-11-27 2026-11-30
+Italy        Serie B                      10 2026-11-28 2026-11-30
+Japan        J1 League                    10 2026-11-28 2026-11-29
+Mexico       Liga MX                       4 2026-11-29 2026-11-30
+Netherlands  Eredivisie                    9 2026-11-27 2026-11-29
+Norway       Eliteserien                   8 2026-11-28 2026-11-30
+Poland       Ekstraklasa                   9 2026-11-27 2026-11-30
+Portugal     Primeira Liga                 9 2026-11-27 2026-11-30
+Romania      Superliga                     8 2026-11-27 2026-11-30
+Scotland     Premiership                   6 2026-11-28 2026-11-29
+Spain        La Liga                      10 2026-11-27 2026-11-30
+Spain        Segunda Division             11 2026-11-27 2026-11-30
+Sweden       Allsvenskan                   8 2026-11-29 2026-11-29
+Switzerland  Super League                  6 2026-11-28 2026-11-29
+Turkey       Super Lig                     9 2026-11-27 2026-11-30
+USA          MLS                           8 2026-11-28 2026-11-29
+
+30 rows selected.
+
+=== 5. Premier League fixtures with the market's pre-match odds ===
+
+MATCH_DATE KICKOFF HOME_TEAM            AWAY_TEAM            REFEREE           HOME_ODDS  DRAW_ODDS  AWAY_ODDS
+---------- ------- -------------------- -------------------- ---------------- ---------- ---------- ----------
+2026-11-27 20:00   Nott'm Forest        Chelsea              A Madley               2.41       3.34       2.88
+2026-11-28 15:00   Leeds                Coventry             P Tierney              1.46       4.44       6.36
+2026-11-28 15:00   Man United           Brentford            R Jones                2.09        3.7       3.17
+2026-11-28 17:30   Ipswich              Aston Villa          M Salisbury            3.49       3.77       1.96
+2026-11-29 12:00   Everton              Liverpool            M Oliver               4.33       3.78       1.76
+2026-11-29 14:05   Brighton             Newcastle            S Hooper               1.56        4.4       5.15
+2026-11-29 14:05   Crystal Palace       Hull                 J Gillett              1.87       3.69       3.85
+2026-11-29 14:05   Fulham               Bournemouth          S Attwell              2.73       3.42       2.46
+2026-11-29 14:05   Sunderland           Tottenham            P Bankes               3.62       3.36       2.04
+2026-11-29 16:30   Arsenal              Man City             J Brooks               1.97       3.65       3.55
+
+10 rows selected.
+
