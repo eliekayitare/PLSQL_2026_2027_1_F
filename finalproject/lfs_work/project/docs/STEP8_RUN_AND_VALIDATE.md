@@ -4,9 +4,10 @@
 
 ```
 Question (plain words)
-  1. UNDERSTAND  Ollama (qwen2.5:1.5b, local, offline) picks one of 12 question types.
-                 Years and women/men are read from the text itself.
-                 If Ollama is off or unsure -> a keyword matcher does it (backup).
+  1. UNDERSTAND  clear key words (district, education, sector, forecast, method...) decide at once;
+                 free-form questions without them go to Ollama (qwen2.5:1.5b, local, offline),
+                 which picks one of 12 question types. Years and women/men are read from the text.
+                 If Ollama is off, the key words are used (backup).
   2. FETCH       a fixed SELECT on the answer views, as LFS_AI (read-only account)
   3. ANSWER      one plain-text sentence built from the rows Oracle returned
 ```
@@ -58,6 +59,10 @@ Part 2, keyword mode: `Result: 14 of 14 answered correctly`, for example
 - 2030 forecast → 12.0% (+/- 8.2 points, Holt)
 - compare 2021 and 2025 → down 11.8 points
 
-Part 3, with Ollama: the same 14 questions, with the time per question (about 2-6 s on this PC).
-A small model can pick a wrong type now and then; the numbers are still from Oracle. The keyword
-backup is used automatically when Ollama is not running.
+Part 3, with Ollama: the 14 questions + 3 free-form ones ("How many young people were jobless in 2024?",
+"Do young graduates struggle to get work?", "Tell me a joke"); each line shows who understood it
+(keywords or ollama) and the time (about 1-2 s with Ollama). Expected: 17 of 17.
+
+Why key words first: in the first run the 1.5b model alone got 11 of 14 (it mixed up districts,
+education and method). Clear key words are 100% reliable, so the model is used where it adds
+value: questions phrased freely, without those words.

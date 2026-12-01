@@ -5,8 +5,10 @@
     python ai/ask.py --no-llm "..."        (keyword mode, without Ollama)
 
 How it works (the AI cannot invent numbers or change data):
-  1. UNDERSTAND : Ollama (local model) picks one question type from INTENTS and the
-                  year / group. If Ollama is off or unsure, a keyword matcher does it.
+  1. UNDERSTAND : clear key words (district, education, sector, forecast...) decide the
+                  question type at once. Free-form questions without them go to Ollama
+                  (local model), which picks one type from INTENTS. Years and women/men are
+                  read from the text itself. If Ollama is off, the key words are used.
   2. FETCH      : a fixed SELECT runs on the Oracle views as LFS_AI (read-only account).
   3. ANSWER     : the sentence is built from the rows Oracle returned.
 """
@@ -146,9 +148,9 @@ KEYWORDS = [   # checked in this order; the first match wins
     ("sectors",        r"sector|invest|industr|job creat"),
     ("districts_low",  r"district.*(lowest|least|best)|(lowest|least|best).*district"),
     ("districts_high", r"district|where"),
-    ("education",      r"educat|school|universit|secondary|primary|tvet|degree"),
+    ("education",      r"educat|school|universit|secondary|primary|tvet|degree|graduat|diploma|qualif|studie"),
     ("groups",         r"group|most affected|at risk|who (is|are)"),
-    ("by_sex",         r"women|woman|female|\bmen\b|\bman\b|male|sex|gender"),
+    ("by_sex",         r"women|woman|female|\bmen\b|\bman\b|male|sex|gender|girl|boy"),
     ("by_area",        r"urban|rural|area|city|village"),
     ("trend",          r"trend|change|since|over time|peak|history|evolv"),
     ("youth_rate",     r"unemploy|jobless|rate"),
@@ -164,7 +166,10 @@ def by_ollama(q):
         import ollama
         menu = "\n".join(f"- {k}: {d}" for k, (_, d) in INTENTS.items())
         prompt = (f"Classify this question about youth unemployment in Rwanda.\nQuestion types:\n{menu}\n"
-                  f"- unknown: anything else\n\nQuestion: {q}\n"
+                  f"- unknown: anything else (not about unemployment in Rwanda)\n"
+                  'Examples: "Which district is worst?" -> districts_high; '
+                  '"Which method is more accurate?" -> method; "Do graduates find jobs?" -> education\n\n'
+                  f"Question: {q}\n"
                   'Reply with JSON only: {"intent": "<type>"}')
         reply = ollama.Client(timeout=60).generate(model=MODEL, prompt=prompt, format="json",
                                                    options={"temperature": 0})
@@ -174,10 +179,12 @@ def by_ollama(q):
         return None
 
 def understand(q, use_llm=True):
-    """The model (or keywords) gives the question type; years and sex are read from the text itself."""
-    data = by_ollama(q) if use_llm else None
-    source = f"ollama {MODEL}" if data else "keywords"
-    intent = data["intent"] if data else by_keywords(q)
+    """Clear key words decide first; Ollama handles free-form questions; years and sex come from the text."""
+    intent, source = by_keywords(q), "keywords"
+    if use_llm and intent in ("youth_rate", "unknown"):      # no clear key word: let the model decide
+        data = by_ollama(q)
+        if data:
+            intent, source = data["intent"], f"ollama {MODEL}"
     years = sorted({int(y) for y in re.findall(r"\b(20[1-3]\d)\b", q)})
     if len(years) == 2 and intent in ("youth_rate", "trend", "unknown"):
         intent = "compare"                       # "from 2021 to 2025" = a comparison of two years

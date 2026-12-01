@@ -1,7 +1,7 @@
 """Step 8 checks:  python ai/test_ask.py
 1. LFS_AI is read-only (break the rules: every change must FAIL)
 2. 14 questions in keyword mode (no Ollama): right question type and right number
-3. The same questions with Ollama: which type it chose, and how long it took
+3. The same questions + 3 free-form ones with Ollama (used when there is no clear key word)
 """
 import time
 import oracledb
@@ -48,6 +48,11 @@ QUESTIONS = [   # question, expected type, text the answer must contain
     ("Which forecasting method performed better in backtesting?",     "method",         "Holt"),
     ("What is the capital of France?",                                "unknown",        "only answer questions"),
 ]
+FREE_FORM = [   # no clear key word: Ollama decides (part 3 only)
+    ("How many young people were jobless in 2024?",                   "youth_rate",     "18.5%"),
+    ("Do young graduates struggle to get work?",                      "education",      "University"),
+    ("Tell me a joke",                                                "unknown",        "only answer questions"),
+]
 
 for use_llm in (False, True):
     print(f"\n---- {'3. With Ollama (' + ask.MODEL + ')' if use_llm else '2. Keyword mode (no Ollama)'} ----")
@@ -56,11 +61,12 @@ for use_llm in (False, True):
               f"'ollama pull {ask.MODEL}', then run this test again.")
         break
     right = 0
-    for q, intent, must in QUESTIONS:
+    tests = QUESTIONS + FREE_FORM if use_llm else QUESTIONS
+    for q, intent, must in tests:
         t = time.time()
         r = ask.ask(q, use_llm)
         good = r["intent"] == intent and must in r["answer"]
         right += good
-        print(f"{ok(good)} {time.time() - t:4.1f}s [{r['intent']:14}] {q}")
+        print(f"{ok(good)} {time.time() - t:4.1f}s [{r['intent']:14}] {q}   ({r['understood_by']})")
         print(f"            {r['answer']}")
-    print(f"Result: {right} of {len(QUESTIONS)} answered correctly")
+    print(f"Result: {right} of {len(tests)} answered correctly")
