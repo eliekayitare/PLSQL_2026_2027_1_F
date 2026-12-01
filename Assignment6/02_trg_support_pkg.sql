@@ -8,7 +8,7 @@
 --           c_err_maintenance_mode, c_err_gpa_too_low,
 --           raise_error, set_maintenance_mode, is_maintenance_mode
 -- Private : error_text (function), g_maintenance (flag)
--- Author  : [Your Name] | ID: [Your ID]
+-- Author  : [Inema Sentama Laure] | ID: 28954
 -- ===========================================
 CREATE OR REPLACE PACKAGE trg_support_pkg AS
   c_err_invalid_student    CONSTANT PLS_INTEGER := -20101;
@@ -29,10 +29,10 @@ END trg_support_pkg;
 
 CREATE OR REPLACE PACKAGE BODY trg_support_pkg AS
 
-  -- private flag: can only be changed through set_maintenance_mode (R10)
+  
   g_maintenance BOOLEAN := FALSE;
 
-  -- error_text (private): standard text for each error code.
+
   FUNCTION error_text(p_code IN PLS_INTEGER) RETURN VARCHAR2 IS
   BEGIN
     RETURN CASE p_code
