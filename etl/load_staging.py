@@ -28,6 +28,10 @@ Usage (project root, venv active):
     python -m etl.load_staging --source football
     python -m etl.load_staging --source transfermarkt
     python -m etl.load_staging --source fixtures      # newest fixtures folder (Phase 9)
+    python -m etl.load_staging --source football --since auto
+        # incremental (Phase 9): only rows dated on/after the latest played
+        # match already in the database (or --since YYYY-MM-DD); main-league
+        # files of older seasons are skipped
 """
 
 from __future__ import annotations
@@ -41,6 +45,7 @@ import logging
 import sys
 import time
 from collections import Counter
+from datetime import date, datetime
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterator
@@ -255,11 +260,36 @@ class FileJob:
         return self.path.relative_to(RAW).as_posix()
 
 
-def football_jobs() -> list[FileJob]:
+def match_day(text: str | None) -> date | None:
+    """football-data dates: DD/MM/YYYY or DD/MM/YY. None if unreadable."""
+    for fmt in ("%d/%m/%Y", "%d/%m/%y"):
+        try:
+            return datetime.strptime((text or "").strip(), fmt).date()
+        except ValueError:
+            pass
+    return None
+
+
+def football_jobs(since: date | None = None) -> list[FileJob]:
+    """Every football-data file; with `since`, only rows dated on/after it
+    (an unreadable date is kept, so validation rejects it with a reason) and
+    no main-league files of seasons that ended before it."""
     fd = RAW / "football_data"
-    jobs = [FileJob(p, FD_MAIN) for p in sorted(fd.glob("[0-9][0-9][0-9][0-9]/*.csv"))]
-    jobs += [FileJob(p, FD_EXTRA) for p in sorted((fd / "extra").glob("*.csv"))]
+    keep = None
+    if since is not None:
+        keep = lambda v: (match_day(v.get("match_date")) or since) >= since
+    jobs = [FileJob(p, FD_MAIN, keep) for p in sorted(fd.glob("[0-9][0-9][0-9][0-9]/*.csv"))
+            if since is None or date(2001 + int(p.parent.name[:2]), 6, 30) >= since]
+    jobs += [FileJob(p, FD_EXTRA, keep) for p in sorted((fd / "extra").glob("*.csv"))]
     return jobs
+
+
+def latest_played_day() -> date:
+    """The date of the most recent PLAYED match in the database."""
+    from database.connection import get_connection
+    with get_connection("app") as conn, conn.cursor() as cur:
+        cur.execute("SELECT MAX(match_date) FROM tactical_admin.v_ml_matches WHERE match_status = 'PLAYED'")
+        return cur.fetchone()[0].date()
 
 
 def fixture_jobs(folder: str | None) -> list[FileJob]:
@@ -346,10 +376,13 @@ def stage_file(cur, run_id: int | None, job: FileJob) -> tuple[int, Counter]:
     return staged, errors
 
 
-def load_source(source: str, dry_run: bool, fixtures_folder: str | None = None) -> int:
+def load_source(source: str, dry_run: bool, fixtures_folder: str | None = None,
+                since: date | None = None) -> int:
     manifest = load_manifest()
     if source == "FOOTBALL_DATA":
-        jobs = football_jobs()
+        if since is not None:
+            log.info("Incremental load: rows dated %s or later", since)
+        jobs = football_jobs(since)
     elif source == "FD_FIXTURES":
         jobs = fixture_jobs(fixtures_folder)
     else:
@@ -413,6 +446,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--source", choices=["football", "transfermarkt", "fixtures", "all"], default="all")
     parser.add_argument("--dry-run", action="store_true", help="parse and count only; no database")
     parser.add_argument("--fixtures-date", help="fixtures folder to load, YYYY-MM-DD (default: newest)")
+    parser.add_argument("--since", help="football only: stage rows dated on/after YYYY-MM-DD, "
+                                        "or 'auto' = the latest played match in the database")
     args = parser.parse_args(argv)
 
     (PROJECT_ROOT / "logs").mkdir(exist_ok=True)
@@ -423,7 +458,10 @@ def main(argv: list[str] | None = None) -> int:
 
     sources = {"football": ["FOOTBALL_DATA"], "transfermarkt": ["TRANSFERMARKT"], "fixtures": ["FD_FIXTURES"],
                "all": ["FOOTBALL_DATA", "TRANSFERMARKT"]}[args.source]
-    return max(load_source(s, args.dry_run, args.fixtures_date) for s in sources)
+    since = None
+    if args.since:
+        since = latest_played_day() if args.since == "auto" else datetime.strptime(args.since, "%Y-%m-%d").date()
+    return max(load_source(s, args.dry_run, args.fixtures_date, since) for s in sources)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,64 @@
+
+==== Load new results ====
+
+RUN_AT              SCHEDULED_BEFORE
+------------------- ----------------
+2026-12-01 11:46:10              260
+
+=== 1. Reference data, then results (one transaction: all or nothing) ===
+FOOTBALL_DATA run 87
+seasons......................................       0 new rows
+teams........................................       0 new rows
+team_name_map (FOOTBALL_DATA spellings)......       0 new rows
+referees.....................................       0 new rows
+rows checked.................................     175 rows
+rejected_records (whole row).................       2 new rows
+rejected_records (statistics/odds part)......       0 new rows
+matches (scheduled -> played)................     173 completed rows
+matches......................................       0 new rows
+match_team_stats.............................     346 new rows
+match_odds...................................     346 new rows
+Run 87 SUCCESS: 175 read = 173 loaded + 2 rejected  (0 statistics/odds parts of loaded matches rejected; 173 scheduled fixtures completed)
+
+PL/SQL procedure successfully completed.
+
+
+Commit complete.
+
+=== 2. The run is closed and balanced ===
+
+    RUN_ID SOURCE        STATUS    ROWS_READ ROWS_LOADED ROWS_REJECTED    MISSING
+---------- ------------- -------- ---------- ----------- ------------- ----------
+        87 FOOTBALL_DATA SUCCESS         175         173             2          0
+
+=== 3. Why rows of this run were rejected ===
+
+TARGET_TABLE     REASON_CODE            REJECTED REASON_TEXT
+---------------- -------------------- ---------- ------------------------------------------------------------
+MATCHES          ALREADY_LOADED                2 This match is already in MATCHES (played) from an earlier ru
+                                                 n
+
+
+=== 4. Fixtures completed by this run / still scheduled ===
+
+PREDICTED_NOW_PLAYED STILL_SCHEDULED LATEST_RES
+-------------------- --------------- ----------
+                 173              87 2026-11-30
+
+=== 5. Premier League: our prediction, the market's, and what happened ===
+
+DAY   HOME_TEAM       AWAY_TEAM       SCORE R MODEL        MARKET        EXP_GOALS  EXP_CARDS      CARDS
+----- --------------- --------------- ----- - ------------ ------------ ---------- ---------- ----------
+11-27 Nott'm Forest   Chelsea         3-2   H H 39%        H 39%               2.7          4          5
+11-28 Ipswich         Aston Villa     2-2   D A 48%        A 48%               2.8          4          7
+11-28 Leeds           Coventry        3-0   H H 60%        H 64%               2.8        3.3          2
+11-28 Man United      Brentford       0-4   A H 42%        H 45%               2.8          4          4
+11-29 Arsenal         Man City        2-2   D H 50%        H 48%               2.7        4.2          8
+11-29 Brighton        Newcastle       0-1   A H 58%        H 60%               2.9        3.9          7
+11-29 Crystal Palace  Hull            2-3   A H 49%        H 50%               2.7        3.8          5
+11-29 Everton         Liverpool       1-1   D A 42%        A 53%               2.6        3.9          3
+11-29 Fulham          Bournemouth     1-2   A A 36%        A 38%               2.5        3.8          8
+11-29 Sunderland      Tottenham       0-2   A H 39%        A 46%               2.4        4.4          5
+
+10 rows selected.
+

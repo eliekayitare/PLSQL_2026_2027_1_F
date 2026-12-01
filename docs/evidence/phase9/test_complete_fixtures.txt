@@ -1,0 +1,29 @@
+=== Complete-fixture tests (2026-12-01 11:43:15) ===
+fixture 781258: Nott'm Forest v Chelsea (2026-11-27), 3 predictions
+rows checked.................................       3 rows
+rejected_records (whole row).................       1 new rows
+rejected_records (statistics/odds part)......       0 new rows
+matches (scheduled -> played)................       1 completed rows
+matches......................................       1 new rows
+match_team_stats.............................       4 new rows
+match_odds...................................       4 new rows
+Run 86 SUCCESS: 3 read = 2 loaded + 1 rejected  (0 statistics/odds parts of loaded matches rejected; 1 scheduled fixtures completed)
+PASS  run closed and balanced                               SUCCESS: 3 = 2 + 1
+PASS  an already PLAYED match is still ALREADY_LOADED       3 ALREADY_LOADED
+PASS  the fixture itself is completed (same match_id)       PLAYED 2-2 D, 16:30
+PASS  no second match created for it                        1
+PASS  its predictions stay linked to it                     3
+PASS  V_MATCH_PREDICTIONS: prediction next to result        D, cards 5, prediction kept
+PASS  odds merged (no duplicate key), prices updated        2 rows, AVG home 2.25
+PASS  its team statistics loaded                            2
+PASS  a new match is still inserted                         1
+PASS  other fixtures stay SCHEDULED                         259
+=== Result: 10 passed, 0 failed. All test rows rolled back. ===
+
+PL/SQL procedure successfully completed.
+
+
+ SCHEDULED PREDICTIONS RUNNING_RUNS
+---------- ----------- ------------
+       260         695            0
+

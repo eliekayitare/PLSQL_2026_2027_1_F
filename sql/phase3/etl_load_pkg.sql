@@ -38,6 +38,9 @@ CREATE OR REPLACE PACKAGE etl_load_pkg AUTHID DEFINER AS
   -- REJECTED_RECORDS with its reason; then the run is closed as SUCCESS.
   -- The ETL_RUNS check constraint refuses SUCCESS unless
   -- rows_read = rows_loaded + rows_rejected, so no row can go missing.
+  -- Phase 9: a row whose match is already SCHEDULED (an upcoming fixture)
+  -- COMPLETES that match (score, result, status PLAYED) instead of adding
+  -- a second one, so its predictions stay linked to it; odds are merged.
   PROCEDURE load_fd_matches(p_run_id IN NUMBER);
 
   -- Undo a SUCCESS run whose load was wrong: delete what it loaded
@@ -231,6 +234,7 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
     v_stats     NUMBER;
     v_odds      NUMBER;
     v_parts     NUMBER;
+    v_completed NUMBER;
   BEGIN
     assert_run(p_run_id, 'FOOTBALL_DATA');
 
@@ -270,7 +274,29 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
     v_parts := SQL%ROWCOUNT;
     say('rejected_records (statistics/odds part)', v_parts);
 
-    -- 3. Valid rows -> MATCHES
+    -- 3a. Fixtures loaded earlier as SCHEDULED are now played: complete them
+    --     (one UPDATE sets score, result and status together, as
+    --     CK_MATCHES_STATUS_SCORE requires; the Phase 6 triggers fire)
+    UPDATE matches m
+    SET   (season_id, kickoff_time, referee_id, home_goals, away_goals, ht_home_goals, ht_away_goals,
+           result, match_status, attendance, source_file, etl_run_id) =
+          (SELECT w.season_id, NVL(w.kickoff_time, m.kickoff_time),
+                  NVL((SELECT r.referee_id FROM referees r WHERE r.referee_name = w.referee_name), m.referee_id),
+                  w.home_goals, w.away_goals, w.ht_home_goals, w.ht_away_goals,
+                  w.result, 'PLAYED', w.attendance, w.source_file, p_run_id
+           FROM   etl_fd_work w
+           WHERE  w.final_reason IS NULL
+           AND    w.competition_id = m.competition_id AND w.match_date = m.match_date
+           AND    w.home_team_id = m.home_team_id     AND w.away_team_id = m.away_team_id)
+    WHERE  m.match_status = 'SCHEDULED'
+    AND    EXISTS (SELECT 1 FROM etl_fd_work w
+                   WHERE  w.final_reason IS NULL
+                   AND    w.competition_id = m.competition_id AND w.match_date = m.match_date
+                   AND    w.home_team_id = m.home_team_id     AND w.away_team_id = m.away_team_id);
+    v_completed := SQL%ROWCOUNT;
+    say('matches (scheduled -> played)', v_completed, 'completed rows');
+
+    -- 3b. All other valid rows -> new MATCHES
     INSERT INTO matches (competition_id, season_id, match_date, kickoff_time,
                          home_team_id, away_team_id, referee_id,
                          home_goals, away_goals, ht_home_goals, ht_away_goals,
@@ -281,9 +307,13 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
            w.home_goals, w.away_goals, w.ht_home_goals, w.ht_away_goals,
            w.result, 'PLAYED', w.attendance, w.source_file, p_run_id
     FROM   etl_fd_work w
-    WHERE  w.final_reason IS NULL;
+    WHERE  w.final_reason IS NULL
+    AND    NOT EXISTS (SELECT 1 FROM matches m
+                       WHERE  m.competition_id = w.competition_id AND m.match_date = w.match_date
+                       AND    m.home_team_id = w.home_team_id     AND m.away_team_id = w.away_team_id);
     v_loaded := SQL%ROWCOUNT;
     say('matches', v_loaded);
+    v_loaded := v_loaded + v_completed;
 
     -- 4. Team statistics: one row per side, only when the file has any
     INSERT INTO match_team_stats (match_id, team_id, is_home, shots, shots_on_target,
@@ -310,7 +340,9 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
     say('match_team_stats', v_stats);
 
     -- 5. Odds: a bookmaker row only when all three prices are present
-    INSERT INTO match_odds (match_id, bookmaker, home_odds, draw_odds, away_odds)
+    --    (MERGE: a completed fixture already has the prices from its fixtures file)
+    MERGE INTO match_odds t
+    USING (
     SELECT m.match_id, o.bookmaker, o.h, o.d, o.a
     FROM  (SELECT w.competition_id, w.match_date, w.home_team_id, w.away_team_id,
                   w.odds1_bookmaker AS bookmaker, w.odds1_home AS h, w.odds1_draw AS d, w.odds1_away AS a
@@ -322,7 +354,11 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
     JOIN   matches m
       ON   m.competition_id = o.competition_id AND m.match_date = o.match_date
      AND   m.home_team_id = o.home_team_id     AND m.away_team_id = o.away_team_id
-    WHERE  o.h IS NOT NULL AND o.d IS NOT NULL AND o.a IS NOT NULL;
+    WHERE  o.h IS NOT NULL AND o.d IS NOT NULL AND o.a IS NOT NULL) s
+    ON    (t.match_id = s.match_id AND t.bookmaker = s.bookmaker)
+    WHEN MATCHED THEN UPDATE SET t.home_odds = s.h, t.draw_odds = s.d, t.away_odds = s.a
+    WHEN NOT MATCHED THEN INSERT (match_id, bookmaker, home_odds, draw_odds, away_odds)
+                          VALUES (s.match_id, s.bookmaker, s.h, s.d, s.a);
     v_odds := SQL%ROWCOUNT;
     say('match_odds', v_odds);
 
@@ -347,7 +383,8 @@ CREATE OR REPLACE PACKAGE BODY etl_load_pkg AS
 
     DBMS_OUTPUT.PUT_LINE('Run ' || p_run_id || ' SUCCESS: ' || v_read || ' read = '
                          || v_loaded || ' loaded + ' || v_rejected || ' rejected  ('
-                         || v_parts || ' statistics/odds parts of loaded matches rejected)');
+                         || v_parts || ' statistics/odds parts of loaded matches rejected; '
+                         || v_completed || ' scheduled fixtures completed)');
   END load_fd_matches;
 
   PROCEDURE void_run(p_run_id IN NUMBER, p_reason IN VARCHAR2) IS
