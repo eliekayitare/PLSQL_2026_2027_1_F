@@ -1,0 +1,11 @@
+# The raw CSV is 144 MB - GitHub refuses files over 100 MB.
+# The data/README.md explains where to download it.
+data/*.csv
+data/*.bad
+data/*.log
+
+# Python / notebook clutter
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+.env
