@@ -19,7 +19,6 @@ END reg_util_pkg;
 
 CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
 
-   
     FUNCTION letter_grade(p_score NUMBER) RETURN VARCHAR2 IS
     BEGIN
         IF p_score IS NULL THEN
@@ -36,13 +35,11 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
             RETURN 'F';
         END IF;
     END letter_grade;
-
    
     FUNCTION round_score(p_score NUMBER) RETURN NUMBER IS
     BEGIN
         RETURN ROUND(p_score * 2) / 2;
     END round_score;
-
     
     FUNCTION student_name(p_student_id NUMBER) RETURN VARCHAR2 IS
         v_first_name VARCHAR2(50);
@@ -58,13 +55,11 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
         WHEN NO_DATA_FOUND THEN
             RETURN 'Unknown student';
     END student_name;
-
    
     FUNCTION student_name(p_first_name VARCHAR2, p_last_name VARCHAR2) RETURN VARCHAR2 IS
     BEGIN
         RETURN TRIM(INITCAP(p_first_name) || ' ' || INITCAP(p_last_name));
     END student_name;
-
 
     FUNCTION seats_left(p_course_id NUMBER) RETURN NUMBER IS
         v_max_students NUMBER;
@@ -87,7 +82,6 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
         WHEN NO_DATA_FOUND THEN
             RETURN NULL;
     END seats_left;
-
   
     FUNCTION seats_left(p_course_code VARCHAR2) RETURN NUMBER IS
         v_course_id NUMBER;
@@ -104,7 +98,6 @@ CREATE OR REPLACE PACKAGE BODY reg_util_pkg AS
             RETURN NULL;
     END seats_left;
 
- 
     FUNCTION format_rwf(p_amount NUMBER) RETURN VARCHAR2 IS
     BEGIN
         RETURN 'RWF ' || TO_CHAR(p_amount, 'FM999,999,999,990');
