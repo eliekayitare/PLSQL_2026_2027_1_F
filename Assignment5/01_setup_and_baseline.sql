@@ -23,8 +23,7 @@ BEGIN
                 logged_at DATE DEFAULT SYSDATE
             )';
         DBMS_OUTPUT.PUT_LINE('REGISTRAR_LOG table created.');
-        
-       
+          
         EXECUTE IMMEDIATE '
             CREATE SEQUENCE REGISTRAR_LOG_SEQ
             START WITH 1
@@ -36,8 +35,6 @@ BEGIN
     END IF;
 END;
 /
-
-
 
 PROMPT ============================================
 PROMPT Baseline Query 1: Tuition for Students 1001-1010
