@@ -134,6 +134,27 @@ captured too.
 
 Tests: `sql/tests/test_audit.sql` (18, including the tampering attempts).
 
+## Analytical views and charts (Phase 8)
+
+| View | Answers |
+|---|---|
+| `V_LEAGUE_TABLE` | standings for every league and season, computed from results |
+| `V_TEAM_FORM` | each team's last 5 results |
+| `V_HOME_ADVANTAGE` | home / draw / away win share and goals per match |
+| `V_REFEREE_STATS`, `V_TEAM_DISCIPLINE` | how strict referees are; team cards and fouls |
+| `V_PLAYER_SEASON_STATS`, `V_SQUAD_STATUS` | player seasons; current squads with availability, injuries, bans |
+| `V_AI_*` (7 views) | the **only** objects the AI account can read: football facts, no users, audit or medical data |
+
+The views reproduce documented history exactly - Leicester 2015/16 (81 pts), Man City 2017/18
+(100 pts), Arsenal 2003/04 (unbeaten), Salah 32 and Haaland 36 league goals, and away wins
+beating home wins in the no-crowds 2020/21 season (`sql/tests/test_analytical_views.sql`, 12 tests).
+`AI_READER` reads only `V_AI_*`; the app reads the views but no table (`python -m tests.test_view_access`, 23 tests).
+
+Charts ([`analytics/charts.py`](analytics/charts.py), reused by the Streamlit app): title race,
+home advantage over 27 seasons, referee strictness, discipline by club -
+`python -m analytics.render_charts` writes `docs/evidence/phase8/charts.html`.
+Colour-blind-safe palette (validated), direct labels, one axis per chart, hover on every mark.
+
 ## Setup
 
 ### 1. Oracle database (run once, in order)
@@ -241,8 +262,8 @@ ends with the 2025/26 season; 2026/27 match results come from football-data.co.u
 | 5 – Authentication and access control | ✅ Complete |
 | 6 – Triggers and automated processes | ✅ Complete |
 | 7 – Audit logging | ✅ Complete |
-| 8 – Analytical views and visualisations | ⏳ Next |
-| 9 – Predictive analytics | ☐ |
+| 8 – Analytical views and visualisations | ✅ Complete |
+| 9 – Predictive analytics | ⏳ Next |
 | 10 – Local AI assistant (read-only) | ☐ |
 | 11 – Streamlit web application | ☐ |
 | 12 – Live business-rule modification | ☐ |
