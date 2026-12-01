@@ -30,7 +30,7 @@ CREATE OR REPLACE PACKAGE registrar_pkg AS
     
 END registrar_pkg;
 /
-
+ 
 CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
 
     v_enrollments_success NUMBER := 0;
@@ -205,7 +205,6 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
                 RETURN;
         END;
         
-     
         enroll_student(p_student_id, v_course_id, p_message);
         
     END enroll_student;
@@ -261,13 +260,10 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
                 RETURN;
         END;
         
-     
         v_rounded_score := reg_util_pkg.round_score(p_score);
         
-    
         v_grade := reg_util_pkg.letter_grade(v_rounded_score);
         
-      
         UPDATE ENROLLMENTS
         SET score = v_rounded_score,
             grade = v_grade
@@ -303,7 +299,6 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
         FROM STUDENTS
         WHERE student_id = p_student_id;
         
-      
         SELECT COUNT(*) INTO v_graded_count
         FROM ENROLLMENTS
         WHERE student_id = p_student_id
@@ -314,20 +309,17 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
             RETURN;
         END IF;
         
-      
         SELECT AVG(score) INTO v_avg_score
         FROM ENROLLMENTS
         WHERE student_id = p_student_id
         AND score IS NOT NULL;
         
-       
         p_new_gpa := ROUND(v_avg_score / reg_constants_pkg.c_gpa_divisor, 2);
         
         IF p_new_gpa > reg_constants_pkg.c_gpa_maximum THEN
             p_new_gpa := reg_constants_pkg.c_gpa_maximum;
         END IF;
         
-     
         UPDATE STUDENTS
         SET gpa = p_new_gpa
         WHERE student_id = p_student_id;
@@ -346,7 +338,6 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
             p_old_gpa := NULL;
             p_new_gpa := NULL;
     END recalculate_gpa;
-
    
     PROCEDURE print_session_summary IS
     BEGIN
@@ -358,7 +349,6 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
         DBMS_OUTPUT.PUT_LINE('Scores rejected: ' || v_scores_rejected);
         DBMS_OUTPUT.PUT_LINE('GPA updates: ' || v_gpa_updates);
     END print_session_summary;
-
 
     PROCEDURE reset_session IS
     BEGIN
@@ -373,7 +363,6 @@ CREATE OR REPLACE PACKAGE BODY registrar_pkg AS
 BEGIN
     v_session_start := SYSTIMESTAMP;
     
-  
     BEGIN
         SELECT DISTINCT semester INTO v_current_semester
         FROM COURSES
