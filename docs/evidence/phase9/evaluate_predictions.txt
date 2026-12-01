@@ -1,0 +1,40 @@
+=== Live evaluation of stored predictions 2026-12-01 11:53:10 ===
+173 predicted matches now played (2026-11-27 .. 2026-11-30), 18 competitions
+what happened: home wins 41.0%, draws 24.9%, away wins 34.1%
+
+MATCH RESULT (same matches for both)
+                                  accuracy  log-loss
+  our model                          48.6%    1.0335
+  bookmakers                         50.3%    1.0250
+  knowing nothing (1/3 each)                  1.0986
+  matches: 173; model and market picked the same outcome in 89% of them; draws predicted by the model: 0
+
+GOALS AND CARDS (mean absolute error per match)
+  total goals: MAE 1.40 on 173 matches (predicted 2.77/match, actual 2.97)
+  total cards: MAE 1.70 on 173 matches (predicted 4.25/match, actual 4.36)
+
+BY COMPETITION (result accuracy)
+  country     competition          matches   model  market
+  Belgium     Pro League                 9     33%     44%
+  England     Championship              12     50%     42%
+  England     League One                11     18%      9%
+  England     League Two                12     33%     33%
+  England     National League           11     55%     64%
+  England     Premier League            10     30%     40%
+  France      Ligue 1                    9     78%     67%
+  Germany     2. Bundesliga              9     56%     67%
+  Germany     Bundesliga                 9     33%     33%
+  Greece      Super League               7     71%     71%
+  Italy       Serie A                   10     70%     70%
+  Italy       Serie B                   10     60%     60%
+  Netherlands Eredivisie                 9     56%     56%
+  Portugal    Primeira Liga              9     33%     44%
+  Scotland    Premiership                6     50%     33%
+  Spain       La Liga                   10     30%     40%
+  Spain       Segunda Division          11     64%     64%
+  Turkey      Super Lig                  9     67%     78%
+
+Note: one round of matches is a small sample - expect large swings from week to week.
+The held-out test of Task 9.2 (29,068 matches) remains the reliable measure.
+=== done ===
+
