@@ -1,8 +1,3 @@
--- ===========================================
--- Phase 5: Package Management
--- Author: [Your Name] | ID: [Your ID]
--- ===========================================
-
 SET LINESIZE 200;
 SET PAGESIZE 100;
 
@@ -114,7 +109,7 @@ BEGIN
         SELECT object_name, object_type
         FROM USER_OBJECTS
         WHERE object_type IN ('FUNCTION', 'PROCEDURE')
-        -- Exclude any objects you want to keep
+    
         ORDER BY object_type, object_name
     ) LOOP
         BEGIN
