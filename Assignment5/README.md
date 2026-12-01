@@ -1,9 +1,9 @@
 # Assignment 5: Registrar Module 2.0 - Packages
 
-**Student Name:** [Your Full Name]  
-**Student ID:** [Your Student ID]  
+**Student Name:** Munyurangabo Manzi Sonny 
+**Student ID:** 20251SEN186
 **Course:** INSY 8311 - Database Development with PL/SQL  
-**Submission Date:** [Date]
+**Submission Date:** 01/12/2026
 
 ---
 
