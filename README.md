@@ -97,6 +97,24 @@ python -m tests.test_passwords    # 10 tests (incl. the RFC 7914 PBKDF2 test vec
 
 Database tests: `sql/tests/test_auth_pkg.sql` (40 tests, including the full lockout cycle).
 
+## Triggers and automated processes (Phase 6)
+
+| Object | Fires when | Does (thresholds read live from `BUSINESS_RULES`) |
+|---|---|---|
+| `TRG_APPEARANCES_CARDS` (compound) | an appearance is saved | **Rule 4**: a red card or two yellows in a match, or the season's 5th (10th…) yellow → suspension, player SUSPENDED, alert |
+| `TRG_MATCHES_SERVE` (compound) | a match is played | each active ban counts the team's matches; complete → SERVED, player AVAILABLE |
+| `TRG_LINEUP_PLAYERS_AVAILABLE` | a player is put in a lineup | **Rule 5**: ORA-20004 for a SUSPENDED or INJURED player, whatever code inserts the row |
+| `TRG_MATCHES_STREAK` (compound) | a match is played | **Rule 6**: LOSING_STREAK alert after 3+ consecutive losses |
+| `TRG_APPEARANCES_WORKLOAD` (compound) | a recent appearance is saved | **Rule 6**: WORKLOAD alert above 270 minutes in 7 days |
+| `TIS_NIGHTLY_ALERTS` (DBMS_SCHEDULER) | every night at 02:00 | re-evaluates all current alerts |
+
+Compound triggers avoid the mutating-table error (ORA-04091): rows are remembered per row and
+processed after the statement. Rule 4 was replayed over the real history:
+**2,226 suspensions since 2012/13** (635 red-card, 1,591 yellow-limit), all served.
+Current real alerts (1 Dec 2026): **54 teams on a losing streak**, e.g. *Crystal Palace, 5 losses*.
+Tests: `sql/tests/test_discipline_triggers.sql` (19), `test_alert_rules.sql` (19).
+Maintenance: `sql/maintenance/recompile_invalid.sql` recompiles any invalid object.
+
 ## Setup
 
 ### 1. Oracle database (run once, in order)
@@ -202,8 +220,8 @@ ends with the 2025/26 season; 2026/27 match results come from football-data.co.u
 | 3 – Data acquisition, cleaning and loading | ✅ Complete |
 | 4 – PL/SQL business rules and custom errors | ✅ Complete |
 | 5 – Authentication and access control | ✅ Complete |
-| 6 – Triggers and automated processes | ⏳ Next |
-| 7 – Audit logging | ☐ |
+| 6 – Triggers and automated processes | ✅ Complete |
+| 7 – Audit logging | ⏳ Next |
 | 8 – Analytical views and visualisations | ☐ |
 | 9 – Predictive analytics | ☐ |
 | 10 – Local AI assistant (read-only) | ☐ |

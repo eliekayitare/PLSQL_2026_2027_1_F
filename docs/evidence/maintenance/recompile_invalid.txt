@@ -1,0 +1,46 @@
+
+==== Recompile invalid objects ====
+
+RUN_AT              RUN_BY
+------------------- --------------------------------------------------------------------------------------------------------------------------------
+2026-12-01 10:01:29 TACTICAL_ADMIN
+
+--- before
+
+OBJECT_NAME                    OBJECT_TYPE    STATUS
+------------------------------ -------------- --------
+TIS_LINEUP_PKG                 PACKAGE BODY   INVALID
+
+
+PL/SQL procedure successfully completed.
+
+--- after (expected: no rows selected)
+
+no rows selected
+
+--- compilation errors, if any (expected: no rows selected)
+
+no rows selected
+
+
+==== Recompile invalid objects ====
+
+RUN_AT              RUN_BY
+------------------- --------------------------------------------------------------------------------------------------------------------------------
+2026-12-01 10:14:49 TACTICAL_ADMIN
+
+--- before
+
+no rows selected
+
+
+PL/SQL procedure successfully completed.
+
+--- after (expected: no rows selected)
+
+no rows selected
+
+--- compilation errors, if any (expected: no rows selected)
+
+no rows selected
+

@@ -1,0 +1,29 @@
+=== Discipline trigger tests (2026-12-01 09:46:48, user TACTICAL_ADMIN) ===
+PASS  4 yellow cards: no ban yet                              none
+PASS  4 yellow cards: still AVAILABLE                         AVAILABLE
+PASS  5th yellow card: ban created by the trigger             YELLOW_LIMIT:ACTIVE:0/1
+PASS  5th yellow card: player SUSPENDED                       SUSPENDED
+PASS  a SUSPENSION alert explains it                          yes
+PASS  direct INSERT of a SUSPENDED player into a lineup       ORA-20004: A SUSPENDED or INJURED player cannot be put in a lineup: TEST YELLOWS (player 3201) is SUSPENDED [blocked by
+PASS  straight red card: RED_CARD ban                         RED_CARD:ACTIVE:0/1
+PASS  two yellows in one match: sent off, RED_CARD ban        RED_CARD:ACTIVE:0/1
+PASS  the alert says "second yellow card"                     yes
+PASS  appearance without cards: nothing happens               none/AVAILABLE
+PASS  updating the same appearance: still one ban             1
+PASS  next match played: 5-yellow ban SERVED                  YELLOW_LIMIT:SERVED:1/1
+PASS  ... and the player is AVAILABLE again                   AVAILABLE
+PASS  red-card ban also served                                RED_CARD:SERVED:1/1
+PASS  the same direct lineup insert now works                 inserted
+PASS  injured and suspended: status INJURED                   INJURED
+PASS  injury closed, ban still active: SUSPENDED              SUSPENDED
+PASS  limit 2: first yellow, no ban                           none
+PASS  limit 2: second yellow -> ban (rule read live)          YELLOW_LIMIT:ACTIVE:0/1
+=== Result: 19 passed, 0 failed. All test rows rolled back. ===
+
+PL/SQL procedure successfully completed.
+
+
+YELLOW_LIMIT SUSPENSIONS     ALERTS TEST_PLAYERS
+------------ ----------- ---------- ------------
+           5           0          0            0
+

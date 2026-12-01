@@ -1,0 +1,91 @@
+=== 1. Recompile TIS_DISCIPLINE_PKG (history mode: no alerts) ===
+
+Package created.
+
+Elapsed: 00:00:00.16
+
+Package body created.
+
+Elapsed: 00:00:00.08
+No errors.
+No errors.
+
+OBJECT_NAME          OBJECT_TYPE   STATUS
+-------------------- ------------- ----------
+TIS_DISCIPLINE_PKG   PACKAGE       VALID
+TIS_DISCIPLINE_PKG   PACKAGE BODY  VALID
+TRG_APPEARANCES_CARD TRIGGER       INVALID
+S
+
+TRG_MATCHES_SERVE    TRIGGER       VALID
+
+Elapsed: 00:00:00.04
+=== 2. Replay Rule 4 over every carded appearance, in date order ===
+18788 carded appearances replayed
+bans counted against the following matches
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:02:55.31
+
+Commit complete.
+
+Elapsed: 00:00:00.00
+=== 3. Result vs prediction (RED_CARD 635, YELLOW_LIMIT 1591, 884 players) ===
+
+REASON        STATUS           BANS    PLAYERS
+------------- ---------- ---------- ----------
+RED_CARD      SERVED            635        457
+RED_CARD                        635        457
+YELLOW_LIMIT  SERVED           1591        716
+YELLOW_LIMIT                   1591        716
+                               2226        884
+
+
+      BANS PLAYERS_EVER_BANNED
+---------- -------------------
+      2226                 884
+
+--- player status now (bans still running would show SUSPENDED)
+
+STATUS        PLAYERS
+---------- ----------
+AVAILABLE        3145
+
+--- no alerts were created for history
+
+    ALERTS
+----------
+         0
+
+--- most-suspended Premier League players since 2012/13
+
+FULL_NAME                        BANS RED_CARD_BANS YELLOW_LIMIT_BANS
+-------------------------- ---------- ------------- -----------------
+Granit Xhaka                       15             4                11
+Lewis Dunk                         13             5                 8
+James Tarkowski                    12             0                12
+Ashley Young                       11             3                 8
+Fernandinho                        11             4                 7
+
+--- yellow-limit bans per season
+
+SEASON_L YELLOW_LIMIT_BANS
+-------- -----------------
+2012/13                 95
+2013/14                107
+2014/15                121
+2015/16                 94
+2016/17                127
+2017/18                 97
+2018/19                100
+2019/20                115
+2020/21                 74
+2021/22                106
+2022/23                119
+2023/24                151
+2024/25                146
+2025/26                139
+
+14 rows selected.
+

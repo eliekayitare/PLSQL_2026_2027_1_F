@@ -1,0 +1,99 @@
+
+EVALUATED_AT     LATEST_MAT
+---------------- ----------
+2026-12-01 10:14 2026-11-27
+
+=== 1. Run the nightly job now (same code as at 02:00) ===
+
+PL/SQL procedure successfully completed.
+
+
+ALERT_TYPE     SEVERITY  OPEN_ALERTS
+-------------- --------- -----------
+LOSING_STREAK  CRITICAL           13
+LOSING_STREAK  WARNING            41
+
+=== 2. Run it again: must add nothing ===
+
+ALERTS_BEFORE
+-------------
+           54
+
+
+PL/SQL procedure successfully completed.
+
+
+ALERTS_AFTER
+------------
+          54
+
+=== 3. Current losing streaks by league ===
+
+COUNTRY      LEAGUE                 TEAMS_ON_STREAK
+------------ ---------------------- ---------------
+Turkey       Super Lig                            5
+Portugal     Primeira Liga                        4
+USA          MLS                                  4
+Argentina    Liga Profesional                     3
+Belgium      Pro League                           3
+China        Super League                         3
+England      League One                           3
+England      Championship                         2
+England      League Two                           2
+France       Ligue 1                              2
+Netherlands  Eredivisie                           2
+Poland       Ekstraklasa                          2
+Scotland     Premiership                          2
+Austria      Bundesliga                           1
+England      National League                      1
+England      Premier League                       1
+Finland      Veikkausliiga                        1
+France       Ligue 2                              1
+Germany      Bundesliga                           1
+Germany      2. Bundesliga                        1
+Greece       Super League                         1
+Italy        Serie A                              1
+Mexico       Liga MX                              1
+Norway       Eliteserien                          1
+Romania      Superliga                            1
+Scotland     League One                           1
+Scotland     League Two                           1
+Scotland     Championship                         1
+Spain        Segunda Division                     1
+Spain        La Liga                              1
+
+30 rows selected.
+
+--- the longest current streaks
+
+SEVERITY  MESSAGE
+--------- ----------------------------------------------------------------------------------------------------
+CRITICAL  Eyupspor has lost its last 9 matches (latest on 22 Nov 2026; alert limit 3).
+CRITICAL  Ceuta has lost its last 7 matches (latest on 23 Nov 2026; alert limit 3).
+CRITICAL  Gaziantep has lost its last 7 matches (latest on 21 Nov 2026; alert limit 3).
+CRITICAL  Le Havre has lost its last 7 matches (latest on 20 Nov 2026; alert limit 3).
+CRITICAL  DC United has lost its last 6 matches (latest on 07 Nov 2026; alert limit 3).
+CRITICAL  Queens Park has lost its last 6 matches (latest on 21 Nov 2026; alert limit 3).
+CRITICAL  Sassuolo has lost its last 6 matches (latest on 22 Nov 2026; alert limit 3).
+CRITICAL  Alanyaspor has lost its last 5 matches (latest on 22 Nov 2026; alert limit 3).
+
+8 rows selected.
+
+--- Premier League
+
+SEVERITY  MESSAGE
+--------- ----------------------------------------------------------------------------------------------------
+CRITICAL  Crystal Palace has lost its last 5 matches (latest on 21 Nov 2026; alert limit 3).
+
+=== 4. Job history ===
+
+JOB_NAME             STATUS     STARTED
+-------------------- ---------- -------------------
+TIS_NIGHTLY_ALERTS   SUCCEEDED  2026-12-01 10:14:46
+TIS_NIGHTLY_ALERTS   SUCCEEDED  2026-12-01 10:14:47
+
+
+JOB_NAME             ENABL STATE      NEXT_RUN
+-------------------- ----- ---------- --------------------
+TIS_NIGHTLY_ALERTS   TRUE  SCHEDULED  2026-12-02 02:00
+
