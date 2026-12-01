@@ -414,7 +414,7 @@ def page_ai(conn, user):
                 return
         st.markdown(f"**Answer:** {result['answer']}")
         with st.expander("How this answer was found"):
-            st.code(result["sql"], language="sql")
+            st.code(result["sql"], language="sql", wrap_lines=True)
             st.dataframe(pd.DataFrame(result["rows"], columns=result["columns"]),
                          hide_index=True, use_container_width=True)
 

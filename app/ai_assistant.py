@@ -50,6 +50,12 @@ SQL: SELECT country_name, year, deaths_total FROM v_women_lost_ranking ORDER BY 
 Question: How has cervical cancer changed in Rwanda since 2000?
 SQL: SELECT country_name, cancer, rate_2000, rate_latest, rate_change_pct, trend FROM v_trend_change WHERE cancer_code = 'CERVIX' AND UPPER(country_name) LIKE '%RWANDA%'
 
+Question: Which 5 countries had the highest breast cancer MIR in the latest year?
+SQL: SELECT country_name, year, mir_pct FROM v_mir_ranking WHERE cancer_code = 'BREAST' ORDER BY rank_in_cancer FETCH FIRST 5 ROWS ONLY
+
+Question: Which countries spend little on health but lose many diagnosed women?
+SQL: SELECT country_name, health_spending_per_person_usd, mir_both_cancers FROM v_low_spend_high_mir ORDER BY mir_both_cancers DESC
+
 Question: Show breast cancer deaths in Kenya for the last 5 years.
 SQL: SELECT country_name, year, deaths FROM v_cancer_yearly WHERE cancer_code = 'BREAST' AND UPPER(country_name) LIKE '%KENYA%' AND year >= (SELECT MAX(year) - 4 FROM v_cancer_yearly) ORDER BY year
 """
@@ -188,7 +194,12 @@ def ask(question: str, settings: dict | None = None) -> dict:
             "Rules:\n"
             "- Use ONLY these views and columns:\n\n" + schema + "\n\n"
             "- Return only the SQL. No explanation, no semicolon.\n"
-            "- Match country names with UPPER(country_name) LIKE '%NAME%'.\n"
+            "- Filter on a country ONLY if the question names a country; then use "
+            "UPPER(country_name) LIKE '%NAME%'. Questions about 'which countries' or "
+            "'highest/most' must NOT have a country filter.\n"
+            "- Prefer the ready-made ranking views (v_women_lost_ranking, v_mir_ranking, "
+            "v_top_cases_2024) for 'highest', 'most' or 'top' questions; they already hold "
+            "the latest year.\n"
             "- cancer_code is 'BREAST' or 'CERVIX'.\n"
             "- 'Latest year' means the MAX(year) in the view.\n"
             f"- Never return more than {MAX_ROWS} rows (use FETCH FIRST n ROWS ONLY).\n"
