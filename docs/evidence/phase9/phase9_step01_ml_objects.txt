@@ -1,8 +1,8 @@
 
-1 row merged.
+0 rows merged.
 
 
-1 row merged.
+0 rows merged.
 
 
 Commit complete.
@@ -37,5 +37,5 @@ V_ML_MATCHES         VIEW          VALID
 
    MATCHES  WITH_ODDS WITH_CARDS FIRST_MAT LAST_MATC
 ---------- ---------- ---------- --------- ---------
-    264996     228779     136962 28-JUL-00 27-NOV-26
+    265256     229039     136962 28-JUL-00 30-NOV-26
 

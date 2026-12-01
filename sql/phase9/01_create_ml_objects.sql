@@ -56,8 +56,8 @@ COMMIT;
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW v_ml_matches AS
 SELECT m.match_id, m.match_date, m.match_status,
-       m.competition_id, c.fd_code AS competition_code, c.country, c.tier, m.season_id,
-       m.home_team_id, m.away_team_id, m.referee_id,
+       m.competition_id, c.fd_code AS competition_code, c.country, c.competition_name, c.tier, m.season_id,
+       m.home_team_id, m.away_team_id, ht.team_name AS home_team, at.team_name AS away_team, m.referee_id,
        m.home_goals, m.away_goals, m.result,
        -- market average odds: opening average for main leagues, closing average for extra leagues
        COALESCE(oa.home_odds, oc.home_odds) AS odds_home,
@@ -70,6 +70,8 @@ SELECT m.match_id, m.match_date, m.match_status,
        sh.shots_on_target AS home_sot, sa.shots_on_target AS away_sot
 FROM   matches m
 JOIN   competitions c ON c.competition_id = m.competition_id
+JOIN   teams ht       ON ht.team_id = m.home_team_id
+JOIN   teams at       ON at.team_id = m.away_team_id
 LEFT   JOIN match_odds oa ON oa.match_id = m.match_id AND oa.bookmaker = 'AVG'
 LEFT   JOIN match_odds oc ON oc.match_id = m.match_id AND oc.bookmaker = 'AVGC'
 LEFT   JOIN match_team_stats sh ON sh.match_id = m.match_id AND sh.is_home = 'Y'

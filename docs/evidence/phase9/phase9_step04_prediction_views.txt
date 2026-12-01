@@ -1,0 +1,38 @@
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+OBJECT_NAME            OBJECT_TYP STATUS
+---------------------- ---------- -------
+V_MATCH_PREDICTIONS    VIEW       VALID
+V_MODEL_VERSIONS       VIEW       VALID
+
+
+TABLE_NAME             GRANTEE        PRIVILEGE
+---------------------- -------------- ----------
+V_MATCH_PREDICTIONS    TIS_APP_ROLE   SELECT
+V_MODEL_VERSIONS       TIS_APP_ROLE   SELECT
+
+--- the active models (registered in Task 9.2)
+
+  MODEL_ID MODEL_NAME                   TARGET          ACCURACY   LOG_LOSS        MAE I
+---------- ---------------------------- ------------- ---------- ---------- ---------- -
+        24 match-result-20261201-1102   MATCH_RESULT       .4916    1.02073            Y
+        25 total-goals-20261201-1102    TOTAL_GOALS                             1.3094 Y
+        26 total-cards-20261201-1102    TOTAL_CARDS                             1.7232 Y
+
