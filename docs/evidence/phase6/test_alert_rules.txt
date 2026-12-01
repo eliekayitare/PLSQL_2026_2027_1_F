@@ -1,0 +1,33 @@
+=== Rule 6 alert tests (2026-12-01 10:14:42, user TACTICAL_ADMIN) ===
+PASS  2 losses in a row: no alert                           0
+PASS  3rd loss: LOSING_STREAK alert by the trigger          1
+PASS  message explains it                                   yes
+PASS  4th loss: still ONE open alert, no duplicate          1
+PASS  the winning team gets no alert                        0
+PASS  3 losses two years ago: no CURRENT alert              0
+PASS  limit changed live to 2: alert after 2 losses         1
+PASS  scout cannot acknowledge                              ORA-20002: The user is not signed in, or their role is not allowed to perform this action: role SCOUT of user "t_scout"
+PASS  coach of another club cannot                          ORA-20002: The user is not signed in, or their role is not allowed to perform this action: alert 28 is not about your cl
+PASS  own coach acknowledges it                             ACKNOWLEDGED by t_coach_a
+PASS  acknowledging twice                                   ORA-20003: A value given to a procedure breaks a business rule: alert 28 is already acknowledged
+PASS  another loss after acknowledging: new alert           1
+PASS  270 minutes in 7 days: no alert                       0
+PASS  4th match: 360 minutes -> WORKLOAD alert              1
+PASS  severity CRITICAL (more than 20% over)                yes
+PASS  the wins ended team A's streak: no new alert          1
+PASS  360 minutes two years ago: no CURRENT alert           0
+PASS  coach of another club cannot acknowledge workload     ORA-20002: The user is not signed in, or their role is not allowed to perform this action: alert 32 is not about your cl
+PASS  evaluate_all: no duplicate test alerts                0
+=== Result: 19 passed, 0 failed. All test rows rolled back. ===
+
+PL/SQL procedure successfully completed.
+
+
+STREAK_LIMIT     ALERTS TEST_TEAMS
+------------ ---------- ----------
+IDENTIFIER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+           3          0          0
+(none)
+
+

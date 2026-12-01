@@ -1,0 +1,40 @@
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+
+Trigger created.
+
+
+Trigger created.
+
+No errors.
+No errors.
+
+Grant succeeded.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+OBJECT_NAME                OBJECT_TYPE   STATUS
+-------------------------- ------------- -------
+TIS_ALERTS_PKG             PACKAGE       VALID
+TIS_ALERTS_PKG             PACKAGE BODY  VALID
+TRG_APPEARANCES_WORKLOAD   TRIGGER       VALID
+TRG_MATCHES_STREAK         TRIGGER       VALID
+
+
+JOB_NAME             ENABL STATE      REPEAT_INTERVAL                      NEXT_RUN
+-------------------- ----- ---------- ------------------------------------ --------------------
+TIS_NIGHTLY_ALERTS   TRUE  SCHEDULED  FREQ=DAILY;BYHOUR=2;BYMINUTE=0;BYSEC 2026-12-02 02:00
+                                      OND=0
+
+
