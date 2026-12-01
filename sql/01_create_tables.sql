@@ -1,6 +1,5 @@
 -- =====================================================================
 -- Food Safe Watch - 01_create_tables.sql
--- Run as FOODSAFE (XEPDB1).
 --
 -- 15 related tables, in 4 groups:
 --   A. Users and access ........ ROLES, APP_USERS
@@ -92,7 +91,7 @@ CREATE TABLE violation_codes (
 -- =====================================================================
 
 -- Limits used by the rules. Stored as data (not hard-coded) so the ADMIN can
--- change them - and so a rule can be changed live in the demo.
+
 CREATE TABLE score_limits (
   limit_name    VARCHAR2(30)   CONSTRAINT pk_score_limits PRIMARY KEY,
   limit_value   NUMBER         NOT NULL,

@@ -21,7 +21,7 @@ GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE SEQUENCE,
   TO foodsafe;
 
 -- 3. Folder with the CSV file.
---    >>> Change the path to the real folder on YOUR computer. <<<
+--    >>> Change the path to the real folder on computer. <<<
 --    The folder must exist and contain
 --    DOHMH_New_York_City_Restaurant_Inspection_Results.csv
 CREATE OR REPLACE DIRECTORY foodsafe_data_dir AS 'C:\foodsafe\data';
