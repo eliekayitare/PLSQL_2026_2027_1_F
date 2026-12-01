@@ -1,0 +1,127 @@
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+PL/SQL procedure successfully completed.
+
+
+OBJECT_NAME                OBJECT_TYP STATUS
+-------------------------- ---------- -------
+V_AI_HOME_ADVANTAGE        VIEW       VALID
+V_AI_LEAGUE_TABLE          VIEW       VALID
+V_AI_MATCH_RESULTS         VIEW       VALID
+V_AI_PLAYER_SEASON_STATS   VIEW       VALID
+V_AI_REFEREE_STATS         VIEW       VALID
+V_AI_TEAM_DISCIPLINE       VIEW       VALID
+V_AI_TEAM_FORM             VIEW       VALID
+V_HOME_ADVANTAGE           VIEW       VALID
+V_LEAGUE_TABLE             VIEW       VALID
+V_PLAYER_SEASON_STATS      VIEW       VALID
+V_REFEREE_STATS            VIEW       VALID
+V_SQUAD_STATUS             VIEW       VALID
+V_TEAM_DISCIPLINE          VIEW       VALID
+V_TEAM_FORM                VIEW       VALID
+V_TEAM_MATCHES             VIEW       VALID
+
+15 rows selected.
+
+
+TABLE_NAME                 GRANTEE          PRIVILEGE
+-------------------------- ---------------- ----------
+V_AI_HOME_ADVANTAGE        TIS_AI_READ_ROLE SELECT
+V_AI_LEAGUE_TABLE          TIS_AI_READ_ROLE SELECT
+V_AI_MATCH_RESULTS         TIS_AI_READ_ROLE SELECT
+V_AI_PLAYER_SEASON_STATS   TIS_AI_READ_ROLE SELECT
+V_AI_REFEREE_STATS         TIS_AI_READ_ROLE SELECT
+V_AI_TEAM_DISCIPLINE       TIS_AI_READ_ROLE SELECT
+V_AI_TEAM_FORM             TIS_AI_READ_ROLE SELECT
+
+7 rows selected.
+

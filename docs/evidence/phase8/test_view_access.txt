@@ -1,0 +1,26 @@
+=== as AI_READER ===
+PASS  AI may read v_ai_match_results                          264,996 rows
+PASS  AI may read v_ai_league_table                           14,767 rows
+PASS  AI may read v_ai_team_form                              1,260 rows
+PASS  AI may read v_ai_home_advantage                         834 rows
+PASS  AI may read v_ai_referee_stats                          1,336 rows
+PASS  AI may read v_ai_team_discipline                        7,180 rows
+PASS  AI may read v_ai_player_season_stats                    7,599 rows
+PASS  AI may NOT read matches                                 ORA-00942: table or view does not exist
+PASS  AI may NOT read players                                 ORA-00942: table or view does not exist
+PASS  AI may NOT read app_users                               ORA-00942: table or view does not exist
+PASS  AI may NOT read audit_log                               ORA-00942: table or view does not exist
+PASS  AI may NOT read login_history                           ORA-00942: table or view does not exist
+PASS  AI may NOT read injuries                                ORA-00942: table or view does not exist
+PASS  AI may NOT read v_league_table                          ORA-00942: table or view does not exist
+PASS  AI may NOT read v_squad_status                          ORA-00942: table or view does not exist
+PASS  AI may NOT delete through a view                        ORA-01031: insufficient privileges
+=== as TACTICAL_APP ===
+PASS  app may read v_league_table                             14,767 rows
+PASS  app may read v_team_form                                1,260 rows
+PASS  app may read v_referee_stats                            1,336 rows
+PASS  app may read v_player_season_stats                      7,599 rows
+PASS  app may read v_squad_status                             1,800 rows
+PASS  app may read v_ai_league_table                          14,767 rows
+PASS  app may still NOT read the MATCHES table                ORA-00942: table or view does not exist
+=== Result: 23 passed, 0 failed ===
