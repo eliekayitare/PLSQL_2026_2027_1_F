@@ -124,7 +124,6 @@ PROMPT P14: Attempting to call private function can_enroll from outside package
 PROMPT (This should fail with PLS-00302 compilation error)
 PROMPT
 
-
 PROMPT P14: Test commented out (would cause PLS-00302 error as expected)
 PROMPT Private functions cannot be called from outside the package.
 PROMPT
