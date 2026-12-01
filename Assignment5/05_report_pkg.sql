@@ -10,7 +10,7 @@ CREATE OR REPLACE PACKAGE report_pkg AS
     
 END report_pkg;
 /
-
+   
 CREATE OR REPLACE PACKAGE BODY report_pkg AS
 
     FUNCTION tuition_for_credits(p_credits NUMBER) RETURN NUMBER IS
@@ -91,7 +91,6 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
         WHEN NO_DATA_FOUND THEN
             DBMS_OUTPUT.PUT_LINE('Student not found: ' || p_student_id);
     END student_transcript;
-
  
     PROCEDURE course_report(p_department IN VARCHAR2 DEFAULT NULL) IS
         
