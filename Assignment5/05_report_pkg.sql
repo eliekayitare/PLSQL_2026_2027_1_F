@@ -1,22 +1,11 @@
--- ===========================================
--- PACKAGE: report_pkg
--- Purpose: Reporting and tuition calculations
--- Public: tuition_for_student, tuition_for_credits,
---         student_transcript, course_report
--- Author: [Your Name] | ID: [Your ID]
--- ===========================================
-
 CREATE OR REPLACE PACKAGE report_pkg AS
-    -- Calculate tuition based on credits
+   
     FUNCTION tuition_for_credits(p_credits NUMBER) RETURN NUMBER;
     
-    -- Calculate tuition for a student (R10)
     FUNCTION tuition_for_student(p_student_id NUMBER) RETURN NUMBER;
     
-    -- Print student transcript
     PROCEDURE student_transcript(p_student_id IN NUMBER);
-    
-    -- Print course report with grade distribution
+   
     PROCEDURE course_report(p_department IN VARCHAR2 DEFAULT NULL);
     
 END report_pkg;
@@ -24,29 +13,15 @@ END report_pkg;
 
 CREATE OR REPLACE PACKAGE BODY report_pkg AS
 
-    -- ===========================================
-    -- FUNCTION: tuition_for_credits
-    -- Purpose: Calculate tuition from credit count
-    -- Parameters: p_credits (IN)
-    -- Returns: Tuition amount
-    -- Rules: R10
-    -- ===========================================
     FUNCTION tuition_for_credits(p_credits NUMBER) RETURN NUMBER IS
     BEGIN
         RETURN p_credits * reg_constants_pkg.c_tuition_per_credit;
     END tuition_for_credits;
 
-    -- ===========================================
-    -- FUNCTION: tuition_for_student
-    -- Purpose: Calculate student's tuition for active enrollments
-    -- Parameters: p_student_id (IN)
-    -- Returns: Total tuition amount
-    -- Rules: R10
-    -- ===========================================
     FUNCTION tuition_for_student(p_student_id NUMBER) RETURN NUMBER IS
         v_total_credits NUMBER := 0;
     BEGIN
-        -- Sum credits from active enrollments
+      
         SELECT NVL(SUM(c.credits), 0)
         INTO v_total_credits
         FROM ENROLLMENTS e
@@ -54,7 +29,6 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
         WHERE e.student_id = p_student_id
         AND e.status = reg_constants_pkg.c_status_active;
         
-        -- Use tuition_for_credits to apply rate
         RETURN tuition_for_credits(v_total_credits);
         
     EXCEPTION
@@ -62,13 +36,6 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
             RETURN 0;
     END tuition_for_student;
 
-    -- ===========================================
-    -- PROCEDURE: student_transcript
-    -- Purpose: Print detailed transcript for a student
-    -- Parameters: p_student_id (IN)
-    -- Returns: Prints to output
-    -- Rules: Uses R6 for grades, R10 for tuition
-    -- ===========================================
     PROCEDURE student_transcript(p_student_id IN NUMBER) IS
         v_student_name VARCHAR2(100);
         v_total_credits NUMBER := 0;
@@ -88,7 +55,6 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
             ORDER BY c.course_code;
             
     BEGIN
-        -- Get student details
         SELECT first_name || ' ' || last_name, gpa
         INTO v_student_name, v_gpa
         FROM STUDENTS
@@ -101,7 +67,6 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
                            RPAD('Credits', 10) || RPAD('Score', 10) || 'Grade');
         DBMS_OUTPUT.PUT_LINE('----------------------------------------');
         
-        -- Loop through enrollments
         FOR enr IN enrollment_cur LOOP
             v_total_credits := v_total_credits + enr.credits;
             
@@ -114,7 +79,6 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
             );
         END LOOP;
         
-        -- Calculate tuition
         v_tuition := tuition_for_student(p_student_id);
         
         DBMS_OUTPUT.PUT_LINE('----------------------------------------');
@@ -128,16 +92,9 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
             DBMS_OUTPUT.PUT_LINE('Student not found: ' || p_student_id);
     END student_transcript;
 
-    -- ===========================================
-    -- PROCEDURE: course_report
-    -- Purpose: Print course enrollment and grade distribution
-    -- Parameters: p_department (IN, optional)
-    -- Returns: Prints to output
-    -- Rules: Uses R6 for grade boundaries
-    -- ===========================================
+ 
     PROCEDURE course_report(p_department IN VARCHAR2 DEFAULT NULL) IS
         
-        -- Outer cursor for courses
         CURSOR course_cur IS
             SELECT 
                 course_id,
@@ -149,7 +106,6 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
             WHERE p_department IS NULL OR department = p_department
             ORDER BY course_code;
             
-        -- Inner cursor for enrollments (parameterized)
         CURSOR enrollment_cur(p_course_id NUMBER) IS
             SELECT score
             FROM ENROLLMENTS
@@ -174,9 +130,8 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
         END IF;
         DBMS_OUTPUT.PUT_LINE('========================================');
         
-        -- Loop through courses (explicit cursor control)
         FOR course_rec IN course_cur LOOP
-            -- Initialize counters
+            
             v_count_a := 0;
             v_count_b := 0;
             v_count_c := 0;
@@ -184,7 +139,6 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
             v_count_f := 0;
             v_count_ungraded := 0;
             
-            -- Get seats left
             v_seats_available := reg_util_pkg.seats_left(course_rec.course_id);
             
             DBMS_OUTPUT.PUT_LINE('');
@@ -192,12 +146,11 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
                                course_rec.course_name);
             DBMS_OUTPUT.PUT_LINE('Seats available: ' || NVL(TO_CHAR(v_seats_available), 'N/A'));
             
-            -- Loop through enrollments for this course
             FOR enr IN enrollment_cur(course_rec.course_id) LOOP
                 IF enr.score IS NULL THEN
                     v_count_ungraded := v_count_ungraded + 1;
                 ELSE
-                    -- Use reg_util_pkg to calculate grade
+            
                     v_grade := reg_util_pkg.letter_grade(enr.score);
                     
                     CASE v_grade
