@@ -1,0 +1,39 @@
+=== 1. Validation rules (ALREADY_LOADED = already PLAYED) ===
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+
+View created.
+
+
+View created.
+
+
+View created.
+
+=== 2. ETL_LOAD_PKG (load_fd_matches completes SCHEDULED fixtures) ===
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+
+OBJECT_NAME            OBJECT_TYPE   STATUS
+---------------------- ------------- -------
+ETL_FD_WORK            TABLE         VALID
+ETL_LOAD_PKG           PACKAGE       VALID
+ETL_LOAD_PKG           PACKAGE BODY  VALID
+ETL_UTIL_PKG           PACKAGE       VALID
+ETL_UTIL_PKG           PACKAGE BODY  VALID
+V_FD_ALL_CHECKED       VIEW          VALID
+
+6 rows selected.
+

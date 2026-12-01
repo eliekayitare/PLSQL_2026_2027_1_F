@@ -6,6 +6,10 @@ Sources (both public, no account needed):
        extra leagues: https://www.football-data.co.uk/new/<country>.csv
   2. Transfermarkt datasets (github.com/dcaribou/transfermarkt-datasets, CC0)
        players, appearances (minutes/cards per player), games, lineups, events...
+  3. football-data.co.uk upcoming fixtures with pre-match odds (Phase 9)
+       https://www.football-data.co.uk/fixtures.csv, .../new_league_fixtures.csv
+       The files change every week, so each download goes to its own dated
+       folder (football_data/fixtures/YYYY-MM-DD/) and earlier ones are kept.
 
 Files are saved UNCHANGED in data/raw/ (the "raw zone"): cleaning happens later,
 so we can always prove what the source looked like. Every attempt is recorded in
@@ -15,6 +19,7 @@ Usage (project root, venv active):
     python -m etl.download_sources                 # everything
     python -m etl.download_sources --source football --first 2526 --last 2526
     python -m etl.download_sources --force         # re-download existing files
+    python -m etl.download_sources --source fixtures   # this week's fixtures (not part of "all")
 """
 
 from __future__ import annotations
@@ -49,6 +54,8 @@ FD_EXTRA = [
     "MEX", "NOR", "POL", "ROU", "RUS", "SWE", "SWZ", "USA",
 ]
 
+FD_FIXTURE_FILES = ["fixtures.csv", "new_league_fixtures.csv"]
+
 TM_BASE = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data"
 TM_TABLES = [
     "competitions", "clubs", "players", "games", "club_games",
@@ -81,6 +88,10 @@ def build_jobs(source: str, first: str, last: str, raw_dir: Path) -> list[tuple[
         for country in FD_EXTRA:
             jobs.append(("football-data", f"{FD_BASE}/new/{country}.csv",
                          raw_dir / "football_data" / "extra" / f"{country}.csv"))
+    if source == "fixtures":
+        folder = raw_dir / "football_data" / "fixtures" / datetime.now().strftime("%Y-%m-%d")
+        for name in FD_FIXTURE_FILES:
+            jobs.append(("football-data", f"{FD_BASE}/{name}", folder / name))
     if source in ("transfermarkt", "all"):
         for table in TM_TABLES:
             jobs.append(("transfermarkt", f"{TM_BASE}/{table}.csv.gz",
@@ -146,7 +157,7 @@ def fetch(url: str, dest: Path) -> tuple[str, str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--source", choices=["football", "transfermarkt", "all"], default="all")
+    parser.add_argument("--source", choices=["football", "transfermarkt", "fixtures", "all"], default="all")
     parser.add_argument("--first", default="0001", help="first football-data season code (default 0001 = 2000/01)")
     parser.add_argument("--last", default="2627", help="last football-data season code (default 2627 = 2026/27)")
     parser.add_argument("--force", action="store_true", help="download again even if the file exists")

@@ -108,7 +108,8 @@ CREATE OR REPLACE PACKAGE BODY etl_util_pkg AS
       WHEN 'RESULT_MISMATCH'     THEN 'Result letter (H/D/A) is missing or contradicts the score'
       WHEN 'INVALID_TIME'        THEN 'Kick-off time is not a valid HH:MM time'
       WHEN 'DUPLICATE_MATCH'     THEN 'Same competition, date and teams as an earlier row (the earliest file/line is kept)'
-      WHEN 'ALREADY_LOADED'      THEN 'This match is already in MATCHES from an earlier run'
+      WHEN 'ALREADY_LOADED'      THEN 'This match is already in MATCHES (played) from an earlier run'
+      WHEN 'ALREADY_PLAYED'      THEN 'Fixture is already in MATCHES as a PLAYED match (its result is known)'
       WHEN 'INVALID_STATISTIC'   THEN 'A shot, foul, corner, card, xG or attendance value is negative or not a number: '
                                       || 'the match is loaded, its statistics are not'
       WHEN 'STATS_INCONSISTENT'  THEN 'Shots on target exceed total shots: the match is loaded, its statistics are not'
@@ -325,9 +326,12 @@ SELECT u.*,
                              CASE WHEN u.reject_reason IS NULL THEN u.home_team_id END,
                              CASE WHEN u.reject_reason IS NULL THEN u.away_team_id END
                 ORDER BY u.source_file, u.source_line) > 1 THEN 'DUPLICATE_MATCH'
+         -- a SCHEDULED match (an upcoming fixture, Phase 9) is not "loaded":
+         -- its result completes it (ETL_LOAD_PKG.load_fd_matches step 3a)
          WHEN EXISTS (SELECT 1 FROM matches m
                       WHERE  m.competition_id = u.competition_id AND m.match_date = u.match_date
-                      AND    m.home_team_id = u.home_team_id     AND m.away_team_id = u.away_team_id)
+                      AND    m.home_team_id = u.home_team_id     AND m.away_team_id = u.away_team_id
+                      AND    m.match_status = 'PLAYED')
                                           THEN 'ALREADY_LOADED'
        END AS final_reason
 FROM (SELECT * FROM v_fd_main_checked

@@ -1,0 +1,30 @@
+=== Model training 2026-12-01 11:02:36 ===
+264,996 matches read from V_ML_MATCHES; 264,996 played; 260,395 with >= 5 earlier matches for both teams
+
+MATCH_RESULT  (lower log-loss = better probabilities)
+  train 231,327 matches 2000-08-29 .. 2024-06-30 | test 29,068 matches 2024-07-02 .. 2026-11-27
+                                          accuracy  log-loss
+  our model (all test matches)              0.4916    1.0207
+  always predict home win / H-D-A rates     0.4401    1.0729
+  our model (28,977 matches with odds)      0.4915    1.0209
+  bookmakers (same matches)                 0.5052    1.0023
+  coefficients for P(home win) (standardised features):
+    elo_diff +0.331, h_ppg5 -0.024, a_ppg5 +0.006, h_gf10 +0.059, h_ga10 -0.048, a_gf10 -0.035, a_ga10 +0.044, h_rest -0.007, a_rest -0.002
+
+TOTAL_GOALS  (mean absolute error in goals per match; lower = better)
+  train 231,325 | test 29,068
+  our model (home + away Poisson)          MAE 1.3094
+  baseline: league average so far          MAE 1.3197
+  test matches: actual 2.744 goals/match, predicted 2.688
+
+TOTAL_CARDS  (mean absolute error in cards per match; lower = better)
+  train 117,701 | test 17,886 (matches with card statistics)
+  our model (Poisson)                      MAE 1.7232
+  baseline: league average so far          MAE 1.7846
+  test matches: actual 4.263 cards/match, predicted 4.196
+
+Registered by elysee.admin (ADMIN) and activated:
+  model_id 24   match-result-20261201-1102
+  model_id 25   total-goals-20261201-1102
+  model_id 26   total-cards-20261201-1102
+=== done ===

@@ -103,9 +103,10 @@ def run() -> int:
         conn.rollback()
         report(status(cur, run_id) is None, "after rollback the test run is gone",
                f"run_status({run_id}) = {status(cur, run_id)}")
-        cur.execute("SELECT COUNT(*) FROM tactical_admin.stg_fd_matches")
+        # only the TEST run's rows: staging legitimately holds real loads
+        cur.execute("SELECT COUNT(*) FROM tactical_admin.stg_fd_matches WHERE run_id = :r", r=run_id)
         left = cur.fetchone()[0]
-        report(left == 0, "no staging rows left behind", f"rows: {left}")
+        report(left == 0, "no staging rows left behind (test run)", f"rows of run {run_id}: {left}")
 
     lines.append(f"=== Result: {passed} passed, {failed} failed ===")
     text = "\n".join(lines)

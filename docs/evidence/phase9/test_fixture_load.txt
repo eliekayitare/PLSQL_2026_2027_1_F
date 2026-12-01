@@ -1,0 +1,40 @@
+=== Fixture load tests (2026-12-01 11:25:51) ===
+using Brentford v Everton (2026-11-23) and Sao Paulo v Remo
+rows checked.................................      11 rows
+rejected_records (whole row).................       8 rows
+rejected_records (odds part).................       1 rows
+referees.....................................       1 new rows
+matches (new SCHEDULED)......................       3 new rows
+matches (already scheduled, refreshed).......       0 updated rows
+match_odds (new or updated)..................       5 rows
+Run 81 SUCCESS: 11 read = 3 loaded + 8 rejected  (1 odds parts of loaded fixtures rejected)
+PASS  run closed and balanced (read = loaded + rejected)  SUCCESS: 11 = 3 + 8
+PASS  every bad row rejected with its reason              3 ALREADY_PLAYED, 4 UNKNOWN_TEAM, 5 UNKNOWN_COMPETITION, 6 INVALID_DATE, 7 DUPLICATE_MATCH, 10 MISSING_KEY_FIELD, 11 SAME_TEAMS, 12
+INVALID_TIME
+PASS  bad odds: only that bookmaker's odds rejected       8 INVALID_ODDS
+PASS  valid fixture -> SCHEDULED match, no score          SCHEDULED, score -, season 2026/2027, 15:00, TEST Referee
+PASS  its pre-match odds stored (Bet365 and average)      AVG 2.05, B365 2.10
+PASS  bad-odds fixture still loaded, with the good odds   AVG
+PASS  calendar-year league gets season 2026 (not 2026/27) 2026/2026
+PASS  V_ML_MATCHES shows it as SCHEDULED, no result       SCHEDULED -
+PASS  league tables/form ignore it (not played)           0
+rows checked.................................       1 rows
+rejected_records (whole row).................       0 rows
+rejected_records (odds part).................       0 rows
+referees.....................................       0 new rows
+matches (new SCHEDULED)......................       0 new rows
+matches (already scheduled, refreshed).......       1 updated rows
+match_odds (new or updated)..................       2 rows
+Run 82 SUCCESS: 1 read = 1 loaded + 0 rejected  (0 odds parts of loaded fixtures rejected)
+PASS  reloading refreshes the fixture, never duplicates   1 match, 17:30, AVG 1.95
+PASS  second run balanced on its own rows only            SUCCESS: 1 = 1 + 0
+PASS  loading a finished run is refused                   ORA-20105
+=== Result: 12 passed, 0 failed. All test rows rolled back. ===
+
+PL/SQL procedure successfully completed.
+
+
+FIXTURE_RUNS  SCHEDULED     STAGED
+------------ ---------- ----------
+           0          0          0
+

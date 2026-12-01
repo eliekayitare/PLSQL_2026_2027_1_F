@@ -1,19 +1,19 @@
-=== ETL_CONTROL_PKG tests as TACTICAL_APP (2026-11-30 15:59:23) ===
-PASS  start_run returns a run id                      run_id = 6
+=== ETL_CONTROL_PKG tests as TACTICAL_APP (2026-12-01 11:28:29) ===
+PASS  start_run returns a run id                      run_id = 85
 PASS  new run is RUNNING                              status = RUNNING
 PASS  loader can stage a row for its run              1 row staged
 PASS  register_file accepts a valid file              SHA-256 stored in lower case
 PASS  second run for the same source                  ORA-20101: A FOOTBALL_DATA run is already RUNNING. Finish or fail it first.
-PASS  unknown source                                  ORA-20103: Unknown source "MY_SPREADSHEET". Use FOOTBALL_DATA or TRANSFERMARKT.
+PASS  unknown source                                  ORA-20103: Unknown source "MY_SPREADSHEET". Use FOOTBALL_DATA, TRANSFERMARKT or FD_FIXTURES.
 PASS  start_run without who triggered it              ORA-20104: start_run needs a source and who triggered the run.
 PASS  register_file for a run that does not exist     ORA-20102: ETL run -1 does not exist.
 PASS  register_file with a malformed SHA-256          ORA-02290: check constraint (TACTICAL_ADMIN.CK_ETL_RUN_FILES_SHA256) violated
 PASS  register_file without a file name               ORA-20104: register_file needs a run id, a file name and a SHA-256.
 PASS  fail_run closes the run as FAILED               status = FAILED
-PASS  register_file on a FAILED run                   ORA-20102: ETL run 6 is FAILED, not RUNNING.
-PASS  fail_run twice                                  ORA-20102: ETL run 6 is FAILED, not RUNNING.
+PASS  register_file on a FAILED run                   ORA-20102: ETL run 85 is FAILED, not RUNNING.
+PASS  fail_run twice                                  ORA-20102: ETL run 85 is FAILED, not RUNNING.
 PASS  run_status of an unknown run                    NULL
 PASS  direct UPDATE of ETL_RUNS still refused         ORA-00942: table or view does not exist
-PASS  after rollback the test run is gone             run_status(6) = None
-PASS  no staging rows left behind                     rows: 0
+PASS  after rollback the test run is gone             run_status(85) = None
+PASS  no staging rows left behind (test run)          rows of run 85: 0
 === Result: 17 passed, 0 failed ===

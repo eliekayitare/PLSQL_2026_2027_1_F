@@ -1,0 +1,22 @@
+=== Prediction view tests (2026-12-01 11:35:30) ===
+PASS  three targets -> ONE row per match                    1
+PASS  probabilities, pick, goals and cards side by side     .5/.3/.2 H, goals 2.5, cards 4.2
+PASS  real outcome shown for a played match                 matches the MATCHES row
+PASS  market probabilities: margin removed, favourite       sum 1, pick = lowest odds
+PASS  latest prediction of a target is the one shown        A by model B
+PASS  fixture: predicted, no result yet                     SCHEDULED, result -, pick H
+PASS  test models registered inactive: active unchanged     3
+PASS  V_MODEL_VERSIONS lists registered models              4
+=== Result: 8 passed, 0 failed. All test rows rolled back. ===
+
+PL/SQL procedure successfully completed.
+
+
+PREDICTIONS ACTIVE_MODELS
+----------- -------------
+IDENTIFIER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+          0             3
+(none)
+
+

@@ -155,6 +155,39 @@ home advantage over 27 seasons, referee strictness, discipline by club -
 `python -m analytics.render_charts` writes `docs/evidence/phase8/charts.html`.
 Colour-blind-safe palette (validated), direct labels, one axis per chart, hover on every mark.
 
+## Predictive analytics (Phase 9)
+
+Three models, trained in Python (scikit-learn) on the database and registered in it:
+
+| Target | Model | Held-out test (29,068 matches from Jul 2024) | Baseline |
+|---|---|---|---|
+| Match result (H/D/A) | multinomial logistic regression | accuracy **49.2%**, log-loss 1.021 | bookmakers 50.5% / 1.002; "always home" 44.0% / 1.073 |
+| Total goals | two Poisson regressions (home, away) | MAE 1.31 goals | league average 1.32 |
+| Total cards | Poisson regression | MAE 1.72 cards | league average 1.78 |
+
+**Honest evaluation, enforced in three places:**
+- **Features:** Elo rating, form, goals, rest days, referee and league card rates are computed only from matches played **before** kick-off ([`ml/features.py`](ml/features.py)). A test scrambles every result after a cut-off date and proves that no earlier feature changes (`python -m tests.test_ml_features`, 8 tests).
+- **Time split:** each model is trained before 1 July 2024 and tested after it. The database refuses to register a model whose test period overlaps its training period (`CK_MODEL_VERSIONS_NO_LEAKAGE`, `TIS_ML_PKG`).
+- **Live check:** real upcoming fixtures were predicted **before** their results were loaded, then scored. On 173 matches (27–30 Nov 2026) the model reached **48.6%** (bookmakers 50.3%), close to its held-out test, so it performs on new matches as tested. It never predicts a draw: a draw is rarely the single most likely outcome, a known limit of this approach.
+
+**The prediction cycle:**
+
+| Step | Command | Does |
+|---|---|---|
+| 1 | `python -m ml.train_models` | Train, test, compare with baselines; register and activate the models (**ADMIN login**, action `RUN_MODELS`) |
+| 2 | `python -m etl.download_sources --source fixtures`, `python -m etl.load_staging --source fixtures`, `sql/phase9/03_load_fixtures.sql` | Load the coming fixtures as `SCHEDULED` matches (`FD_FIXTURES` run: staging, validation, rejects, balance) |
+| 3 | `python -m ml.predict_fixtures` | Predict every scheduled match with the active models; saved via `TIS_ML_PKG.save_prediction` (**ADMIN login**) |
+| 4 | `python -m etl.download_sources --source football --first 2627 --last 2627 --force`, `python -m etl.load_staging --source football --since auto`, `sql/phase9/06_load_new_results.sql` | Incremental results load: each result **completes** its scheduled match (same row, predictions kept, discipline and streak triggers fire) |
+| 5 | `python -m ml.evaluate_predictions` | Score the stored predictions against the results and the bookmakers |
+
+Objects:
+- `V_ML_MATCHES` (training data)
+- `TIS_ML_PKG` (`register_model`, `save_prediction`)
+- `V_MODEL_VERSIONS`, `V_MATCH_PREDICTIONS` (prediction beside market probabilities and real outcome; read-only for the app)
+- `ETL_FIXTURES_PKG`, `STG_FD_FIXTURES`, `V_FD_FIXTURES_CHECKED`
+
+SQL tests: `test_ml_pkg` (13), `test_fixture_load` (12), `test_prediction_views` (8), `test_complete_fixtures` (10). Python: `test_ml_features` (8), `test_evaluate_predictions` (4).
+
 ## Setup
 
 ### 1. Oracle database (run once, in order)
@@ -263,8 +296,8 @@ ends with the 2025/26 season; 2026/27 match results come from football-data.co.u
 | 6 – Triggers and automated processes | ✅ Complete |
 | 7 – Audit logging | ✅ Complete |
 | 8 – Analytical views and visualisations | ✅ Complete |
-| 9 – Predictive analytics | ⏳ Next |
-| 10 – Local AI assistant (read-only) | ☐ |
+| 9 – Predictive analytics | ✅ Complete |
+| 10 – Local AI assistant (read-only) | ⏳ Next |
 | 11 – Streamlit web application | ☐ |
 | 12 – Live business-rule modification | ☐ |
 | 13 – Recorded demonstration | ☐ |

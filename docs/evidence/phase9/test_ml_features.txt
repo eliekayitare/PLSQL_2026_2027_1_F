@@ -1,0 +1,10 @@
+=== feature tests on 264,996 real matches ===
+PASS  future results changed -> earlier features identical      235,687 matches up to 2024-07-01
+PASS  ...and later features do change (test can detect)         28,853 matches after
+PASS  a match's own score does not change its features          match_id 752946
+PASS  Elo points are conserved (zero-sum)                       1,260 teams, mean 1500.000000
+PASS  two debutants: start rating, home bonus only, no form     334 matches
+PASS  form/goals of a real match recomputed by hand             match 752946: ppg5 1.60, gf10 1.60, ga10 1.30
+PASS  bookmaker probabilities sum to 1 (margin removed)         228,779 matches with odds
+PASS  rest days between 0 and 14                                min 1
+=== Result: 8 passed, 0 failed ===
