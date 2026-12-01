@@ -27,18 +27,19 @@ plt.rcParams.update({"font.size": 10, "axes.grid": True, "grid.color": "#cccccc"
 
 dtp3 = query("select country, iso3, year, coverage_pct from v_coverage_history where vaccine = 'DTP3'")
 
-# chart 1: rwanda, three neighbours and the average of all countries
+# chart 1 (question 2): rwanda since 2000, compared with its neighbours and the average of all countries
 plt.figure(figsize=(8, 4.5))
-styles = {"RWA": ("-", "o"), "KEN": ("--", "s"), "UGA": ("-.", "^"), "NGA": (":", "d")}
+styles = {"RWA": ("-", "o"), "UGA": ("--", "s"), "BDI": ("-.", "^"), "COD": (":", "d"), "TZA": ((0, (5, 1, 1, 1, 1, 1)), "v")}
 for iso, (ls, mk) in styles.items():
-    d = dtp3[dtp3.iso3 == iso].sort_values("year")
-    plt.plot(d.year, d.coverage_pct, ls, marker=mk, markersize=3, color="black", label=d.country.iloc[0])
+    d = dtp3[(dtp3.iso3 == iso) & (dtp3.year >= 2000)].sort_values("year")
+    plt.plot(d.year, d.coverage_pct, linestyle=ls, marker=mk, markersize=3, color="black", label=d.country.iloc[0])
 avg = dtp3.groupby("year").coverage_pct.mean()
-plt.plot(avg.index, avg.values, "-", color="gray", linewidth=3, label="average of all countries")
+avg2 = avg[avg.index >= 2000]
+plt.plot(avg2.index, avg2.values, "-", color="gray", linewidth=3, label="average of all countries")
 plt.axhline(95, color="black", linewidth=0.8)
-plt.text(1981, 95.8, "target 95%", fontsize=8)
+plt.text(2000.3, 95.8, "target 95%", fontsize=8)
 plt.xlabel("year"); plt.ylabel("DTP3 coverage (%)"); plt.ylim(0, 102)
-plt.title("DTP3 coverage over time"); plt.legend(loc="lower right", fontsize=8)
+plt.title("Rwanda and its neighbours: DTP3 coverage since 2000"); plt.legend(loc="lower right", fontsize=8)
 save("chart1_dtp3_over_time.png")
 
 # chart 2: the countries with the most children not vaccinated, latest year
@@ -82,6 +83,20 @@ plt.yticks(list(ypos), low10.country)
 plt.xlabel("DTP3 coverage (%)"); plt.title("Lowest predicted coverage for 2026"); plt.legend(loc="lower right", fontsize=8)
 save("chart5_predicted_lowest.png")
 
+# chart 6 (question 3): how far each vaccine is behind DTP3 in the latest year, average of the countries that report it
+cov = query("select country, vaccine, year, coverage_pct from v_coverage_history")
+last_year = int(cov.year.max())
+wide = cov[cov.year == last_year].pivot(index="country", columns="vaccine", values="coverage_pct")
+wide = wide.dropna(subset=["DTP3"])
+gaps = {v: (wide[v] - wide["DTP3"]).dropna() for v in wide.columns if v != "DTP3"}
+avg_gap = pd.Series({v: g.mean() for v, g in gaps.items()}).sort_values(ascending=False)
+plt.figure(figsize=(8, 4.5))
+plt.barh(avg_gap.index, avg_gap.values, color="gray", edgecolor="black")
+plt.axvline(0, color="black", linewidth=0.8)
+plt.xlabel("average difference to DTP3 (percentage points, negative = behind DTP3)")
+plt.title("Which vaccines fall behind DTP3 (year " + str(last_year) + ")")
+save("chart6_vaccines_behind_dtp3.png")
+
 # the numbers behind the three findings
 print()
 total = gap.estimated_unvaccinated.sum()
@@ -101,4 +116,15 @@ r = dtp3[dtp3.iso3 == "RWA"].set_index("year").coverage_pct
 reached = (dtp3[dtp3.year == 2025].coverage_pct >= 95).sum()
 print("FINDING 3: rwanda 2025:", r.get(2025), "average of all countries 2025:", a.get(2025),
       "countries that reach the 95 percent target in 2025:", int(reached), "of", int((dtp3.year == 2025).sum()))
+print()
+print("QUESTION 2: rwanda and its neighbours,", last_year, "and 2000:")
+for iso in ["RWA", "UGA", "BDI", "COD", "TZA"]:
+    x = dtp3[dtp3.iso3 == iso].set_index("year").coverage_pct
+    print("  ", iso, "2000:", x.get(2000), last_year, ":", x.get(last_year))
+print("QUESTION 3: average gap to DTP3 in", last_year, "(points) and number of countries that report the vaccine:")
+for v in avg_gap.index:
+    print("  ", v, round(avg_gap[v], 1), "countries:", len(gaps[v]))
+worst = avg_gap.index[-1]
+print("the countries where", worst, "is furthest behind DTP3:")
+print((wide[worst] - wide["DTP3"]).dropna().sort_values().head(5).round(1).to_string())
 conn.close()
