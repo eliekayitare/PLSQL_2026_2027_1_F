@@ -1,0 +1,41 @@
+
+1 row merged.
+
+
+1 row merged.
+
+
+Commit complete.
+
+
+View created.
+
+
+Comment created.
+
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+OBJECT_NAME          OBJECT_TYPE   STATUS
+-------------------- ------------- -------
+TIS_ML_PKG           PACKAGE       VALID
+TIS_ML_PKG           PACKAGE BODY  VALID
+V_ML_MATCHES         VIEW          VALID
+
+
+   MATCHES  WITH_ODDS WITH_CARDS FIRST_MAT LAST_MATC
+---------- ---------- ---------- --------- ---------
+    264996     228779     136962 28-JUL-00 27-NOV-26
+

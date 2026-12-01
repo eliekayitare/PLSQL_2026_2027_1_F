@@ -1,0 +1,27 @@
+=== TIS_ML_PKG tests (2026-12-01 10:54:40) ===
+PASS  V_ML_MATCHES: one row per match (no doubles)          0
+PASS  V_ML_MATCHES: no impossible odds                      0
+PASS  coach cannot register models                          ORA-20002: The user is not signed in, or their role is not allowed to perform this action: role COACH of user "t_coach"
+PASS  test period inside training (leakage)                 ORA-20003: A value given to a procedure breaks a business rule: the test period must start after the training period end
+PASS  result model without log-loss                         ORA-20003: A value given to a procedure breaks a business rule: a MATCH_RESULT model must report its test accuracy and l
+PASS  goals model without MAE                               ORA-20003: A value given to a procedure breaks a business rule: a TOTAL_GOALS model must report its test MAE
+PASS  activating v2 retires v1 (one active per target)      TEST result v1=N TEST result v2=Y
+PASS  same model name twice                                 ORA-20003: A value given to a procedure breaks a business rule: a model named "TEST result v1" already exists
+PASS  probabilities adding up to 1.1                        ORA-20003: A value given to a procedure breaks a business rule: win/draw/loss probabilities must add up to 1 (got 1.1)
+PASS  unknown match                                         ORA-20003: A value given to a procedure breaks a business rule: match -1 does not exist
+PASS  thirds rounded, still summing exactly to 1            .3333/.3333/.3334 goals 1.46-1.1 cards 4.25
+PASS  saving again replaces, no duplicate                   1 row, home .5
+PASS  coach cannot save predictions                         ORA-20002: The user is not signed in, or their role is not allowed to perform this action: role COACH of user "t_coach"
+=== Result: 13 passed, 0 failed. All test rows rolled back. ===
+
+PL/SQL procedure successfully completed.
+
+
+    MODELS PREDICTIONS
+---------- -----------
+IDENTIFIER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+         0           0
+(none)
+
+
