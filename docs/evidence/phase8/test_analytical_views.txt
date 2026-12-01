@@ -1,0 +1,37 @@
+=== Analytical view tests (2026-12-01 10:34:39) ===
+PASS  Leicester 2015/16: champions with 81 points                 pos 1, P38 W23 D12 L3, 81 pts
+PASS  Man City 2017/18: the 100-point record                      pos 1, P38 W32 D4 L2, 100 pts
+PASS  Arsenal 2003/04: the unbeaten "Invincibles"                 pos 1, P38 W26 D12 L0, 90 pts
+PASS  Mohamed Salah 2017/18: 32 league goals                      32
+PASS  Erling Haaland 2022/23: 36 league goals                     36
+PASS  PL 2020/21 (empty stadiums): away wins > home wins          yes
+PASS  every table: total wins = losses, goals for = against       0
+PASS  PL 2000/01-2025/26: 20 clubs x 38 matches, every season     0
+PASS  form strings: at most 5 letters, only W/D/L                 0
+PASS  Crystal Palace form ends with 5 losses (Phase 6 alert)      LLLLL
+PASS  M Oliver: 200+ matches, plausible card rate                 yes
+PASS  V_AI_* views: no passwords, users, medical data or ids      0
+=== Result: 12 passed, 0 failed. ===
+
+PL/SQL procedure successfully completed.
+
+--- Premier League 2025/26, top 5 (computed from results)
+
+  POSITION TEAM_NAME                                                                                                PLAYED        WON      DRAWN       LOST GOAL_DIFFERENCE     POINTS
+---------- ---------------------------------------------------------------------------------------------------- ---------- ---------- ---------- ---------- --------------- ----------
+         1 Arsenal                                                                                                      38         26          7          5              44         85
+         2 Man City                                                                                                     38         23          9          6              42         78
+         3 Man United                                                                                                   38         20         11          7              19         71
+         4 Aston Villa                                                                                                  38         19          8         11               7         65
+         5 Liverpool                                                                                                    38         17          9         12              10         60
+
+--- the strictest Premier League-era referees (100+ matches with statistics)
+
+REFEREE_NAME                                                                                            MATCHES YELLOWS_PER_MATCH REDS_PER_MATCH FOULS_PER_MATCH
+---------------------------------------------------------------------------------------------------- ---------- ----------------- -------------- ---------------
+M Fletcher                                                                                                  116              4.38           .207            27.2
+D McFarlane                                                                                                 113              4.36            .23            24.7
+R Hardie                                                                                                    109              4.23           .275            23.1
+M Corlett                                                                                                   105              4.22           .143            22.6
+J Durkin                                                                                                    133              4.17           .271            23.6
+
