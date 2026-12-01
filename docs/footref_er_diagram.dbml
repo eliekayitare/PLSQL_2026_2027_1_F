@@ -1,0 +1,310 @@
+// =====================================================================
+//  FootRef - UCL Referee & Discipline Analytics - ER diagram
+//  Sharangabo Marvin Joseph - 29729 - INSY 8311
+//
+//  Paste this whole file into https://dbdiagram.io (left panel).
+//  Lines between tables = foreign keys.  [pk] = primary key.
+//  Each table's Note = why the table exists.
+//  CHECK constraints are written in the column notes (ck_...).
+//  Staging tables (STG_*) are not drawn: they are raw text copies of
+//  the CSV files, with no keys on purpose.
+// =====================================================================
+
+
+// ---------------- LOOKUPS ----------------
+
+Table countries {
+  country_id   number [pk, increment]
+  country_name varchar(60) [not null, unique]
+  Note: 'Countries of clubs, referees and players. Needed for the referee neutrality rule (R1).'
+}
+
+Table seasons {
+  season_id    number(4) [pk, note: '2024 = season 2024/25']
+  season_label varchar(7) [not null]
+  format       varchar(12) [not null, note: 'ck_seasons_format: GROUP_STAGE / LEAGUE_PHASE']
+  Note: 'One row per Champions League season. Yellow-card bans are counted per season.'
+}
+
+Table stages {
+  stage_code  varchar(10) [pk]
+  stage_name  varchar(40) [not null]
+  is_knockout char(1) [not null, note: 'ck_stages_ko: Y / N']
+  stage_order number(2) [not null]
+  Note: 'Competition stages (league phase, R16 ... final). Lets us compare cards by stage.'
+}
+
+Table round_map {
+  raw_round  varchar(60) [pk, note: 'raw Transfermarkt text']
+  stage_code varchar(10) [not null, ref: > stages.stage_code]
+  Note: 'Translates the messy round text of the source into our clean stages.'
+}
+
+Table card_reasons {
+  reason_code  varchar(20) [pk]
+  reason_name  varchar(40) [not null, unique]
+  reason_group varchar(15) [not null, note: 'ck_card_reasons_group: FOUL_PLAY / BEHAVIOUR / TIME_MANAGEMENT / CELEBRATION / NOT_STATED']
+  Note: 'Why a card was shown. Built from the free-text card descriptions.'
+}
+
+
+// ---------------- MAIN ENTITIES ----------------
+
+Table stadiums {
+  stadium_id   number [pk, increment]
+  stadium_name varchar(100) [not null, unique]
+  country_id   number [ref: > countries.country_id]
+  capacity     number(6) [note: 'ck_stadiums_capacity: > 0']
+  Note: 'Venues and capacity. Rule R7: attendance cannot exceed capacity; crowd-effect analysis.'
+}
+
+Table clubs {
+  club_id         number [pk, note: 'Transfermarkt club id']
+  club_name       varchar(100) [not null]
+  country_id      number [ref: > countries.country_id]
+  home_stadium_id number [ref: > stadiums.stadium_id]
+  is_stub         char(1) [not null, default: 'N', note: 'ck_clubs_stub: Y / N']
+  Note: 'Clubs that play in the competition. Cards and bias are measured per club.'
+}
+
+Table referees {
+  referee_id  number [pk, increment]
+  full_name   varchar(100) [not null, unique]
+  country_id  number [ref: > countries.country_id]
+  country_src varchar(200)
+  Note: 'Match officials. The heart of the project: every card is linked to its referee.'
+}
+
+Table referee_aliases {
+  alias_name varchar(100) [pk]
+  referee_id number [not null, ref: > referees.referee_id]
+  Note: 'Spelling variants of the same referee, so one person is never counted twice.'
+}
+
+Table players {
+  player_id     number [pk, note: 'Transfermarkt player id']
+  full_name     varchar(100) [not null]
+  position      varchar(30)
+  country_id    number [ref: > countries.country_id]
+  date_of_birth date
+  is_stub       char(1) [not null, default: 'N', note: 'ck_players_stub: Y / N']
+  Note: 'Players who appear in squads. Needed for player discipline and suspensions.'
+}
+
+
+// ---------------- MATCHES AND WHO TOOK PART ----------------
+
+Table matches {
+  match_id     number [pk, note: 'Transfermarkt game id; own matches start at 900000000']
+  season_id    number(4) [not null, ref: > seasons.season_id]
+  stage_code   varchar(10) [not null, ref: > stages.stage_code]
+  round_label  varchar(60)
+  leg_no       number(1) [note: 'ck_matches_leg: 1 / 2']
+  match_date   date [not null]
+  home_club_id number [not null, ref: > clubs.club_id]
+  away_club_id number [not null, ref: > clubs.club_id, note: 'ck_matches_two_clubs: home <> away']
+  stadium_id   number [ref: > stadiums.stadium_id]
+  attendance   number(6) [note: 'ck_matches_attendance: >= 0']
+  home_goals   number(2) [note: 'ck_matches_goals: >= 0']
+  away_goals   number(2)
+  is_neutral   char(1) [not null, default: 'N', note: 'ck_matches_neutral: Y / N']
+  status       varchar(10) [not null, default: 'SCHEDULED', note: 'ck_matches_status: SCHEDULED / PLAYED / POSTPONED / CANCELLED; ck_matches_played: PLAYED needs a score']
+  source_url   varchar(300)
+  Note: 'Every Champions League match (real and newly scheduled). Everything else hangs on it.'
+}
+
+Table referee_appointments {
+  match_id     number [not null, ref: > matches.match_id]
+  ref_role     varchar(6) [not null, note: 'ck_ref_app_role: MAIN / VAR / AR1 / AR2 / FOURTH']
+  referee_id   number [not null, ref: > referees.referee_id]
+  appointed_on date [not null, default: `sysdate`]
+  indexes {
+    (match_id, ref_role) [pk]
+    (match_id, referee_id) [unique, name: 'uq_ref_app_person']
+  }
+  Note: 'Which referee runs which match. Rules R1, R2, R4, R5 are checked here.'
+}
+
+Table match_participation {
+  match_id       number [not null, ref: > matches.match_id]
+  player_id      number [not null, ref: > players.player_id]
+  club_id        number [not null, ref: > clubs.club_id]
+  lineup_role    varchar(7) [not null, note: 'ck_participation_role: STARTER / BENCH']
+  position       varchar(30)
+  shirt_number   number(2)
+  is_captain     char(1) [not null, default: 'N', note: 'ck_participation_captain: Y / N']
+  minutes_played number(3) [note: 'ck_participation_minutes: 0-130']
+  minutes_source varchar(7) [note: 'ck_participation_source: TM / DERIVED']
+  indexes {
+    (match_id, player_id) [pk]
+  }
+  Note: 'Who played and for how long: minutes = exposure, so card rates are fair. Rule R6 blocks suspended players.'
+}
+
+
+// ---------------- EVENTS AND CARDS ----------------
+
+Table match_events {
+  event_id          number [pk, increment]
+  source_key        varchar(40) [unique, note: 'Transfermarkt event id']
+  match_id          number [not null, ref: > matches.match_id]
+  club_id           number [not null, ref: > clubs.club_id]
+  player_id         number [ref: > players.player_id]
+  event_type        varchar(8) [not null, note: 'ck_events_type: GOAL / CARD / SUB / SHOOTOUT']
+  minute            number(3) [note: 'ck_events_minute: 0-130']
+  description       varchar(300) [note: 'free text, e.g. "Second yellow , Foul"']
+  related_player_id number [ref: > players.player_id]
+  Note: 'Raw match events (goals, cards, subs). The unstructured card text is parsed from here. Rule R3.'
+}
+
+Table referee_card_log {
+  card_id            number [pk, increment]
+  event_id           number [not null, unique, ref: > match_events.event_id]
+  match_id           number [not null, ref: > matches.match_id]
+  referee_id         number [not null, ref: > referees.referee_id]
+  player_id          number [ref: > players.player_id]
+  club_id            number [not null, ref: > clubs.club_id]
+  card_type          varchar(13) [not null, note: 'ck_card_log_type: YELLOW / SECOND_YELLOW / RED']
+  reason_code        varchar(20) [not null, default: 'OTHER', ref: > card_reasons.reason_code]
+  card_minute        number(3) [note: 'ck_card_log_minute: 0-130']
+  match_period       varchar(2) [note: 'ck_card_log_period: 1H / 2H / ET']
+  team_side          varchar(4) [not null, note: 'ck_card_log_side: HOME / AWAY']
+  score_diff_at_card number(2)
+  logged_on          date [not null, default: `sysdate`]
+  Note: 'One row per card, filled by trigger trg_log_card. The core of the bias analysis and predictions.'
+}
+
+Table player_suspensions {
+  suspension_id     number [pk, increment]
+  player_id         number [not null, ref: > players.player_id]
+  club_id           number [not null, ref: > clubs.club_id]
+  season_id         number(4) [not null, ref: > seasons.season_id]
+  reason            varchar(20) [not null, note: 'ck_suspensions_reason: RED_CARD / YELLOW_ACCUMULATION']
+  source_match_id   number [not null, ref: > matches.match_id]
+  source_match_date date [not null]
+  status            varchar(6) [not null, default: 'ACTIVE', note: 'ck_suspensions_status: ACTIVE / SERVED']
+  served_match_id   number
+  created_on        date [not null, default: `sysdate`]
+  Note: 'Bans created automatically by trigger trg_card_discipline (red card, 3rd/5th yellow).'
+}
+
+
+// ---------------- USERS, ALERTS, PREDICTIONS ----------------
+
+Table app_roles {
+  role_code varchar(15) [pk]
+  role_name varchar(40) [not null]
+  can_do    varchar(200) [not null]
+  Note: 'The 4 kinds of users: league admin, referee manager, club analyst, viewer.'
+}
+
+Table app_users {
+  user_id    number [pk, increment]
+  username   varchar(30) [not null, unique, note: 'ck_app_users_upper: upper case']
+  full_name  varchar(100) [not null]
+  role_code  varchar(15) [not null, ref: > app_roles.role_code]
+  club_id    number [ref: > clubs.club_id, note: 'ck_app_users_club: only club analysts have a club']
+  is_active  char(1) [not null, default: 'Y', note: 'ck_app_users_active: Y / N']
+  created_on date [not null, default: `sysdate`]
+  Note: 'Who may use the system. Every action checks: account exists, is ACTIVE, has the right role.'
+}
+
+Table alerts {
+  alert_id   number [pk, increment]
+  alert_type varchar(20) [not null, note: 'ck_alerts_type: SUSPENSION / SUSPENSION_RISK / HIGH_CARD_FORECAST / REFEREE_REVIEW / CROWD_NEAR_CAPACITY']
+  severity   varchar(4) [not null, note: 'ck_alerts_severity: INFO / WARN / HIGH']
+  match_id   number [ref: > matches.match_id]
+  player_id  number [ref: > players.player_id]
+  club_id    number [ref: > clubs.club_id]
+  referee_id number [ref: > referees.referee_id]
+  message    varchar(400) [not null]
+  created_on date [not null, default: `sysdate`]
+  is_read    char(1) [not null, default: 'N', note: 'ck_alerts_read: Y / N']
+  Note: 'Notifications written by triggers, so each user sees what needs attention.'
+}
+
+Table prediction_backtest {
+  match_id        number [pk, ref: > matches.match_id]
+  season_id       number(4) [not null]
+  referee_id      number [not null, ref: > referees.referee_id]
+  predicted_cards number(5,2)
+  naive_cards     number(5,2)
+  actual_cards    number(3)
+  run_on          date [not null, default: `sysdate`]
+  Note: 'Proof that the card prediction works: model vs league average on a past season.'
+}
+
+
+// ---------------- LOAD, QUALITY, HISTORY ----------------
+
+Table load_runs {
+  run_id        number [pk, increment]
+  run_by        number [not null, ref: > app_users.user_id]
+  started_on    date [not null, default: `sysdate`]
+  finished_on   date
+  status        varchar(7) [not null, default: 'RUNNING', note: 'ck_load_runs_status: RUNNING / DONE / FAILED']
+  rows_read     number
+  rows_loaded   number
+  rows_rejected number
+  Note: 'One row per data load (pkg_load.run_load): who loaded, when, and how many rows.'
+}
+
+Table data_quality_log {
+  issue_id     number [pk, increment]
+  source_table varchar(30) [not null]
+  source_key   varchar(60)
+  issue_type   varchar(30) [not null]
+  details      varchar(400)
+  action_taken varchar(10) [not null, note: 'ck_dq_log_action: REJECTED / REPAIRED / STUBBED / FLAGGED']
+  logged_on    date [not null, default: `sysdate`]
+  load_run_id  number [ref: > load_runs.run_id]
+  Note: 'Every bad source row and what we did with it. Never deleted.'
+}
+
+Table audit_log {
+  audit_id    number [pk, increment]
+  db_user     varchar(30) [not null]
+  app_user    varchar(30)
+  table_name  varchar(30) [not null]
+  operation   varchar(6) [not null, note: 'ck_audit_op: INSERT / UPDATE / DELETE / ACTION']
+  row_key     varchar(60)
+  status      varchar(7) [not null, note: 'ck_audit_status: ALLOWED / DENIED']
+  message     varchar(400)
+  action_time timestamp [not null, default: `systimestamp`]
+  Note: 'History: who changed what and when, including refused attempts.'
+}
+
+
+// ---------------- GROUPS (boxes around related tables) ----------------
+
+TableGroup lookups {
+  countries
+  seasons
+  stages
+  round_map
+  card_reasons
+}
+
+TableGroup football {
+  stadiums
+  clubs
+  referees
+  referee_aliases
+  players
+  matches
+  referee_appointments
+  match_participation
+  match_events
+  referee_card_log
+  player_suspensions
+}
+
+TableGroup system {
+  app_roles
+  app_users
+  alerts
+  prediction_backtest
+  load_runs
+  data_quality_log
+  audit_log
+}
