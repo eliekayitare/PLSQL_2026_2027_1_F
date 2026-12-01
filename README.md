@@ -76,6 +76,27 @@ signed-in app user (session `CLIENT_IDENTIFIER`) and checks status and role at c
 All custom errors are listed in the `ERROR_CODES` table. Tests (79, all rolled back):
 `sql/tests/test_security_pkg.sql`, `test_squad_admin_pkgs.sql`, `test_lineup_pkg.sql`.
 
+## Authentication (Phase 5)
+
+- Passwords are hashed by the app with **PBKDF2-HMAC-SHA256, 600,000 iterations, random salt**
+  ([`database/passwords.py`](database/passwords.py)); a CHECK constraint makes storing a plain
+  password impossible.
+- `TIS_AUTH_PKG.login` compares the hash **inside Oracle** (the stored hash never leaves the
+  database) and on success sets the session identity used by `authorize`.
+- Same answer for a wrong password and an unknown username (**ORA-20005**), so usernames
+  cannot be discovered; **ORA-20006** locks an account after `LOGIN_MAX_FAILED_ATTEMPTS`
+  failures for `LOGIN_LOCK_MINUTES` (both live business rules).
+- Every attempt is recorded in `LOGIN_HISTORY` by an **autonomous transaction**, so failed
+  attempts are kept even though the login raises an error.
+
+```powershell
+python -m database.create_admin   # first run only: creates the first ADMIN
+python -m database.login_check    # sign in through Oracle and show who you are
+python -m tests.test_passwords    # 10 tests (incl. the RFC 7914 PBKDF2 test vector)
+```
+
+Database tests: `sql/tests/test_auth_pkg.sql` (40 tests, including the full lockout cycle).
+
 ## Setup
 
 ### 1. Oracle database (run once, in order)
@@ -180,8 +201,8 @@ ends with the 2025/26 season; 2026/27 match results come from football-data.co.u
 | 2 – Database design and ER diagram | ✅ Complete |
 | 3 – Data acquisition, cleaning and loading | ✅ Complete |
 | 4 – PL/SQL business rules and custom errors | ✅ Complete |
-| 5 – Authentication and access control | ⏳ Next |
-| 6 – Triggers and automated processes | ☐ |
+| 5 – Authentication and access control | ✅ Complete |
+| 6 – Triggers and automated processes | ⏳ Next |
 | 7 – Audit logging | ☐ |
 | 8 – Analytical views and visualisations | ☐ |
 | 9 – Predictive analytics | ☐ |
