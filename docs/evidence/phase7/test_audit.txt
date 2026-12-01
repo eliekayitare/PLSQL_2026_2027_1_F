@@ -1,0 +1,32 @@
+=== Audit tests (2026-12-01 10:26:03, user TACTICAL_ADMIN) ===
+PASS  TRUNCATE the audit log                                  ORA-20007: The audit log is append-only and cannot be changed, emptied or dropped: TRUNCATE of AUDIT
+PASS  disable all triggers of the audit log                   ORA-20007: The audit log is append-only and cannot be changed, emptied or dropped: ALTER of AUDIT_LO
+PASS  disable the append-only trigger                         ORA-20007: The audit log is append-only and cannot be changed, emptied or dropped: disabling the app
+PASS  drop the append-only trigger                            ORA-20007: The audit log is append-only and cannot be changed, emptied or dropped: dropping the appe
+PASS  recompiling it is still allowed (maintenance)           allowed
+PASS  12 audit triggers enabled (11 tables + append-only)     12
+PASS  new user audited, WITHOUT the password hash             yes
+PASS  rule change: old/new values, app user, Oracle user      5 -> 3 by t_admin (Oracle user TACTICAL_ADMIN)
+PASS  injury audited with the coach as author                 t_coach
+PASS  the player's status change is audited                   AVAILABLE -> INJURED
+PASS  password reset audited, no hash in the log              1 new row, 0 with a hash
+PASS  login timestamp update: no audit noise                  0
+PASS  deleted lineup row kept as old values                   1 / no new values
+PASS  direct SQL change: still audited (Oracle user)          (no app user) / TACTICAL_ADMIN
+PASS  UPDATE an audit entry                                   ORA-20007: The audit log is append-only and cannot be changed, emptied or dropped: UPDATE of audit e
+PASS  DELETE an audit entry                                   ORA-20007: The audit log is append-only and cannot be changed, emptied or dropped: DELETE of audit e
+PASS  admin reads the audit trail (this run: 2 rows)          yes
+PASS  a coach cannot read it (ORA-20002)                      -20002
+=== Result: 18 passed, 0 failed. Part 2 rolled back. ===
+
+PL/SQL procedure successfully completed.
+
+
+YELLOW_LIMIT AUDIT_ROWS TEST_USERS
+------------ ---------- ----------
+IDENTIFIER
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+           5          0          0
+(none)
+
+

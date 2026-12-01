@@ -115,6 +115,25 @@ Current real alerts (1 Dec 2026): **54 teams on a losing streak**, e.g. *Crystal
 Tests: `sql/tests/test_discipline_triggers.sql` (19), `test_alert_rules.sql` (19).
 Maintenance: `sql/maintenance/recompile_invalid.sql` recompiles any invalid object.
 
+## Audit logging (Phase 7)
+
+Every change to the tables people edit (business rules, users, role permissions, injuries,
+fitness, scout reports, lineups, suspensions, alerts, player status) is written to
+`AUDIT_LOG`: table, operation, record key, **old and new values as JSON**, the signed-in
+**app user**, the Oracle user, OS user, machine and time. Changes made directly in SQL are
+captured too.
+
+- The 11 audit triggers are **generated from the data dictionary** by
+  `TIS_AUDIT_PKG.create_audit_trigger`, so every table gets identical, complete logic.
+- Password hashes are never logged; login timestamps are not audited (`LOGIN_HISTORY` covers logins).
+- **Append-only, ORA-20007**: UPDATE/DELETE of the log is refused by a row trigger; TRUNCATE,
+  ALTER and DROP of the log, and disabling its protection, are refused by a **DDL trigger**.
+- Readable through the app by an ADMIN only (`tis_audit_pkg.audit_trail`, `VIEW_AUDIT_LOG`).
+- Honest limit: full separation of duties from the schema owner needs Oracle Unified Auditing
+  configured by a DBA outside this schema.
+
+Tests: `sql/tests/test_audit.sql` (18, including the tampering attempts).
+
 ## Setup
 
 ### 1. Oracle database (run once, in order)
@@ -221,8 +240,8 @@ ends with the 2025/26 season; 2026/27 match results come from football-data.co.u
 | 4 – PL/SQL business rules and custom errors | ✅ Complete |
 | 5 – Authentication and access control | ✅ Complete |
 | 6 – Triggers and automated processes | ✅ Complete |
-| 7 – Audit logging | ⏳ Next |
-| 8 – Analytical views and visualisations | ☐ |
+| 7 – Audit logging | ✅ Complete |
+| 8 – Analytical views and visualisations | ⏳ Next |
 | 9 – Predictive analytics | ☐ |
 | 10 – Local AI assistant (read-only) | ☐ |
 | 11 – Streamlit web application | ☐ |
