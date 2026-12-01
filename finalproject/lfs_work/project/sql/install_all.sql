@@ -36,6 +36,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 @@19_forecast_pkg.sql
 EXEC forecast_pkg.run_forecast('analyst1')
 @@21_ai_views.sql
+@@22_web_pkg.sql
 
 -- 6. one panel that checks everything
 @@18_check_step6.sql
