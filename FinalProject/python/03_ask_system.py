@@ -6,7 +6,7 @@ import re
 import sys
 import threading
 import urllib.request
-from db import connect
+from db import connect, connect_ai
 
 MODEL = "qwen2.5-coder:3b"          # writes the SQL
 ANSWER_MODEL = MODEL                # the same model writes the sentence, so the memory is not reloaded
@@ -116,15 +116,46 @@ def check_sql(sql):
     return None
 
 
+# the chatbot never uses the connection of the person who is logged in
+# it has its own connection as AI_READER, a database user that can only select from six views
+_ai_conn = None
+_ai_lock = threading.Lock()
+
+
+def ai_connection():
+    global _ai_conn
+    if _ai_conn is not None:
+        try:
+            _ai_conn.ping()
+            return _ai_conn
+        except Exception:
+            _ai_conn = None
+    _ai_conn = connect_ai()
+    # only the names of the views are found in vaxgap, the rights stay those of AI_READER
+    _ai_conn.cursor().execute("alter session set current_schema = vaxgap")
+    return _ai_conn
+
+
+def ai_user():
+    # the name of the database user that the chatbot uses, shown on the screen
+    with _ai_lock:
+        cur = ai_connection().cursor()
+        cur.execute("select user from dual")
+        return cur.fetchone()[0]
+
+
 def run_sql(conn, sql):
-    cur = conn.cursor()
-    cur.execute("set transaction read only")   # nothing can be changed in this transaction
-    try:
-        cur.execute("select * from (" + sql + ") fetch first " + str(MAX_ROWS) + " rows only")
-        cols = [c[0].lower() for c in cur.description]
-        return cols, cur.fetchall()
-    finally:
-        conn.rollback()
+    # conn is not used on purpose: the query runs as AI_READER, read only
+    with _ai_lock:
+        c = ai_connection()
+        cur = c.cursor()
+        cur.execute("set transaction read only")   # nothing can be changed in this transaction
+        try:
+            cur.execute("select * from (" + sql + ") fetch first " + str(MAX_ROWS) + " rows only")
+            cols = [x[0].lower() for x in cur.description]
+            return cols, cur.fetchall()
+        finally:
+            c.rollback()
 
 
 def rows_text(cols, rows):
@@ -243,7 +274,7 @@ def generate_query(conn, question, step):
     return {"status": "fail", "sql": sql, "error": error}
 
 
-def ask(conn, question, progress=None):
+def _ask(conn, question, progress=None):
     # the whole work, the result is a dictionary so that a screen or a script can show it
     # progress is an optional function that receives a short message for each stage
     def step(text):
@@ -335,6 +366,16 @@ def ask(conn, question, progress=None):
     return done(text)
 
 
+def ask(conn, question, progress=None):
+    # the answer always names the views it comes from
+    out = _ask(conn, question, progress)
+    if out.get("sql") and out.get("rows") and out.get("text"):
+        views = sorted(set(n.lower() for n in re.findall(r"\b(?:from|join)\s+([a-z_][a-z0-9_$.]*)", out["sql"], re.I)))
+        if views:
+            out["text"] += " (source: " + ", ".join(views) + ")"
+    return out
+
+
 def answer(conn, question):
     # the same work for the command line, it also prints the query and the table
     out = ask(conn, question)
@@ -359,7 +400,8 @@ def numbers_in(text):
 
 
 if __name__ == "__main__":
-    conn = connect()
+    conn = None          # the chatbot has its own read-only connection
+    print("connected as", ai_user())
     print("Ask your system. Examples:")
     print("  Which 5 countries have the lowest DTP3 coverage in the latest year?")
     print("  What was the DTP3 coverage of Rwanda over the years?")
@@ -370,4 +412,3 @@ if __name__ == "__main__":
         if q.lower() in ("exit", "quit", ""):
             break
         print("\nAnswer:", answer(conn, q))
-    conn.close()

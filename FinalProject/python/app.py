@@ -13,9 +13,16 @@ import streamlit as st
 from db import connect
 
 # the ask your system engine is in 03_ask_system.py
-_spec = importlib.util.spec_from_file_location("ask_engine", pathlib.Path(__file__).parent / "03_ask_system.py")
-ask_engine = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(ask_engine)
+@st.cache_resource
+def load_engine():
+    # loaded once, so the read-only connection of the chatbot is kept between the clicks
+    spec = importlib.util.spec_from_file_location("ask_engine", pathlib.Path(__file__).parent / "03_ask_system.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+ask_engine = load_engine()
 
 st.set_page_config(page_title="VaxGap", page_icon=":material/vaccines:", layout="centered")
 
@@ -198,6 +205,10 @@ def home_page():
 def ask_page():
     st.title("VaxGap AI chatbot")
     st.caption("Ask in your own words. The answer comes only from the data of the system, and nothing is changed.")
+    try:
+        st.caption("Connected to the database as " + ask_engine.ai_user() + ": read only, it can select from six views and nothing else.")
+    except Exception:
+        st.caption("The read-only database connection of the chatbot is not available.")
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
