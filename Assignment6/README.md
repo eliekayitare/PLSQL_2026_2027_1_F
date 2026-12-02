@@ -1,9 +1,9 @@
 # Assignment 6: Guarding the Registrar Data - Triggers
 
-**Student Name:** [Your Full Name]  
-**Student ID:** [Your Student ID]  
+**Student Name:** MUNYURANGABO Manzi Sonny 
+**Student ID:** 20251SEN186 
 **Course:** INSY 8311 - Database Development with PL/SQL  
-**Submission Date:** [Date]
+**Submission Date:** 02/12/2026
 
 ---
 
