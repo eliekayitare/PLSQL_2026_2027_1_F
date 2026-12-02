@@ -31,7 +31,7 @@ BEGIN
   -- Test conditions
   UPDATE students SET status = 'Suspended' WHERE student_id = 1049;
   UPDATE courses  SET max_students = 3     WHERE course_id  = 115;
-  registrar_pkg.reset_session;               -- first call also fires the initialization section
+  registrar_pkg.reset_session;               
 
   -- P1 - P6 : enrollments
   registrar_pkg.enroll_student(1010, 103, v_msg);        show('P1',  v_msg);
@@ -100,13 +100,11 @@ FROM   registrar_log
 WHERE  logged_at >= SYSDATE - 1/24
 AND    (student_id IN (1010, 1016, 1020, 1030, 1049) OR details LIKE 'Enrollment 5:%');
 
--- P14 : private routine called from outside -> PLS-00302.
--- Run this block ALONE, take the screenshot, then comment it out again,
--- otherwise the compile error would stop a full-script run.
-BEGIN
-DBMS_OUTPUT.PUT_LINE(registrar_pkg.can_enroll(1010, 103));
-END;
-/
+-- P14 : private routine called from outside -> PLS-00302
+--BEGIN
+--DBMS_OUTPUT.PUT_LINE(registrar_pkg.can_enroll(1010, 103));
+--END;
+--/
 
 -- README question 3 experiment (counters vs ROLLBACK): the counters are package
 -- variables, not table data. Run this block after the main test and read the output.
