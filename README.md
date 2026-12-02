@@ -33,10 +33,10 @@ An inactive account cannot do anything. Every action checks the role in PL/SQL.
 
 | Step | Script | Run as | Status |
 |---|---|---|---|
-| 0 | `sql/00_setup_as_system.sql` - user, privileges, data directory | SYSTEM @ XEPDB1 | ready |
-| 1 | `sql/01_create_tables.sql` - 15 tables, keys, constraints, starting data | FOODSAFE | ready |
-| 2 | `sql/02_external_table.sql` - raw CSV as an external table | FOODSAFE | to do |
-| 3 | `sql/03_pkg_load.sql` - clean load with BULK COLLECT / FORALL, rejects, load report | FOODSAFE | to do |
+| 0 | `sql/00_setup_as_system.sql` - user, privileges, data directory | SYSTEM @ XEPDB1 | done |
+| 1 | `sql/01_create_tables.sql` - 16 tables, keys, constraints, starting data | FOODSAFE | done |
+| 2 | `sql/02_external_table.sql` - raw CSV as an external table | FOODSAFE | done |
+| 3 | `sql/03_pkg_load.sql` - clean load with BULK COLLECT / FORALL, rejects, load report | FOODSAFE | ready |
 | 4 | `sql/04_pkg_security.sql` - login, active check, role check, custom exceptions | FOODSAFE | to do |
 | 5 | `sql/05_triggers.sql` - grade, alerts, re-inspection, closure review, history | FOODSAFE | to do |
 | 6 | `sql/06_pkg_app.sql` - Option B: one procedure per user action | FOODSAFE | to do |
