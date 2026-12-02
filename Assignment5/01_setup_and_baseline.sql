@@ -16,8 +16,8 @@ begin
     select count(*) into v_count from user_tables where table_name = 'REGISTRAR_LOG';
 
     if v_count = 0 then
-        execute immediate q'[
-            create table registrar_log (
+        execute immediate
+            'create table registrar_log (
                 log_id     number        constraint registrar_log_pk primary key,
                 action     varchar2(30)  not null,
                 student_id number,
@@ -26,9 +26,9 @@ begin
                 logged_by  varchar2(30)  default user,
                 logged_at  date          default sysdate,
                 constraint registrar_log_action_ck
-                    check (action in ('ENROLL', 'ENROLL_REJECTED', 'SCORE',
-                                      'SCORE_REJECTED', 'GPA_UPDATE'))
-            )]';
+                    check (action in (''ENROLL'', ''ENROLL_REJECTED'', ''SCORE'',
+                                      ''SCORE_REJECTED'', ''GPA_UPDATE''))
+            )';
         dbms_output.put_line('registrar_log created');
     else
         dbms_output.put_line('registrar_log already exists - kept');
