@@ -37,6 +37,9 @@ CREATE OR REPLACE PACKAGE pkg_security AS
   FUNCTION can_see_cooperative(p_user_id IN NUMBER, p_cooperative_id IN NUMBER) RETURN BOOLEAN;
   PROCEDURE require_cooperative_access(p_user_id IN NUMBER, p_cooperative_id IN NUMBER);
 
+  -- Same answer as can_see_cooperative but as 'Y' / 'N', so it can be used inside a SELECT.
+  FUNCTION can_see_cooperative_yn(p_user_id IN NUMBER, p_cooperative_id IN NUMBER) RETURN VARCHAR2;
+
   -- Test helper for demos: returns 'OK' or the error message, so you can run it inside a SELECT.
   FUNCTION try_access(p_user_id IN NUMBER, p_allowed_roles IN VARCHAR2) RETURN VARCHAR2;
 
@@ -121,6 +124,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_security AS
         || p_cooperative_id || '.');
     END IF;
   END require_cooperative_access;
+
+  FUNCTION can_see_cooperative_yn(p_user_id IN NUMBER, p_cooperative_id IN NUMBER) RETURN VARCHAR2 IS
+  BEGIN
+    RETURN CASE WHEN can_see_cooperative(p_user_id, p_cooperative_id) THEN 'Y' ELSE 'N' END;
+  END can_see_cooperative_yn;
 
   FUNCTION try_access(p_user_id IN NUMBER, p_allowed_roles IN VARCHAR2) RETURN VARCHAR2 IS
   BEGIN
