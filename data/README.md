@@ -36,3 +36,29 @@ The borough list is a parameter of the load procedure, so other boroughs can be 
 Checks done: score and grade never differ inside one inspection, a restaurant ID always has the same name
 and cuisine, and a violation code always has the same description and critical flag. This means the
 raw file can safely be split into restaurants, inspections, and violations.
+
+## Structured and unstructured parts of the data
+
+The file is **structured** (26 fixed columns), but several columns hold **free text written by people**
+(unstructured). These needed their own cleaning:
+
+| Free-text column | Problem found (Bronx + Staten Island) | Cleaning in PL/SQL (`fn_clean_text`, `pkg_load`) |
+|---|---|---|
+| VIOLATION DESCRIPTION | Curly quotes and apostrophes, the ordinal sign used for degrees ("41oF"), double spaces - 8,173 rows with special characters, 3,105 with double spaces | Replace with straight quotes, the word "degrees", single spaces |
+| DBA (restaurant name) | 591 rows in mixed/lower case, 45 with double spaces | Upper case, single spaces |
+| STREET | 6,391 rows with double spaces; street types written two ways (AVE / AVENUE, ST / STREET, BLVD / BOULEVARD, RD / ROAD) | Single spaces, upper case, street type written in full (only at the end of the name, so "ST NICHOLAS" = Saint is kept) |
+| CUISINE DESCRIPTION | "Not Listed/Not Applicable" used as if it were a cuisine (6 rows) | Stored as unknown (NULL) |
+
+**From unstructured to structured:** the violation description is free text, so it cannot be grouped
+or counted directly. `fn_violation_category` reads each description and looks for key words
+(mice, roaches, temperature, hand wash, permit, ...) to give it one of 6 categories. The category is a new
+structured column (`VIOLATION_CODES.CATEGORY`) that the questions and charts can use.
+
+| Category | Codes | Times cited (expected) |
+|---|---|---|
+| Pests and animals | 7 | 12,271 |
+| Facility and equipment | 15 | 10,597 |
+| Food temperature | 13 | 6,417 |
+| Food handling and source | 12 | 5,927 |
+| Permits, signs and paperwork | 7 | 1,532 |
+| Worker hygiene | 5 | 1,383 |
