@@ -1,8 +1,3 @@
--- ===========================================
--- Phase 0: Setup and SQL Baseline
--- Author: [Your Name] | ID: [Your ID]
--- ===========================================
-
 SET SERVEROUTPUT ON;
 SET LINESIZE 200;
 SET PAGESIZE 100;
@@ -12,7 +7,6 @@ PROMPT Phase 0: Setup and SQL Baseline
 PROMPT ============================================
 PROMPT
 
--- 0.1 (4 pts): Create ENROLLMENT_AUDIT table
 PROMPT Creating ENROLLMENT_AUDIT table...
 
 BEGIN
@@ -61,7 +55,6 @@ NOCACHE;
 PROMPT ENROLLMENT_AUDIT table and sequence created successfully.
 PROMPT
 
--- 0.2 (6 pts): SQL Baseline Queries
 PROMPT ============================================
 PROMPT Baseline Query 1: Grade Mismatches
 PROMPT ============================================
