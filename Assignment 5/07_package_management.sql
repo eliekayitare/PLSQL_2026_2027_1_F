@@ -1,3 +1,7 @@
+--===============================================
+-- Phase 5: Package Management
+--===============================================
+set serveroutput on;
 
 select
     object_name,

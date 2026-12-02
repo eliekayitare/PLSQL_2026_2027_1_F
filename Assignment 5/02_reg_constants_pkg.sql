@@ -3,8 +3,7 @@
 -- Phase 1: reg_constants_pkg 
 -- =====================================================================
 
-create or replace package reg_constants_pkg as
-    
+create or replace package reg_constants_pkg as 
     c_grade_a constant number := 90;
     c_grade_b constant number := 80;
     c_grade_c constant number := 70;     --(grade boundaries)
@@ -30,6 +29,5 @@ create or replace package reg_constants_pkg as
     c_log_score constant varchar2(30) := 'SCORE';
     c_log_score_rejected constant varchar2(30) := 'SCORE_REJECTED';       --(log action names)
     c_log_gpa_update constant varchar2(30) := 'GPA_UPDATE';
-
 end reg_constants_pkg;
 /

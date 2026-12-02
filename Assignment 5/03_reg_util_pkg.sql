@@ -44,7 +44,6 @@ end reg_util_pkg;
 -- the body contains the actual code for each function.
 -- =====================================================================
 create or replace package body reg_util_pkg as
-
     -- returns the letter grade based on the score
     function letter_grade(
         p_score in number
@@ -65,7 +64,6 @@ create or replace package body reg_util_pkg as
             return 'F';
         end if;
     end letter_grade;
-
 
     -- rounds a score to the nearest 0.5
     function round_score(

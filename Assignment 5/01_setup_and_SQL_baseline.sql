@@ -11,7 +11,6 @@ begin
     into v_count
     from user_tables
     where table_name = 'REGISTRAR_LOG';
-
     if v_count = 0 then
         execute immediate '
             create table registrar_log (

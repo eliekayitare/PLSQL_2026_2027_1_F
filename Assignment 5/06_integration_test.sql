@@ -7,6 +7,7 @@
 -- ===========================================
 
 set serveroutput on;
+
 update students
 set status = 'Suspended'
 where student_id = 1049;

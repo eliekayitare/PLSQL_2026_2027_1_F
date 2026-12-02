@@ -8,7 +8,6 @@
 -- ====================================================================
 ----------3.1-------
 create or replace package registrar_pkg as
-
     procedure enroll_student(
         p_student_id in number,
         p_course_id in number,
@@ -32,20 +31,26 @@ create or replace package registrar_pkg as
         p_old_gpa out number,
         p_new_gpa out number
     );
+
     procedure print_session_summary;
+
     procedure reset_session;
+
 end registrar_pkg;
 /
--------3.2----------
+SET SERVEROUTPUT ON;
 create or replace package body registrar_pkg as
-  -- private session variables
+
+    -- private session variables
     v_enrolled number := 0;
     v_rejected number := 0;
     v_scores_saved number := 0;
     v_scores_rejected number := 0;
     v_gpas_updated number := 0;
+
     v_start_time timestamp;
     v_current_semester courses.semester%type;
+
 
     -- private procedure: writes an action to the log table
     procedure log_action(
@@ -71,6 +76,7 @@ create or replace package body registrar_pkg as
             p_details
         );
     end log_action;
+
 
     -- private function: checks whether a student can enroll
     function can_enroll(
@@ -139,7 +145,7 @@ create or replace package body registrar_pkg as
         return 'OK';
     end can_enroll;
 
-----------3.3------------
+
     -- public procedure: enroll using course id
     procedure enroll_student(
         p_student_id in number,
@@ -152,7 +158,9 @@ create or replace package body registrar_pkg as
         v_name varchar2(200);
     begin
         v_reason := can_enroll(p_student_id, p_course_id);
+
         if v_reason = 'OK' then
+
             select course_code
             into v_course_code
             from courses
@@ -200,6 +208,7 @@ create or replace package body registrar_pkg as
         end if;
     end enroll_student;
 
+
     -- public procedure: enroll using course code
     procedure enroll_student(
         p_student_id in number,
@@ -222,10 +231,12 @@ create or replace package body registrar_pkg as
                     null,
                     'COURSE NOT FOUND'
                 );
+
                 v_rejected := v_rejected + 1;
                 p_message := 'Rejected: COURSE NOT FOUND';
                 return;
         end;
+
         -- use the id version to avoid repeating enrollment logic
         enroll_student(
             p_student_id,
@@ -233,6 +244,8 @@ create or replace package body registrar_pkg as
             p_message
         );
     end enroll_student;
+
+
     -- public procedure: record a student's score
     procedure record_score(
         p_enrollment_id in number,
@@ -260,8 +273,10 @@ create or replace package body registrar_pkg as
                 v_course_id,
                 'invalid score'
             );
+
             v_scores_rejected := v_scores_rejected + 1;
             p_message := 'Rejected: invalid score';
+
         else
             v_score := reg_util_pkg.round_score(p_score);
             v_grade := reg_util_pkg.letter_grade(v_score);
@@ -288,6 +303,7 @@ create or replace package body registrar_pkg as
             v_scores_rejected := v_scores_rejected + 1;
             p_message := 'Rejected: enrollment not found';
     end record_score;
+
 
     -- public procedure: recalculate a student's gpa
     procedure recalculate_gpa(
@@ -327,13 +343,14 @@ create or replace package body registrar_pkg as
                 'gpa changed from ' || p_old_gpa ||
                 ' to ' || p_new_gpa
             );
+
             v_gpas_updated := v_gpas_updated + 1;
         else
             p_new_gpa := p_old_gpa;
         end if;
     end recalculate_gpa;
 
-    ----------3.4---------
+
     -- prints the current session summary
     procedure print_session_summary
     is
@@ -345,6 +362,7 @@ create or replace package body registrar_pkg as
         dbms_output.put_line('scores rejected: ' || v_scores_rejected);
         dbms_output.put_line('gpas updated: ' || v_gpas_updated);
     end print_session_summary;
+
 
     -- resets all session counters
     procedure reset_session
@@ -358,15 +376,20 @@ create or replace package body registrar_pkg as
 
         dbms_output.put_line('session counters reset.');
     end reset_session;
-    
+
+
 -- package initialization section
 begin
     v_start_time := systimestamp;
+
     select max(semester)
     into v_current_semester
     from courses;
+
     dbms_output.put_line(
         'registrar_pkg loaded for ' || v_current_semester
     );
+
 end registrar_pkg;
 /
+
