@@ -1,0 +1,27 @@
+=== Squad page views tests (2026-12-02 22:07:54, user TACTICAL_ADMIN) ===
+PASS  injuries: nobody signed in sees nothing             none
+PASS  injuries: coach A sees only club A                  TEST PLAYER A1
+PASS  injuries: coach B sees only club B                  TEST PLAYER B1
+PASS  injuries: INACTIVE coach sees nothing               none
+PASS  injuries: scout sees no medical data                none
+PASS  injuries: admin sees every club                     TEST PLAYER A1, TEST PLAYER B1
+PASS  injuries: unknown user sees nothing                 none
+PASS  open/closed and days out are computed               TEST PLAYER A1=OPEN/3, TEST PLAYER B1=CLOSED/15
+PASS  fitness: coach A sees only club A                   TEST PLAYER A1
+PASS  fitness: scout sees no medical data                 none
+PASS  fitness: admin sees every club                      TEST PLAYER A1, TEST PLAYER B1
+PASS  reports: a scout sees only their own                TEST PLAYER A1
+PASS  reports: the other scout, only theirs               TEST PLAYER B1
+PASS  reports: coach A sees those on club A               TEST PLAYER A1
+PASS  reports: admin sees all                             TEST PLAYER A1, TEST PLAYER B1
+PASS  matches: each side sees its own score               H v TEST TEAM B 2-1, 90 min; A v TEST TEAM A 1-2, 75 min
+PASS  the four views are granted to the app only          V_APP_FITNESS:TIS_APP_ROLE, V_APP_INJURIES:TIS_APP_ROLE, V_APP_PLAYER_MATCHES:TIS_APP_ROLE, V_APP_SCOUT_REPORTS:TIS_APP_ROLE
+=== Result: 17 passed, 0 failed. Test data rolled back, identifier cleared. ===
+
+PL/SQL procedure successfully completed.
+
+
+TEST_USERS TEST_PLAYERS TEST_TEAMS
+---------- ------------ ----------
+         0            0          0
+

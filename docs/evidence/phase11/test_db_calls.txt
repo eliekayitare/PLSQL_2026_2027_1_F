@@ -1,0 +1,8 @@
+PASS  an accepted function call returns its value             'some.user'
+PASS  an accepted procedure call runs                         
+PASS  not signed in -> BusinessError ORA-20002                The user is not signed in, or their role is not allowed to perform this action: nobody is signed in to this se
+PASS  message is Oracle's explanation, without ORA codes      
+PASS  create_user without an ADMIN signed in is refused       The user is not signed in, or their role is not allowed to perform this action: nobody is signed in to this se
+PASS  a real fault (not a business rule) is raised unchanged  ORA-06550: line 1, column 18:
+PASS  the connection is still signed in as nobody             None
+=== Result: 7 passed, 0 failed ===
