@@ -1,8 +1,6 @@
 -- =====================================================
 -- Assignment 5 - Phase 5.1 : Integration test (single transaction)
 -- Author : Isaro Kelly | ID: 20251SEN153
--- IMPORTANT: make sure auto-commit is OFF in VS Code and run the whole
--- script in ONE session. Nothing here may COMMIT; the block ends with ROLLBACK.
 -- =====================================================
 SET SERVEROUTPUT ON SIZE UNLIMITED
 
@@ -31,7 +29,7 @@ BEGIN
   -- Test conditions
   UPDATE students SET status = 'Suspended' WHERE student_id = 1049;
   UPDATE courses  SET max_students = 3     WHERE course_id  = 115;
-  registrar_pkg.reset_session;               -- first call also fires the initialization section
+  registrar_pkg.reset_session;               
 
   -- P1 - P6 : enrollments
   registrar_pkg.enroll_student(1010, 103, v_msg);        show('P1',  v_msg);
@@ -91,25 +89,22 @@ EXCEPTION
 END;
 /
 
--- P15 proof with plain SQL (take a screenshot of these)
-SELECT COUNT(*) AS enrollments_after_rollback FROM enrollments;           -- expect 75
-SELECT status        FROM students WHERE student_id = 1049;               -- back to original
-SELECT max_students  FROM courses  WHERE course_id  = 115;                -- back to original
+-- P15 proof with plain SQL
+SELECT COUNT(*) AS enrollments_after_rollback FROM enrollments;           
+SELECT status        FROM students WHERE student_id = 1049;              
+SELECT max_students  FROM courses  WHERE course_id  = 115;                
 SELECT COUNT(*) AS test_rows_in_log
 FROM   registrar_log
 WHERE  logged_at >= SYSDATE - 1/24
 AND    (student_id IN (1010, 1016, 1020, 1030, 1049) OR details LIKE 'Enrollment 5:%');
 
--- P14 : private routine called from outside -> PLS-00302.
--- Run this block ALONE, take the screenshot, then comment it out again,
--- otherwise the compile error would stop a full-script run.
-BEGIN
-DBMS_OUTPUT.PUT_LINE(registrar_pkg.can_enroll(1010, 103));
-END;
-/
+-- P14 : private routine called from outside -> PLS-00302
+--BEGIN
+--DBMS_OUTPUT.PUT_LINE(registrar_pkg.can_enroll(1010, 103));
+--END;
+--/
 
 -- README question 3 experiment (counters vs ROLLBACK): the counters are package
--- variables, not table data. Run this block after the main test and read the output.
 DECLARE
 v_msg VARCHAR2(400);
 BEGIN
