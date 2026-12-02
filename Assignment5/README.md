@@ -112,6 +112,7 @@ I tested calling registrar_pkg.can_enroll(1010, 103) outside the package to see 
 ## What I Learned
 1.Putting related standalone functions and procedures into packages makes the code much cleaner and easier to manage.
 2.Hiding helper routines like can_enroll and log_action and keeping session counters private protects internal logic while giving callers a clear interface.
+
 3.Not putting COMMIT or ROLLBACK inside package routines (Rule R9) and keeping pure functions free of data changes makes the code safer to call from SQL and easier to test in a single transaction.
 
 

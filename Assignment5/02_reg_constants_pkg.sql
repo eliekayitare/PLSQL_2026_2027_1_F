@@ -41,8 +41,9 @@ FROM   user_objects
 WHERE  object_name = 'REG_CONSTANTS_PKG';
 
 
--- Constants can be read from SQL (12c and later)
-SELECT reg_constants_pkg.c_tuition_per_credit AS tuition_rate,
-       reg_constants_pkg.c_gpa_divisor        AS gpa_divisor,
-       reg_constants_pkg.c_student_active     AS active_status
-FROM   dual;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('tuition rate : ' || reg_constants_pkg.c_tuition_per_credit);
+  DBMS_OUTPUT.PUT_LINE('gpa divisor  : ' || reg_constants_pkg.c_gpa_divisor);
+  DBMS_OUTPUT.PUT_LINE('active status: ' || reg_constants_pkg.c_student_active);
+END;
+/

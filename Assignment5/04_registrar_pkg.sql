@@ -299,3 +299,5 @@ FROM   user_objects
 WHERE  object_name = 'REGISTRAR_PKG'
 ORDER BY object_type;
 
+
+
