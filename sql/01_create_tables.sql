@@ -1,7 +1,8 @@
 -- =====================================================================
 -- Food Safe Watch - 01_create_tables.sql
+-- Run as FOODSAFE (XEPDB1).
 --
--- 15 related tables, in 4 groups:
+-- 16 related tables, in 4 groups:
 --   A. Users and access ........ ROLES, APP_USERS
 --   B. Reference (lookups) ..... BOROUGHS, CUISINES, INSPECTION_TYPES, VIOLATION_CODES
 --   C. Core business data ...... RESTAURANTS, INSPECTIONS, INSPECTION_VIOLATIONS,
@@ -12,7 +13,7 @@
 -- The script can be re-run: it drops the tables first (children before parents).
 -- =====================================================================
 
--- ---------- Drop old version (ignore "table does not exist") ----------
+
 BEGIN
   FOR t IN (SELECT table_name FROM user_tables
             WHERE table_name IN ('AUDIT_HISTORY','REJECTED_ROWS','LOAD_RUNS',
@@ -77,13 +78,19 @@ CREATE TABLE inspection_types (
   CONSTRAINT ck_inspection_types_re   CHECK (is_reinspection IN ('Y','N'))
 );
 
--- 105 violation codes; the code itself (e.g. '04L') is the natural key.
+-- Violation codes; the code itself (e.g. '04L') is the natural key.
+-- category is NOT in the source file: it is derived from the free-text
+-- description during the load (unstructured text -> structured value).
 CREATE TABLE violation_codes (
   violation_code  VARCHAR2(10)   CONSTRAINT pk_violation_codes PRIMARY KEY,
   description     VARCHAR2(400)  NOT NULL,
   critical_flag   VARCHAR2(15)   NOT NULL,
+  category        VARCHAR2(40)   NOT NULL,
   CONSTRAINT ck_violation_codes_flag
-    CHECK (critical_flag IN ('Critical','Not Critical','Not Applicable'))
+    CHECK (critical_flag IN ('Critical','Not Critical','Not Applicable')),
+  CONSTRAINT ck_violation_codes_category
+    CHECK (category IN ('Pests and animals','Permits, signs and paperwork','Worker hygiene',
+                        'Food handling and source','Food temperature','Facility and equipment','Other'))
 );
 
 -- =====================================================================
@@ -91,7 +98,7 @@ CREATE TABLE violation_codes (
 -- =====================================================================
 
 -- Limits used by the rules. Stored as data (not hard-coded) so the ADMIN can
-
+-- change them - and so a rule can be changed live in the demo.
 CREATE TABLE score_limits (
   limit_name    VARCHAR2(30)   CONSTRAINT pk_score_limits PRIMARY KEY,
   limit_value   NUMBER         NOT NULL,
@@ -223,6 +230,7 @@ CREATE TABLE load_runs (
   rows_read       NUMBER         DEFAULT 0 NOT NULL,
   rows_duplicate  NUMBER         DEFAULT 0 NOT NULL,
   rows_rejected   NUMBER         DEFAULT 0 NOT NULL,
+  rows_text_cleaned NUMBER       DEFAULT 0 NOT NULL,   -- accepted rows whose free text was fixed
   restaurants_loaded NUMBER      DEFAULT 0 NOT NULL,
   inspections_loaded NUMBER      DEFAULT 0 NOT NULL,
   violations_loaded  NUMBER      DEFAULT 0 NOT NULL,
