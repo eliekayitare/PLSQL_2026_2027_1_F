@@ -1,8 +1,3 @@
--- ===========================================
--- Phase 5: Trigger Management
--- Author: [Your Name] | ID: [Your ID]
--- ===========================================
-
 SET LINESIZE 200;
 SET PAGESIZE 100;
 
