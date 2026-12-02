@@ -88,7 +88,7 @@ def main() -> int:
         nonlocal passed, failed
         passed += bool(ok)
         failed += not ok
-        lines.append(f"{'PASS' if ok else 'FAIL'}  {name:<58}{str(detail)[:120]}")
+        lines.append(f"{'PASS' if ok else 'FAIL'}  {name:<58}{str(detail)[:120 if ok else 1500]}")
 
     def status(conn, team_id, pid) -> str:
         df = squad_data.squad(conn, team_id)
@@ -128,10 +128,19 @@ def main() -> int:
         report(any("cannot be in the future" in e.value for e in at.error),
                "injury starting tomorrow -> Oracle refuses", texts(at.error))
 
-        iid = at.selectbox(key="sq_close_id").value
+        # pick the TEST injury: real open injuries of the club are listed too
+        inj = squad_data.injuries(conn, coach.team_id)
+        mine = inj[(inj.player_id == pid) & (inj.injury_status == "OPEN")]
+        iid = int(mine.injury_id.iloc[0])
+        offered = at.selectbox(key="sq_close_id").options
+        report(any(mine.full_name.iloc[0] in o and "TEST hamstring" in o for o in offered),
+               "the close form offers the injury just recorded", f"injury {iid}; {len(offered)} open in the club")
+        at.selectbox(key="sq_close_id").set_value(iid)
         at.button(key="sq_close_save").click().run()
         report(any(f"Injury {iid} closed" in s.value for s in at.success) and status(conn, coach.team_id, pid) == "AVAILABLE",
-               "close the injury -> AVAILABLE again", status(conn, coach.team_id, pid))
+               "close the injury -> AVAILABLE again",
+               f"{status(conn, coach.team_id, pid)} | success: {texts(at.success)} | error: {texts(at.error)} "
+               f"| exception: {texts(at.exception)}")
 
         # -- fitness -------------------------------------------------------------
         at.selectbox(key="sq_fit_player").set_value(pid)

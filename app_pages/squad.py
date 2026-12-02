@@ -124,24 +124,24 @@ if "Injuries" in tabs:
                         saved(f"Injury {new_id} recorded: {players[pid]} is now INJURED.")
                     except BusinessError as exc:
                         refused(exc)
-            with right.form("sq_close_form", border=True):
-                st.markdown("**Close an injury** (the player has recovered)")
-                if open_inj.empty:
-                    st.caption("No open injury.")
-                labels = {r.injury_id: f"{r.full_name}  ·  {r.injury_type} since {r.start_date:%d %b %Y}"
-                          for r in open_inj.itertuples()}
-                iid = st.selectbox("Open injury", list(labels), format_func=labels.get, key="sq_close_id",
-                                   disabled=open_inj.empty)
-                end = st.date_input("Recovered on", value=date.today(), key="sq_close_end",
-                                    disabled=open_inj.empty)
-                if st.form_submit_button("Close injury", icon=":material/healing:", key="sq_close_save",
-                                         disabled=open_inj.empty):
-                    try:
-                        call_procedure(conn, f"{PKG}.close_injury", [iid, end])
-                        name = open_inj.set_index("injury_id").full_name[iid]
-                        saved(f"Injury {iid} closed: {name}'s status was recomputed by Oracle.")
-                    except BusinessError as exc:
-                        refused(exc)
+            # Drawn only when an injury is open: a selectbox first created with no
+            # options keeps the value None even after options appear.
+            if open_inj.empty:
+                right.container(border=True).caption("**Close an injury** - no open injury.")
+            else:
+                with right.form("sq_close_form", border=True):
+                    st.markdown("**Close an injury** (the player has recovered)")
+                    labels = {r.injury_id: f"{r.full_name}  ·  {r.injury_type} since {r.start_date:%d %b %Y}"
+                              for r in open_inj.itertuples()}
+                    iid = st.selectbox("Open injury", list(labels), format_func=labels.get, key="sq_close_id")
+                    end = st.date_input("Recovered on", value=date.today(), key="sq_close_end")
+                    if st.form_submit_button("Close injury", icon=":material/healing:", key="sq_close_save"):
+                        try:
+                            call_procedure(conn, f"{PKG}.close_injury", [iid, end])
+                            name = open_inj.set_index("injury_id").full_name[iid]
+                            saved(f"Injury {iid} closed: {name}'s status was recomputed by Oracle.")
+                        except BusinessError as exc:
+                            refused(exc)
         st.subheader("Injury history")
         if inj.empty:
             st.caption("No injury recorded for this club.")

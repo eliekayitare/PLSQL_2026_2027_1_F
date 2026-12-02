@@ -6,7 +6,8 @@ PASS  squad table shows the current players                     24 players
 PASS  record an injury -> player becomes INJURED                AVAILABLE -> INJURED
 PASS  second open injury -> Oracle refuses (ORA-20003)          **Oracle refused this (ORA-20003).** A value given to a procedure breaks a business rule: player 1653 already has an ope
 PASS  injury starting tomorrow -> Oracle refuses                **Oracle refused this (ORA-20003).** A value given to a procedure breaks a business rule: the start date is required and
-FAIL  close the injury -> AVAILABLE again                       INJURED
+PASS  the close form offers the injury just recorded            injury 47; 2 open in the club
+PASS  close the injury -> AVAILABLE again                       AVAILABLE | success: Injury 47 closed: David Raya's status was recomputed by Oracle. | error:  | exception: 
 PASS  record fitness 85 -> shown in the assessments             1 assessment(s)
 PASS  second assessment the same day -> Oracle refuses          **Oracle refused this (ORA-20003).** A value given to a procedure breaks a business rule: player 1653 already has a fitn
 PASS  coach gets no scout-report form                           
@@ -20,4 +21,4 @@ PASS  grade a player 8/10 for their latest match                match 526068, re
 PASS  same player and match again -> Oracle refuses             **Oracle refused this (ORA-20003).** A value given to a procedure breaks a business rule: you already graded player 1653
 PASS  scout records an injury -> refused                        ORA-20002: The user is not signed in, or their role is not allowed to perform this action: role SCOUT of user "first.sco
     (scout test data rolled back)
-=== Result: 17 passed, 1 failed ===
+=== Result: 19 passed, 0 failed ===
