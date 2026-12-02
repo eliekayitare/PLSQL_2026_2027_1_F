@@ -1,8 +1,3 @@
--- ===========================================
--- Phase 4: Add audit_report to report_pkg
--- Author: [Your Name] | ID: [Your ID]
--- ===========================================
-
 SET SERVEROUTPUT ON;
 
 PROMPT ============================================
@@ -10,14 +5,12 @@ PROMPT Adding audit_report to report_pkg
 PROMPT ============================================
 PROMPT
 
--- Recreate report_pkg specification with new procedure
 CREATE OR REPLACE PACKAGE report_pkg AS
     FUNCTION tuition_for_credits(p_credits NUMBER) RETURN NUMBER;
     FUNCTION tuition_for_student(p_student_id NUMBER) RETURN NUMBER;
     PROCEDURE student_transcript(p_student_id IN NUMBER);
     PROCEDURE course_report(p_department IN VARCHAR2 DEFAULT NULL);
     
-    -- New procedure for Assignment 6
     PROCEDURE audit_report(p_since IN TIMESTAMP DEFAULT TRUNC(SYSTIMESTAMP));
 END report_pkg;
 /
@@ -158,22 +151,14 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
         DBMS_OUTPUT.PUT_LINE('========================================');
     END course_report;
     
-    -- ===========================================
-    -- PROCEDURE: audit_report
-    -- Purpose: Display audit trail for enrollments
-    -- Parameters: p_since (IN) - show changes since this timestamp
-    -- Rules: R7
-    -- ===========================================
     PROCEDURE audit_report(p_since IN TIMESTAMP DEFAULT TRUNC(SYSTIMESTAMP)) IS
         
-        -- Outer cursor: distinct enrollments that have audit records
         CURSOR enrollment_cur IS
             SELECT DISTINCT enrollment_id
             FROM ENROLLMENT_AUDIT
             WHERE changed_at >= p_since
             ORDER BY enrollment_id;
         
-        -- Inner cursor: audit records for a specific enrollment
         CURSOR audit_cur(p_enrollment_id NUMBER) IS
             SELECT 
                 a.action,
@@ -208,7 +193,6 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
         DBMS_OUTPUT.PUT_LINE('========================================');
         DBMS_OUTPUT.PUT_LINE('');
         
-        -- Use explicit cursor control for outer loop
         OPEN enrollment_cur;
         LOOP
             DECLARE
@@ -218,9 +202,7 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
                 FETCH enrollment_cur INTO v_enrollment_id;
                 EXIT WHEN enrollment_cur%NOTFOUND;
                 
-                -- Process audit records for this enrollment using FOR loop
                 FOR audit_rec IN audit_cur(v_enrollment_id) LOOP
-                    -- Print enrollment header on first record
                     IF v_first_record THEN
                         DBMS_OUTPUT.PUT_LINE(
                             'Enrollment ' || v_enrollment_id || ' | ' ||
@@ -230,17 +212,14 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
                         v_first_record := FALSE;
                     END IF;
                     
-                    -- Count by action type
                     CASE audit_rec.action
                         WHEN 'I' THEN v_insert_count := v_insert_count + 1;
                         WHEN 'U' THEN v_update_count := v_update_count + 1;
                         WHEN 'D' THEN v_delete_count := v_delete_count + 1;
                     END CASE;
                     
-                    -- Print audit details
                     DBMS_OUTPUT.PUT(  '  ' || audit_rec.action || ' | ');
                     
-                    -- Show status change
                     IF audit_rec.old_status != audit_rec.new_status OR
                        (audit_rec.old_status IS NULL AND audit_rec.new_status IS NOT NULL) OR
                        (audit_rec.old_status IS NOT NULL AND audit_rec.new_status IS NULL) THEN
@@ -249,7 +228,6 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
                             NVL(audit_rec.new_status, 'NULL') || ' | ');
                     END IF;
                     
-                    -- Show score change
                     IF audit_rec.old_score != audit_rec.new_score OR
                        (audit_rec.old_score IS NULL AND audit_rec.new_score IS NOT NULL) OR
                        (audit_rec.old_score IS NOT NULL AND audit_rec.new_score IS NULL) THEN
@@ -258,7 +236,6 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
                             NVL(TO_CHAR(audit_rec.new_score), 'NULL') || ' | ');
                     END IF;
                     
-                    -- Show grade change
                     IF audit_rec.old_grade != audit_rec.new_grade OR
                        (audit_rec.old_grade IS NULL AND audit_rec.new_grade IS NOT NULL) OR
                        (audit_rec.old_grade IS NOT NULL AND audit_rec.new_grade IS NULL) THEN
@@ -278,7 +255,6 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
         END LOOP;
         CLOSE enrollment_cur;
         
-        -- Print summary
         DBMS_OUTPUT.PUT_LINE('========================================');
         DBMS_OUTPUT.PUT_LINE('Summary:');
         DBMS_OUTPUT.PUT_LINE('  Inserts: ' || v_insert_count);
