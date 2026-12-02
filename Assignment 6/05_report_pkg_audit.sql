@@ -1,17 +1,20 @@
 -- INSY 8311 Database Development with PL/SQL
--- Assignment 5 (Project): Registrar Module 2.0 - Packages
--- Phase 4: report_pkg - reports and tuition
+-- Assignment 6 (Project): Guarding the Registrar Data - Triggers
+-- Phase 4: audit report in report_pkg
 -- Lorie Altessa UGANJE - 28820
+--
+-- report_pkg from assignment 5 is re-created with the new public procedure
+-- audit_report added; the other four routines are unchanged.
 
 set serveroutput on
 
 -- ===========================================
 -- PACKAGE : report_pkg
 -- Purpose : tuition statements for the finance office and read-only
---           reports (student transcript, course report)
+--           reports (student transcript, course report, enrollment audit report)
 -- Public  : tuition_for_student, tuition_for_credits,
---           student_transcript, course_report
--- Uses    : reg_constants_pkg, reg_util_pkg
+--           student_transcript, course_report, audit_report
+-- Uses    : reg_constants_pkg, reg_util_pkg, trg_support_pkg
 -- Author  : Lorie Altessa UGANJE | ID: 28820
 -- ===========================================
 create or replace package report_pkg is
@@ -23,6 +26,8 @@ create or replace package report_pkg is
     procedure student_transcript(p_student_id in number);
 
     procedure course_report(p_department in varchar2 default null);
+
+    procedure audit_report(p_since in timestamp default trunc(systimestamp));
 
 end report_pkg;
 /
@@ -189,6 +194,98 @@ create or replace package body report_pkg is
             raise;
     end course_report;
 
+
+    -- ===========================================
+    -- procedure: audit_report
+    -- purpose  : prints the enrollment changes recorded since p_since: for each
+    --            enrollment the student and course, then one line per change in
+    --            the order they happened, and finally the number of inserts,
+    --            updates and deletes
+    -- params   : p_since in timestamp default trunc(systimestamp) (start of today)
+    -- rules    : r7 (reads enrollment_audit)
+    -- ===========================================
+    procedure audit_report(p_since in timestamp default trunc(systimestamp)) is
+        -- outer cursor: explicit open / fetch / close over the distinct enrollments
+        cursor c_enrollments is
+            select a.enrollment_id,
+                   max(a.student_id) as student_id,
+                   max(a.course_id)  as course_id
+            from   enrollment_audit a
+            where  a.changed_at >= p_since
+            group by a.enrollment_id
+            order by a.enrollment_id;
+
+        -- inner cursor with a parameter: the audit rows of one enrollment, oldest first
+        cursor c_changes(p_enrollment_id enrollment_audit.enrollment_id%type) is
+            select action, old_status, new_status, old_score, new_score,
+                   old_grade, new_grade, changed_by, changed_at
+            from   enrollment_audit
+            where  enrollment_id = p_enrollment_id
+            and    changed_at   >= p_since
+            order by changed_at, audit_id;
+
+        v_enr         c_enrollments%rowtype;
+        v_course_code courses.course_code%type;
+        v_line        varchar2(400);
+        v_inserts     pls_integer := 0;
+        v_updates     pls_integer := 0;
+        v_deletes     pls_integer := 0;
+    begin
+        dbms_output.put_line('=== enrollment audit report since '
+                             || to_char(p_since, 'dd-mon-yyyy hh24:mi:ss') || ' ===');
+
+        open c_enrollments;
+        loop
+            fetch c_enrollments into v_enr;
+            exit when c_enrollments%notfound;
+
+            begin
+                select course_code into v_course_code from courses where course_id = v_enr.course_id;
+            exception
+                when no_data_found then
+                    v_course_code := 'course ' || v_enr.course_id;
+            end;
+
+            dbms_output.put_line('Enrollment ' || v_enr.enrollment_id
+                                 || ' | ' || reg_util_pkg.student_name(v_enr.student_id)
+                                 || ' | ' || v_course_code);
+
+            for r in c_changes(v_enr.enrollment_id) loop
+                case r.action
+                    when trg_support_pkg.c_audit_insert then v_inserts := v_inserts + 1;
+                    when trg_support_pkg.c_audit_update then v_updates := v_updates + 1;
+                    else                                     v_deletes := v_deletes + 1;
+                end case;
+
+                v_line := '  ' || r.action;
+
+                -- show the status only when it is part of the change
+                if r.action <> trg_support_pkg.c_audit_update
+                   or nvl(r.old_status, '-') <> nvl(r.new_status, '-') then
+                    v_line := v_line || ' | status ' || nvl(r.old_status, '-') || ' -> ' || nvl(r.new_status, '-');
+                end if;
+
+                v_line := v_line
+                    || ' | score ' || nvl(to_char(r.old_score), '-') || ' -> ' || nvl(to_char(r.new_score), '-')
+                    || ' | grade ' || nvl(r.old_grade, '-') || ' -> ' || nvl(r.new_grade, '-')
+                    || ' | by ' || r.changed_by || ' at ' || to_char(r.changed_at, 'hh24:mi:ss');
+
+                dbms_output.put_line(v_line);
+            end loop;
+        end loop;
+        close c_enrollments;
+
+        dbms_output.put_line('inserts: ' || v_inserts || ' | updates: ' || v_updates
+                             || ' | deletes: ' || v_deletes);
+    exception
+        when others then
+            -- never leave the explicit cursor open after an error
+            if c_enrollments%isopen then
+                close c_enrollments;
+            end if;
+            raise;
+    end audit_report;
+
 end report_pkg;
 /
 
@@ -199,46 +296,20 @@ where  object_name = 'REPORT_PKG'
 order by object_type;
 
 -- ========================================= tests =====
--- 4.1: tuition_for_student in a select, next to the phase 0 baseline calculation.
--- the "match" column must be 'yes' on every row.
-select s.student_id,
-       reg_util_pkg.student_name(s.student_id)                         as full_name,
-       report_pkg.tuition_for_student(s.student_id)                    as pkg_tuition,
-       reg_util_pkg.format_rwf(report_pkg.tuition_for_student(s.student_id)) as pkg_tuition_rwf,
-       b.baseline_tuition,
-       case when report_pkg.tuition_for_student(s.student_id) = b.baseline_tuition
-            then 'yes' else 'NO' end                                   as match
-from   students s
-join  (select s2.student_id, nvl(sum(c.credits), 0) * 150000 as baseline_tuition
-       from   students s2
-       left join enrollments e on e.student_id = s2.student_id and e.status = 'Active'
-       left join courses c     on c.course_id  = e.course_id
-       group by s2.student_id) b on b.student_id = s.student_id
-where  s.student_id between 1001 and 1010
-order by s.student_id;
-
--- 4.2: transcripts (one graded student, one with the test student 1010, one unknown id)
+-- a score update on one enrollment (fires the audit trigger), the report since
+-- the start of today, then rollback so nothing is kept.
+declare
+    v_since timestamp := systimestamp;
 begin
-    report_pkg.student_transcript(1001);
-    report_pkg.student_transcript(1010);
-    report_pkg.student_transcript(9999);
+    update enrollments set score = score where enrollment_id = 1;
+    report_pkg.audit_report(v_since);
 end;
 /
 
--- 4.3: computer science report - compare with the phase 0 grade distribution query
-begin
-    report_pkg.course_report('Computer Science');
-end;
-/
+rollback;
 
--- default parameter: every department
+-- default parameter: everything recorded since the start of today
 begin
-    report_pkg.course_report;
-end;
-/
-
--- a department with no courses
-begin
-    report_pkg.course_report(p_department => 'History');
+    report_pkg.audit_report;
 end;
 /
