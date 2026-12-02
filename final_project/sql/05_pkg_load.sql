@@ -25,7 +25,8 @@
 --   * negative rainfall (other than -999), rainfall above 300 mm, temperature outside 0-40 C,
 --     unreadable date, unknown site                   -> REJECT with the reason
 --   * same site and day twice                         -> the database unique rule refuses the second
--- To change a plausibility limit in the demo, edit the three c_ constants below.
+-- To change a plausibility limit in the demo, edit it in pkg_rules (04b_pkg_rules.sql).
+-- Needs 04b_pkg_rules.sql to be run first.
 -- =====================================================================
 
 -- A log of every row we REPAIRED (the counterpart of rejected_rows). Created only if missing.
@@ -68,10 +69,10 @@ END pkg_load;
 
 CREATE OR REPLACE PACKAGE BODY pkg_load AS
 
-  -- ---------- plausibility limits (change here to change the rule) ----------
-  c_temp_low  CONSTANT NUMBER := 0;      -- degrees C
-  c_temp_high CONSTANT NUMBER := 40;     -- degrees C
-  c_rain_high CONSTANT NUMBER := 300;    -- mm in one day
+  -- ---------- plausibility limits: read from pkg_rules (04b_pkg_rules.sql) ----------
+  c_temp_low  CONSTANT NUMBER := pkg_rules.c_temp_low;      -- degrees C
+  c_temp_high CONSTANT NUMBER := pkg_rules.c_temp_high;     -- degrees C
+  c_rain_high CONSTANT NUMBER := pkg_rules.c_rain_high;     -- mm in one day
   c_batch     CONSTANT PLS_INTEGER := 5000;   -- rows handled per bulk round trip
 
   -- ---------- collection types used by the bulk load ----------
@@ -621,11 +622,4 @@ SELECT COUNT(*)                         AS weather_rows,
        MIN(rain_mm)                     AS min_rain,
        MAX(rain_mm)                     AS max_rain,
        COUNT(*) - COUNT(rain_mm)        AS rain_missing
-FROM   weather_daily;
-
-SELECT source_name, rows_read, rows_loaded, rows_rejected, rows_repaired
-FROM   v_load_report ORDER BY load_id;
-
-SELECT COUNT(*) AS weather_rows, COUNT(DISTINCT site_id) AS sites,
-       MAX(temp_max) AS max_temp_max, COUNT(*) - COUNT(rain_mm) AS rain_missing
 FROM   weather_daily;
