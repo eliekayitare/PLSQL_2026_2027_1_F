@@ -232,8 +232,8 @@ Test accounts (password `Pass2026`): admin1, officer1, nurse1, nurse2, parent1, 
 
 1. Put the csv files in the folder of the directory `vax_dir` (see `sql/00_admin_setup.sql`).
 2. As the admin user, run `sql/00_admin_setup.sql` to create the user `vaxgap` and the directory.
-3. As `vaxgap`, run the scripts in `sql/` in number order (01, 02, 03 and so on up to 28). Scripts with `test` in the name check the rules and roll back.
-4. Demo scripts: `30_demo_load.sql`, `31_demo_triggers.sql`, `32_demo_rules.sql`. `29_reset_demo.sql` puts the demo data back to clean.
+3. As `vaxgap`, run the scripts in `sql/` in number order (01, 02, 03 and so on up to 28, then 36). Scripts with `test` in the name check the rules and roll back. `36_schedule_rule.sql` adds the rule that only the admin can change the vaccine schedule, and `37_test_schedule.sql` tests it.
+4. Demo scripts: `30_demo_load.sql`, `31_demo_triggers.sql`, `32_demo_rules.sql`, `34_demo_readonly.sql`, `35_demo_proof.sql`. `29_reset_demo.sql` puts the demo data back to clean. `33_ai_reader.sql` creates the read-only user for the chatbot and is run once as SYSDBA, see the comments inside the file.
 5. Python (in the `python` folder): `pip install oracledb pandas numpy matplotlib streamlit "pyarrow==19.0.1"`, then `python 01_prediction.py`, `python 02_charts.py`.
 6. Chatbot: install Ollama, then `ollama pull qwen2.5-coder:3b`.
 7. Interface: `streamlit run app.py`.
