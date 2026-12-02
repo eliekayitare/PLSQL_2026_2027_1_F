@@ -171,19 +171,32 @@ For each country the best method is marked and saved in `predictions` (390 rows 
 
 ## 9. Charts and three findings
 
+Each chart answers one question of the approved proposal. The charts are drawn by `python/02_charts.py` from the views (`v_coverage_history`, `v_latest_gap`) and the `predictions` table.
+
+| Question of the proposal | Where it is answered |
+|---|---|
+| 1. Which countries have the most children missed by vaccines? | Chart 2 (from `v_latest_gap`) |
+| 2. How has Rwanda changed since 2000, compared with its neighbours? | Chart 1 (from `v_coverage_history`) |
+| 3. Which vaccines fall behind DTP3 the most? | Chart 6 (from `v_coverage_history`) |
+| 4. Which children of a health centre are overdue now? | The nurse pages of the website (doses and overdue list) |
+| 5. Which countries are predicted to fall below the target next year? | Chart 5 and the alerts created by `prediction_pkg` |
+
 ![chart 1](charts/chart1_dtp3_over_time.png)
 ![chart 2](charts/chart2_unvaccinated_children.png)
-![chart 3](charts/chart3_countries_under_80.png)
-![chart 4](charts/chart4_method_error.png)
+![chart 6](charts/chart6_vaccines_behind_dtp3.png)
 ![chart 5](charts/chart5_predicted_lowest.png)
+![chart 4](charts/chart4_method_error.png)
+![chart 3](charts/chart3_countries_under_80.png)
 
 ![charts run](screenshots/P14_1_charts_run.png)
 
-**Finding 1: the gap is concentrated in a few countries.** Nigeria, Democratic Republic of Congo, India, Ethiopia and Sudan have 7,806,690 of the 20,912,793 estimated unvaccinated children, which is 37.3 percent.
+**Finding 1: the gap is concentrated in a few countries.** Nigeria, Democratic Republic of Congo, India, Ethiopia and Sudan have 7,806,690 of the 20,912,793 estimated unvaccinated children, which is 37.3 percent. Help in these five countries reaches more than a third of the gap.
 
-**Finding 2: COVID hurt and the recovery is not complete.** The countries under 80 percent DTP3 went from 35 in 2019 to 50 in 2021, and are still 40 in 2025. The average DTP3 fell from 88.6 in 2019 to 85.2 in 2021 and is 86.5 in 2025. The biggest falls from 2019 to 2021 were Myanmar (90 to 37), Mozambique (85 to 56), Vanuatu (90 to 62), Djibouti (85 to 59) and Azerbaijan (73 to 49).
+**Finding 2: the newer vaccines are the ones that fall behind.** In 2025 rotavirus (ROTAC) is on average 10.5 points below DTP3 (138 countries report it) and pneumococcal (PCV3) is 4.6 points below (167 countries). The older vaccines are within 2 points of DTP3 (MCV1 and RCV1 1.5 below, HEPB3 0.4, HIB3 0.2), and IPV1 is 2.2 points above.
 
-**Finding 3: only a minority of countries reach the target.** In 2025 only 72 of 195 countries reached the 95 percent target. Rwanda reached 95, while the average of all countries was 86.5.
+**Finding 3: Rwanda is at the target, but most countries are not.** Rwanda has 95 percent DTP3 in 2025, up from 90 in 2000. Its neighbours in 2025: Uganda 97 (it was 52 in 2000), Burundi 89, Tanzania 83 and DR Congo 65 (it was 30). Only 72 of the 195 countries reach the 95 percent target, and the average of all countries is 86.5.
+
+**One more observation (chart 3):** the number of countries under 80 percent DTP3 went from 35 in 2019 to 50 in 2021, and is still 40 in 2025. The average fell from 88.6 in 2019 to 85.2 in 2021 and is 86.5 in 2025.
 
 ## 10. Ask the AI chatbot
 
@@ -234,7 +247,7 @@ Change the connection settings in `python/db.py` if your user or port is differe
 | `sql` | All SQL and PL/SQL scripts, in number order |
 | `python` | Prediction, charts, chatbot, interface |
 | `data` | The csv files |
-| `charts` | The five charts |
+| `charts` | The six charts |
 | `erd_vaxgap.png` | The ERD (entity relationship diagram) |
 | `VaxGap_report.pdf` | The report |
 | `screenshots` | The proof of every phase |
