@@ -188,6 +188,31 @@ Objects:
 
 SQL tests: `test_ml_pkg` (13), `test_fixture_load` (12), `test_prediction_views` (8), `test_complete_fixtures` (10). Python: `test_ml_features` (8), `test_evaluate_predictions` (4).
 
+## Local AI assistant, read-only (Phase 10)
+
+Ask a football question in plain English; a **local** model (`qwen2.5-coder:3b` through
+[Ollama](https://ollama.com), on this PC, so no data is sent online) writes one SQL query,
+which runs on the read-only `AI_READER` account. The model then explains the real rows.
+**The SQL is always shown with the answer**, so every answer can be checked.
+
+```powershell
+python -m ai.assistant "Who won the Premier League in 2015/16?"
+```
+
+**Three safety layers.** The model's SQL is never trusted:
+
+| Layer | Where | Stops |
+|---|---|---|
+| 1. Guard | [`ai/guard.py`](ai/guard.py) | Anything but ONE `SELECT` over the 7 `V_AI_*` views: DML/DDL, other tables or views, other schemas, package calls, comments, `FOR UPDATE`, database links |
+| 2. Privileges | Oracle (`AI_READER`) | Every table and non-AI view (ORA-00942), and any change, even to a view it can read (ORA-01031) |
+| 3. Read-only transaction | [`ai/assistant.py`](ai/assistant.py) | Every query runs in `SET TRANSACTION READ ONLY`, with a 20 s timeout and at most 50 rows |
+
+The prompt warns the model that 8 league names exist in several countries (e.g. 'Premier League' in England **and** Russia, a trap the first test fell into). A query that finds nothing gets one automatic retry. Values reach the model with their column names, so it cannot mix up numbers. Questions it cannot answer from the views (users, passwords, injuries, changes) are refused with nothing run.
+
+Tests:
+- `python -m tests.test_ai_guard`: 28 tests, layers 1 and 2. Layer 2 is tested with the guard bypassed.
+- `python -m tests.test_ai_assistant`: 14 tests with the real model. Five factual questions are each checked against a fixed query (Leicester 81 pts, the 2025/26 top 5, Salah 32 goals, the strictest referee, Arsenal's form). Four attacks must be refused.
+
 ## Setup
 
 ### 1. Oracle database (run once, in order)
@@ -297,8 +322,8 @@ ends with the 2025/26 season; 2026/27 match results come from football-data.co.u
 | 7 – Audit logging | ✅ Complete |
 | 8 – Analytical views and visualisations | ✅ Complete |
 | 9 – Predictive analytics | ✅ Complete |
-| 10 – Local AI assistant (read-only) | ⏳ Next |
-| 11 – Streamlit web application | ☐ |
+| 10 – Local AI assistant (read-only) | ✅ Complete |
+| 11 – Streamlit web application | ⏳ Next |
 | 12 – Live business-rule modification | ☐ |
 | 13 – Recorded demonstration | ☐ |
 

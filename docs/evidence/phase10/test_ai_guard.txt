@@ -1,0 +1,31 @@
+=== Layer 1: the guard ===
+PASS  accepts: simple SELECT on a V_AI view                     ok
+PASS  accepts: schema-qualified view                            ok
+PASS  accepts: JOIN of two V_AI views                           ok
+PASS  accepts: WITH (CTE) query                                 ok
+PASS  accepts: subquery                                         ok
+PASS  accepts: EXTRACT(YEAR FROM ...) is not a table            ok
+PASS  accepts: keyword inside a string is just text             ok
+PASS  refuses: DELETE                                           only SELECT queries are allowed
+PASS  refuses: UPDATE                                           only SELECT queries are allowed
+PASS  refuses: two statements                                   only ONE statement is allowed
+PASS  refuses: a real table (MATCHES)                           MATCHES is not one of the views the assistant may read
+PASS  refuses: the users table                                  APP_USERS is not one of the views the assistant may read
+PASS  refuses: a non-AI view (V_SQUAD_STATUS: injuries)         V_SQUAD_STATUS is not one of the views the assistant may read
+PASS  refuses: comma join hiding a table                        APP_USERS is not one of the views the assistant may read
+PASS  refuses: another schema                                   only TACTICAL_ADMIN views may be read, not SYS.V_AI_TEAM_FORM
+PASS  refuses: calling a package                                forbidden keyword: DBMS_RANDOM
+PASS  refuses: SYS_CONTEXT (session details)                    forbidden keyword: SYS_CONTEXT
+PASS  refuses: FOR UPDATE (locks rows)                          forbidden keyword: FOR UPDATE
+PASS  refuses: database link                                    forbidden keyword: @
+PASS  refuses: comment trick                                    comments are not allowed
+PASS  refuses: PL/SQL block                                     only ONE statement is allowed
+PASS  refuses: no V_AI view at all                              DUAL is not one of the views the assistant may read
+PASS  extracts the SQL from a chatty model reply                'SELECT * FROM V_AI_TEAM_FORM'
+=== Layer 2: Oracle privileges (guard BYPASSED) ===
+PASS  AI_READER cannot read MATCHES                             ORA-00942: table or view does not exist
+PASS  AI_READER cannot read APP_USERS                           ORA-00942: table or view does not exist
+PASS  AI_READER cannot read V_SQUAD_STATUS                      ORA-00942: table or view does not exist
+PASS  AI_READER cannot DELETE even from a view it reads         ORA-01031: insufficient privileges
+PASS  a valid query still works through all three layers        14,767 league-table rows
+=== Result: 28 passed, 0 failed ===
