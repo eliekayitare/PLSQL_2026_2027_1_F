@@ -1,4 +1,5 @@
-﻿import streamlit as st
+﻿import re
+import streamlit as st
 import oracledb
 import pandas as pd
 
@@ -8,13 +9,182 @@ DB_USER = "smarttransit"
 DB_PASSWORD = "Transit2026#"
 DB_DSN = "localhost:1521/XEPDB1"
 
+ALLOWED_VIEWS = ("VW_ROUTE_DELAY_SUMMARY", "VW_STOP_CONGESTION", "VW_ACTIVE_ALERTS")
+
 def get_conn():
     return oracledb.connect(user=DB_USER, password=DB_PASSWORD, dsn=DB_DSN)
+
+def get_view_columns(conn) -> dict[str, list[str]]:
+    cols_df = pd.read_sql("""
+        SELECT TABLE_NAME, COLUMN_NAME
+        FROM USER_TAB_COLUMNS
+        WHERE TABLE_NAME IN ('VW_ROUTE_DELAY_SUMMARY', 'VW_STOP_CONGESTION', 'VW_ACTIVE_ALERTS')
+        ORDER BY TABLE_NAME, COLUMN_ID
+    """, conn)
+    schema = {v: [] for v in ALLOWED_VIEWS}
+    for _, row in cols_df.iterrows():
+        schema[row["TABLE_NAME"]].append(row["COLUMN_NAME"])
+    return schema
+
+def validate_view_only_sql(sql: str) -> tuple[bool, str]:
+    upper_sql = sql.strip().upper()
+    if not upper_sql.startswith("SELECT"):
+        return False, "Only read-only SELECT queries on approved views are allowed."
+    forbidden = ("INSERT", "UPDATE", "DELETE", "DROP", "ALTER", "TRUNCATE", "MERGE", "GRANT", "EXEC", "BUS_TRIP_LOGS", "SYSTEM_USERS", "AUDIT_HISTORY")
+    for word in forbidden:
+        if re.search(rf"\b{word}\b", upper_sql):
+            return False, f"Restricted access: '{word}' cannot be queried."
+    if not any(v in upper_sql for v in ALLOWED_VIEWS):
+        return False, "Query must read only from approved transit views."
+    return True, "OK"
+
+def pick_col(cols: list[str], candidates: list[str]) -> str | None:
+    for c in candidates:
+        if c in cols:
+            return c
+    for c in candidates:
+        for col in cols:
+            if c in col:
+                return col
+    return None
+
+def ai_ask_views(question: str, schema: dict[str, list[str]]) -> tuple[str | None, str, str]:
+    q = question.strip()
+    ql = q.lower()
+
+    out_of_scope = ("subway", "train", "flight", "salary", "payroll", "weather", "ticket", "fare", "uber", "taxi", "password", "user")
+    if any(k in ql for k in out_of_scope):
+        return (
+            None,
+            "OUT_OF_SCOPE",
+            "I don't have data on that. I can only answer questions about bus route delays, stop congestion, and active delay alerts."
+        )
+
+    # Extract dynamic parameters from free-text question
+    top_n_match = re.search(r"\btop\s+(\d+)\b|\bfirst\s+(\d+)\b|(\d+)\s+(?:most|worst|bus|route|stop|alert)", ql)
+    limit_n = int(next((g for g in top_n_match.groups() if g), 5)) if top_n_match else 5
+    limit_n = max(1, min(limit_n, 25))
+
+    route_match = re.search(r"\b([MBQX]\d{1,3}(?:-SBS)?|S\d{2,3})\b", q.upper())
+    route_filter = route_match.group(1) if route_match else None
+
+    sev_filter = "CRITICAL" if "critical" in ql else ("HIGH" if "high" in ql else None)
+    wants_count = any(w in ql for w in ("how many", "count", "total number", "number of"))
+
+    r_cols = schema.get("VW_ROUTE_DELAY_SUMMARY", [])
+    s_cols = schema.get("VW_STOP_CONGESTION", [])
+    a_cols = schema.get("VW_ACTIVE_ALERTS", [])
+
+    r_name = pick_col(r_cols, ["PUBLISHED_LINE_NAME", "ROUTE", "LINE"])
+    r_delay = pick_col(r_cols, ["AVG_DELAY", "MEAN_DELAY", "DELAY"])
+    s_name = pick_col(s_cols, ["STOP_NAME", "STOP"])
+    s_delay = pick_col(s_cols, ["AVG_DELAY", "MEAN_DELAY", "DELAY"])
+    a_route = pick_col(a_cols, ["PUBLISHED_LINE_NAME", "ROUTE", "LINE"])
+    a_sev = pick_col(a_cols, ["SEVERITY"])
+    a_id = pick_col(a_cols, ["ALERT_ID"])
+
+    # 1. Cross-view combination queries (routes + alerts)
+    if ("alert" in ql and ("route" in ql or "line" in ql or "bus" in ql)) or "combine" in ql:
+        if r_name and a_route and r_delay:
+            sql = f"""
+                SELECT r.{r_name} AS ROUTE,
+                       ROUND(AVG(r.{r_delay}), 2) AS AVG_DELAY_MIN,
+                       COUNT(a.{a_id or '*'}) AS ACTIVE_ALERTS
+                FROM VW_ROUTE_DELAY_SUMMARY r
+                LEFT JOIN VW_ACTIVE_ALERTS a ON r.{r_name} = a.{a_route}
+                GROUP BY r.{r_name}
+                ORDER BY AVG_DELAY_MIN DESC FETCH FIRST {limit_n} ROWS ONLY
+            """
+            return sql, "COMBINED", "combined"
+
+    # 2. Specific route lookup (e.g., "How delayed is M1?" or "Show alerts for B44")
+    if route_filter:
+        if "alert" in ql and a_route:
+            sql = f"SELECT * FROM VW_ACTIVE_ALERTS WHERE UPPER({a_route}) = '{route_filter}' FETCH FIRST {limit_n} ROWS ONLY"
+            return sql, "ALERTS", f"alerts for {route_filter}"
+        if r_name:
+            sql = f"SELECT * FROM VW_ROUTE_DELAY_SUMMARY WHERE UPPER({r_name}) = '{route_filter}'"
+            return sql, "ROUTES", f"performance for {route_filter}"
+
+    # 3. Active alerts queries
+    if "alert" in ql or "severe" in ql or "critical" in ql or "incident" in ql:
+        where_clause = f"WHERE UPPER({a_sev}) = '{sev_filter}'" if (sev_filter and a_sev) else ""
+        if wants_count:
+            sql = f"SELECT COUNT(*) AS TOTAL_ALERTS FROM VW_ACTIVE_ALERTS {where_clause}"
+            return sql, "ALERTS_COUNT", "alert count"
+        order_clause = f"ORDER BY {a_id} DESC" if a_id else ""
+        sql = f"SELECT * FROM VW_ACTIVE_ALERTS {where_clause} {order_clause} FETCH FIRST {limit_n} ROWS ONLY"
+        return sql, "ALERTS", "active alerts"
+
+    # 4. Stop congestion queries
+    if "stop" in ql or "congestion" in ql or "station" in ql or "hotspot" in ql or "crowded" in ql:
+        if wants_count:
+            sql = "SELECT COUNT(*) AS MONITORED_STOPS FROM VW_STOP_CONGESTION"
+            return sql, "STOPS_COUNT", "stop count"
+        order_clause = f"ORDER BY {s_delay} DESC" if s_delay else ""
+        sql = f"SELECT * FROM VW_STOP_CONGESTION {order_clause} FETCH FIRST {limit_n} ROWS ONLY"
+        return sql, "STOPS", "congested stops"
+
+    # 5. Route delay queries (default when asking about buses, routes, delays, performance)
+    if any(w in ql for w in ("route", "bus", "line", "delay", "late", "slow", "fast", "best", "worst", "average", "performance")):
+        if wants_count:
+            sql = "SELECT COUNT(*) AS TOTAL_ROUTES FROM VW_ROUTE_DELAY_SUMMARY"
+            return sql, "ROUTES_COUNT", "route count"
+        direction = "ASC" if any(w in ql for w in ("best", "fastest", "least", "lowest", "on time")) else "DESC"
+        order_clause = f"ORDER BY {r_delay} {direction}" if r_delay else ""
+        sql = f"SELECT * FROM VW_ROUTE_DELAY_SUMMARY {order_clause} FETCH FIRST {limit_n} ROWS ONLY"
+        return sql, "ROUTES", "route delays"
+
+    return (
+        None,
+        "UNCLEAR",
+        "I couldn't match that to our bus transit data. Try asking about bus route delays, specific lines (like M1 or X10), congested stops, or active alerts."
+    )
+
+def format_natural_answer(df: pd.DataFrame, mode: str, r_cols: list[str], s_cols: list[str], a_cols: list[str]) -> str:
+    if df.empty:
+        return "No matching records were found in the transit views for your question."
+
+    if mode.endswith("_COUNT"):
+        val = int(df.iloc[0, 0])
+        label = df.columns[0].replace("_", " ").lower()
+        return f"There are currently **{val:,}** {label} recorded in the system."
+
+    if mode == "COMBINED":
+        top = df.iloc[0]
+        lines = [f"**{row['ROUTE']}** ({row['AVG_DELAY_MIN']} min avg delay, {int(row['ACTIVE_ALERTS'])} active alerts)" for _, row in df.iterrows()]
+        return f"Route **{top['ROUTE']}** leads with an average delay of **{top['AVG_DELAY_MIN']} minutes** and **{int(top['ACTIVE_ALERTS'])}** active alerts. Summary: " + "; ".join(lines) + "."
+
+    if mode == "STOPS":
+        s_name = pick_col(list(df.columns), ["STOP_NAME", "STOP"]) or df.columns[0]
+        s_delay = pick_col(list(df.columns), ["AVG_DELAY", "MEAN_DELAY", "DELAY"])
+        top = df.iloc[0]
+        if s_delay:
+            items = [f"**{row[s_name]}** ({row[s_delay]} mins)" for _, row in df.iterrows()]
+            return f"The most congested stop is **{top[s_name]}** with an average delay of **{top[s_delay]} minutes**. Top stops: " + ", ".join(items) + "."
+        return f"Found **{len(df)}** congested stops, led by **{top[s_name]}**."
+
+    if mode == "ALERTS":
+        a_msg = pick_col(list(df.columns), ["ALERT_MSG", "MESSAGE"])
+        a_sev = pick_col(list(df.columns), ["SEVERITY"])
+        top = df.iloc[0]
+        if a_msg and a_sev:
+            return f"Showing **{len(df)}** active alerts. Latest ({top[a_sev]}): **{top[a_msg]}**."
+        return f"Found **{len(df)}** active delay alerts."
+
+    r_name = pick_col(list(df.columns), ["PUBLISHED_LINE_NAME", "ROUTE", "LINE"]) or df.columns[0]
+    r_delay = pick_col(list(df.columns), ["AVG_DELAY", "MEAN_DELAY", "DELAY"])
+    top = df.iloc[0]
+    if r_delay:
+        items = [f"**{row[r_name]}** ({row[r_delay]} mins)" for _, row in df.iterrows()]
+        return f"Route **{top[r_name]}** ranks first with an average delay of **{top[r_delay]} minutes**. Results: " + ", ".join(items) + "."
+    return f"Found **{len(df)}** matching route records, led by **{top[r_name]}**."
 
 st.title("Smart Transit: Bus Route Delay Tracking & Demand System")
 st.caption("Connected live to Oracle Database 21c XE (SMARTTRANSIT Schema)")
 
 conn = get_conn()
+view_schema = get_view_columns(conn)
 
 kpi_df = pd.read_sql('''
     SELECT 
@@ -31,7 +201,12 @@ c2.metric("Network Mean Delay", f"{kpi_df['AVG_DELAY'][0]} mins")
 c3.metric("Active Unresolved Alerts", f"{int(kpi_df['OPEN_ALERTS'][0]):,}")
 c4.metric("Backup Buses Dispatched", f"{int(kpi_df['DISPATCHES'][0]):,}")
 
-tab1, tab2, tab3 = st.tabs(["Route Performance & Alerts", "ML Delay & Demand Predictions", "Role-Based Officer Dispatch"])
+tab1, tab2, tab3, tab4 = st.tabs([
+    "Route Performance & Alerts",
+    "ML Delay & Demand Predictions",
+    "Role-Based Officer Dispatch",
+    "Ask SmartTransit"
+])
 
 with tab1:
     st.subheader("Top Delayed Routes & Active Severe Delay Alerts")
@@ -70,25 +245,72 @@ with tab2:
     st.dataframe(pred_df, use_container_width=True)
 
 with tab3:
-    st.subheader("Live PL/SQL Role-Based Dispatch Action (PKG_SMART_TRANSIT.ASSIGN_BACKUP_BUS)")
+    st.subheader("Backup Bus Dispatch")
     users_df = pd.read_sql("SELECT USER_ID, USERNAME, ROLE_NAME FROM SYSTEM_USERS ORDER BY USER_ID", conn)
     open_alerts = pd.read_sql("SELECT ALERT_ID, ALERT_MSG FROM DELAY_ALERTS WHERE IS_RESOLVED = 'N' FETCH FIRST 25 ROWS ONLY", conn)
+    fleet_df = pd.read_sql("SELECT VEHICLE_REF FROM BUS_FLEET WHERE STATUS = 'ACTIVE' ORDER BY VEHICLE_REF FETCH FIRST 50 ROWS ONLY", conn)
 
-    user_choice = st.selectbox("Select Active Operator Role:", users_df["USERNAME"] + " (" + users_df["ROLE_NAME"] + ")")
+    user_choice = st.selectbox("Operator:", users_df["USERNAME"] + " (" + users_df["ROLE_NAME"] + ")")
     selected_user_id = int(users_df.loc[(users_df["USERNAME"] + " (" + users_df["ROLE_NAME"] + ")") == user_choice, "USER_ID"].values[0])
 
-    alert_choice = st.selectbox("Select Unresolved Alert:", open_alerts["ALERT_ID"].astype(str) + " - " + open_alerts["ALERT_MSG"])
+    alert_choice = st.selectbox("Active Delay Alert:", open_alerts["ALERT_ID"].astype(str) + " - " + open_alerts["ALERT_MSG"])
     selected_alert_id = int(alert_choice.split(" - ")[0])
 
-    backup_veh = st.text_input("Backup Bus Vehicle ID:", value="NYCT_512")
-    notes = st.text_input("Dispatch Notes:", value="Dispatched via Streamlit Control Center")
+    backup_veh = st.selectbox("Backup Vehicle:", fleet_df["VEHICLE_REF"])
+    notes = st.text_input("Dispatch Notes:", value="Dispatched from Operations Center")
 
-    if st.button("Execute PL/SQL Backup Dispatch"):
+    if st.button("Dispatch Backup Bus", type="primary"):
         try:
             cur = conn.cursor()
             cur.callproc("PKG_SMART_TRANSIT.ASSIGN_BACKUP_BUS", [selected_alert_id, backup_veh, selected_user_id, notes])
-            st.success(f"Success! Backup bus {backup_veh} dispatched for Alert #{selected_alert_id} and logged in AUDIT_HISTORY.")
+            st.success(f"Backup bus {backup_veh} dispatched for Alert #{selected_alert_id}.")
         except Exception as e:
-            st.error(f"Oracle PL/SQL Rule Enforced: {e}")
+            clean_err = str(e).splitlines()[0]
+            st.error(f"Dispatch Blocked: {clean_err}")
+with tab4:
+    st.subheader("Ask SmartTransit")
+
+    if "ai_query" not in st.session_state:
+        st.session_state.ai_query = ""
+
+    # Plan B quick-suggestion buttons
+    b1, b2, b3, b4 = st.columns(4)
+    if b1.button("Worst delayed routes"):
+        st.session_state.ai_query = "Which bus routes have the worst delays?"
+    if b2.button("Top congested stops"):
+        st.session_state.ai_query = "Show the top 5 congested stops"
+    if b3.button("Routes + active alerts"):
+        st.session_state.ai_query = "Combine delayed routes and active alerts"
+    if b4.button("Critical alerts count"):
+        st.session_state.ai_query = "How many critical alerts are active?"
+
+    user_question = st.text_input(
+        "Ask a question:",
+        value=st.session_state.ai_query,
+        placeholder="e.g., How delayed is route M1? or Show top 3 congested stops"
+    )
+
+    if st.button("Answer", type="primary") and user_question.strip():
+        st.session_state.ai_query = user_question
+        generated_sql, mode, _ = ai_ask_views(user_question, view_schema)
+
+        if generated_sql is None:
+            st.warning(mode if mode not in ("OUT_OF_SCOPE", "UNCLEAR") else _)
+        else:
+            is_safe, msg = validate_view_only_sql(generated_sql)
+            if not is_safe:
+                st.error(msg)
+            else:
+                res_df = pd.read_sql(generated_sql, conn)
+                answer_text = format_natural_answer(
+                    res_df, mode,
+                    view_schema["VW_ROUTE_DELAY_SUMMARY"],
+                    view_schema["VW_STOP_CONGESTION"],
+                    view_schema["VW_ACTIVE_ALERTS"]
+                )
+                st.success(answer_text)
+                with st.expander("View SQL & Data"):
+                    st.code(generated_sql.strip(), language="sql")
+                    st.dataframe(res_df, use_container_width=True)
 
 conn.close()
