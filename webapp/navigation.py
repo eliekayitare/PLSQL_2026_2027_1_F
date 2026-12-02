@@ -30,6 +30,10 @@ PAGES: list[PageSpec] = [
              "Any league table from 2000 to today, the title race, home advantage, club discipline "
              "and referee strictness - all computed from the results in Oracle.",
              "Football", ALL),
+    PageSpec("app_pages/squad.py", "Squad", ":material/groups:",
+             "Availability, injuries, fitness and scout reports of a club. What you may see and change "
+             "is decided by Oracle from your role.",
+             "Football", ALL),
 ]
 
 
