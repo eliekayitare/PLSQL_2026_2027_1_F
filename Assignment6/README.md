@@ -182,9 +182,9 @@ The only downside is code duplication, but the benefits outweigh it. The package
 
 ### Before Triggers (Phase 0)
 
-- **Grade mismatches**: [X rows] - enrollments where stored grade didn't match calculated grade
-- **Capacity violations**: [X rows] - courses with more active enrollments than max_students  
-- **Formatting issues**: [X rows] - students with improperly cased names or emails
+- **Grade mismatches**: enrollments where stored grade didn't match calculated grade
+- **Capacity violations**: courses with more active enrollments than max_students  
+- **Formatting issues**: students with improperly cased names or emails
 
 ### After Triggers (Phase 5)
 
