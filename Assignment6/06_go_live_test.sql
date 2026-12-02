@@ -1,8 +1,3 @@
--- ===========================================
--- Phase 5: Go-Live Test
--- Author: [Your Name] | ID: [Your ID]
--- ===========================================
-
 SET SERVEROUTPUT ON SIZE UNLIMITED;
 SET LINESIZE 200;
 
@@ -11,7 +6,6 @@ PROMPT Go-Live Test - Direct SQL Statements
 PROMPT ========================================
 PROMPT
 
--- Start transaction
 SAVEPOINT go_live_start;
 
 PROMPT
@@ -23,7 +17,6 @@ BEGIN
     
     DBMS_OUTPUT.PUT_LINE('✓ PASS: ' || SQL%ROWCOUNT || ' rows updated');
     
-    -- Check grade mismatches
     DECLARE
         v_mismatch_count NUMBER;
     BEGIN
@@ -52,7 +45,6 @@ BEGIN
     INSERT INTO STUDENTS (student_id, first_name, last_name, email, dob, major)
     VALUES (9001, ' jane ', ' DOE', 'Jane.Doe@Email.com', DATE '2000-01-01', 'Computer Science');
     
-    -- Check the cleaned values
     DECLARE
         v_first VARCHAR2(50);
         v_last VARCHAR2(50);
@@ -120,7 +112,6 @@ BEGIN
     VALUES (ENROLLMENTS_SEQ.NEXTVAL, 1010, 103)
     RETURNING enrollment_id INTO v_new_enrollment_id;
     
-    -- Check defaults
     DECLARE
         v_date DATE;
         v_status VARCHAR2(20);
@@ -247,7 +238,6 @@ PROMPT === Test G12: Update score (should round and set grade) ===
 DECLARE
     v_enrollment_id NUMBER;
 BEGIN
-    -- Find the enrollment from G5
     SELECT enrollment_id INTO v_enrollment_id
     FROM ENROLLMENTS
     WHERE student_id = 1010 AND course_id = 103
@@ -257,7 +247,6 @@ BEGIN
     SET score = 87.3 
     WHERE enrollment_id = v_enrollment_id;
     
-    -- Check result
     DECLARE
         v_score NUMBER;
         v_grade CHAR(1);
@@ -335,10 +324,8 @@ END;
 PROMPT
 PROMPT === Test G16: Maintenance mode test ===
 BEGIN
-    -- Turn on maintenance mode
     trg_support_pkg.set_maintenance_mode(TRUE);
     
-    -- Try to delete
     BEGIN
         DELETE FROM ENROLLMENTS WHERE enrollment_id = 75;
         DBMS_OUTPUT.PUT_LINE('✗ FAIL: Should have rejected in maintenance mode');
@@ -351,7 +338,6 @@ BEGIN
             END IF;
     END;
     
-    -- Turn off maintenance mode
     trg_support_pkg.set_maintenance_mode(FALSE);
 END;
 /
