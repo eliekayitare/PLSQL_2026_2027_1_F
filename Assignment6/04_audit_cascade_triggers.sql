@@ -1,8 +1,3 @@
--- ===========================================
--- Phase 3: Audit, Cascade and Statement-Level Triggers
--- Author: [Your Name] | ID: [Your ID]
--- ===========================================
-
 SET SERVEROUTPUT ON;
 
 PROMPT ============================================
@@ -10,21 +5,12 @@ PROMPT Creating Audit and Cascade Triggers
 PROMPT ============================================
 PROMPT
 
--- ===========================================
--- TRIGGER: trg_enrollments_audit
--- Table: ENROLLMENTS
--- Timing: AFTER | Level: ROW
--- Events: INSERT OR UPDATE OR DELETE
--- Rules: R7
--- Author: [Your Name] | ID: [Your ID]
--- ===========================================
 CREATE OR REPLACE TRIGGER trg_enrollments_audit
 AFTER INSERT OR UPDATE OR DELETE ON ENROLLMENTS
 FOR EACH ROW
 DECLARE
     v_action CHAR(1);
 BEGIN
-    -- Determine action type
     IF INSERTING THEN
         v_action := 'I';
     ELSIF UPDATING THEN
@@ -33,7 +19,6 @@ BEGIN
         v_action := 'D';
     END IF;
     
-    -- Insert audit record
     INSERT INTO ENROLLMENT_AUDIT (
         audit_id,
         enrollment_id,
@@ -65,14 +50,6 @@ END;
 PROMPT trg_enrollments_audit created.
 PROMPT
 
--- ===========================================
--- TRIGGER: trg_students_status_cascade
--- Table: STUDENTS
--- Timing: AFTER | Level: ROW (with WHEN clause)
--- Events: UPDATE OF status
--- Rules: R8
--- Author: [Your Name] | ID: [Your ID]
--- ===========================================
 CREATE OR REPLACE TRIGGER trg_students_status_cascade
 AFTER UPDATE OF status ON STUDENTS
 FOR EACH ROW
@@ -80,7 +57,6 @@ WHEN (OLD.status = 'Active' AND NEW.status != 'Active')
 DECLARE
     v_rows_updated NUMBER;
 BEGIN
-    -- Drop all active enrollments for this student
     UPDATE ENROLLMENTS
     SET status = 'Dropped'
     WHERE student_id = :NEW.student_id
@@ -100,14 +76,6 @@ END;
 PROMPT trg_students_status_cascade created.
 PROMPT
 
--- ===========================================
--- TRIGGER: trg_enrollments_capacity
--- Table: ENROLLMENTS
--- Timing: AFTER | Level: STATEMENT
--- Events: INSERT OR UPDATE OF status
--- Rules: R4
--- Author: [Your Name] | ID: [Your ID]
--- ===========================================
 CREATE OR REPLACE TRIGGER trg_enrollments_capacity
 AFTER INSERT OR UPDATE OF status ON ENROLLMENTS
 DECLARE
@@ -115,7 +83,6 @@ DECLARE
     v_active_count NUMBER;
     v_max_students NUMBER;
 BEGIN
-    -- Check for any course that exceeds capacity
     FOR rec IN (
         SELECT 
             c.course_id,
@@ -140,17 +107,6 @@ END;
 PROMPT trg_enrollments_capacity created.
 PROMPT
 
--- ===========================================
--- TRIGGER: trg_enrollments_maintenance
--- Table: ENROLLMENTS
--- Timing: BEFORE | Level: STATEMENT
--- Events: INSERT OR UPDATE OR DELETE
--- Rules: R10
--- Author: [Your Name] | ID: [Your ID]
--- ===========================================
--- This is a statement-level trigger because we only need to check
--- the maintenance mode flag once per statement, not for each row.
--- Checking per row would be inefficient and unnecessary.
 CREATE OR REPLACE TRIGGER trg_enrollments_maintenance
 BEFORE INSERT OR UPDATE OR DELETE ON ENROLLMENTS
 BEGIN
@@ -176,7 +132,6 @@ PROMPT README Question 1: Testing mutating table error
 PROMPT Attempting to put capacity check in row-level trigger...
 PROMPT
 
--- Demonstrate the mutating table problem
 PROMPT This would cause ORA-04091 (mutating table error):
 PROMPT When a row-level trigger tries to query the same table it's modifying,
 PROMPT Oracle cannot guarantee data consistency because other rows might
