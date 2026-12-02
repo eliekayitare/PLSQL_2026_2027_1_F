@@ -130,7 +130,7 @@ def home_advantage_chart(df: pd.DataFrame, competition="Premier League") -> go.F
                   "% of matches")
 
 
-def title_race_chart(df: pd.DataFrame, season: str) -> go.Figure:
+def title_race_chart(df: pd.DataFrame, season: str, competition: str = "Premier League") -> go.Figure:
     fig = go.Figure()
     ends = []
     for i, (team, g) in enumerate(df.groupby("position", sort=True)):
@@ -142,7 +142,7 @@ def title_race_chart(df: pd.DataFrame, season: str) -> go.Figure:
                                  hovertemplate=f"{name}: %{{y}} pts (%{{customdata}})<extra></extra>"))
         ends.append((f"{name} {int(g['points'].iloc[-1])}", g["points"].iloc[-1], colour))
     _label_line_ends(fig, df["matchday"].max(), ends)
-    return _style(fig, f"Premier League {season}: the title race",
+    return _style(fig, f"{competition} {season}: the title race",
                   "Cumulative points after each match, top 4 (computed from the results in Oracle)",
                   "Points", "Matchday")
 
@@ -165,7 +165,7 @@ def referee_chart(df: pd.DataFrame) -> go.Figure:
     return fig
 
 
-def discipline_chart(df: pd.DataFrame, season: str) -> go.Figure:
+def discipline_chart(df: pd.DataFrame, season: str, competition: str = "Premier League") -> go.Figure:
     df = df.sort_values("yellows_per_match")
     fig = go.Figure(go.Bar(
         x=df["yellows_per_match"], y=df["team_name"], orientation="h",
@@ -173,7 +173,7 @@ def discipline_chart(df: pd.DataFrame, season: str) -> go.Figure:
         customdata=df[["yellows", "reds", "fouls_per_match"]],
         hovertemplate="%{y}<br>%{x:.2f} yellows per match<br>%{customdata[0]} yellows · %{customdata[1]} reds · "
                       "%{customdata[2]:.1f} fouls per match<extra></extra>"))
-    fig = _style(fig, f"Premier League {season}: discipline by club",
+    fig = _style(fig, f"{competition} {season}: discipline by club",
                  "Yellow cards per match (hover for reds and fouls)", "", "Yellow cards per match")
     fig.update_xaxes(showgrid=True, gridcolor=GRID)
     fig.update_yaxes(showgrid=False)

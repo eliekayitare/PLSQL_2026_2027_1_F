@@ -4,9 +4,9 @@ PASS  password field is masked                                  PASSWORD
 PASS  empty form -> asks for both fields                        
 PASS  unknown user -> generic Oracle message                    ['Invalid username or password.']
 PASS  ...and nobody is signed in                                
-PASS  ADMIN sees the Overview page                              Overview
-PASS  COACH sees the Overview page                              Overview
-PASS  SCOUT sees the Overview page                              Overview
+PASS  ADMIN sees the Overview page                              Overview, League & analytics
+PASS  COACH sees the Overview page                              Overview, League & analytics
+PASS  SCOUT sees the Overview page                              Overview, League & analytics
 PASS  an unknown role sees no page                              
 PASS  every page path is unique                                 
 === Result: 11 passed, 0 failed ===

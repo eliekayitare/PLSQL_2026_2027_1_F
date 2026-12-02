@@ -12,6 +12,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+from analytics import charts
 from database.connection import get_connection
 
 
@@ -50,3 +51,50 @@ def upcoming_predictions(limit: int = 15) -> pd.DataFrame:
         WHERE  match_status = 'SCHEDULED'
         ORDER  BY match_date, country, home_team
         FETCH  FIRST :n ROWS ONLY""", n=limit)
+
+
+# ---------------------------------------------------------------------------
+# League and analytics page (the Phase 8 loaders, cached)
+# ---------------------------------------------------------------------------
+@st.cache_data(ttl="1h", show_spinner=False)
+def league_seasons() -> pd.DataFrame:
+    """Every (country, competition, season) that has a league table, newest first."""
+    return _query("""
+        SELECT DISTINCT country, competition_name, season_label, start_year
+        FROM   tactical_admin.v_league_table
+        ORDER  BY country, competition_name, start_year DESC""")
+
+
+@st.cache_data(ttl="10m", show_spinner=False)
+def league_table(country: str, competition: str, season: str) -> pd.DataFrame:
+    return _query("""
+        SELECT position, team_name, played, won, drawn, lost, goals_for, goals_against,
+               goal_difference, points
+        FROM   tactical_admin.v_league_table
+        WHERE  country = :c AND competition_name = :n AND season_label = :s
+        ORDER  BY position""", c=country, n=competition, s=season)
+
+
+def _with_conn(loader, *args, **kwargs) -> pd.DataFrame:
+    with get_connection("app") as conn:
+        return loader(conn, *args, **kwargs)
+
+
+@st.cache_data(ttl="10m", show_spinner=False)
+def title_race(country: str, competition: str, season: str) -> pd.DataFrame:
+    return _with_conn(charts.load_title_race, season, 4, country, competition)
+
+
+@st.cache_data(ttl="1h", show_spinner=False)
+def home_advantage(country: str, competition: str) -> pd.DataFrame:
+    return _with_conn(charts.load_home_advantage, country, competition)
+
+
+@st.cache_data(ttl="1h", show_spinner=False)
+def team_discipline(country: str, competition: str, season: str) -> pd.DataFrame:
+    return _with_conn(charts.load_team_discipline, season, country, competition)
+
+
+@st.cache_data(ttl="1h", show_spinner=False)
+def referee_strictness(min_matches: int, top: int = 12) -> pd.DataFrame:
+    return _with_conn(charts.load_referee_strictness, min_matches, top)

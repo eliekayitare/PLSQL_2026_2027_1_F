@@ -26,6 +26,10 @@ PAGES: list[PageSpec] = [
     PageSpec("app_pages/overview.py", "Overview", ":material/dashboard:",
              "Key numbers of the database, the active prediction model and the next predicted fixtures.",
              "", ALL),
+    PageSpec("app_pages/league.py", "League & analytics", ":material/leaderboard:",
+             "Any league table from 2000 to today, the title race, home advantage, club discipline "
+             "and referee strictness - all computed from the results in Oracle.",
+             "Football", ALL),
 ]
 
 
