@@ -1,13 +1,10 @@
 -- =====================================================
 -- Assignment 5 - Phase 0 : Setup and SQL baseline
 -- Author : Isaro Kelly | ID: 20251SEN153
--- Run as : lecturer user in XEPDB1
 -- =====================================================
 SET SERVEROUTPUT ON SIZE UNLIMITED
 
 -- 0.0 Sanity check: confirm the real column names of ENROLLMENTS.
---     The scripts assume: enrollment_id, student_id, course_id,
---     enrollment_date, score, grade, status. Adjust if yours differ.
 SELECT column_name, data_type, nullable
 FROM   user_tab_columns
 WHERE  table_name = 'ENROLLMENTS'
