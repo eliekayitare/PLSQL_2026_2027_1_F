@@ -13,14 +13,6 @@
 -- Rules  : R7
 -- Author : Ineza Ange Promise | ID: 29803
 -- ============================================================================
--- ============================================================================
--- TRIGGER: trg_enrollments_audit
--- Table  : ENROLLMENTS
--- Timing : AFTER   Level: ROW
--- Events : INSERT OR UPDATE OR DELETE
--- Rules  : R7
--- Author : Ineza Ange Promise | ID: 29803
--- ============================================================================
 CREATE OR REPLACE TRIGGER trg_enrollments_audit
 AFTER INSERT OR UPDATE OR DELETE ON enrollments
 FOR EACH ROW
