@@ -1,0 +1,57 @@
+-- ===========================================================
+-- Author : HABYARIMANA NSHUTI Remy | ID: 20252SEN075
+-- Course : INSY 8311 - Database Development with PL/SQL
+-- Project: Assignment 6 - Guarding the Registrar Data (Triggers)
+-- ===========================================================
+
+-- PHASE 4: REPORT_PKG AUDIT REPORT
+-- Merge this procedure into the EXISTING Assignment 5 REPORT_PKG specification
+-- and body. Preserve all Assignment 5 public procedures; do not replace the
+-- package with this fragment alone.
+--
+-- Add to PACKAGE SPECIFICATION:
+-- PROCEDURE audit_report(p_since IN TIMESTAMP DEFAULT TRUNC(SYSTIMESTAMP));
+--
+-- Add inside PACKAGE BODY:
+--
+-- PROCEDURE audit_report(p_since IN TIMESTAMP DEFAULT TRUNC(SYSTIMESTAMP)) IS
+--   CURSOR c_enrollments IS
+--     SELECT DISTINCT a.enrollment_id,
+--            s.first_name||' '||s.last_name student_name,c.course_code
+--     FROM enrollment_audit a
+--     JOIN students s ON s.student_id=a.student_id
+--     JOIN courses c ON c.course_id=a.course_id
+--     WHERE a.changed_at>=p_since
+--     ORDER BY a.enrollment_id;
+--   CURSOR c_changes(p_enrollment_id NUMBER) IS
+--     SELECT action,old_score,new_score,old_grade,new_grade,changed_by,changed_at
+--     FROM enrollment_audit
+--     WHERE enrollment_id=p_enrollment_id AND changed_at>=p_since
+--     ORDER BY changed_at,audit_id;
+--   l_row c_enrollments%ROWTYPE;
+--   l_i NUMBER:=0; l_u NUMBER:=0; l_d NUMBER:=0;
+-- BEGIN
+--   OPEN c_enrollments;
+--   LOOP
+--     FETCH c_enrollments INTO l_row;
+--     EXIT WHEN c_enrollments%NOTFOUND;
+--     DBMS_OUTPUT.PUT_LINE('Enrollment '||l_row.enrollment_id||' | '||
+--       l_row.student_name||' | '||l_row.course_code);
+--     FOR r IN c_changes(l_row.enrollment_id) LOOP
+--       DBMS_OUTPUT.PUT_LINE('  '||r.action||' | score '||
+--         NVL(TO_CHAR(r.old_score),'NULL')||' -> '||NVL(TO_CHAR(r.new_score),'NULL')||
+--         ' | grade '||NVL(r.old_grade,'NULL')||' -> '||NVL(r.new_grade,'NULL')||
+--         ' | by '||r.changed_by||' at '||TO_CHAR(r.changed_at,'HH24:MI:SS'));
+--       CASE r.action WHEN 'I' THEN l_i:=l_i+1
+--                     WHEN 'U' THEN l_u:=l_u+1
+--                     WHEN 'D' THEN l_d:=l_d+1 END CASE;
+--     END LOOP;
+--   END LOOP;
+--   CLOSE c_enrollments;
+--   DBMS_OUTPUT.PUT_LINE('Audit totals: I='||l_i||', U='||l_u||', D='||l_d);
+-- EXCEPTION WHEN OTHERS THEN
+--   IF c_enrollments%ISOPEN THEN CLOSE c_enrollments; END IF;
+--   RAISE;
+-- END audit_report;
+--
+-- Compile the full REPORT_PKG specification and body after merging.
