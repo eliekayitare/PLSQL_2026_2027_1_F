@@ -38,6 +38,10 @@ PAGES: list[PageSpec] = [
              "Build the starting XI for an upcoming match. Oracle blocks injured or suspended players "
              "and checks the lineup before it is confirmed.",
              "Football", frozenset({"COACH", "ADMIN"})),
+    PageSpec("app_pages/predictions.py", "Predictions", ":material/query_stats:",
+             "Our models against the bookmakers: upcoming fixtures, and the live track record once "
+             "the results are in.",
+             "Insights", ALL),
 ]
 
 

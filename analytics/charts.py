@@ -179,3 +179,21 @@ def discipline_chart(df: pd.DataFrame, season: str, competition: str = "Premier 
     fig.update_yaxes(showgrid=False)
     fig.update_layout(height=620)
     return fig
+
+
+def prediction_chart(home: str, away: str, model: tuple[float, float, float],
+                     market: tuple[float, float, float] | None, when: str) -> go.Figure:
+    """One fixture: our model's home/draw/away probabilities next to the bookmakers' (Phase 11)."""
+    outcomes = [f"{home} win", "Draw", f"{away} win"]
+    fig = go.Figure()
+    series = [("Our model", model, SERIES[0])] + ([("Bookmakers", market, SERIES[1])] if market else [])
+    for name, probs, colour in series:
+        fig.add_trace(go.Bar(
+            x=outcomes, y=[p * 100 for p in probs], name=name, marker={"color": colour, "cornerradius": 4},
+            text=[f"{p:.0%}" for p in probs], textposition="outside", textfont={"color": INK},
+            hovertemplate=f"{name}<br>%{{x}}: %{{y:.1f}}%<extra></extra>"))
+    _style(fig, f"{home} v {away}", f"{when} · probability of each result (bookmakers' margin removed)",
+           "Probability (%)")
+    fig.update_layout(barmode="group", bargap=0.3, bargroupgap=0.08, margin={"r": 30}, height=420)
+    fig.update_yaxes(range=[0, max(max(model), max(market or model)) * 100 + 12], ticksuffix="%")
+    return fig

@@ -98,3 +98,30 @@ def team_discipline(country: str, competition: str, season: str) -> pd.DataFrame
 @st.cache_data(ttl="1h", show_spinner=False)
 def referee_strictness(min_matches: int, top: int = 12) -> pd.DataFrame:
     return _with_conn(charts.load_referee_strictness, min_matches, top)
+
+
+# ---------------------------------------------------------------------------
+# Predictions page (the same for every user: cached)
+# ---------------------------------------------------------------------------
+@st.cache_data(ttl="10m", show_spinner=False)
+def scheduled_predictions() -> pd.DataFrame:
+    """Every predicted match still waiting for its result, with the market's view."""
+    df = _query("""
+        SELECT match_id, match_date, country, competition_name, home_team, away_team,
+               prob_home_win, prob_draw, prob_away_win, predicted_result,
+               market_home, market_draw, market_away, market_pick,
+               exp_home_goals, exp_away_goals, exp_total_goals, exp_total_cards
+        FROM   tactical_admin.v_match_predictions
+        WHERE  match_status = 'SCHEDULED'
+        ORDER  BY match_date, country, competition_name, home_team""")
+    num = ["prob_home_win", "prob_draw", "prob_away_win", "market_home", "market_draw", "market_away",
+           "exp_home_goals", "exp_away_goals", "exp_total_goals", "exp_total_cards"]
+    df[num] = df[num].astype(float)
+    return df
+
+
+@st.cache_data(ttl="10m", show_spinner=False)
+def prediction_record() -> pd.DataFrame:
+    """Predictions whose match has since been played (Phase 9 evaluation loader)."""
+    from ml import evaluate_predictions
+    return _with_conn(evaluate_predictions.load)

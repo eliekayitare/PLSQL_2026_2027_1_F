@@ -1,0 +1,11 @@
+PASS  page opens with its three tabs                            
+PASS  opens on the Premier League fixtures                      10 of 10
+PASS  model and market probabilities each add up to 100%        model 1.0000-1.0000, market 1.0000-1.0001
+PASS  fixture chart: model next to the bookmakers               Our model, Bookmakers
+PASS  all competitions -> every scheduled prediction            145 of 145
+PASS  track record: accuracy = Phase 9 evaluation               model 48.6%, bookmakers 50.3%
+PASS  track record: log-loss = Phase 9 evaluation               model 1.0335, bookmakers 1.0250
+PASS  per competition and match lists cover every scored match  173 matches
+PASS  models tab: the three active models                       MATCH_RESULT #24, TOTAL_CARDS #26, TOTAL_GOALS #25
+PASS  every role has the Predictions page                       
+=== Result: 10 passed, 0 failed ===
