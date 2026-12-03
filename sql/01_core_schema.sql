@@ -1,4 +1,5 @@
-﻿-- ============================================================================
+
+-- ============================================================================
 -- Script:  01_core_schema.sql
 -- Project: Flight Delay Monitoring System (INSY 8311)
 -- Author:  Iribagiza Benitha Laura (ID: 29594)
@@ -233,3 +234,16 @@ CREATE TABLE rejected_flights (
 );
 
 COMMIT;
+
+
+SELECT COUNT(*) AS total_tables FROM user_tables;
+
+-- Widen reason_code from CHAR(1) / VARCHAR2(1) to fit TECH, CREW, COMM, etc.
+ALTER TABLE CANCEL_REASONS MODIFY reason_code VARCHAR2(10);
+ALTER TABLE FLIGHTS MODIFY cancel_reason_code VARCHAR2(10);
+
+-- Ensure aircraft_id can hold tail registrations like ZZ-KGL01
+ALTER TABLE AIRCRAFT MODIFY aircraft_id VARCHAR2(15);
+ALTER TABLE FLIGHTS MODIFY aircraft_id VARCHAR2(15);
+
+desc flights;
