@@ -193,6 +193,27 @@ end reg_util_pkg;
 /
 
 -- ===========================================
+-- OUTPUT LAYOUT (display only, no effect on the code or the results)
+-- A function that returns VARCHAR2 is shown up to 4000 characters wide,
+-- so Script Output wraps every row. These SQL*Plus commands give each
+-- text column a fixed width so every row prints on one line.
+-- ===========================================
+set linesize 220
+set pagesize 50
+column object_name     format a20
+column object_type     format a14
+column status          format a8
+column grade           format a5
+column grade_null      format a10
+column name_v1         format a16
+column name_v2         format a16
+column course_code     format a11
+column course_fee      format a14
+column missing_student format a16
+column name_cleaned    format a14
+column money           format a14
+
+-- ===========================================
 -- TEST 1: package status (spec and body must both be VALID)
 -- ===========================================
 select object_name, object_type, status
@@ -236,3 +257,6 @@ select reg_util_pkg.letter_grade(null)               as grade_null,
        reg_util_pkg.seats_left('cs202')              as seats_cs202,
        reg_util_pkg.format_rwf(1500000)              as money
 from dual;
+
+-- back to the default layout for the next scripts
+clear columns
