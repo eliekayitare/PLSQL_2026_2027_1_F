@@ -76,16 +76,16 @@ END;
 -- P9 proof: enrollment 5 still has its old score (no change)
 SELECT enrollment_id, score, grade FROM enrollments WHERE enrollment_id = 5;
 
--- ---------- P14: private routine called from outside ----------
--- Remove the comment marks, run ONLY this block, take the screenshot of
--- PLS-00302: component 'CAN_ENROLL' must be declared, then comment it again.
--- BEGIN
---   DBMS_OUTPUT.PUT_LINE(registrar_pkg.can_enroll(1010, 103));
--- END;
--- /
+-- -- ---------- P14: private routine called from outside ----------
+-- -- Remove the comment marks, run ONLY this block, take the screenshot of
+-- -- PLS-00302: component 'CAN_ENROLL' must be declared, then comment it again.
+-- -- BEGIN
+-- --   DBMS_OUTPUT.PUT_LINE(registrar_pkg.can_enroll(1010, 103));
+-- -- END;
+-- -- /
 
--- ---------- end of the transaction ----------
-ROLLBACK;
+-- -- ---------- end of the transaction ----------
+-- ROLLBACK;
 
 -- ---------- P15: proof that nothing from the test was kept ----------
 SELECT COUNT(*) AS enrollments_after_rollback FROM enrollments;          -- 75
