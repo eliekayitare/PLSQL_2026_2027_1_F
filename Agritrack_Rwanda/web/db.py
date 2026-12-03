@@ -1,0 +1,46 @@
+"""
+AgriTrack Rwanda - web/db.py
+Everything the website needs to talk to Oracle.
+
+The website connects as AGRITRACK_WEB, which can only run packages.
+Each web request gets its own fresh database session, so one person's
+login can never leak into another person's request.
+"""
+import os
+
+import oracledb
+from dotenv import load_dotenv
+from flask import g
+
+load_dotenv()
+
+
+def get_db():
+    """The database connection for this request (opened on first use)."""
+    if "db" not in g:
+        g.db = oracledb.connect(
+            user=os.getenv("DB_USER"),
+            password=os.getenv("DB_PASSWORD"),
+            dsn=os.getenv("DB_DSN"),
+        )
+    return g.db
+
+
+def close_db(_error=None):
+    """Called by Flask at the end of every request."""
+    db = g.pop("db", None)
+    if db is not None:
+        db.close()
+
+
+def oracle_message(error):
+    """
+    Turn an Oracle error into the short, clear sentence for the user.
+    'ORA-20004: Access denied: ANALYST cannot ...\\nORA-06512: at ...'
+      -> 'Access denied: ANALYST cannot ...'
+    """
+    text = error.args[0].message if error.args else str(error)
+    first_line = text.splitlines()[0]
+    if first_line.startswith("ORA-") and ": " in first_line:
+        return first_line.split(": ", 1)[1]
+    return first_line
