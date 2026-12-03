@@ -150,17 +150,3 @@ and    object_name in ('TRG_ENROLLMENTS_AUDIT', 'TRG_STUDENTS_STATUS_CASCADE',
                        'TRG_ENROLLMENTS_CAPACITY', 'TRG_ENROLLMENTS_MAINTENANCE')
 order by object_name;
 
------------ readme question 1 (experiment, left commented out) ---------------------------
--- putting the r4 capacity check inside the row-level trg_enrollments_before_insert
--- means that trigger has to count the rows of ENROLLMENTS while ENROLLMENTS is
--- being changed. to reproduce the error for the screenshot:
---   1. add to trg_enrollments_before_insert:
---        select count(*) into v_count from enrollments
---        where course_id = :new.course_id and status = reg_constants_pkg.c_status_active;
---   2. run a multi-row insert ... select, inside a transaction, then roll back:
---        insert into enrollments (enrollment_id, student_id, course_id)
---        select enrollment_seq.nextval, student_id, 103
---        from   students where student_id in (1010, 1011);
---        rollback;
---   3. expected: ORA-04091: table LECTURER.ENROLLMENTS is mutating, trigger/function may not see it
---   4. re-run 03_validation_triggers.sql to put the original trigger back.
