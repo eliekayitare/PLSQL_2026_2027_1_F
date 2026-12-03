@@ -93,4 +93,4 @@ END;
 /
 
 -- Test: the Assignment 5 helpers still work (adjust the calls to your own signatures)
--- SELECT reg_util_pkg.letter_grade(87.5) FROM dual;
+SELECT reg_util_pkg.letter_grade(87.5) FROM dual;
