@@ -1,0 +1,24 @@
+﻿# Credentials & environment variables
+.env
+*.env
+*password*
+*secret*
+
+# Large raw data files (keep only small samples in data/)
+*.csv
+*.xlsx
+*.zip
+!data/sample_*.csv
+!data/flight_remarks.txt
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
