@@ -46,6 +46,9 @@ PAGES: list[PageSpec] = [
              "Ask football questions in plain English. A local, read-only AI answers from the statistics "
              "views and shows the SQL it ran.",
              "Insights", ALL),
+    PageSpec("app_pages/admin.py", "Admin", ":material/admin_panel_settings:",
+             "Change business rules live, manage accounts, read the audit log and check the data pipeline.",
+             "Administration", frozenset({"ADMIN"})),
 ]
 
 

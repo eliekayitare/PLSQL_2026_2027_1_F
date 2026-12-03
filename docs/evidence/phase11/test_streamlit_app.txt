@@ -4,7 +4,7 @@ PASS  password field is masked                                  PASSWORD
 PASS  empty form -> asks for both fields                        
 PASS  unknown user -> generic Oracle message                    ['Invalid username or password.']
 PASS  ...and nobody is signed in                                
-PASS  ADMIN sees the Overview page                              Overview, League & analytics, Squad, Lineups, Predictions, Ask the AI
+PASS  ADMIN sees the Overview page                              Overview, League & analytics, Squad, Lineups, Predictions, Ask the AI, Admin
 PASS  COACH sees the Overview page                              Overview, League & analytics, Squad, Lineups, Predictions, Ask the AI
 PASS  SCOUT sees the Overview page                              Overview, League & analytics, Squad, Predictions, Ask the AI
 PASS  an unknown role sees no page                              
