@@ -64,18 +64,31 @@ def done(message):
 
 # ------------------------------------------------------------------ login
 S = st.session_state
+
+def try_login():
+    """Runs when Log in is clicked OR Enter is pressed in the password box."""
+    u, p = S.get("login_user", "").strip().lower(), S.get("login_pwd", "")
+    if not u or not p or S.get("last_try") == (u, p):   # nothing new to check: don't count it twice
+        return
+    S.last_try = (u, p)
+    try:
+        S.role = call("sec_pkg.login", u, p, returns="text")
+    except oracledb.DatabaseError as e:
+        S.login_error = re.sub(r"^ORA-\d+: ", "", str(e).split("\n")[0])
+        return
+    S.user = u
+    S.actions = set(call("web_pkg.my_actions", u, returns="cursor").action_code)
+    for k in ("last_try", "login_pwd", "login_error"):
+        S.pop(k, None)
+
 if "user" not in S:
     st.title("Rwanda Youth Employment & Labour Market Insights")
     st.caption("INSY 8311 final project - Rwigamba Irakoze Corban (20251SEN254)")
-    with st.form("login"):
-        u = st.text_input("Username")
-        p = st.text_input("Password", type="password")
-        if st.form_submit_button("Log in"):
-            role = safe("sec_pkg.login", u, p, returns="text")
-            if role:
-                S.user, S.role = u.lower(), role
-                S.actions = set(call("web_pkg.my_actions", S.user, returns="cursor").action_code)
-                st.rerun()
+    st.text_input("Username", key="login_user")
+    st.text_input("Password", type="password", key="login_pwd", on_change=try_login)
+    st.button("Log in", on_click=try_login, type="primary")
+    if "login_error" in S:
+        st.error(S.pop("login_error"))
     st.info("Demo accounts: admin / Admin@123 - analyst1 / Analyst@123 - officer1 / Officer@123. "
             "5 wrong passwords lock the account (trigger).")
     st.stop()
@@ -180,8 +193,13 @@ elif page == "Ask the system":
                       placeholder="Which district had the highest youth unemployment in 2025?")
     if q and safe("sec_pkg.authorize", U, "AI_ASK"):
         with st.spinner("Thinking..."):
-            r = ask.ask(q)
-        st.success(r["answer"])
+            try:
+                r = ask.ask(q)
+            except Exception as e:            # never show a crash to the user
+                r = {"answer": f"Sorry, the question could not be answered ({type(e).__name__}).",
+                     "understood_by": "-", "intent": "error"}
+        (st.success if r["intent"] not in ("unknown", "error") and not r["answer"].startswith(("Your question seems unfinished", "I did not understand", "I only have", "Which district"))
+         else st.warning)(r["answer"])
         st.caption(f"Understood by {r['understood_by']} as '{r['intent']}'. "
                    "Every number comes from Oracle through a read-only account.")
 

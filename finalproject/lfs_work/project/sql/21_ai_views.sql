@@ -10,7 +10,7 @@
      3. The sentence is built from the rows Oracle returned
    So the AI cannot invent numbers, cannot write SQL, cannot change data.
 
-   LFS_AI can only SELECT the views below: no tables, no packages,
+   LFS_AI can only SELECT the 10 views below: no tables, no packages,
    no INSERT / UPDATE / DELETE (tested in ai/test_ask.py).
    ===================================================================== */
 
@@ -31,7 +31,7 @@ WHERE  indicator_code = 'YOUTH_UR';
 -- Read-only access for the AI account
 BEGIN
   FOR v IN (SELECT column_value AS view_name FROM TABLE(sys.odcivarchar2list(
-              'V_Q1_TREND', 'V_Q2_BY_SEX', 'V_Q2_BY_AREA', 'V_Q2_BY_DISTRICT',
+              'V_Q1_TREND', 'V_Q2_BY_SEX', 'V_Q2_BY_AREA', 'V_Q2_BY_PROVINCE', 'V_Q2_BY_DISTRICT',
               'V_Q3_BY_EDUCATION', 'V_Q4_HIGH_RISK_GROUPS', 'V_Q5_SECTOR_EVIDENCE',
               'V_AI_FORECAST', 'V_AI_BACKTEST'))) LOOP
     EXECUTE IMMEDIATE 'GRANT SELECT ON ' || v.view_name || ' TO lfs_ai';
@@ -40,7 +40,7 @@ END;
 /
 
 -- ---------------------------------------------------------------------
--- Check: exactly these 9 views, SELECT only
+-- Check: exactly these 10 views, SELECT only
 -- ---------------------------------------------------------------------
 COLUMN table_name FORMAT A22
 COLUMN privilege  FORMAT A10

@@ -1,6 +1,6 @@
 """Step 8 checks:  python ai/test_ask.py
 1. LFS_AI is read-only (break the rules: every change must FAIL)
-2. 14 questions in keyword mode (no Ollama): right question type and right number
+2. 27 questions in keyword mode (no Ollama): right question type and right number
 3. The same questions + 3 free-form ones with Ollama (used when there is no clear key word)
 """
 import time
@@ -46,12 +46,27 @@ QUESTIONS = [   # question, expected type, text the answer must contain
     ("Forecast for young women in 2027",                              "forecast",       "young women"),
     ("Compare 2021 and 2025",                                         "compare",        "down 11.8 points"),
     ("Which forecasting method performed better in backtesting?",     "method",         "Holt"),
-    ("What is the capital of France?",                                "unknown",        "only answer questions"),
+    # places, several years, employment
+    ("What does youth unemployment look like in Gicumbi?",            "place_rate",     "Gicumbi was 23.8%"),
+    ("Youth unemployment in Musanze between 2021 and 2025",           "place_rate",     "Musanze"),
+    ("Unemployment in the Northern Province in 2021",                 "place_rate",     "Northern Province"),
+    ("Women and men in 2019 and 2025",                                "by_sex",         "In 2019"),
+    ("Which province had the highest unemployment in 2021?",          "provinces",      "from highest to lowest"),
+    ("Which province had the highest unemployment rate in 29",        "provinces",      "did not understand the year"),
+    ("How many young people have a job?",                             "employment",     "had a job"),
+    # questions the system must NOT answer with a number
+    ("What does youth unemployment look like in",                     "youth_rate",     "unfinished"),
+    ("Compare 2021 and",                                              "unknown",        "unfinished"),
+    ("Youth unemployment in 2016",                                    "youth_rate",     "only have survey data"),
+    ("Forecast for 2035",                                             "forecast",       "only have forecasts"),
+    ("What is the capital city of France?",                           "unknown",        "don't have data"),
+    ("Who is the president of the USA?",                              "unknown",        "don't have data"),
+    ("What is the exchange rate of the dollar?",                      "unknown",        "don't have data"),
 ]
 FREE_FORM = [   # no clear key word: Ollama decides (part 3 only)
     ("How many young people were jobless in 2024?",                   "youth_rate",     "18.5%"),
     ("Do young graduates struggle to get work?",                      "education",      "University"),
-    ("Tell me a joke",                                                "unknown",        "only answer questions"),
+    ("Tell me a joke",                                                "unknown",        "don't have data"),
 ]
 
 for use_llm in (False, True):
