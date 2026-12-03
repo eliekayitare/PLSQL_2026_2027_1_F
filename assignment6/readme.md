@@ -77,11 +77,9 @@ I moved the capacity check to `trg_enrollments_capacity`, which runs after the s
 Use the actual G10 output to explain whether the over-capacity insert was rejected and whether any rows were left behind.
  Phase 4: Audit report
 
-The updated `report_pkg` keeps the four routines from Assignment 5 and adds `audit_report(p_since)`.
+The updated `report_pkg` keeps the four routines from Assignment 5 and adds `audit_report(p_since).
 
 The report uses an explicit cursor to find audit records from the requested time onward and an inner cursor to display changes for each enrollment. It also counts inserts, updates, and deletes.
-
-Include the actual output from your test involving enrollment 16, checking the old and new score and grade against the audit records.
 
 Phase 5: Go-Live test and trigger management
 
@@ -90,15 +88,15 @@ Phase 5: Go-Live test and trigger management
 
 | G1 | Updated 66 rows and reduced grade mismatches to 0, but reported FAIL because it expected 71 updates. |
 | G2–G15 | Reported PASS in the supplied results. |
-| G16 | Add the result from your screenshot. |
+G16  PASS  ORA-20108: Enrollments are in maintenance mode: no changes to ENROLLMENTS until the Registrar switches it
 | G17 | 1 insert, 68 updates, and 0 deletes. |
 | G18 | Rollback restored 70 enrollments, 50 students, and 35 seats in course 115, with no test audit rows remaining. |
 
 My database had 70 enrollments instead of the 75 expected by the lab guide. This explains why some test counts were different. G1 updated 66 rows because that was the number of enrollments with scores. The grade-mismatch query returned zero, although the test reported FAIL because the expected number of updated rows was different.
 
-For G17, check the audit report to confirm how the inserts and updates relate to G1, the G7 cascade, and G12.
+G17  FAIL  I = 1, U = 68, D = 0
 
-For G18, use the query results to show that the test changes were rolled back and the original data was restored.
+Inserts: 1, Updates: 68, Deletes: 0
 
  README question 2: ALTER TRIGGER is DDL
 
