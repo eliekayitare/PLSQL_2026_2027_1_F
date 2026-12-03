@@ -271,15 +271,46 @@ that sign in ask for the account's password (hidden) and **roll back** everythin
 | `python -m tests.test_streamlit_app` | 11: sign-in gate, masked password, Oracle's refusal message, menu per role |
 | `python -m tests.test_app_league` | 9: tables (Leicester 81 in 2015/16), consistency, the four charts, Brazil's calendar seasons |
 | `python -m tests.test_db_calls` | 7: commit/rollback helper, Oracle refusals turned into readable messages |
-| `python -m tests.test_app_squad` | 19: as the real coach and scout - injuries, fitness, grades, every refusal, another club's player refused |
+| `python -m tests.test_app_squad` | 20: as the real coach and scout - injuries, fitness, grades, every refusal, another club's player refused |
 | `python -m tests.test_app_lineups` | 15: as the real coach - Rule 5, 11 starters, keeper in goal, confirmed = frozen, late injury, one per match, practice draft |
 | `python -m tests.test_app_predictions` | 10: probabilities add up, track record equals the Phase 9 evaluation |
 | `python -m tests.test_app_ai` | 8: with the real local model - answer and its SQL, attack refused, Ollama off handled |
-| `python -m tests.test_app_admin` | 15: as the real admin - live rule change and its audit entry, out-of-range refused, accounts, no hash in the log, balanced runs |
+| `python -m tests.test_app_admin` | 16: as the real admin - live rule change and its audit entry, out-of-range refused, accounts, no hash in the log, balanced runs |
 
 Bugs the tests found and fixed: a closed-injury form that kept an empty selection
 (Streamlit keeps the value of a select box first drawn with no options), and a
 "practice draft" choice whose `None` value could be taken for the match.
+
+## Live business-rule modification (Phase 12)
+
+The thresholds of the business rules live in the `BUSINESS_RULES` table, not in code.
+The PL/SQL rules, triggers and the nightly job read them **at the moment they run**, so
+an administrator can change one in the app (**Admin > Business rules > Apply now**) and
+it applies at once: no restart, no new code. Oracle only accepts a whole number inside
+each rule's range (ORA-20003), records who changed it, and the audit log keeps the
+before and after values.
+
+| Rule (default) | Read by | How to see the change |
+|---|---|---|
+| `LOSING_STREAK_ALERT` (3) | `TIS_ALERTS_PKG` (result trigger, nightly job, *Evaluate alerts now*) | Admin > Business rules: set it to 2, click **Evaluate alerts now**: tested on the real data, open alerts went from 64 to 126; each new alert quotes "alert limit 2" |
+| `LOGIN_MAX_FAILED_ATTEMPTS` (5), `LOGIN_LOCK_MINUTES` (15) | `TIS_AUTH_PKG.login`, on every sign-in | Set them to 3 and 1, then sign in 3 times with a wrong password: the account is locked for 1 minute; Admin > Users shows "Locked until"; a password reset unlocks it |
+| `YELLOW_CARD_LIMIT` (5), `RED_CARD_LIMIT`, ban lengths | `TRG_APPEARANCES_CARDS`, when cards are loaded | Proven by `sql/tests/test_discipline_triggers.sql`: with the limit lowered from 5 to 2, the second yellow card creates a ban. Seen in the app only when new appearance data arrives |
+| `WORKLOAD_MAX_MINUTES`, `WORKLOAD_WINDOW_DAYS` | `TIS_ALERTS_PKG.check_workload` | Same as the losing streak, once recent appearance data exists |
+
+Safety added for this phase: the app account could call the alert package's
+`evaluate_all` directly, which checked no permission (found while preparing the demo).
+The app now reaches alerts only through `TIS_ALERT_APP_PKG`: `acknowledge` (a coach,
+own club) and `evaluate_now` (`EDIT_BUSINESS_RULES`); its EXECUTE on `TIS_ALERTS_PKG`
+was revoked (`sql/phase12/01_alerts_for_the_app.sql`, which also creates `V_APP_ALERTS`).
+Coaches see and acknowledge their club's alerts (Squad > Alerts).
+
+Honest limit: alerts raised under a lower threshold stay open after the threshold is
+raised again - they were true when raised ("lost its last 2 matches; alert limit 2") and
+the audit log shows the rule change that caused them.
+
+Tests: `sql/tests/test_alerts_for_app.sql` (15, including the limit 3 -> 2 effect),
+`python -m tests.test_app_admin` (16, the same change through the page),
+`python -m tests.test_app_squad` (20, the coach's alerts).
 
 ## Setup
 
@@ -392,8 +423,8 @@ ends with the 2025/26 season; 2026/27 match results come from football-data.co.u
 | 9 – Predictive analytics | ✅ Complete |
 | 10 – Local AI assistant (read-only) | ✅ Complete |
 | 11 – Streamlit web application | ✅ Complete |
-| 12 – Live business-rule modification | ⏳ Next |
-| 13 – Recorded demonstration | ☐ |
+| 12 – Live business-rule modification | ✅ Complete |
+| 13 – Recorded demonstration | ⏳ Next |
 
 ## Data source and honesty
 
