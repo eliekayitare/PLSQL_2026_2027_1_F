@@ -1,6 +1,6 @@
 -- ============================================================================
 -- SCRIPT: 02_trg_support_pkg.sql
--- PHASE : Phase 1 - trg_support_pkg (error codes and maintenance mode)
+-- PHASE : Phase 1 - trg_support_pkg 
 -- Author: Nyakare Shania | ID: 29700
 -- ============================================================================
 SET SERVEROUTPUT ON SIZE UNLIMITED;
@@ -16,9 +16,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED;
 --           set_maintenance_mode, is_maintenance_mode
 -- Author  : Nyakare Shania | ID: 29700
 -- ===========================================
--- Every trigger raises its errors through raise_error, so all the messages have the same format.
 CREATE OR REPLACE PACKAGE trg_support_pkg AS
-    -- Error codes of the rules table (R1 to R11)
     c_err_invalid_student     CONSTANT PLS_INTEGER := -20101;
     c_err_student_not_active  CONSTANT PLS_INTEGER := -20102;
     c_err_course_full         CONSTANT PLS_INTEGER := -20103;
@@ -40,7 +38,6 @@ END trg_support_pkg;
 
 CREATE OR REPLACE PACKAGE BODY trg_support_pkg AS
 
-    -- Maintenance flag (R10). Private, so it can only change through set_maintenance_mode.
     g_maintenance BOOLEAN := FALSE;
 
     -- ------------------------------------------------------------------------
