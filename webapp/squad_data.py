@@ -65,3 +65,14 @@ def player_matches(conn, player_id: int, limit: int = 40) -> pd.DataFrame:
                started, minutes_played, goals, assists
         FROM   {S}.v_app_player_matches WHERE player_id = :p
         ORDER  BY match_date DESC FETCH FIRST :n ROWS ONLY""", p=player_id, n=limit)
+
+
+def alerts(conn, team_id: int | None = None) -> pd.DataFrame:
+    """Alerts the signed-in user may see (Oracle filters by role and club), newest first."""
+    where = "WHERE team_id = :t" if team_id is not None else ""
+    binds = {"t": team_id} if team_id is not None else {}
+    return _rows(conn, f"""
+        SELECT alert_id, alert_type, severity, status, message, team_name, player_name, created_at,
+               acknowledged_by, acknowledged_at
+        FROM   {S}.v_app_alerts {where}
+        ORDER  BY CASE status WHEN 'OPEN' THEN 0 ELSE 1 END, created_at DESC, alert_id DESC""", **binds)

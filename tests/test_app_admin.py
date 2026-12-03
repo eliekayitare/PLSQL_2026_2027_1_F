@@ -83,6 +83,18 @@ def main() -> int:
         report(refused_with(at, "ORA-20003") and refused_with(at, f"from {lo} to {hi}"),
                f"value {hi + 1} (outside {lo}-{hi}) -> Oracle refuses", texts(at.error))
 
+        # -- the live effect: lower the losing-streak limit, evaluate, new alerts -------
+        at.button(key="ad_eval").click().run()                       # catch up first
+        before = int({m.label: m.value for m in at.metric}["Open alerts"])
+        streak = int(rules.loc["LOSING_STREAK_ALERT", "rule_value"])
+        at.selectbox(key="ad_rule_code").set_value("LOSING_STREAK_ALERT")
+        at.number_input(key="ad_rule_value").set_value(streak - 1)
+        at.button(key="ad_rule_save").click().run()
+        at.button(key="ad_eval").click().run()
+        after_open = int({m.label: m.value for m in at.metric}["Open alerts"])
+        report(after_open > before and any(f"{after_open - before} new alert" in x.value for x in at.success),
+               f"streak limit {streak} -> {streak - 1}, evaluate: new alerts", f"open alerts {before} -> {after_open}")
+
         # -- accounts ----------------------------------------------------------------
         password = secrets.token_urlsafe(18)
         def new_account(name: str) -> None:

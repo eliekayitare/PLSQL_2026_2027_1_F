@@ -81,6 +81,32 @@ with tab_rules:
                                         "old_values": "Before", "new_values": "After"},
                          alt="The latest business-rule changes from the audit log")
 
+    st.subheader("Alerts raised by the rules")
+    st.caption("Alerts are raised by triggers after each result and by the nightly job. To see the effect of "
+               "a new threshold at once, evaluate now: Oracle re-checks every current team and player with "
+               "the rules as they are at this moment.")
+    if st.button("Evaluate alerts now", icon=":material/notifications_active:", key="ad_eval"):
+        try:
+            n = call_function(conn, "tactical_admin.tis_alert_app_pkg.evaluate_now", int, [])
+            saved(f"Alerts evaluated with the current thresholds: {n} new alert(s).")
+        except BusinessError as exc:
+            refused(exc)
+    alerts = squad_data.alerts(conn)
+    open_alerts = alerts[alerts.status == "OPEN"]
+    with st.container(horizontal=True):
+        st.metric("Open alerts", len(open_alerts), border=True)
+        st.metric("Losing streak", int((open_alerts.alert_type == "LOSING_STREAK").sum()), border=True)
+        st.metric("Workload", int((open_alerts.alert_type == "WORKLOAD").sum()), border=True)
+        st.metric("Acknowledged", len(alerts) - len(open_alerts), border=True)
+    st.dataframe(
+        open_alerts, hide_index=True, key="ad_alerts",
+        column_order=["created_at", "severity", "alert_type", "team_name", "player_name", "message"],
+        column_config={"created_at": st.column_config.DatetimeColumn("Raised", format="D MMM YYYY, HH:mm"),
+                       "severity": "Severity", "alert_type": "Type", "team_name": "Club",
+                       "player_name": "Player", "message": "Alert"},
+        alt="Open alerts of every club, newest first",
+    )
+
 # ---------------------------------------------------------------------------
 # Users
 # ---------------------------------------------------------------------------
