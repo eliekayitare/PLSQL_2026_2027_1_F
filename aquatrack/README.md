@@ -53,11 +53,11 @@ aquatrack/
    git branch --show-current
    ```
 
-2. Create and activate the virtual environment, install dependencies, and prepare `.env`:
+2. Create and activate the virtual environment, install dependencies, and prepare `.env` (using `py -3.11` if installed, or Oracle's bundled CPython `C:\app\manzi\product\26ai\dbhomeFree\python\bin\python.exe`):
    ```powershell
-   cd aquatrack
-   python -m venv .venv
+   C:\app\manzi\product\26ai\dbhomeFree\python\bin\python.exe -m venv .venv
    .\.venv\Scripts\Activate.ps1
+   cd aquatrack
    pip install -r requirements.txt
    Copy-Item .env.example .env
    ```
