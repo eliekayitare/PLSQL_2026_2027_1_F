@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Log in - AgriTrack Rwanda{% endblock %}
+{% block content %}
+<section class="login-card">
+  <h1>Log in</h1>
+  <p class="muted">Farm and livestock data from the NISR surveys, checked and kept safe.</p>
+  <form method="post" autocomplete="off">
+    <label for="username">Username</label>
+    <input id="username" name="username" required autofocus>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AgriTrack Rwanda{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="leaf">&#127793;</span> AgriTrack Rwanda
+    </a>
+    {% if session.username %}
+      <div class="who">
+        <span>{{ session.username }}</span>
+        <span class="role role-{{ session.role|lower }}">{{ session.role }}</span>
+        <a class="btn btn-light" href="{{ url_for('logout') }}">Log out</a>
+      </div>
+    {% endif %}
+  </header>
+
+  <main class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    AgriTrack Rwanda &middot; NISR AHS 2024 and SAS 2024 Season A data &middot; INSY 8311, AUCA
+  </footer>
+  <script>
+    // every message fades away by itself after 3 seconds
+    setTimeout(function () {
+      document.querySelectorAll('.flash').forEach(function (box) {
+        box.classList.add('flash-hide');
+        setTimeout(function () { box.remove(); }, 500);
+      });
+    }, 3000);
+  </script>
+</body>
+</html>

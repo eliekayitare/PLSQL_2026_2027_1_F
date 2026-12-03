@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Welcome, {{ session.username }}</h1>
+<p class="muted">
+  You are logged in as <strong>{{ session.role }}</strong>
+  {% if session.district %} for district {{ session.district }}{% endif %}.
+  These are the parts of AgriTrack you can use:
+</p>
+<div class="tiles">
+  {% for name, page in menu %}
+    {% if page %}
+      <a class="tile tile-link" href="{{ url_for(page) }}">
+        <h2>{{ name }}</h2>
+        <p class="muted">Open &rarr;</p>
+      </a>
+    {% else %}
+      <div class="tile">
+        <h2>{{ name }}</h2>
+        <p class="muted">Coming soon</p>
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endblock %}
