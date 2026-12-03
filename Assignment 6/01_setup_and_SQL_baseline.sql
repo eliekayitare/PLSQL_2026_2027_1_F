@@ -33,39 +33,30 @@ increment by 1;
 -- Query 1: Find incorrect grades
 -- ================================================
 
-select
-    e.enrollment_id,
-    s.first_name,
-    s.last_name,
-    c.course_code,
-    e.score,
-    e.grade as stored_grade,
-
-    case
-        when e.score >= 90 then 'a'
-        when e.score >= 80 then 'b'
-        when e.score >= 70 then 'c'
-        when e.score >= 60 then 'd'
-        when e.score is not null then 'f'
-        else null
-    end as correct_grade
-
+select e.enrollment_id,
+       s.first_name || ' ' || s.last_name as student_name,
+       c.course_code,
+       e.score,
+       e.grade as stored_grade,
+       case
+           when e.score >= 90 then 'A'
+           when e.score >= 80 then 'B'
+           when e.score >= 70 then 'C'
+           when e.score >= 60 then 'D'
+           else 'F'
+       end as correct_grade
 from enrollments e
-join students s
-    on e.student_id = s.student_id
-join courses c
-    on e.course_id = c.course_id
-
+join students s on e.student_id = s.student_id
+join courses c on e.course_id = c.course_id
 where e.score is not null
-and e.grade <>
-    case
-        when e.score >= 90 then 'a'
-        when e.score >= 80 then 'b'
-        when e.score >= 70 then 'c'
-        when e.score >= 60 then 'd'
-        else 'f'
-    end;
-
+  and e.grade <> case
+           when e.score >= 90 then 'A'
+           when e.score >= 80 then 'B'
+           when e.score >= 70 then 'C'
+           when e.score >= 60 then 'D'
+           else 'F'
+       end;
+       
 -- ===============================================
 -- Query 2: Check course capacity  
 -- ===============================================

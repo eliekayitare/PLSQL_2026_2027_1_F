@@ -5,7 +5,6 @@
 
 ------------Package specification-----------------
 create or replace package trg_support_pkg as
-
     -- error codes
     c_err_invalid_student constant pls_integer := -20101;
     c_err_student_not_active constant pls_integer := -20102;
@@ -22,12 +21,10 @@ create or replace package trg_support_pkg as
         p_code in pls_integer,
         p_detail in varchar2 default null
     );
-
     -- turn maintenance mode on or off
     procedure set_maintenance_mode(
         p_on in boolean
     );
-
     -- check whether maintenance mode is on
     function is_maintenance_mode
     return boolean;
@@ -70,8 +67,6 @@ create or replace package body trg_support_pkg as
                 return 'Unknown error';
         end case;
     end get_error_message;
-
-
     -- raise an application error
     procedure raise_error(
         p_code in pls_integer,
@@ -87,7 +82,6 @@ create or replace package body trg_support_pkg as
 
         raise_application_error(p_code, v_message);
     end raise_error;
-
 
     -- switch maintenance mode on or off
     procedure set_maintenance_mode(
@@ -112,7 +106,6 @@ end trg_support_pkg;
 set serveroutput on;
 
 begin
-
     -- test first error
     begin
         trg_support_pkg.raise_error(
@@ -129,7 +122,6 @@ begin
             end if;
     end;
 
-
     -- test second error
     begin
         trg_support_pkg.raise_error(
@@ -145,7 +137,19 @@ begin
                 dbms_output.put_line('pass');
             end if;
     end;
-
 end;
 /
 
+set serveroutput on;
+
+declare
+    v_score number;
+    v_grade varchar2(2);
+begin
+    v_score := reg_util_pkg.round_score(87.3);
+    v_grade := reg_util_pkg.letter_grade(v_score);
+
+    dbms_output.put_line('Rounded score: ' || v_score);
+    dbms_output.put_line('Letter grade: ' || v_grade);
+end;
+/

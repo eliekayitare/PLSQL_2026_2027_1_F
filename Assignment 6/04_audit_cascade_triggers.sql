@@ -16,84 +16,37 @@ for each row
 begin
     if inserting then
         insert into enrollment_audit (
-            audit_id,
-            enrollment_id,
-            student_id,
-            course_id,
-            action,
-            old_status,
-            new_status,
-            old_score,
-            new_score,
-            old_grade,
-            new_grade
+            audit_id, enrollment_id, student_id, course_id,
+            action, new_status, new_score, new_grade
         )
         values (
-            enrollment_audit_seq.nextval,
-            :new.enrollment_id,
-            :new.student_id,
-            :new.course_id,
-            'I',
-            null,
-            :new.status,
-            null,
-            :new.score,
-            null,
-            :new.grade
+            enrollment_audit_seq.nextval, :new.enrollment_id,
+            :new.student_id, :new.course_id,
+            'I', :new.status, :new.score, :new.grade
         );
+
     elsif updating then
         insert into enrollment_audit (
-            audit_id,
-            enrollment_id,
-            student_id,
-            course_id,
-            action,
-            old_status,
-            new_status,
-            old_score,
-            new_score,
-            old_grade,
-            new_grade
+            audit_id, enrollment_id, student_id, course_id,
+            action, old_status, new_status, old_score, new_score,
+            old_grade, new_grade
         )
         values (
-            enrollment_audit_seq.nextval,
-            :new.enrollment_id,
-            :new.student_id,
-            :new.course_id,
-            'U',
-            :old.status,
-            :new.status,
-            :old.score,
-            :new.score,
-            :old.grade,
-            :new.grade
+            enrollment_audit_seq.nextval, :new.enrollment_id,
+            :new.student_id, :new.course_id,
+            'U', :old.status, :new.status, :old.score, :new.score,
+            :old.grade, :new.grade
         );
+
     elsif deleting then
         insert into enrollment_audit (
-            audit_id,
-            enrollment_id,
-            student_id,
-            course_id,
-            action,
-            old_status,
-            new_status,
-            old_score,
-            new_score,
-            old_grade,
-            new_grade
+            audit_id, enrollment_id, student_id, course_id,
+            action, old_status, old_score, old_grade
         )
         values (
-            enrollment_audit_seq.nextval,
-            :old.enrollment_id,
-            :old.student_id,
-            :old.course_id,
-            'D',
-            :old.status,
-            null,
-            :old.score,
-            null,
-            :old.grade,
-            null
+            enrollment_audit_seq.nextval, :old.enrollment_id,
+            :old.student_id, :old.course_id,
+            'D', :old.status, :old.score, :old.grade
         );
     end if;
 end;
@@ -198,3 +151,8 @@ begin
     trg_support_pkg.set_maintenance_mode(FALSE);
 end;
 /
+
+insert into enrollments (student_id, course_id)
+select 1010, 103
+from dual;
+
