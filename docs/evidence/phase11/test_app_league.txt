@@ -1,0 +1,10 @@
+PASS  opens on the English Premier League                     England / Premier League / 2026/27
+PASS  2015/16: Leicester champions on 81 points               Leicester 81, 20 teams
+PASS  table is consistent: wins = losses, goals for = against 
+PASS  Title race: chart drawn, no error                       
+PASS  Home advantage: chart drawn, no error                   
+PASS  Discipline: chart drawn, no error                       
+PASS  Referees: chart drawn, no error                         
+PASS  new country resets competition and season               Serie A 2026 (calendar year)
+PASS  no card data -> says so instead of an empty chart       
+=== Result: 9 passed, 0 failed ===

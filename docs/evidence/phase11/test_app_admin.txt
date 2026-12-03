@@ -1,0 +1,18 @@
+PASS  a COACH has no Admin page in the menu                     
+PASS  a SCOUT has no Admin page in the menu                     
+=== as ADMIN elysee.admin ===
+PASS  page opens with its four tabs, nothing refused            
+PASS  YELLOW_CARD_LIMIT changed live, by whom recorded          5 -> 4 by elysee.admin
+PASS  ...and the change is in the audit log                     UPDATE YELLOW_CARD_LIMIT
+PASS  value 21 (outside 1-20) -> Oracle refuses                 **Oracle refused this (ORA-20003).** A value given to a procedure breaks a business rule: YELLOW_CARD_LIMIT must be a wh
+PASS  create a COACH account for Arsenal                        test.tmpcoach: COACH, Arsenal
+PASS  the same username again -> Oracle refuses                 **Oracle refused this (ORA-20003).** A value given to a procedure breaks a business rule: the username "test.tmpcoach" i
+PASS  deactivate the account                                    'test.tmpcoach' is now INACTIVE. An INACTIVE account can do nothing (Rule 1).
+PASS  deactivate yourself -> Oracle refuses                     **Oracle refused this (ORA-20003).** A value given to a procedure breaks a business rule: you cannot deactivate your own
+PASS  reset its password                                        Password of 'test.tmpcoach' reset; the account is unlocked.
+PASS  audit: the account's changes, by the admin, no hash       ['INSERT', 'UPDATE', 'UPDATE']
+PASS  sign-in history shows this sign-in first                  03 Dec 19:44
+PASS  pipeline: every successful run is balanced                9 runs
+PASS  rejected rows can be inspected with their reason          13 run/reason groups
+    (rule change, test account and its changes rolled back)
+=== Result: 15 passed, 0 failed ===

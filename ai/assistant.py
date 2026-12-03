@@ -64,12 +64,16 @@ V_AI_PLAYER_SEASON_STATS(full_name, position, sub_position, season_label, start_
 Rules:
 - Several countries use the same league name ('Premier League' exists in England AND Russia;
   also Championship, League One, League Two, Bundesliga, Serie A, Super League, Superliga).
-  ALWAYS filter on country together with competition_name, e.g. country = 'England'.
+  In the views that HAVE a competition_name column (match results, league table, home advantage,
+  team discipline) ALWAYS filter on country together with it, e.g. country = 'England'.
 - season_label is '2025/26' for European leagues and '2026' for calendar-year leagues.
 - Team names are short: 'Man United', 'Man City', 'Nott''m Forest', 'Arsenal', 'Liverpool'.
   For a team or player name use UPPER(col) LIKE UPPER('%name%').
-- Player statistics exist for the English Premier League only, seasons 2012/13 to 2025/26.
+- Player statistics exist for the English Premier League only, seasons 2012/13 to 2025/26;
+  V_AI_PLAYER_SEASON_STATS has NO country or competition_name column (do not filter on them).
 - Data runs from 2000 to November 2026. "Latest" or "current" means the highest start_year.
+- When ranking by a rate (yellows_per_match, fouls_per_match, minutes_per_goal...), ignore tiny
+  samples: referees WHERE matches >= 50, teams WHERE matches >= 10, players WHERE minutes >= 900.
 - Limit long results with FETCH FIRST n ROWS ONLY (at most 50). No semicolon. No comments.
 - If the question cannot be answered from these views (passwords, users, injuries, changing data),
   reply exactly: CANNOT_ANSWER
@@ -83,6 +87,13 @@ EXAMPLES = [
      "SELECT match_date, home_team, away_team, home_goals, away_goals FROM V_AI_MATCH_RESULTS "
      "WHERE country = 'England' AND season_label = '2023/24' AND ((home_team = 'Arsenal' AND away_team = 'Chelsea') "
      "OR (home_team = 'Chelsea' AND away_team = 'Arsenal')) ORDER BY match_date"),
+    ("Which referee shows the most red cards per match?",
+     "SELECT referee_name, matches, reds_per_match FROM V_AI_REFEREE_STATS "
+     "WHERE matches >= 50 ORDER BY reds_per_match DESC FETCH FIRST 1 ROWS ONLY"),
+    ("Which Premier League player needed the fewest minutes per goal in 2018/19?",
+     "SELECT full_name, team_name, goals, minutes, minutes_per_goal FROM V_AI_PLAYER_SEASON_STATS "
+     "WHERE season_label = '2018/19' AND minutes >= 900 AND minutes_per_goal IS NOT NULL "
+     "ORDER BY minutes_per_goal FETCH FIRST 1 ROWS ONLY"),
     ("How many assists did Kevin De Bruyne have in 2019/20?",
      "SELECT full_name, team_name, assists FROM V_AI_PLAYER_SEASON_STATS "
      "WHERE UPPER(full_name) LIKE UPPER('%De Bruyne%') AND season_label = '2019/20'"),
@@ -127,6 +138,18 @@ def _chat(messages: list[dict], max_tokens: int = 300) -> str:
             return json.loads(resp.read())["message"]["content"]
     except urllib.error.URLError as exc:
         raise RuntimeError(f"the local AI (Ollama at {OLLAMA_URL}) is not reachable: {exc.reason}") from None
+
+
+def availability() -> str | None:
+    """None when the local model is ready, otherwise why not (for the app to show)."""
+    try:
+        with urllib.request.urlopen(f"{OLLAMA_URL}/api/tags", timeout=3) as resp:
+            names = {m.get("name") for m in json.loads(resp.read()).get("models", [])}
+    except (urllib.error.URLError, OSError, ValueError):
+        return f"The local AI (Ollama at {OLLAMA_URL}) is not running. Start Ollama, then reload this page."
+    if MODEL not in names:
+        return f"Ollama is running but the model {MODEL} is not installed. Run: ollama pull {MODEL}"
+    return None
 
 
 def _write_sql(question: str, previous_error: str | None = None, previous_sql: str | None = None) -> str:

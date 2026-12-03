@@ -1,0 +1,52 @@
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+OBJECT_NAME            STATUS
+---------------------- -------
+V_APP_FITNESS          VALID
+V_APP_INJURIES         VALID
+V_APP_PLAYER_MATCHES   VALID
+V_APP_SCOUT_REPORTS    VALID
+
+
+TABLE_NAME             GRANTEE          PRIVILEGE
+---------------------- ---------------- ----------
+V_APP_FITNESS          TIS_APP_ROLE     SELECT
+V_APP_INJURIES         TIS_APP_ROLE     SELECT
+V_APP_PLAYER_MATCHES   TIS_APP_ROLE     SELECT
+V_APP_SCOUT_REPORTS    TIS_APP_ROLE     SELECT
+

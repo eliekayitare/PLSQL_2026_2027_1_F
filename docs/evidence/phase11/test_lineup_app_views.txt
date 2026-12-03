@@ -1,0 +1,24 @@
+=== Lineups page views tests (2026-12-02 23:51:04, user TACTICAL_ADMIN) ===
+PASS  lineups: nobody signed in sees nothing              none
+PASS  lineups: coach A sees only club A                   TEST TEAM A
+PASS  lineups: coach B sees only club B                   TEST TEAM B
+PASS  lineups: INACTIVE coach sees nothing                none
+PASS  lineups: scout sees nothing                         none
+PASS  lineups: admin sees every club                      TEST TEAM A, TEST TEAM B
+PASS  starters and substitutes are counted                4-4-2 DRAFT, 2 starters + 1 sub
+PASS  players: coach A sees only club A                   TEST KEEPER A, TEST STRIKER A, TEST SUB A
+PASS  players: scout sees nothing                         none
+PASS  players: admin sees both clubs                      TEST KEEPER A, TEST KEEPER B, TEST STRIKER A, TEST SUB A
+PASS  each starter shows the slot they fill               TEST KEEPER A=GK, TEST STRIKER A=CF, TEST SUB A=bench
+PASS  a player injured after being picked shows           INJURED
+PASS  formations: 11 x 11 slots, keeper first             11 formations, 121 slots, 11 with GK in slot 1
+PASS  the three views are granted to the app only         V_APP_FORMATIONS:TIS_APP_ROLE, V_APP_LINEUPS:TIS_APP_ROLE, V_APP_LINEUP_PLAYERS:TIS_APP_ROLE
+=== Result: 14 passed, 0 failed. Test data rolled back, identifier cleared. ===
+
+PL/SQL procedure successfully completed.
+
+
+TEST_USERS TEST_PLAYERS TEST_TEAMS
+---------- ------------ ----------
+         0            0          0
+

@@ -130,7 +130,7 @@ def home_advantage_chart(df: pd.DataFrame, competition="Premier League") -> go.F
                   "% of matches")
 
 
-def title_race_chart(df: pd.DataFrame, season: str) -> go.Figure:
+def title_race_chart(df: pd.DataFrame, season: str, competition: str = "Premier League") -> go.Figure:
     fig = go.Figure()
     ends = []
     for i, (team, g) in enumerate(df.groupby("position", sort=True)):
@@ -142,7 +142,7 @@ def title_race_chart(df: pd.DataFrame, season: str) -> go.Figure:
                                  hovertemplate=f"{name}: %{{y}} pts (%{{customdata}})<extra></extra>"))
         ends.append((f"{name} {int(g['points'].iloc[-1])}", g["points"].iloc[-1], colour))
     _label_line_ends(fig, df["matchday"].max(), ends)
-    return _style(fig, f"Premier League {season}: the title race",
+    return _style(fig, f"{competition} {season}: the title race",
                   "Cumulative points after each match, top 4 (computed from the results in Oracle)",
                   "Points", "Matchday")
 
@@ -165,7 +165,7 @@ def referee_chart(df: pd.DataFrame) -> go.Figure:
     return fig
 
 
-def discipline_chart(df: pd.DataFrame, season: str) -> go.Figure:
+def discipline_chart(df: pd.DataFrame, season: str, competition: str = "Premier League") -> go.Figure:
     df = df.sort_values("yellows_per_match")
     fig = go.Figure(go.Bar(
         x=df["yellows_per_match"], y=df["team_name"], orientation="h",
@@ -173,9 +173,27 @@ def discipline_chart(df: pd.DataFrame, season: str) -> go.Figure:
         customdata=df[["yellows", "reds", "fouls_per_match"]],
         hovertemplate="%{y}<br>%{x:.2f} yellows per match<br>%{customdata[0]} yellows · %{customdata[1]} reds · "
                       "%{customdata[2]:.1f} fouls per match<extra></extra>"))
-    fig = _style(fig, f"Premier League {season}: discipline by club",
+    fig = _style(fig, f"{competition} {season}: discipline by club",
                  "Yellow cards per match (hover for reds and fouls)", "", "Yellow cards per match")
     fig.update_xaxes(showgrid=True, gridcolor=GRID)
     fig.update_yaxes(showgrid=False)
     fig.update_layout(height=620)
+    return fig
+
+
+def prediction_chart(home: str, away: str, model: tuple[float, float, float],
+                     market: tuple[float, float, float] | None, when: str) -> go.Figure:
+    """One fixture: our model's home/draw/away probabilities next to the bookmakers' (Phase 11)."""
+    outcomes = [f"{home} win", "Draw", f"{away} win"]
+    fig = go.Figure()
+    series = [("Our model", model, SERIES[0])] + ([("Bookmakers", market, SERIES[1])] if market else [])
+    for name, probs, colour in series:
+        fig.add_trace(go.Bar(
+            x=outcomes, y=[p * 100 for p in probs], name=name, marker={"color": colour, "cornerradius": 4},
+            text=[f"{p:.0%}" for p in probs], textposition="outside", textfont={"color": INK},
+            hovertemplate=f"{name}<br>%{{x}}: %{{y:.1f}}%<extra></extra>"))
+    _style(fig, f"{home} v {away}", f"{when} · probability of each result (bookmakers' margin removed)",
+           "Probability (%)")
+    fig.update_layout(barmode="group", bargap=0.3, bargroupgap=0.08, margin={"r": 30}, height=420)
+    fig.update_yaxes(range=[0, max(max(model), max(market or model)) * 100 + 12], ticksuffix="%")
     return fig

@@ -1,0 +1,72 @@
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+OBJECT_NAME              STATUS
+------------------------ -------
+V_APP_BUSINESS_RULES     VALID
+V_APP_ETL_RUNS           VALID
+V_APP_LOGIN_HISTORY      VALID
+V_APP_REJECTED_RECORDS   VALID
+V_APP_USERS              VALID
+V_SESSION_ACTIONS        VALID
+
+6 rows selected.
+
+
+TABLE_NAME               GRANTEE          PRIVILEGE
+------------------------ ---------------- ----------
+V_APP_BUSINESS_RULES     TIS_APP_ROLE     SELECT
+V_APP_ETL_RUNS           TIS_APP_ROLE     SELECT
+V_APP_LOGIN_HISTORY      TIS_APP_ROLE     SELECT
+V_APP_REJECTED_RECORDS   TIS_APP_ROLE     SELECT
+V_APP_USERS              TIS_APP_ROLE     SELECT
+

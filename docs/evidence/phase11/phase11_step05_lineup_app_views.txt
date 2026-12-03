@@ -1,0 +1,41 @@
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+View created.
+
+
+Comment created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+OBJECT_NAME            STATUS
+---------------------- -------
+V_APP_FORMATIONS       VALID
+V_APP_LINEUPS          VALID
+V_APP_LINEUP_PLAYERS   VALID
+
+
+TABLE_NAME             GRANTEE          PRIVILEGE
+---------------------- ---------------- ----------
+V_APP_FORMATIONS       TIS_APP_ROLE     SELECT
+V_APP_LINEUPS          TIS_APP_ROLE     SELECT
+V_APP_LINEUP_PLAYERS   TIS_APP_ROLE     SELECT
+
