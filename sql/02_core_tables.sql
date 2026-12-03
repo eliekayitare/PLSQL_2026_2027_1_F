@@ -1,10 +1,9 @@
 -- =====================================================================
 -- 02_core_tables.sql
 -- Project : Vehicle Safety Recall and Complaint Tracker (NHTSA)
--- Run as  : NHTSA_PROJ (after 01_complaints_staging.sql)
--- 14 core tables (+ 2 staging tables: stg_complaints, stg_recalls).
--- Every CHECK constraint is NAMED so that the step-4 query can count it.
--- Create order matters: parents first, children after.
+-- Run as  : NHTSA_PROJ 
+-- 14 core tables (+ 2 staging tables: stg_complaints, stg_recalls)
+-- Every CHECK constraint is NAMED so that the step-4 query can count it
 -- =====================================================================
 
 -- ---------- A. ACCESS CONTROL (rule R1, R6, R7) ----------------------
@@ -41,7 +40,7 @@ CREATE TABLE models (
 CREATE TABLE components (
   component_id     NUMBER GENERATED ALWAYS AS IDENTITY CONSTRAINT pk_components PRIMARY KEY,
   component_name   VARCHAR2(200) NOT NULL CONSTRAINT uq_components_name UNIQUE,
-  component_group  VARCHAR2(100)   -- text before the first ':' e.g. SERVICE BRAKES
+  component_group  VARCHAR2(100)   
 );
 
 -- ---------- C. LOAD CONTROL (step 5: load report) --------------------
@@ -58,7 +57,6 @@ CREATE TABLE load_runs (
 );
 
 -- ---------- D. THE REAL DATA ------------------------------------------
--- Complaints: CMPLID from NHTSA is the primary key (ODINO repeats per component)
 CREATE TABLE complaints (
   cmplid          NUMBER(9) CONSTRAINT pk_complaints PRIMARY KEY,
   odino           NUMBER(9) NOT NULL,
@@ -79,13 +77,12 @@ CREATE TABLE complaints (
   state_code      CHAR(2),
   miles           NUMBER(7),
   source_type     VARCHAR2(4),
-  description     VARCHAR2(4000),          -- unstructured driver text
-  severity_class  VARCHAR2(10)             -- filled by trigger
+  description     VARCHAR2(4000),          
+  severity_class  VARCHAR2(10)             
                   CONSTRAINT ck_cmpl_severity CHECK (severity_class IN ('MINOR','SERIOUS','CRITICAL')),
   load_id         NUMBER CONSTRAINT fk_cmpl_load REFERENCES load_runs(load_id)
 );
 
--- Recalls: RECORD_ID from NHTSA is the primary key (CAMPNO repeats per make/model/year)
 CREATE TABLE recalls (
   recall_id           NUMBER(9) CONSTRAINT pk_recalls PRIMARY KEY,
   campaign_no         VARCHAR2(12) NOT NULL,
@@ -93,9 +90,9 @@ CREATE TABLE recalls (
   model_year          NUMBER(4) NOT NULL
                       CONSTRAINT ck_rcl_year CHECK (model_year BETWEEN 1950 AND 2100),
   component_name      VARCHAR2(256),
-  recall_date         DATE NOT NULL,        -- RCDATE
+  recall_date         DATE NOT NULL,        
   potential_units     NUMBER(9) CONSTRAINT ck_rcl_units CHECK (potential_units >= 0),
-  defect_summary      CLOB,                 -- up to 6000 chars (unstructured)
+  defect_summary      CLOB,                 
   consequence_summary VARCHAR2(4000),
   corrective_action   CLOB,
   load_id             NUMBER CONSTRAINT fk_rcl_load REFERENCES load_runs(load_id)
@@ -107,11 +104,11 @@ CREATE TABLE rejected_rows (
   load_id      NUMBER NOT NULL CONSTRAINT fk_rej_load REFERENCES load_runs(load_id),
   source_name  VARCHAR2(12) NOT NULL
                CONSTRAINT ck_rej_source CHECK (source_name IN ('COMPLAINTS','RECALLS')),
-  stg_id       NUMBER NOT NULL,             -- points back to the staging row
-  source_key   VARCHAR2(30),                -- CMPLID or RECORD_ID as text
-  rule_code    VARCHAR2(5)  NOT NULL,       -- e.g. R2, R3
+  stg_id       NUMBER NOT NULL,             
+  source_key   VARCHAR2(30),                
+  rule_code    VARCHAR2(5)  NOT NULL,       
   reason       VARCHAR2(200) NOT NULL,
-  raw_data     VARCHAR2(1000),              -- key raw values for review
+  raw_data     VARCHAR2(1000),              
   rejected_at  TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL
 );
 
@@ -128,7 +125,7 @@ CREATE TABLE model_totals (
 -- ---------- G. THRESHOLDS AND ALERTS (rules R4, R5, R6) --------------
 CREATE TABLE thresholds (
   threshold_id   NUMBER GENERATED ALWAYS AS IDENTITY CONSTRAINT pk_thresholds PRIMARY KEY,
-  model_id       NUMBER CONSTRAINT fk_thr_model REFERENCES models(model_id), -- NULL = default for all
+  model_id       NUMBER CONSTRAINT fk_thr_model REFERENCES models(model_id), 
   period_days    NUMBER(3) DEFAULT 30 NOT NULL
                  CONSTRAINT ck_thr_period CHECK (period_days > 0),
   watch_count    NUMBER(6) NOT NULL CONSTRAINT ck_thr_watch CHECK (watch_count > 0),
@@ -182,8 +179,8 @@ CREATE TABLE audit_history (
   column_name        VARCHAR2(30),
   old_value          VARCHAR2(500),
   new_value          VARCHAR2(500),
-  changed_by_user_id NUMBER CONSTRAINT fk_audit_user REFERENCES users(user_id),  -- application user
-  db_user            VARCHAR2(30) DEFAULT USER NOT NULL,                          -- database user
+  changed_by_user_id NUMBER CONSTRAINT fk_audit_user REFERENCES users(user_id),  
+  db_user            VARCHAR2(30) DEFAULT USER NOT NULL,                          
   changed_at         TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL
 );
 
@@ -197,7 +194,7 @@ CREATE INDEX ix_alert_model_st  ON alerts (model_id, status);
 CREATE INDEX ix_audit_table_rec ON audit_history (table_name, record_id);
 CREATE INDEX ix_rej_load        ON rejected_rows (load_id, rule_code);
 
--- ---------- K. SEED THE 4 ROLES (from the proposal) ------------------
+-- ---------- K. SEED THE 4 ROLES ------------------
 INSERT INTO roles (role_id, role_name, description) VALUES (1, 'ADMIN', 'Creates users, assigns roles, reads full audit history and load reports');
 INSERT INTO roles (role_id, role_name, description) VALUES (2, 'SAFETY_ANALYST', 'Views complaints, recalls, alerts; acknowledges and closes alerts; sets thresholds');
 INSERT INTO roles (role_id, role_name, description) VALUES (3, 'DATA_STEWARD', 'Runs loading and cleaning; reviews rejected rows');
@@ -205,7 +202,6 @@ INSERT INTO roles (role_id, role_name, description) VALUES (4, 'CONSUMER_ADVOCAT
 COMMIT;
 
 -- ---------- L. STEP 4 OF THE DEMO: prove the design exists -----------
--- Counts primary keys, foreign keys and NAMED check constraints per table.
 SELECT t.table_name,
        COUNT(CASE WHEN c.constraint_type = 'P' THEN 1 END) AS pk,
        COUNT(CASE WHEN c.constraint_type = 'R' THEN 1 END) AS fk,
@@ -218,9 +214,3 @@ AND    t.table_name NOT LIKE 'EXT\_%'  ESCAPE '\'
 GROUP  BY t.table_name
 ORDER  BY t.table_name;
 
--- ---------- M. RESET (only if you must start again; reverse order) ---
--- DROP TABLE audit_history; DROP TABLE predictions; DROP TABLE alerts;
--- DROP TABLE thresholds; DROP TABLE model_totals; DROP TABLE rejected_rows;
--- DROP TABLE recalls; DROP TABLE complaints; DROP TABLE load_runs;
--- DROP TABLE components; DROP TABLE models; DROP TABLE makes;
--- DROP TABLE users; DROP TABLE roles;
