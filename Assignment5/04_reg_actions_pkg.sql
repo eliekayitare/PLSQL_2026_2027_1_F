@@ -40,23 +40,21 @@ CREATE OR REPLACE PACKAGE BODY reg_actions_pkg IS
     ) IS
         PRAGMA AUTONOMOUS_TRANSACTION;
     BEGIN
-        INSERT INTO registrar_log (
-            log_id,
-            action,
-            student_id,
-            course_id,
-            details,
-            logged_by,
-            logged_at
-        ) VALUES (
-            registrar_log_seq.NEXTVAL,
-            p_action,
-            p_student_id,
-            p_course_id,
-            SUBSTR(p_details, 1, 400),
-            USER,
-            SYSDATE
-        );
+      INSERT INTO registrar_log (
+         log_id,
+         action,
+         student_id,
+         course_id,
+         details,
+         log_date
+     ) VALUES (
+         registrar_log_seq.NEXTVAL,
+         p_action,
+         p_student_id,
+         p_course_id,
+         SUBSTR(p_details, 1, 4000),
+         SYSTIMESTAMP
+     );
         COMMIT;
     EXCEPTION
         WHEN OTHERS THEN
