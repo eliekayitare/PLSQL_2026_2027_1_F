@@ -14,21 +14,16 @@ SET SERVEROUTPUT ON SIZE UNLIMITED;
 -- The script ends with ROLLBACK and proves that the data is back to its original state.
 -- ============================================================================
 
--- Values before the test (used for the G18 proof)
-VARIABLE b_enr   NUMBER
-VARIABLE b_stu   NUMBER
-VARIABLE b_seats NUMBER
-VARIABLE b_audit NUMBER
-BEGIN
-    SELECT COUNT(*) INTO :b_enr FROM enrollments;
-    SELECT COUNT(*) INTO :b_stu FROM students;
-    SELECT max_students INTO :b_seats FROM courses WHERE course_id = 115;
-    SELECT NVL(MAX(audit_id), 0) INTO :b_audit FROM enrollment_audit;
-END;
-/
-
 DECLARE
     v_start    TIMESTAMP := SYSTIMESTAMP;
+    v_enr_before   NUMBER;
+    v_stu_before   NUMBER;
+    v_seats_before NUMBER;
+    v_audit_before NUMBER;
+    v_enr_after    NUMBER;
+    v_stu_after    NUMBER;
+    v_seats_after  NUMBER;
+    v_audit_new    NUMBER;
     v_next     NUMBER;
     v_new_sid  NUMBER;
     v_g5_id    NUMBER;
@@ -50,6 +45,12 @@ DECLARE
     v_u        NUMBER;
     v_d        NUMBER;
 BEGIN
+    -- Values before the test (used for the G18 proof)
+    SELECT COUNT(*) INTO v_enr_before FROM enrollments;
+    SELECT COUNT(*) INTO v_stu_before FROM students;
+    SELECT max_students INTO v_seats_before FROM courses WHERE course_id = 115;
+    SELECT NVL(MAX(audit_id), 0) INTO v_audit_before FROM enrollment_audit;
+
     -- ------------------------------------------------------------------------
     -- G1: UPDATE enrollments SET score = score WHERE score IS NOT NULL
     -- Expected: 71 rows updated; the grade mismatch query of Phase 0 returns 0 rows
@@ -295,8 +296,6 @@ BEGIN
             DBMS_OUTPUT.PUT_LINE('G12: FAIL - ' || SQLERRM);
     END;
 
-    -- An existing enrollment (not the G5 one) is found with SQL for G13 and G14,
-    -- and the last existing one for G16.
     SELECT MIN(enrollment_id) INTO v_other_id FROM enrollments WHERE enrollment_id <> v_g5_id;
     SELECT MAX(enrollment_id) INTO v_last_id  FROM enrollments WHERE enrollment_id <> v_g5_id;
 
@@ -374,7 +373,7 @@ BEGIN
                NVL(SUM(CASE action WHEN 'D' THEN 1 ELSE 0 END), 0)
           INTO v_i, v_u, v_d
           FROM enrollment_audit
-         WHERE audit_id > :b_audit;
+         WHERE audit_id > v_audit_before;
 
         IF v_i = 1 AND v_d = 0 AND v_u = v_g1_rows + v_g7_rows + 1 THEN
             DBMS_OUTPUT.PUT_LINE('G17: PASS - I = ' || v_i || ', U = ' || v_u || ', D = ' || v_d);
@@ -386,24 +385,36 @@ BEGIN
             DBMS_OUTPUT.PUT_LINE('G17: FAIL - ' || SQLERRM);
     END;
 
-    -- Audit report of this run, called before the ROLLBACK
     DBMS_OUTPUT.PUT_LINE('---------------- audit report ----------------');
     report_pkg.audit_report(v_start);
+
+    -- ------------------------------------------------------------------------
+    -- G18: ROLLBACK and proof that the data is back to its original state
+    -- Expected: 75 enrollments, 50 students, course 115 back to its seats, no audit rows
+    -- ------------------------------------------------------------------------
+    ROLLBACK;
+
+    SELECT COUNT(*) INTO v_enr_after FROM enrollments;
+    SELECT COUNT(*) INTO v_stu_after FROM students;
+    SELECT max_students INTO v_seats_after FROM courses WHERE course_id = 115;
+    SELECT COUNT(*) INTO v_audit_new FROM enrollment_audit WHERE audit_id > v_audit_before;
+
+    DBMS_OUTPUT.PUT_LINE('G18: enrollments ' || v_enr_after || ' (before ' || v_enr_before || '), students '
+        || v_stu_after || ' (before ' || v_stu_before || '), seats of course 115 '
+        || v_seats_after || ' (before ' || v_seats_before || '), new audit rows ' || v_audit_new);
+
+    IF v_enr_after = v_enr_before AND v_stu_after = v_stu_before
+       AND v_seats_after = v_seats_before AND v_audit_new = 0 THEN
+        DBMS_OUTPUT.PUT_LINE('G18: PASS - the data is back to its original state');
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('G18: FAIL - the data is not back to its original state');
+    END IF;
 END;
 /
 
--- ============================================================================
--- G18: ROLLBACK and proof that the data is back to its original state
--- Expected: 75 enrollments, 50 students, course 115 back to its seats, no audit rows
--- ============================================================================
-ROLLBACK;
-
 SELECT
-    (SELECT COUNT(*) FROM enrollments)                                  AS enrollments_now,
-    :b_enr                                                              AS enrollments_before,
-    (SELECT COUNT(*) FROM students)                                     AS students_now,
-    :b_stu                                                              AS students_before,
-    (SELECT max_students FROM courses WHERE course_id = 115)            AS seats_115_now,
-    :b_seats                                                            AS seats_115_before,
-    (SELECT COUNT(*) FROM enrollment_audit WHERE audit_id > :b_audit)   AS new_audit_rows
+    (SELECT COUNT(*) FROM enrollments)                                AS enrollments_now,
+    (SELECT COUNT(*) FROM students)                                   AS students_now,
+    (SELECT max_students FROM courses WHERE course_id = 115)          AS seats_115_now,
+    (SELECT COUNT(*) FROM enrollment_audit)                           AS audit_rows_total
 FROM dual;
