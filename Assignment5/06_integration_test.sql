@@ -2,7 +2,8 @@
 -- FILE    : 06_integration_test.sql   (Phase 5.1)
 -- Purpose : prove every business rule in ONE transaction, then
 --           ROLLBACK and prove nothing from the test was kept
--- Author  : Rwigamba Irakoze Corban 20251SEN254
+-- Run as  : lecturer, F5 (Run Script), Dbms Output on
+-- Author  : Rwigamba Irakoze Corban | ID: 20251SEN254
 -- ===========================================
 SET SERVEROUTPUT ON
 SET AUTOCOMMIT OFF
@@ -95,3 +96,26 @@ WHERE  log_id > :v_last_log;                                              -- 0
 
 SELECT student_id, status FROM students WHERE student_id = 1049;         -- old status
 SELECT course_id, max_students FROM courses WHERE course_id = 115;       -- old max
+
+-- ---------- README question 3 ----------
+-- 1) Counters right after the ROLLBACK (they were reset in P13, so 0).
+BEGIN
+  registrar_pkg.print_session_summary;
+END;
+/
+-- 2) Clearer proof: enroll again, ROLLBACK, then look at the counters
+--    BEFORE reset_session. The row is gone but the counter still says 1.
+DECLARE
+  v_msg VARCHAR2(400);
+BEGIN
+  registrar_pkg.enroll_student(1010, 103, v_msg);
+  DBMS_OUTPUT.PUT_LINE(v_msg);
+END;
+/
+ROLLBACK;
+SELECT COUNT(*) AS enrollments_after_second_rollback FROM enrollments;   -- 75
+BEGIN
+  registrar_pkg.print_session_summary;      -- Enrolled 1 although rolled back
+  registrar_pkg.reset_session;
+END;
+/
