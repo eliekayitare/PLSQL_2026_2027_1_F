@@ -141,7 +141,7 @@ def main() -> int:
                "second confirmed lineup for the same match -> refused", texts(at.error))
 
         # -- 5. a practice draft cannot be confirmed ------------------------------
-        at.selectbox(key="lu_new_match").set_value(None)
+        at.selectbox(key="lu_new_match").set_value(0)                 # "Practice draft (no match)"
         at.button(key="lu_create").click().run()
         at.button(key="lu_confirm").click().run()
         report(refused_with(at, "practice draft"), "practice draft (no match) -> confirm refused", texts(at.error))

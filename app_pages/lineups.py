@@ -15,6 +15,7 @@ from database.calls import BusinessError, call_function, call_procedure
 from webapp import lineup_data, session, squad_data
 
 PKG = lineup_data.LINEUP_PKG
+PRACTICE = 0                                           # the "no match" choice (no real match has id 0)
 
 user = session.current_user()
 conn = session.user_connection()
@@ -68,9 +69,9 @@ if is_coach:
                     "can be confirmed.", icon=":material/event_busy:")
         with st.form("lu_new_form", border=False):
             match_labels = {r.match_id: match_label(r) for r in upcoming.itertuples()}
-            options = list(match_labels) + [None]
-            match_id = st.selectbox("Match", options, key="lu_new_match",
-                                    format_func=lambda m: match_labels[m] if m is not None else "Practice draft (no match)")
+            # PRACTICE (0), not None: a None option is easily mistaken for "nothing chosen"
+            match_id = st.selectbox("Match", list(match_labels) + [PRACTICE], key="lu_new_match",
+                                    format_func=lambda m: match_labels.get(m, "Practice draft (no match)"))
             descriptions = forms.drop_duplicates("formation_code").set_index("formation_code").description
             formation = st.selectbox("Formation", list(descriptions.index), key="lu_new_formation",
                                      index=list(descriptions.index).index("4-3-3 Attacking")
@@ -79,7 +80,7 @@ if is_coach:
             notes = st.text_input("Notes (optional)", max_chars=500, key="lu_new_notes")
             if st.form_submit_button("Create draft", icon=":material/add:", key="lu_create", type="primary"):
                 try:
-                    new_id = call_function(conn, f"{PKG}.create_lineup", int, [formation, match_id, notes or None])
+                    new_id = call_function(conn, f"{PKG}.create_lineup", int, [formation, match_id or None, notes or None])
                     saved(f"Lineup {new_id} created as a DRAFT in {formation}.", select=new_id)
                 except BusinessError as exc:
                     refused(exc)
