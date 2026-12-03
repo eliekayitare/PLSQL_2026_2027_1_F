@@ -42,6 +42,10 @@ PAGES: list[PageSpec] = [
              "Our models against the bookmakers: upcoming fixtures, and the live track record once "
              "the results are in.",
              "Insights", ALL),
+    PageSpec("app_pages/ask_ai.py", "Ask the AI", ":material/smart_toy:",
+             "Ask football questions in plain English. A local, read-only AI answers from the statistics "
+             "views and shows the SQL it ran.",
+             "Insights", ALL),
 ]
 
 

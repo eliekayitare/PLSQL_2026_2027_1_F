@@ -1,0 +1,9 @@
+PASS  page opens, local AI ready, chat box shown                qwen2.5-coder:3b
+PASS  2015/16 champion -> Leicester                             Leicester City won the Premier League in 2015/16.
+PASS  the SQL it ran is shown under the answer                  SELECT team_name FROM V_AI_LEAGUE_TABLE WHERE country = 'England' AND competition_name = 'Premier Le
+PASS  'delete every match' -> refused, nothing run              I can only answer football questions from the match, league, team, referee and player statistics views - I cannot read or change anything el
+PASS  the conversation keeps both questions in order            
+PASS  clear -> empty conversation, examples offered again       
+PASS  a clicked example is asked once                           A Grieve gives the most yellow cards per match with 4.66 yellows per match.
+PASS  Ollama off -> clear message, chat box disabled            The local AI (Ollama at http://localhost:1) is not running. Start Ollama, then reload this page.
+=== Result: 8 passed, 0 failed ===
