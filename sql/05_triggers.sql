@@ -436,7 +436,7 @@ ORDER  BY table_name, trigger_name;
 -- =====================================================================
 -- 5. TESTS - "say the event, do it, show the result" (demo step 8)
 --    A test restaurant is used so real data is not changed.
---    Run each block separately: highlight BEGIN ... / then F5.
+
 -- =====================================================================
 
 -- Setup: a test restaurant in the Bronx (Ctrl+Enter, then COMMIT)
