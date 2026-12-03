@@ -1,0 +1,29 @@
+=== Admin page views tests (2026-12-03 19:28:52, user TACTICAL_ADMIN) ===
+PASS  rules: nobody signed in sees none                       0
+PASS  rules: a coach sees every rule                          11
+PASS  rules: an INACTIVE admin sees none                      0
+PASS  users: admin sees every account                         7
+PASS  users: coach sees none                                  0
+PASS  users: scout sees none                                  0
+PASS  users: INACTIVE admin sees none                         0
+PASS  users: the password hash is not in the view             0
+PASS  logins: admin sees every attempt                        43
+PASS  logins: coach sees none                                 0
+PASS  etl runs: admin sees every run                          9
+PASS  etl runs: scout sees none                               0
+PASS  etl runs: every SUCCESS run is balanced                 0
+PASS  rejects: admin sees every rejected row                  48380
+PASS  rejects: coach sees none                                0
+PASS  give COACH the MANAGE_USERS action -> sees users        7
+PASS  take it away again -> sees none                         0
+PASS  grants: five views, app only                            V_APP_BUSINESS_RULES:TIS_APP_ROLE, V_APP_ETL_RUNS:TIS_APP_ROLE, V_APP_LOGIN_HISTORY:TIS_APP_ROLE, V_APP_REJECTED_RECORDS:TIS_APP_ROLE,
+V_APP_USERS:TIS_APP_ROLE
+=== Result: 18 passed, 0 failed. Test data rolled back, identifier cleared. ===
+
+PL/SQL procedure successfully completed.
+
+
+TEST_USERS COACH_MANAGE_USERS TEST_TEAMS
+---------- ------------------ ----------
+         0                  0          0
+
