@@ -13,8 +13,6 @@ SET SERVEROUTPUT ON SIZE UNLIMITED;
 -- Rules   : R7
 -- Author  : Nyakare Shania | ID: 29700
 -- ===========================================
--- One row in ENROLLMENT_AUDIT for every inserted, updated or deleted enrollment.
--- :OLD is NULL for an INSERT and :NEW is NULL for a DELETE, so the columns fill themselves.
 CREATE OR REPLACE TRIGGER trg_enrollments_audit
 AFTER INSERT OR UPDATE OR DELETE ON enrollments
 FOR EACH ROW
@@ -52,9 +50,6 @@ END trg_enrollments_audit;
 -- Rules   : R8
 -- Author  : Nyakare Shania | ID: 29700
 -- ===========================================
--- The WHEN clause keeps the body from running unless the student changes from Active to another status.
--- A WHEN clause is plain SQL and cannot read a package constant, so 'Active' is typed there.
--- The updates on ENROLLMENTS fire the ENROLLMENTS triggers (audit, capacity, maintenance).
 CREATE OR REPLACE TRIGGER trg_students_status_cascade
 AFTER UPDATE OF status ON students
 FOR EACH ROW
@@ -81,9 +76,6 @@ END trg_students_status_cascade;
 -- Rules   : R4
 -- Author  : Nyakare Shania | ID: 29700
 -- ===========================================
--- Runs once, after the whole statement. At that moment ENROLLMENTS is no longer mutating, so it can be read.
--- One query (GROUP BY and HAVING) looks for a course with more Active enrollments than max_students.
--- If one is found the error undoes the whole statement.
 CREATE OR REPLACE TRIGGER trg_enrollments_capacity
 AFTER INSERT OR UPDATE OF status ON enrollments
 BEGIN
@@ -109,9 +101,6 @@ END trg_enrollments_capacity;
 -- Rules   : R10
 -- Author  : Nyakare Shania | ID: 29700
 -- ===========================================
--- Rule R10 is about the statement, not about a row: while maintenance mode is on, nothing may run on ENROLLMENTS.
--- A statement-level trigger fires once, before any row is touched, even when the statement affects zero rows.
--- A row-level trigger would not fire at all for a statement that matches no row.
 CREATE OR REPLACE TRIGGER trg_enrollments_maintenance
 BEFORE INSERT OR UPDATE OR DELETE ON enrollments
 BEGIN
@@ -122,7 +111,6 @@ BEGIN
 END trg_enrollments_maintenance;
 /
 
--- Check: all four triggers must be ENABLED and VALID
 SELECT t.trigger_name, t.table_name, t.status AS trigger_status, o.status AS object_status
   FROM user_triggers t
   JOIN user_objects  o ON o.object_name = t.trigger_name AND o.object_type = 'TRIGGER'
@@ -130,13 +118,6 @@ SELECT t.trigger_name, t.table_name, t.status AS trigger_status, o.status AS obj
                           'TRG_ENROLLMENTS_CAPACITY', 'TRG_ENROLLMENTS_MAINTENANCE')
  ORDER BY t.trigger_name;
 
--- ============================================================================
--- README question 1: the experiment (kept as a comment so the script runs without error)
--- 1) Remove the comment marks from the block below, run it alone and take the screenshot.
--- 2) The error is ORA-04091 (table ENROLLMENTS is mutating). The ROLLBACK and the
---    DROP TRIGGER at the end remove everything of the experiment.
--- 3) Put the comment marks back before you commit the file.
--- ============================================================================
 -- CREATE OR REPLACE TRIGGER trg_enrollments_capacity_try
 -- BEFORE INSERT ON enrollments
 -- FOR EACH ROW
