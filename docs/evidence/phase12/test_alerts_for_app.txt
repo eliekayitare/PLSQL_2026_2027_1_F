@@ -1,0 +1,25 @@
+=== Alerts for the app tests (2026-12-03 20:09:45, user TACTICAL_ADMIN) ===
+PASS  nobody signed in sees no alert                          none
+PASS  coach A sees the team alert of club A                   TEST TEAM A:LOSING_STREAK
+PASS  coach B sees the alert on their player                  TEST TEAM B:WORKLOAD
+PASS  scout sees no alert                                     none
+PASS  admin sees both                                         TEST TEAM A:LOSING_STREAK, TEST TEAM B:WORKLOAD
+PASS  coach B acknowledges club A's alert -> refused          -20002
+PASS  coach A acknowledges it -> accepted                     0
+PASS  ...recorded with who acknowledged it                    ACKNOWLEDGED by t_coach_a
+PASS  acknowledge it twice -> refused                         -20003
+PASS  evaluate with nobody signed in -> refused               -20002
+PASS  a coach evaluates -> refused                            -20002
+PASS  evaluate twice, same limit -> nothing new               0
+PASS  limit 3 -> 2: evaluate raises new alerts                yes (62)
+PASS  the new alerts quote the new limit                      62
+PASS  app: the wrapper and the view, not TIS_ALERTS_PKG       TIS_ALERT_APP_PKG:EXECUTE, V_APP_ALERTS:SELECT
+=== Result: 15 passed, 0 failed. Test data, rule change and new alerts rolled back. ===
+
+PL/SQL procedure successfully completed.
+
+
+STREAK_LIMIT TEST_USERS TEST_TEAMS
+------------ ---------- ----------
+           3          0          0
+
