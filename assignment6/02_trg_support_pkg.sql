@@ -6,7 +6,7 @@
 --           raise_error, set_maintenance_mode, is_maintenance_mode
 -- Private : error_text (standard message per code),
 --           g_maintenance (the maintenance flag, FALSE at start)
--- Author  : Rwigamba Irakoze Corban
+-- Author  : Rwigamba Irakoze Corban 20251sen254
 -- ===========================================
 CREATE OR REPLACE PACKAGE trg_support_pkg IS
 
