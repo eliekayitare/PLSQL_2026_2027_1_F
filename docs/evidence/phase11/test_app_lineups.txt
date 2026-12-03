@@ -1,0 +1,18 @@
+PASS  a scout has no Lineups page in the menu                   Overview, League & analytics, Squad
+=== as COACH arsenal.coach (club 306) ===
+PASS  the club has a SCHEDULED match                            Brentford v Arsenal, 02 Dec 2026
+PASS  page opens for the coach                                  
+PASS  create a DRAFT for the fixture (4-3-3 Attacking)          lineup 43: {'Status': 'DRAFT', 'Starters': '0 / 11', 'Substitutes': '0', 'Match': '02 Dec 2026'}
+PASS  Rule 5: injured player refused (ORA-20004)                **Oracle refused this (ORA-20004).** A SUSPENDED or INJURED player cannot be put in a lineup: Viktor Gyökeres (player 18
+PASS  fill empty slots -> 11 available starters                 11 players, Viktor Gyökeres left out
+PASS  confirm with 10 starters -> refused                       **Oracle refused this (ORA-20003).** A value given to a procedure breaks a business rule: a confirmed lineup needs exact
+PASS  outfield player in goal -> confirm refused                **Oracle refused this (ORA-20003).** A value given to a procedure breaks a business rule: the goalkeeper slot must hold 
+PASS  keeper back in goal -> lineup CONFIRMED                   {'Status': 'CONFIRMED', 'Starters': '11 / 11', 'Substitutes': '0', 'Match': '02 Dec 2026'} 
+PASS  a confirmed lineup shows no editing forms                 
+PASS  changing a CONFIRMED lineup -> refused                    A value given to a procedure breaks a business rule: lineup 43 is already CONFIRMED and cannot change
+PASS  player injured AFTER being picked -> confirm refused      **Oracle refused this (ORA-20004).** A SUSPENDED or INJURED player cannot be put in a lineup: Gabriel Martinelli (player
+PASS  second confirmed lineup for the same match -> refused     **Oracle refused this (ORA-20003).** A value given to a procedure breaks a business rule: your club already has a CONFIR
+FAIL  practice draft (no match) -> confirm refused              **Oracle refused this (ORA-20003).** A value given to a procedure breaks a business rule: a confirmed lineup needs exactly 11 starters (has 0)
+PASS  the coach sees only their own club's lineups              3 lineup(s)
+    (test lineups and injuries rolled back)
+=== Result: 14 passed, 1 failed ===

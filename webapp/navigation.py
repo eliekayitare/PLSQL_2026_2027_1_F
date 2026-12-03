@@ -34,6 +34,10 @@ PAGES: list[PageSpec] = [
              "Availability, injuries, fitness and scout reports of a club. What you may see and change "
              "is decided by Oracle from your role.",
              "Football", ALL),
+    PageSpec("app_pages/lineups.py", "Lineups", ":material/sports:",
+             "Build the starting XI for an upcoming match. Oracle blocks injured or suspended players "
+             "and checks the lineup before it is confirmed.",
+             "Football", frozenset({"COACH", "ADMIN"})),
 ]
 
 
