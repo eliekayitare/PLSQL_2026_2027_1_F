@@ -42,6 +42,13 @@ END pkg_gym_security;
 /
 
 CREATE OR REPLACE PACKAGE pkg_gym_operations AS
+    -- =====================================================================
+    -- CONFIGURABLE BUSINESS RULE CONSTANTS (For Live Rule Adjustments)
+    -- =====================================================================
+    c_min_reliability_score  CONSTANT NUMBER := 40;  -- Rule R6: Minimum reliability % required to book
+    c_max_advance_days_cap   CONSTANT NUMBER := 14;  -- Rule R3: System-wide ceiling on advance booking days
+    c_min_credit_reserve     CONSTANT NUMBER := 0;   -- Rule R5: Minimum credits remaining after booking
+
     PROCEDURE book_class(
         p_user_id     IN NUMBER,
         p_member_id   IN NUMBER,
@@ -79,13 +86,14 @@ CREATE OR REPLACE PACKAGE BODY pkg_gym_operations AS
         v_credits       members.credit_balance%TYPE;
         v_reliability   members.reliability_score%TYPE;
         v_adv_days      membership_plans.advance_booking_days%TYPE;
+        v_effective_adv NUMBER;
         v_cost          class_types.credit_cost%TYPE;
         v_max_cap       class_schedules.max_capacity%TYPE;
         v_booked        class_schedules.booked_count%TYPE;
         v_dup_count     NUMBER;
         v_new_bkg_id    NUMBER;
     BEGIN
-        -- Rule 1: Role & Active User Security Gatekeeper
+        -- Rule R1: Role & Active User Security Gatekeeper
         pkg_gym_security.verify_access(p_user_id, 'MEMBER');
 
         SELECT m.credit_balance, m.reliability_score, p.advance_booking_days
@@ -100,27 +108,28 @@ CREATE OR REPLACE PACKAGE BODY pkg_gym_operations AS
         JOIN class_types ct ON cs.class_type_id = ct.class_type_id
         WHERE cs.schedule_id = p_schedule_id;
 
-        -- Rule 2: Minimum Reliability Score Check
-        IF v_reliability < 40 THEN
-            RAISE_APPLICATION_ERROR(-20007, 'Booking Blocked: Member reliability score (' || v_reliability || '%) is below the 40% minimum threshold.');
+        -- Rule R6: Minimum Reliability Score Check (Uses c_min_reliability_score constant)
+        IF v_reliability < c_min_reliability_score THEN
+            RAISE_APPLICATION_ERROR(-20007, 'Booking Blocked: Member reliability score (' || v_reliability || '%) is below the ' || c_min_reliability_score || '% minimum threshold.');
         END IF;
 
-        -- Rule 3: Plan Advance Booking Window Check
-        IF p_days_before > v_adv_days THEN
-            RAISE_APPLICATION_ERROR(-20003, 'Booking Blocked: Your membership plan allows booking at most ' || v_adv_days || ' days in advance (requested ' || p_days_before || ' days).');
+        -- Rule R3: Plan & System Advance Booking Window Check (Uses c_max_advance_days_cap constant)
+        v_effective_adv := LEAST(v_adv_days, c_max_advance_days_cap);
+        IF p_days_before > v_effective_adv THEN
+            RAISE_APPLICATION_ERROR(-20003, 'Booking Blocked: Advance booking limit is ' || v_effective_adv || ' days (requested ' || p_days_before || ' days).');
         END IF;
 
-        -- Rule 4: Class Capacity Check
+        -- Rule R4: Class Capacity Check
         IF v_booked >= v_max_cap THEN
             RAISE_APPLICATION_ERROR(-20004, 'Booking Blocked: Class schedule #' || p_schedule_id || ' has reached full capacity (' || v_max_cap || '/' || v_max_cap || ').');
         END IF;
 
-        -- Rule 5: Credit Balance Check
-        IF v_credits < v_cost THEN
-            RAISE_APPLICATION_ERROR(-20005, 'Booking Blocked: Insufficient credits (' || v_credits || ' available, ' || v_cost || ' required).');
+        -- Rule R5: Credit Balance & Reserve Check (Uses c_min_credit_reserve constant)
+        IF (v_credits - v_cost) < c_min_credit_reserve THEN
+            RAISE_APPLICATION_ERROR(-20005, 'Booking Blocked: Insufficient credits (' || v_credits || ' available, ' || v_cost || ' required, min reserve ' || c_min_credit_reserve || ').');
         END IF;
 
-        -- Rule 6: Duplicate Active Booking Check
+        -- Rule R2: Duplicate Active Booking Check
         SELECT COUNT(*) INTO v_dup_count
         FROM class_bookings
         WHERE member_id = p_member_id
@@ -228,4 +237,3 @@ CREATE OR REPLACE PACKAGE BODY pkg_gym_operations AS
 
 END pkg_gym_operations;
 /
-
