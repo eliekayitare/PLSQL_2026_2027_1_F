@@ -1,152 +1,122 @@
--- =============================================================================
--- File: 06_integration_test.sql
--- Phase 5.1: Integration Test Script P1-P15 (INSY 8311 - Assignment 5)
--- Runs in a single transaction, prints session summary, and rolls back.
--- =============================================================================
-
 SET SERVEROUTPUT ON;
 
--- -----------------------------------------------------------------------------
--- Single-transaction setup + P1 through P13
--- -----------------------------------------------------------------------------
+-- ============================================================================
+-- PHASE 5.1: Integration Test Suite (P1 - P15) in a Single Transaction
+-- ============================================================================
+
+-- Prepare test conditions:
+-- - Student 1049 status = 'Suspended' (for P4)
+-- - Course 115 max_students = 3 (for P5: ENG101 has 3 active enrollments)
+UPDATE students
+   SET status = 'Suspended'
+ WHERE student_id = 1049;
+
+UPDATE courses
+   SET max_students = 3
+ WHERE course_id = 115;
+
 DECLARE
-    v_msg            VARCHAR2(400);
-    v_old_gpa        NUMBER;
-    v_new_gpa        NUMBER;
-    v_p1_enr_id      enrollments.enrollment_id%TYPE;
-    v_seats_id       NUMBER;
-    v_seats_code     NUMBER;
-    v_tuition_1001   NUMBER;
-    v_tuition_1010   NUMBER;
-    v_eng101_id      courses.course_id%TYPE;
-    v_score_before   enrollments.score%TYPE;
-    v_score_after    enrollments.score%TYPE;
+    v_msg         VARCHAR2(400);
+    v_old_gpa     NUMBER;
+    v_new_gpa     NUMBER;
+    v_p1_enr_id   NUMBER;
+    v_seats_id    NUMBER;
+    v_seats_code  NUMBER;
+    v_tuition_1001 NUMBER;
+    v_tuition_1010 NUMBER;
 BEGIN
-    -- Prepare test conditions: student 1049 -> 'Suspended', course 115 max_students -> 3
-    UPDATE students
-       SET status = 'Suspended'
-     WHERE student_id = 1049;
-
-    UPDATE courses
-       SET max_students = 3
-     WHERE course_id = 115;
-
-    -- P1: enroll_student(1010, 103, ...) -> Enrolled
+    DBMS_OUTPUT.PUT_LINE('--- P1: enroll_student(1010, 103, ...) ---');
     registrar_pkg.enroll_student(1010, 103, v_msg);
-    DBMS_OUTPUT.PUT_LINE('P1: ' || v_msg);
+    DBMS_OUTPUT.PUT_LINE('P1 Result: ' || v_msg);
 
-    -- Look up enrollment_id created in P1 dynamically via SQL
     SELECT enrollment_id
       INTO v_p1_enr_id
       FROM enrollments
      WHERE student_id = 1010
-       AND course_id = 103;
+       AND course_id  = 103;
 
-    -- P2: enroll_student(1001, 'CS101', ...) -> Rejected: ALREADY ENROLLED
+    DBMS_OUTPUT.PUT_LINE('--- P2: enroll_student(1001, ''CS101'', ...) ---');
     registrar_pkg.enroll_student(1001, 'CS101', v_msg);
-    DBMS_OUTPUT.PUT_LINE('P2: ' || v_msg);
+    DBMS_OUTPUT.PUT_LINE('P2 Result: ' || v_msg);
 
-    -- P3: enroll_student(1016, 'CS501', ...) -> Rejected: GPA TOO LOW
+    DBMS_OUTPUT.PUT_LINE('--- P3: enroll_student(1016, ''CS501'', ...) ---');
     registrar_pkg.enroll_student(1016, 'CS501', v_msg);
-    DBMS_OUTPUT.PUT_LINE('P3: ' || v_msg);
+    DBMS_OUTPUT.PUT_LINE('P3 Result: ' || v_msg);
 
-    -- P4: enroll_student(1049, 104, ...) -> Rejected: STUDENT NOT ACTIVE
+    DBMS_OUTPUT.PUT_LINE('--- P4: enroll_student(1049, 104, ...) ---');
     registrar_pkg.enroll_student(1049, 104, v_msg);
-    DBMS_OUTPUT.PUT_LINE('P4: ' || v_msg);
+    DBMS_OUTPUT.PUT_LINE('P4 Result: ' || v_msg);
 
-    -- P5: enroll_student(1020, 'ENG101', ...) -> Rejected: COURSE FULL (course 115)
-    SELECT course_id
-      INTO v_eng101_id
-      FROM courses
-     WHERE course_code = 'ENG101';
-
+    DBMS_OUTPUT.PUT_LINE('--- P5: enroll_student(1020, ''ENG101'', ...) ---');
     registrar_pkg.enroll_student(1020, 'ENG101', v_msg);
-    DBMS_OUTPUT.PUT_LINE('P5 (course_id=' || v_eng101_id || '): ' || v_msg);
+    DBMS_OUTPUT.PUT_LINE('P5 Result: ' || v_msg);
 
-    -- P6: enroll_student(1030, 'XX999', ...) -> Rejected: COURSE NOT FOUND
+    DBMS_OUTPUT.PUT_LINE('--- P6: enroll_student(1030, ''XX999'', ...) ---');
     registrar_pkg.enroll_student(1030, 'XX999', v_msg);
-    DBMS_OUTPUT.PUT_LINE('P6: ' || v_msg);
+    DBMS_OUTPUT.PUT_LINE('P6 Result: ' || v_msg);
 
-    -- P7: reg_util_pkg.seats_left(103) and seats_left('CS202') -> Both return 14
+    DBMS_OUTPUT.PUT_LINE('--- P7: seats_left(103) and seats_left(''CS202'') ---');
     v_seats_id   := reg_util_pkg.seats_left(103);
     v_seats_code := reg_util_pkg.seats_left('CS202');
-    DBMS_OUTPUT.PUT_LINE('P7: seats_left(103) = ' || v_seats_id
-                         || ', seats_left(''CS202'') = ' || v_seats_code);
+    DBMS_OUTPUT.PUT_LINE('P7 Result: seats_left(103)=' || NVL(TO_CHAR(v_seats_id), 'NULL')
+                         || ', seats_left(CS202)=' || NVL(TO_CHAR(v_seats_code), 'NULL'));
 
-    -- P8: record_score(P1 enrollment, 87.3, ...) -> Score saved: 87.5 (B)
+    DBMS_OUTPUT.PUT_LINE('--- P8: record_score(P1 enrollment, 87.3, ...) ---');
     registrar_pkg.record_score(v_p1_enr_id, 87.3, v_msg);
-    DBMS_OUTPUT.PUT_LINE('P8 (enr_id=' || v_p1_enr_id || '): ' || v_msg);
+    DBMS_OUTPUT.PUT_LINE('P8 Result: ' || v_msg);
 
-    -- P9: record_score(5, 105, ...) -> Rejected, score unchanged
-    SELECT score
-      INTO v_score_before
-      FROM enrollments
-     WHERE enrollment_id = 5;
-
+    DBMS_OUTPUT.PUT_LINE('--- P9: record_score(5, 105, ...) ---');
     registrar_pkg.record_score(5, 105, v_msg);
+    DBMS_OUTPUT.PUT_LINE('P9 Result: ' || v_msg);
 
-    SELECT score
-      INTO v_score_after
-      FROM enrollments
-     WHERE enrollment_id = 5;
+    DBMS_OUTPUT.PUT_LINE('--- P10: recalculate_gpa(1010, ...) ---');
+    registrar_pkg.recalculate_gpa(1010, v_old_gpa, v_new_gpa, v_msg);
+    DBMS_OUTPUT.PUT_LINE('P10 Result: ' || v_msg
+                         || ' (old=' || TO_CHAR(v_old_gpa, '0.00')
+                         || ', new=' || TO_CHAR(v_new_gpa, '0.00') || ')');
 
-    DBMS_OUTPUT.PUT_LINE('P9: ' || v_msg
-                         || ' | score before=' || NVL(TO_CHAR(v_score_before), 'NULL')
-                         || ', after=' || NVL(TO_CHAR(v_score_after), 'NULL'));
-
-    -- P10: recalculate_gpa(1010, ...) -> 2.80 -> 3.05
-    registrar_pkg.recalculate_gpa(1010, v_old_gpa, v_new_gpa);
-    DBMS_OUTPUT.PUT_LINE('P10: ' || TO_CHAR(v_old_gpa, 'FM0.00')
-                         || ' -> ' || TO_CHAR(v_new_gpa, 'FM0.00'));
-
-    -- P11: report_pkg.tuition_for_student(1001) and (1010)
-    -- Expected: RWF 2,100,000 and RWF 1,500,000
+    DBMS_OUTPUT.PUT_LINE('--- P11: tuition_for_student(1001) and (1010) ---');
     v_tuition_1001 := report_pkg.tuition_for_student(1001);
     v_tuition_1010 := report_pkg.tuition_for_student(1010);
-    DBMS_OUTPUT.PUT_LINE('P11: 1001 = ' || reg_util_pkg.format_rwf(v_tuition_1001)
-                         || ', 1010 = ' || reg_util_pkg.format_rwf(v_tuition_1010));
+    DBMS_OUTPUT.PUT_LINE('P11 Result: 1001=' || reg_util_pkg.format_rwf(v_tuition_1001)
+                         || ', 1010=' || reg_util_pkg.format_rwf(v_tuition_1010));
 
-    -- P12: print_session_summary
-    DBMS_OUTPUT.PUT_LINE('--- P12: Session Summary Before Reset ---');
+    DBMS_OUTPUT.PUT_LINE('--- P12: print_session_summary ---');
     registrar_pkg.print_session_summary;
 
-    -- P13: reset_session, then print_session_summary
+    DBMS_OUTPUT.PUT_LINE('--- P13: reset_session, then print_session_summary ---');
     registrar_pkg.reset_session;
-    DBMS_OUTPUT.PUT_LINE('--- P13: Session Summary After Reset ---');
     registrar_pkg.print_session_summary;
 END;
 /
 
--- -----------------------------------------------------------------------------
 -- P14: Calling private registrar_pkg.can_enroll from outside the package
--- Capture screenshot showing PLS-00302 first, then keep this call commented out.
--- -----------------------------------------------------------------------------
--- DECLARE
---     v_elig VARCHAR2(100);
+-- raises PLS-00302. Take a screenshot of the error, then keep this call
+-- commented out so the script runs cleanly end-to-end:
+--DECLARE
+ --  v_check VARCHAR2(100);
 -- BEGIN
---     v_elig := registrar_pkg.can_enroll(1010, 103);
--- END;
--- /
+ --  v_check := registrar_pkg.can_enroll(1010, 103);
+ --END;
+ --/
 
--- -----------------------------------------------------------------------------
--- P15: ROLLBACK and verification queries
--- -----------------------------------------------------------------------------
+-- Roll back the entire test transaction (undoes test setups, DML, and log rows)
 ROLLBACK;
 
--- Prove ENROLLMENTS is back to 75 rows and REGISTRAR_LOG has no test rows
+-- P15 Verification: Confirm ENROLLMENTS is back to 75 rows and no test rows
+-- remain in REGISTRAR_LOG
 SELECT COUNT(*) AS enrollment_count
   FROM enrollments;
 
-SELECT COUNT(*) AS log_row_count
-  FROM registrar_log;
-
-SELECT *
+SELECT COUNT(*) AS test_log_rows_remaining
   FROM registrar_log
- ORDER BY log_id;
+ WHERE student_id IN (1010, 1001, 1016, 1049, 1020, 1030)
+    OR course_id IN (103, 101, 110, 104, 115)
+    OR details LIKE '%enrollment_id=5%'
+    OR details LIKE '%XX999%';
 
 -- README Question 3 check: print_session_summary after ROLLBACK (before reset_session)
 BEGIN
-    DBMS_OUTPUT.PUT_LINE('--- Session Summary After ROLLBACK (Before reset_session) ---');
     registrar_pkg.print_session_summary;
 END;
 /
