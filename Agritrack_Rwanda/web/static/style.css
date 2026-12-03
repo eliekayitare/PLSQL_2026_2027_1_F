@@ -1,0 +1,82 @@
+/* AgriTrack Rwanda - simple, calm design: green for farming, white space */
+:root {
+  --green: #2f6b3a;
+  --green-dark: #224f2b;
+  --green-light: #e8f2ea;
+  --text: #1f2a22;
+  --muted: #5f6b62;
+  --border: #d9e2db;
+  --red: #b3261e;
+  --red-light: #fdecea;
+  --blue-light: #e8f0fb;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  background: #f6f8f6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 28px; background: var(--green); color: #fff;
+}
+.brand { color: #fff; text-decoration: none; font-weight: 600; font-size: 1.15rem; }
+.who { display: flex; align-items: center; gap: 12px; }
+.role {
+  font-size: .75rem; font-weight: 600; padding: 3px 8px; border-radius: 10px;
+  background: rgba(255,255,255,.2);
+}
+.page { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 32px 20px; }
+h1 { margin-top: 0; }
+.muted { color: var(--muted); }
+.btn {
+  display: inline-block; border: 0; border-radius: 6px; padding: 10px 18px;
+  background: var(--green); color: #fff; font-size: 1rem; cursor: pointer; text-decoration: none;
+}
+.btn:hover { background: var(--green-dark); }
+.btn-light { background: #fff; color: var(--green); padding: 6px 12px; font-size: .9rem; }
+.btn-light:hover { background: var(--green-light); }
+.flash { padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; }
+.flash-error { background: var(--red-light); color: var(--red); border: 1px solid #f3c2bd; }
+.flash-info  { background: var(--blue-light); border: 1px solid #c9d9f3; }
+.login-card {
+  max-width: 380px; margin: 40px auto; background: #fff; padding: 32px;
+  border: 1px solid var(--border); border-radius: 10px;
+}
+.login-card form { display: flex; flex-direction: column; gap: 8px; }
+.login-card input {
+  padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; margin-bottom: 8px;
+}
+.login-card .btn { margin-top: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-top: 20px; }
+.tile { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+.tile h2 { font-size: 1.05rem; margin: 0 0 6px; color: var(--green-dark); }
+.footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 18px; }
+
+.flash { transition: opacity .5s; }
+.flash-hide { opacity: 0; }
+
+/* ---------- reports ---------- */
+.tile-link { text-decoration: none; color: inherit; }
+.tile-link:hover { border-color: var(--green); box-shadow: 0 2px 8px rgba(47,107,58,.15); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; margin: 20px 0 28px; }
+.kpi { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; }
+.kpi-num { font-size: 1.5rem; font-weight: 700; color: var(--green-dark); }
+.kpi-label { color: var(--muted); font-size: .85rem; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+.card.wide { grid-column: 1 / -1; }
+.card h2 { font-size: 1.05rem; margin: 0 0 6px; color: var(--green-dark); }
+.insight { background: var(--green-light); border-left: 4px solid var(--green); padding: 8px 12px; border-radius: 4px; font-size: .92rem; }
+@media (max-width: 760px) { .charts { grid-template-columns: 1fr; } }
+
+/* ---------- pop-up on scroll ---------- */
+.reveal { opacity: 0; transform: translateY(28px) scale(.98); transition: opacity .6s ease, transform .6s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal.visible { opacity: 1; transform: none; transition: none; }
+}
