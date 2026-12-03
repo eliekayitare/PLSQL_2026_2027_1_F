@@ -13,7 +13,6 @@ SET SERVEROUTPUT ON SIZE UNLIMITED;
 -- Rules   : R1
 -- Author  : Nyakare Shania | ID: 29700
 -- ===========================================
--- Cleans the names and the e-mail, gives a missing status the value Active, rejects an invalid e-mail or status.
 CREATE OR REPLACE TRIGGER trg_students_validate
 BEFORE INSERT OR UPDATE ON students
 FOR EACH ROW
@@ -50,9 +49,6 @@ END trg_students_validate;
 -- Rules   : R2, R3, R11
 -- Author  : Nyakare Shania | ID: 29700
 -- ===========================================
--- Fills the missing date and status, then checks the student (R3) and the 500-level GPA rule (R11).
--- It reads STUDENTS and COURSES, never ENROLLMENTS, so there is no mutating-table error.
--- Unknown students and courses are left to the foreign keys.
 CREATE OR REPLACE TRIGGER trg_enrollments_before_insert
 BEFORE INSERT ON enrollments
 FOR EACH ROW
@@ -105,8 +101,6 @@ END trg_enrollments_before_insert;
 -- Rules   : R5, R6
 -- Author  : Nyakare Shania | ID: 29700
 -- ===========================================
--- Rejects a grade change without a score change, rejects a score outside 0-100, rounds the score and always sets the grade.
--- FOLLOWS makes the firing order fixed: it runs after trg_enrollments_before_insert.
 CREATE OR REPLACE TRIGGER trg_enrollments_score
 BEFORE INSERT OR UPDATE OF score, grade ON enrollments
 FOR EACH ROW
@@ -126,7 +120,6 @@ BEGIN
         :NEW.score := reg_util_pkg.round_score(:NEW.score);
     END IF;
 
-    -- the grade is always derived from the score (NULL when the score is NULL)
     :NEW.grade := reg_util_pkg.letter_grade(:NEW.score);
 END trg_enrollments_score;
 /
@@ -139,8 +132,6 @@ END trg_enrollments_score;
 -- Rules   : R9
 -- Author  : Nyakare Shania | ID: 29700
 -- ===========================================
--- DELETING: a course with any enrollment cannot be deleted (clear message instead of ORA-02292).
--- UPDATING: max_students cannot go below the number of Active enrollments.
 CREATE OR REPLACE TRIGGER trg_courses_protect
 BEFORE DELETE OR UPDATE OF max_students ON courses
 FOR EACH ROW
@@ -175,7 +166,6 @@ BEGIN
 END trg_courses_protect;
 /
 
--- Check: all four triggers must be ENABLED and VALID
 SELECT t.trigger_name, t.table_name, t.status AS trigger_status, o.status AS object_status
   FROM user_triggers t
   JOIN user_objects  o ON o.object_name = t.trigger_name AND o.object_type = 'TRIGGER'
