@@ -5,7 +5,6 @@
 -- =============================================================================
 
 SET SERVEROUTPUT ON;
-
 -- -----------------------------------------------------------------------------
 -- 1. List the four packages (SPECIFICATION and BODY) from USER_OBJECTS
 --    and count source lines from USER_SOURCE
