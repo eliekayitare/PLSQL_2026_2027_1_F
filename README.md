@@ -29,19 +29,21 @@ The main interface will be a **Streamlit** web application connected to Oracle.
 | Machine learning | scikit-learn |
 | Visualisation | Plotly, Matplotlib |
 | Web application | Streamlit |
-| AI assistant | Local language model (planned, Phase 10) |
+| AI assistant | Local language model `qwen2.5-coder:3b` through Ollama (read-only) |
 
 ## Project structure
 
 ```text
 sql/         Oracle scripts, numbered in execution order (phase0 = environment, phase2 = schema)
 sql/tests/   Re-runnable constraint tests (test rows are always rolled back)
-database/    Python: Oracle connection layer (connection.py)
+database/    Python: Oracle connection, sign-in (auth.py), package calls (calls.py), account scripts
 etl/         Python: data download, profiling, staging loader, reports
 analytics/   Python: analysis and chart helpers
 ml/          Python: feature engineering, model training, predictions
 ai/          Python: local AI assistant (question -> SQL -> answer)
-app/         Streamlit web application (Home.py, pages/, components/, styles/)
+streamlit_app.py  Streamlit entry point: sign-in gate and role-based menu
+app_pages/   Streamlit pages (overview, league, squad, lineups, predictions, ask_ai, admin, login)
+webapp/      Streamlit helpers: per-user session, menu per role, data loaders
 tests/       Automated tests
 docs/        Proposal, data model and ER diagrams (docs/design), evidence of each phase
 data/        Downloaded datasets (not committed)
@@ -211,7 +213,73 @@ The prompt warns the model that 8 league names exist in several countries (e.g. 
 
 Tests:
 - `python -m tests.test_ai_guard`: 28 tests, layers 1 and 2. Layer 2 is tested with the guard bypassed.
-- `python -m tests.test_ai_assistant`: 14 tests with the real model. Five factual questions are each checked against a fixed query (Leicester 81 pts, the 2025/26 top 5, Salah 32 goals, the strictest referee, Arsenal's form). Four attacks must be refused.
+- `python -m tests.test_ai_assistant`: 18 tests with the real model. Seven factual questions are each checked against a fixed query (Leicester 81 pts, the 2025/26 top 5, Salah 32 goals, the strictest referee, Arsenal's form, and two per-match rankings that must ignore tiny samples). Four attacks must be refused.
+- Found in Phase 11: asked for the referee with the most yellow cards per match, the model once picked a referee of **one** match (valid SQL, misleading answer - visible only because the SQL is shown). Rankings by a rate now require a minimum sample (referees 50 matches, players 900 minutes); both questions are now permanent tests.
+
+## Streamlit web application (Phase 11)
+
+```powershell
+streamlit run streamlit_app.py
+```
+
+**One Oracle connection per signed-in user.** The sign-in is checked by Oracle
+(`TIS_AUTH_PKG.login`, Phase 5), which stamps the user on that connection
+(`CLIENT_IDENTIFIER`). The connection lives in that browser session only (never in a
+shared cache), so every package call and every protected view knows exactly who is
+acting. Data that is the same for everyone (league tables, predictions) is cached;
+anything user-specific is read fresh through the user's own connection.
+
+**The database decides, not the page.** A page only hides what a role cannot use;
+Oracle checks again:
+
+- every change goes through a package that calls `TIS_SECURITY_PKG.authorize`
+  (ORA-20002) and validates the business rule (ORA-20003/ORA-20004); the app shows
+  Oracle's own explanation in a red box ([`database/calls.py`](database/calls.py):
+  one call = one transaction, committed if accepted, rolled back if refused);
+- protected data is read through `V_APP_*` views that filter rows by the signed-in user:
+  squad and lineup views by role and club (a coach sees only their club; a scout no
+  medical data), admin views by **permission** in `ROLE_PERMISSIONS` (change the
+  permissions and the views follow). Nobody signed in, or an inactive account: no rows.
+
+| Page | Roles | What it does |
+|---|---|---|
+| Overview | all | Played matches, competitions, latest result, active models, fixtures awaiting a result |
+| League & analytics | all | Any league table 2000 to today (country, competition, season); title race, home advantage, discipline, referee strictness (Phase 8 charts) |
+| Squad | all (by role) | Availability; COACH (own club): record/close injuries, fitness tests; SCOUT: grade players for matches they played; ADMIN: read-only |
+| Lineups | COACH, ADMIN | Pitch view of a formation; add/remove/fill; confirm for a scheduled match. Oracle blocks injured/suspended players (Rule 5, ORA-20004), requires 11 starters and a goalkeeper in goal, re-checks availability at confirmation, one confirmed lineup per match |
+| Predictions | all | Upcoming fixtures: our model next to the bookmakers; live track record once the results arrive; active models |
+| Ask the AI | all | Chat with the local read-only assistant (Phase 10); the SQL and rows behind every answer are shown; questions logged with the user |
+| Admin | ADMIN | **Live business-rule change** (requirement 13) with its audit trail; create, deactivate and reset accounts; audit log and sign-ins; ETL runs with their balance check and the rejected rows |
+
+Accounts: the first administrator is created once with `python -m database.create_admin`;
+further accounts in the Admin page (or `python -m database.create_user`). Passwords are
+hashed on the PC (PBKDF2); only the hash reaches Oracle.
+
+Database scripts (run as `TACTICAL_ADMIN`, in order), each with its test:
+
+| Script | Creates | Test |
+|---|---|---|
+| `sql/phase11/01_create_squad_app_views.sql` | `V_APP_INJURIES`, `V_APP_FITNESS`, `V_APP_SCOUT_REPORTS`, `V_APP_PLAYER_MATCHES` | `sql/tests/test_squad_app_views.sql` (17) |
+| `sql/phase11/02_create_lineup_app_views.sql` | `V_APP_FORMATIONS`, `V_APP_LINEUPS`, `V_APP_LINEUP_PLAYERS` | `sql/tests/test_lineup_app_views.sql` (14) |
+| `sql/phase11/03_create_admin_app_views.sql` | `V_APP_BUSINESS_RULES`, `V_APP_USERS` (no hash), `V_APP_LOGIN_HISTORY`, `V_APP_ETL_RUNS`, `V_APP_REJECTED_RECORDS` | `sql/tests/test_admin_app_views.sql` (18) |
+
+App tests (AppTest runs the real pages in-process against the real database). The tests
+that sign in ask for the account's password (hidden) and **roll back** everything they save:
+
+| Test | Checks |
+|---|---|
+| `python -m tests.test_streamlit_app` | 11: sign-in gate, masked password, Oracle's refusal message, menu per role |
+| `python -m tests.test_app_league` | 9: tables (Leicester 81 in 2015/16), consistency, the four charts, Brazil's calendar seasons |
+| `python -m tests.test_db_calls` | 7: commit/rollback helper, Oracle refusals turned into readable messages |
+| `python -m tests.test_app_squad` | 19: as the real coach and scout - injuries, fitness, grades, every refusal, another club's player refused |
+| `python -m tests.test_app_lineups` | 15: as the real coach - Rule 5, 11 starters, keeper in goal, confirmed = frozen, late injury, one per match, practice draft |
+| `python -m tests.test_app_predictions` | 10: probabilities add up, track record equals the Phase 9 evaluation |
+| `python -m tests.test_app_ai` | 8: with the real local model - answer and its SQL, attack refused, Ollama off handled |
+| `python -m tests.test_app_admin` | 15: as the real admin - live rule change and its audit entry, out-of-range refused, accounts, no hash in the log, balanced runs |
+
+Bugs the tests found and fixed: a closed-injury form that kept an empty selection
+(Streamlit keeps the value of a select box first drawn with no options), and a
+"practice draft" choice whose `None` value could be taken for the match.
 
 ## Setup
 
@@ -323,8 +391,8 @@ ends with the 2025/26 season; 2026/27 match results come from football-data.co.u
 | 8 – Analytical views and visualisations | ✅ Complete |
 | 9 – Predictive analytics | ✅ Complete |
 | 10 – Local AI assistant (read-only) | ✅ Complete |
-| 11 – Streamlit web application | ⏳ Next |
-| 12 – Live business-rule modification | ☐ |
+| 11 – Streamlit web application | ✅ Complete |
+| 12 – Live business-rule modification | ⏳ Next |
 | 13 – Recorded demonstration | ☐ |
 
 ## Data source and honesty
