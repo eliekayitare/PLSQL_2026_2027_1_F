@@ -7,15 +7,11 @@ SET SERVEROUTPUT ON SIZE UNLIMITED;
 
 -- ============================================================================
 -- 0.1 Audit table and sequence
--- The data types of the audit columns are read from ENROLLMENTS (USER_TAB_COLUMNS),
--- so they are always the same as in the original table.
--- The script checks USER_TABLES and USER_SEQUENCES first, so it can run twice.
 -- ============================================================================
 DECLARE
     v_count NUMBER;
     v_sql   VARCHAR2(4000);
 
-    -- col_type: data type of one ENROLLMENTS column, written as text for the DDL
     FUNCTION col_type (p_column IN VARCHAR2) RETURN VARCHAR2 IS
         v_type  user_tab_columns.data_type%TYPE;
         v_len   user_tab_columns.char_length%TYPE;
@@ -82,7 +78,6 @@ END;
 -- ============================================================================
 
 -- Query 1: Grade mismatches
--- Graded enrollments whose stored grade is not the grade that rule R5 gives.
 SELECT
     e.enrollment_id,
     s.first_name || ' ' || s.last_name AS student_name,
@@ -111,7 +106,6 @@ WHERE e.score IS NOT NULL
 ORDER BY e.enrollment_id;
 
 -- Query 2: Capacity check
--- Courses with more Active enrollments than max_students (an empty result is a valid answer).
 SELECT
     c.course_id,
     c.course_code,
@@ -125,7 +119,6 @@ HAVING COUNT(e.enrollment_id) > c.max_students
 ORDER BY c.course_code;
 
 -- Query 3: Formatting check
--- E-mail not in lower case, or first or last name not in proper case.
 SELECT
     student_id,
     first_name,
