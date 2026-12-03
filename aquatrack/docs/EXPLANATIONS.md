@@ -100,3 +100,38 @@ Plain-English walkthroughs for every SQL file and Python module (`CLAUDE.md` Par
 - **Main risk:** Modifying or moving `wpdx_enhanced.csv` without updating `CHECKSUMS.txt` fails the suite immediately (by design).
 - **Sample defense question:** *What stops someone from editing the CSV after download?*  
   **Answer:** `test_dataset.py` asserts the exact SHA-256 hash recorded in `data/raw/CHECKSUMS.txt`.
+
+### `python/db.py`
+- **What it does:** Loads `aquatrack/.env`, opens `AQUATRACK_APP` and `AI_READER` connections via `oracledb`, and maps `ORA-20001`..`ORA-20014` to the Part 7 user messages without leaking stack traces or SQL text.
+- **Key decision:** Centralizes connection handling and error mapping in one module so neither the Flask routes, loader, nor assistant duplicate credentials logic or raw exception formatting.
+- **Main risk:** Unmapped `ORA-` errors intentionally display a generic message; developers check server logs when debugging unexpected database issues.
+- **Sample defense question:** *Why does the web app never show raw Oracle errors?*  
+  **Answer:** `map_oracle_error` extracts only `ORA-20xxx` codes and returns fixed friendly messages, hiding schema internals and SQL text (`CLAUDE.md` Part 7).
+
+### `python/loader/download.py` & `python/loader/stage.py`
+- **What it does:** `download.py` fetches the HDX `wpdx_rwa` extract and writes `CHECKSUMS.txt`; `stage.py` verifies the checksum, skips the HXL metadata row, creates a `LOAD_RUN` via `pkg_load.start_staging_run`, inserts all `6,114` rows into `STG_WPDX_RAW` in batches of `1,000` with `executemany`, and updates `rows_read`.
+- **Key decision:** Validates CSV column header order against the 54 expected columns before inserting and binds raw strings unchanged so all cleaning/rejection decisions happen inside PL/SQL `pkg_load`.
+- **Main risk:** Re-running `stage.py` creates a new `load_run_id`; running `pkg_load.run_load` afterwards correctly rejects duplicate `wpdx_id` values against already-loaded points unless `01..03` were reset fresh.
+- **Sample defense question:** *Why use `executemany` with `BATCH_SIZE = 1000` instead of row-by-row inserts?*  
+  **Answer:** Array binding reduces thousands of Oracle network round-trips to 7 fast round-trips while keeping row-level lineage via `staging_row_no`.
+
+### `python/ml/train_and_score.py`
+- **What it does:** Trains and compares Method 1 (district historical baseline) and Method 2 (balanced logistic regression) on an 80/20 stratified split using only `age_years` (`2026 - install_year`), `install_year_missing`, `water_source_type`, `district_name`, and `province_name`, saves test metrics, and writes predictions for all `6,108` imported points via `pkg_predict.store_predictions`.
+- **Key decision:** Computes district baseline rates strictly on the training split and uses `SimpleImputer(strategy="median")` + `install_year_missing` inside a scikit-learn `Pipeline` so no test leakage occurs and missing install years (`42.39%`) do not drop points from scoring.
+- **Main risk:** High class imbalance or skewed reporting across southern/western districts means scores reflect dataset status patterns, not time-dated failure forecasts.
+- **Sample defense question:** *Why did you exclude `rehab_priority` and `predicted_status_0y` from `wpdx_enhanced.csv`?*  
+  **Answer:** `CLAUDE.md` Part 3.1 and Part 10 strictly forbid using WPdx's own analysis/prediction outputs as features or results; AquaTrack trains its own model from structural and geographic features alone.
+
+### `python/assistant/` (`validators.py`, `queries.py`, `ollama_client.py`, `service.py`)
+- **What it does:** Sanitizes questions (`<= 300` chars), enforces a 20 req/min rate limit, refuses mutations/PII/prompt injections/user SQL/off-topic prompts, routes valid questions to 8 fixed parameterized queries on `AI_READER` (`v_ai_*` views), calls Ollama (`llama3.2:3b`), and runs a numeric grounding post-check before returning answers.
+- **Key decision:** Requires explicit domain relevance in `route_intent` and falls back to a deterministic row summary whenever Ollama is offline or produces an ungrounded number.
+- **Main risk:** If a user types a valid water-point phrasing not covered by the 8 regex patterns, the router safely refuses with the capabilities message rather than ever running dynamic SQL.
+- **Sample defense question:** *How do you prevent prompt injection or SQL injection in Ask AquaTrack?*  
+  **Answer:** User text never enters SQL (fixed `QuerySpec` templates + bind variables on `AI_READER`), refusal regexes intercept injection/SQL attempts before routing, and the numeric post-check rejects hallucinated numbers.
+
+### `python/app/` (`__init__.py`, `auth.py`, `services.py`, `blueprints/*.py`)
+- **What it does:** Implements the Flask web application (`login`, `dashboard`, `points`, `point_detail`, `requests/new`, `requests` board, `admin/users`, `admin/audit`, `admin/load`, `ask`) calling Oracle packages via `AQUATRACK_APP`.
+- **Key decision:** Separates `OracleService` behind `app.config["AQUATRACK_SERVICE"]` so routes can be thoroughly unit-tested with `pytest` stubs while keeping 100% of business rules inside PL/SQL in production.
+- **Main risk:** Missing `.env` passwords prevents live database operations (captured cleanly as safe flash alerts rather than stack traces).
+- **Sample defense question:** *Where is the rule "a citizen can only open a request in their district" enforced?*  
+  **Answer:** Inside `pkg_requests.open_request` in Oracle (`ORA-20005`), not in Python; Flask simply catches `ORA-20005` via `map_oracle_error` and displays it in a red alert banner.

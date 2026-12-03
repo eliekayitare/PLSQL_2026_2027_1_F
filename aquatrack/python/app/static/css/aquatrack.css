@@ -1,0 +1,66 @@
+:root {
+  --aqua-deep: #0a4d68;
+  --aqua-mid: #088395;
+  --aqua-soft: #e9f4f8;
+  --aqua-border: #c5dde6;
+  --neutral-bg: #f6f8fa;
+  --neutral-text: #2c3e50;
+}
+
+body {
+  background-color: var(--neutral-bg);
+  color: var(--neutral-text);
+}
+
+.navbar-aqua {
+  background-color: var(--aqua-deep);
+}
+
+.card {
+  border-color: var(--aqua-border);
+  box-shadow: 0 1px 3px rgba(10, 77, 104, 0.06);
+}
+
+.card-header-aqua {
+  background-color: var(--aqua-soft);
+  color: var(--aqua-deep);
+  font-weight: 600;
+  border-bottom: 1px solid var(--aqua-border);
+}
+
+.kpi-card {
+  border-left: 4px solid var(--aqua-mid);
+}
+
+.kpi-value {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--aqua-deep);
+}
+
+.btn-aqua {
+  background-color: var(--aqua-deep);
+  border-color: var(--aqua-deep);
+  color: #ffffff;
+}
+
+.btn-aqua:hover {
+  background-color: var(--aqua-mid);
+  border-color: var(--aqua-mid);
+  color: #ffffff;
+}
+
+.badge-origin-import {
+  background-color: #d8ecf3;
+  color: #0a4d68;
+}
+
+.badge-origin-app {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.badge-origin-test {
+  background-color: #fef3c7;
+  color: #92400e;
+}

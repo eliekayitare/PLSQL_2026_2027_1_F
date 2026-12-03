@@ -75,8 +75,31 @@ aquatrack/
 
 Run each script in `sql/` top-to-bottom using **Run Script (F5)**:
 
-1. `sql/00_users_grants.sql` (run as a privileged DBA user)
+1. `sql/00_users_grants.sql` (run as a privileged DBA user in `FREEPDB1`)
 2. `sql/01_tables.sql` through `sql/10_ai_views.sql` (run in order as `AQUATRACK`)
+
+---
+
+## Running Loader, ML Scoring, Tests, and Web App
+
+From `C:\Users\manzi\PLSQL_2026_2027_1_F` with `.venv` active:
+
+```powershell
+# 1. Stage genuine WPdx Rwanda CSV into STG_WPDX_RAW (batches of 1,000)
+.\.venv\Scripts\python.exe aquatrack\python\loader\stage.py --run-load
+
+# 2. Train models, log test metrics, and store predictions via pkg_predict
+.\.venv\Scripts\python.exe aquatrack\python\ml\train_and_score.py
+
+# 3. Run Python unit & route tests
+.\.venv\Scripts\python.exe -m pytest aquatrack\tests\python -v
+
+# 4. Run Flask web application (from aquatrack/)
+cd aquatrack
+..\.venv\Scripts\python.exe -m flask --app python.app run
+```
+
+Open `http://127.0.0.1:5000` in your browser.
 
 ---
 

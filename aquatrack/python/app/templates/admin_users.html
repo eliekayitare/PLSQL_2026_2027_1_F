@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Manage Users — AquaTrack{% endblock %}
+{% block content %}
+<h2 class="h4 mb-3">User Accounts (<code>pkg_security.set_user_active</code>)</h2>
+<div class="card">
+  <div class="card-body p-0">
+    {% if users_list %}
+    <div class="table-responsive">
+      <table class="table table-sm mb-0 align-middle">
+        <thead class="table-light">
+          <tr><th>ID</th><th>Name</th><th>Role</th><th>District</th><th>Email</th><th>Origin</th><th>Active</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users_list %}
+          <tr>
+            <td>#{{ u.user_id }}</td>
+            <td>{{ u.full_name }}</td>
+            <td><span class="badge bg-secondary">{{ u.role_code }}</span></td>
+            <td>{{ u.district_name or 'All Districts' }}</td>
+            <td><code>{{ u.email }}</code></td>
+            <td><span class="badge {% if u.data_origin == 'TEST_DATA' %}badge-origin-test{% else %}badge-origin-app{% endif %}">{{ u.data_origin }}</span></td>
+            <td>{{ u.is_active }}</td>
+            <td>
+              <form method="post" class="m-0">
+                <input type="hidden" name="user_id" value="{{ u.user_id }}">
+                <input type="hidden" name="is_active" value="{{ 'N' if u.is_active == 'Y' else 'Y' }}">
+                <button type="submit" class="btn btn-sm {% if u.is_active == 'Y' %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                  {{ 'Deactivate' if u.is_active == 'Y' else 'Activate' }}
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-muted">No user accounts found.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
