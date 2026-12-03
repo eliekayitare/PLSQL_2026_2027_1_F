@@ -23,6 +23,9 @@ def get_db():
             password=os.getenv("DB_PASSWORD"),
             dsn=os.getenv("DB_DSN"),
         )
+        # use AGRITRACK's package names without writing "agritrack." each time
+        # (this gives no extra rights: the tables are still closed)
+        g.db.cursor().execute("ALTER SESSION SET CURRENT_SCHEMA = agritrack")
     return g.db
 
 
@@ -44,3 +47,14 @@ def oracle_message(error):
     if first_line.startswith("ORA-") and ": " in first_line:
         return first_line.split(": ", 1)[1]
     return first_line
+
+
+def report(function_name):
+    """
+    Run a report function that returns a SYS_REFCURSOR and give back
+    a list of rows, each row a dict:  [{'CROP_NAME': 'Maize', 'TONNES': 35679.4}, ...]
+    """
+    cur = get_db().cursor()
+    result = cur.callfunc(function_name, oracledb.DB_TYPE_CURSOR)
+    columns = [col[0] for col in result.description]
+    return [dict(zip(columns, row)) for row in result.fetchall()]
