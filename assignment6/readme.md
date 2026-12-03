@@ -40,7 +40,6 @@ The support package defines error codes from -20101 to -20109, a `raise_error` p
 
 A private function supplies the standard message for each error code. The maintenance flag starts as `FALSE` and can be changed through set_maintenance_mode.
 
-Include the results from your tests for errors -20103 and -20109, as well as round_score(87.3) and letter_grade(87.5).
  Phase 2 and Phase 3: The triggers
 
 
