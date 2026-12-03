@@ -1,0 +1,49 @@
+-- ===========================================
+-- SCRIPT  : 07_package_management
+-- Purpose : Phase 5.2 - list / recompile / retire
+-- Author  :  Mugisha Uwase Talia | ID: 29211
+-- ===========================================
+SET SERVEROUTPUT ON;
+
+SELECT o.object_name, o.object_type, o.status,
+       (SELECT COUNT(*) FROM user_source s
+         WHERE s.name = o.object_name AND s.type = o.object_type) AS source_lines
+  FROM user_objects o
+ WHERE o.object_name IN ('REG_CONSTANTS_PKG','REG_UTIL_PKG','REGISTRAR_PKG','REPORT_PKG')
+   AND o.object_type IN ('PACKAGE','PACKAGE BODY')
+ ORDER BY o.object_name, o.object_type;
+
+SELECT name, type, referenced_name, referenced_type
+  FROM user_dependencies
+ WHERE referenced_name IN ('REG_CONSTANTS_PKG','REG_UTIL_PKG')
+   AND name IN ('REG_CONSTANTS_PKG','REG_UTIL_PKG','REGISTRAR_PKG','REPORT_PKG')
+ ORDER BY name, referenced_name;
+
+ALTER PACKAGE registrar_pkg COMPILE BODY;
+
+SELECT object_name, object_type, status
+  FROM user_objects
+ WHERE object_name = 'REGISTRAR_PKG';
+
+SELECT name, type, referenced_name
+  FROM user_dependencies
+ WHERE referenced_type IN ('FUNCTION','PROCEDURE')
+   AND referenced_name NOT IN ('REG_CONSTANTS_PKG','REG_UTIL_PKG','REGISTRAR_PKG','REPORT_PKG')
+   AND name IN ('REGISTRAR_PKG','REPORT_PKG');
+
+BEGIN
+  FOR r IN (SELECT object_name, object_type FROM user_objects
+             WHERE object_type IN ('FUNCTION','PROCEDURE')
+               AND object_name NOT LIKE 'REG_%'
+               AND object_name NOT LIKE 'REGISTRAR_PKG%'
+               AND object_name NOT LIKE 'REPORT_PKG%') LOOP
+    EXECUTE IMMEDIATE 'DROP ' || r.object_type || ' ' || r.object_name;
+    DBMS_OUTPUT.PUT_LINE('Dropped ' || r.object_type || ' ' || r.object_name);
+  END LOOP;
+END;
+/
+
+SELECT object_name, object_type, status
+  FROM user_objects
+ WHERE object_type IN ('PACKAGE','PACKAGE BODY','FUNCTION','PROCEDURE')
+ ORDER BY object_type, object_name;
