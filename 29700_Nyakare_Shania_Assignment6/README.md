@@ -116,7 +116,7 @@ If a trigger raises an error, the whole statement is undone. When a student stop
 
 ### Question 1
 
-I put the capacity check in a row trigger and tested it with an INSERT ... SELECT, and Oracle raised ORA-04091 (table is mutating). A row trigger cannot read its own table during the statement, but the statement-level trigger runs after the statement is finished, so it can count the rows safely.
+I put the capacity check in a row trigger and tested it with an INSERT ... SELECT, and Oracle raised ORA-04091. A row trigger cannot read its own table during the statement, but the statement-level trigger runs after the statement is finished, so it can count the rows safely.
 
 ### Question 2
 
