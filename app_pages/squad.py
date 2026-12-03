@@ -73,7 +73,7 @@ def player_label(pid: int) -> str:
     return f"{players[pid]}  ·  {status_of[pid].lower()}"
 
 
-tab_names = ["Squad"] + ([] if is_scout else ["Injuries", "Fitness"]) + ["Scout reports"]
+tab_names = ["Squad"] + ([] if is_scout else ["Alerts", "Injuries", "Fitness"]) + ["Scout reports"]
 tabs = dict(zip(tab_names, st.tabs(tab_names)))
 
 # ---------------------------------------------------------------------------
@@ -104,6 +104,41 @@ with tabs["Squad"]:
 # ---------------------------------------------------------------------------
 # Injuries (medical: Oracle shows them to the club's coach and to admins only)
 # ---------------------------------------------------------------------------
+if "Alerts" in tabs:
+    with tabs["Alerts"]:
+        club_alerts = squad_data.alerts(conn, team_id)
+        open_alerts = club_alerts[club_alerts.status == "OPEN"]
+        st.caption("Raised automatically by Oracle (triggers after each result, and every night): a losing "
+                   "streak, or a player's workload over the limit. The thresholds are business rules an "
+                   "administrator can change while the system runs.")
+        if open_alerts.empty:
+            st.success("No open alert for this club.", icon=":material/verified:")
+        for r in open_alerts.itertuples():
+            box = st.error if r.severity == "CRITICAL" else st.warning
+            box(f"**{r.severity} · {r.alert_type.replace('_', ' ').lower()}** - {r.message}",
+                icon=":material/notifications_active:")
+        if is_coach and not open_alerts.empty:            # drawn only when there is something to acknowledge
+            labels = {r.alert_id: f"#{r.alert_id}  ·  {r.message[:90]}" for r in open_alerts.itertuples()}
+            with st.form("sq_ack_form", border=True):
+                aid = st.selectbox("Alert", list(labels), format_func=labels.get, key="sq_ack_id")
+                if st.form_submit_button("Acknowledge", icon=":material/done_all:", key="sq_ack_save"):
+                    try:
+                        call_procedure(conn, "tactical_admin.tis_alert_app_pkg.acknowledge", [aid])
+                        saved(f"Alert {aid} acknowledged.")
+                    except BusinessError as exc:
+                        refused(exc)
+        done = club_alerts[club_alerts.status != "OPEN"]
+        if not done.empty:
+            st.subheader("Acknowledged")
+            st.dataframe(done, hide_index=True,
+                         column_order=["created_at", "alert_type", "message", "acknowledged_by", "acknowledged_at"],
+                         column_config={
+                             "created_at": st.column_config.DatetimeColumn("Raised", format="D MMM YYYY"),
+                             "alert_type": "Type", "message": "Alert", "acknowledged_by": "By",
+                             "acknowledged_at": st.column_config.DatetimeColumn("Acknowledged",
+                                                                                format="D MMM YYYY, HH:mm")},
+                         alt="Alerts of the club that were already acknowledged")
+
 if "Injuries" in tabs:
     with tabs["Injuries"]:
         inj = squad_data.injuries(conn, team_id)

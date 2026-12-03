@@ -1,0 +1,41 @@
+
+Package created.
+
+
+Package body created.
+
+No errors.
+No errors.
+
+Grant succeeded.
+
+
+Revoke succeeded.
+
+
+View created.
+
+
+Comment created.
+
+
+Grant succeeded.
+
+
+OBJECT_NAME          OBJECT_TYPE   STATUS
+-------------------- ------------- -------
+TIS_ALERT_APP_PKG    PACKAGE       VALID
+TIS_ALERT_APP_PKG    PACKAGE BODY  VALID
+V_APP_ALERTS         VIEW          VALID
+
+
+TABLE_NAME           GRANTEE          PRIVILEGE
+-------------------- ---------------- ----------
+TIS_ALERT_APP_PKG    TIS_APP_ROLE     EXECUTE
+V_APP_ALERTS         TIS_APP_ROLE     SELECT
+
+
+STATUS       ALERT_TYPE          ALERTS
+------------ --------------- ----------
+OPEN         LOSING_STREAK           64
+

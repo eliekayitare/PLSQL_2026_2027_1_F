@@ -103,8 +103,13 @@ def main() -> int:
         report(any("Your club: **Arsenal**" in c.value for c in at.caption)
                and "sq_club" not in [s.key for s in at.selectbox],
                "coach is fixed to their own club (Arsenal)")
-        report([t.label for t in at.tabs] == ["Squad", "Injuries", "Fitness", "Scout reports"],
-               "coach tabs: squad, injuries, fitness, reports", [t.label for t in at.tabs])
+        report([t.label for t in at.tabs] == ["Squad", "Alerts", "Injuries", "Fitness", "Scout reports"],
+               "coach tabs: squad, alerts, injuries, fitness, reports", [t.label for t in at.tabs])
+        club_alerts = squad_data.alerts(conn, coach.team_id)
+        n_open = int((club_alerts.status == "OPEN").sum())
+        shown = sum(1 for w in list(at.warning) + list(at.error) if "losing streak" in w.value or "workload" in w.value)
+        report(shown == n_open and (n_open > 0 or any("No open alert" in x.value for x in at.success)),
+               "alerts tab: the club's open alerts, as Oracle lists them", f"{n_open} open")
         squad = at.dataframe[0].value
         report(len(squad) > 0, "squad table shows the current players", f"{len(squad)} players")
 
