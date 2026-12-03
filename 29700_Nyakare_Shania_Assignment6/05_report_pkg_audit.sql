@@ -13,7 +13,6 @@ SET SERVEROUTPUT ON SIZE UNLIMITED;
 --           audit_report
 -- Author  : Nyakare Shania | ID: 29700
 -- ===========================================
--- The specification and the body are re-created with all the routines of Assignment 5 and the new audit_report.
 CREATE OR REPLACE PACKAGE report_pkg AS
     FUNCTION tuition_for_student (p_student_id NUMBER) RETURN NUMBER;
     FUNCTION tuition_for_credits (p_credits NUMBER) RETURN NUMBER;
@@ -214,7 +213,6 @@ CREATE OR REPLACE PACKAGE BODY report_pkg AS
 END report_pkg;
 /
 
--- Check: the Assignment 5 routines still work, then the new report
 SELECT report_pkg.tuition_for_student(1001) AS tuition_1001 FROM dual;
 
 BEGIN
