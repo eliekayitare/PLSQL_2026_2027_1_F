@@ -257,22 +257,18 @@ def store_scores_in_oracle(scored_df: pd.DataFrame, run_id: str) -> int:
     batch_size = 1000
     written = 0
     with get_app_connection() as conn:
-        rec_type = conn.gettype("AQUATRACK.T_PRED_REC")
-        tab_type = conn.gettype("AQUATRACK.T_PRED_TAB")
-
         records = scored_df.to_dict(orient="records")
         with conn.cursor() as cur:
             for start in range(0, len(records), batch_size):
                 chunk = records[start : start + batch_size]
-                tab_obj = tab_type.newobject()
-                for item in chunk:
-                    rec_obj = rec_type.newobject()
-                    rec_obj.POINT_ID = int(item["point_id"])
-                    rec_obj.MODEL_NAME = str(item["model_name"])
-                    rec_obj.RUN_ID = run_id
-                    rec_obj.RISK_SCORE = float(item["risk_score"])
-                    tab_obj.append(rec_obj)
-                cur.callproc("aquatrack.pkg_predict.store_predictions", [tab_obj])
+                point_arr = cur.arrayvar(int, [int(r["point_id"]) for r in chunk])
+                model_arr = cur.arrayvar(str, [str(r["model_name"]) for r in chunk])
+                run_arr = cur.arrayvar(str, [run_id for _ in chunk])
+                score_arr = cur.arrayvar(float, [float(r["risk_score"]) for r in chunk])
+                cur.callproc(
+                    "aquatrack.pkg_predict.store_predictions",
+                    [point_arr, model_arr, run_arr, score_arr],
+                )
                 written += len(chunk)
         conn.commit()
     return written

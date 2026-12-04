@@ -70,8 +70,8 @@ Plain-English walkthroughs for every SQL file and Python module (`CLAUDE.md` Par
   **Answer:** TR1 queries/updates `WATER_POINT` during a `MAINTENANCE_REQUEST` insert (two different tables), whereas TR3 must query `MAINTENANCE_REQUEST` during a `MAINTENANCE_REQUEST` update, which triggers `ORA-04091` in a plain row-level trigger.
 
 ### `sql/09_predict.sql`
-- **What it does:** Creates SQL object/table collection types (`t_pred_rec`, `t_pred_tab`) and `pkg_predict.store_predictions` to validate risk scores in `[0, 1]` (raising `-20012` otherwise) and bulk-insert predictions with `FORALL`.
-- **Key decision:** Uses SQL object table `t_pred_tab` as the procedure input and copies validated fields into scalar PL/SQL arrays for `FORALL`, supporting both SQL Developer calls and Python `oracledb` batch execution.
+- **What it does:** Declares package-scoped PL/SQL collection types (`t_num_arr`, `t_str60_arr`, `t_str40_arr`, `t_pred_rec`, `t_pred_tab`) inside `pkg_predict` and implements `store_predictions` (plus `store_predictions_batch`) to validate risk scores in `[0, 1]` (raising `-20012` otherwise) and bulk-insert predictions with `FORALL`.
+- **Key decision:** Keeping collection types inside `PACKAGE pkg_predict` avoids needing standalone `CREATE TYPE` privileges (`ORA-01031`) while still binding efficiently with `oracledb` `cursor.arrayvar(...)` and `FORALL`.
 - **Main risk:** Inserting thousands of rows with `risk_score >= 0.70` triggers TR4 once per high-risk prediction row, so re-scoring runs keep distinct `run_id` values.
 - **Sample defense question:** *What happens if a prediction score of `1.2` or `-0.1` is passed to `pkg_predict.store_predictions`?*  
   **Answer:** Validation rejects it with `ORA-20012` (`The risk score must be between 0 and 1.`) before any `FORALL` insert occurs.
