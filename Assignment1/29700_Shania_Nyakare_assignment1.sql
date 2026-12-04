@@ -7,7 +7,7 @@ SELECT first_name, last_name, email FROM students
 WHERE gpa >= 3.5 
 ORDER BY gpa DESC;
 
---A2
+--A2 
 SELECT course_name, course_code, instructor FROM courses
 WHERE department = 'Computer Science' AND credits = 4;
 
@@ -79,12 +79,12 @@ LEFT JOIN departments d ON c.department = d.department_name;
 
 
 -- C3
-SELECT e.first_name || ' ' || e.last_name AS employee_name,
+SELECT e.first_name || '  ' || e.last_name AS employee_name,
 CASE
  WHEN e.manager_id IS NULL THEN 
     'No Manager'
  ELSE 
-    m.first_name || ' ' || m.last_name
+    m.first_name || '  ' || m.last_name
 END AS manager_name
 FROM employees e
 LEFT JOIN employees m ON e.manager_id = m.employee_id;
@@ -97,7 +97,7 @@ WHERE e.student_id IS NULL;
 
 -- C5
 SELECT d.department_name,
-     e.first_name || ' ' || e.last_name AS manager_name,
+     e.first_name || '  ' || e.last_name AS manager_name,
      COUNT(emp.employee_id) AS employee_count
 FROM departments d
 LEFT JOIN employees e ON d.manager_id = e.employee_id
