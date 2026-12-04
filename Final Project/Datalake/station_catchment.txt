@@ -1,0 +1,35 @@
+RAW station catchment summary (sectors and census population whose nearest usable node is the station)
+node | sectors | population | share_of_national_pop
+KIGALI | 41 | 1893073 | 14.3%
+KABARONDO | 41 | 1341168 | 10.1%
+KIGOMA | 21 | 787015 | 5.9%
+BUTARE | 27 | 736108 | 5.6%
+JABANA | 16 | 652389 | 4.9%
+BYUMBA | 23 | 646340 | 4.9%
+NYAGATARE | 11 | 628513 | 4.7%
+GATUMBA | 22 | 563937 | 4.3%
+GIKONGORO | 21 | 474201 | 3.6%
+RWINKWAVU | 11 | 458883 | 3.5%
+NYANZA | 12 | 399612 | 3.0%
+GISENYI | 7 | 375511 | 2.8%
+RUTSIRO | 12 | 341186 | 2.6%
+GATSATA | 9 | 328797 | 2.5%
+RUHENGERI | 8 | 316090 | 2.4%
+GIFURWE | 16 | 308876 | 2.3%
+RULINDO | 15 | 276185 | 2.1%
+KARONGI | 10 | 274139 | 2.1%
+RAMBURA | 9 | 265902 | 2.0%
+MUKAMURA | 8 | 247278 | 1.9%
+NTARUKA | 9 | 235675 | 1.8%
+MASHYUZA | 8 | 231256 | 1.7%
+MULINDI | 10 | 226717 | 1.7%
+IPN | 10 | 211079 | 1.6%
+WISUMO | 7 | 163211 | 1.2%
+MWAGA | 6 | 148758 | 1.1%
+RUSIZI I&II | 5 | 143293 | 1.1%
+MUKUNGWA | 6 | 128275 | 1.0%
+GISAKURA | 5 | 123743 | 0.9%
+KIBOGORA | 3 | 113654 | 0.9%
+NGOMA | 4 | 99220 | 0.7%
+GIHIRAI | 2 | 79519 | 0.6%
+RUZIZI II | 1 | 26791 | 0.2%

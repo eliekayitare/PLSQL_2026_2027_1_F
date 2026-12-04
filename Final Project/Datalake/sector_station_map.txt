@@ -1,0 +1,419 @@
+RAW sector -> nearest grid node mapping (sector point = representative point of boundary polygon; boundaries: geoBoundaries RWA ADM3 simplified; population: NISR PHC5 2022)
+province | district | sector | population | lon | lat | nearest_node | km | second_node | km | nearest_line_km | nearest_line_voltage_kv | nearest_line | name_match
+
+City of Kigali | Nyarugenge | Gitega | 26668 | 30.05481 | -1.95311 | KIGALI | 1.1 | JABANA | 8.8 | 0.8 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Nyarugenge | Kanyinya | 31026 | 30.00244 | -1.91793 | GATSATA | 2.1 | JABANA | 6.1 | 1.8 | 70 | JABANA-GATSATA | exact
+City of Kigali | Nyarugenge | Kigali | 61499 | 30.0189 | -1.97929 | KIGALI | 4.1 | GATSATA | 8.5 | 3.1 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Nyarugenge | Kimisagara | 56534 | 30.04618 | -1.95322 | KIGALI | 1.1 | GATSATA | 8.3 | 0.1 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Nyarugenge | Mageregere | 59747 | 30.03614 | -2.04189 | KIGALI | 9.1 | GATSATA | 15.7 | 0.4 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Nyarugenge | Muhima | 22531 | 30.0613 | -1.94145 | KIGALI | 2.5 | JABANA | 7.7 | 2.0 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Nyarugenge | Nyakabanda | 29580 | 30.0449 | -1.96968 | KIGALI | 1.1 | GATSATA | 9.4 | 0.5 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Nyarugenge | Nyamirambo | 55315 | 30.04308 | -1.99266 | KIGALI | 3.5 | GATSATA | 11.2 | 0.1 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Nyarugenge | Nyarugenge | 16665 | 30.06419 | -1.95724 | KIGALI | 1.5 | JABANA | 9.5 | 1.5 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Nyarugenge | Rwezamenyo | 14754 | 30.05268 | -1.97127 | KIGALI | 1.1 | GATSATA | 10.1 | 0.4 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Gasabo | Bumbogo | 112899 | 30.15583 | -1.88783 | JABANA | 13.2 | KIGALI | 14.2 | 0.2 | 70 | JABANA-KABARONDO | exact
+City of Kigali | Gasabo | Gatsata | 46262 | 30.04225 | -1.92216 | KIGALI | 4.5 | JABANA | 5.2 | 0.8 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Gasabo | Gikomero | 19630 | 30.22901 | -1.87477 | JABANA | 21.2 | KIGALI | 22.0 | 2.7 | 70 | JABANA-KABARONDO | exact
+City of Kigali | Gasabo | Gisozi | 75611 | 30.06137 | -1.91768 | KIGALI | 5.0 | JABANA | 5.3 | 2.9 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Gasabo | Jabana | 63862 | 30.06403 | -1.86443 | JABANA | 3.1 | GATSATA | 10.2 | 1.6 | 70 | JABANA-KABARONDO | exact
+City of Kigali | Gasabo | Jali | 41156 | 30.01658 | -1.88258 | JABANA | 2.5 | GATSATA | 4.7 | 0.5 | 70 | JABANA-GATSATA | exact
+City of Kigali | Gasabo | Kacyiru | 30036 | 30.08021 | -1.93758 | KIGALI | 4.2 | JABANA | 8.3 | 4.1 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Gasabo | Kimihurura | 16425 | 30.08843 | -1.95419 | KIGALI | 4.2 | JABANA | 10.4 | 4.2 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Gasabo | Kimironko | 61733 | 30.12419 | -1.93846 | KIGALI | 8.5 | JABANA | 11.8 | 5.8 | 70 | JABANA-KABARONDO | exact
+City of Kigali | Gasabo | Kinyinya | 125400 | 30.09655 | -1.90906 | JABANA | 7.5 | KIGALI | 7.7 | 2.9 | 70 | JABANA-KABARONDO | exact
+City of Kigali | Gasabo | Ndera | 95164 | 30.18683 | -1.93343 | KIGALI | 15.4 | JABANA | 17.7 | 4.4 | 70 | JABANA-KABARONDO | exact
+City of Kigali | Gasabo | Nduba | 68424 | 30.11262 | -1.85128 | JABANA | 8.7 | KIGALI | 14.1 | 3.7 | 70 | JABANA-KABARONDO | exact
+City of Kigali | Gasabo | Remera | 38648 | 30.10598 | -1.94756 | KIGALI | 6.3 | JABANA | 11.0 | 6.3 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Gasabo | Rusororo | 61787 | 30.2359 | -1.93646 | KIGALI | 20.7 | JABANA | 23.0 | 4.1 | 70 | JABANA-KABARONDO | exact
+City of Kigali | Gasabo | Rutunga | 22468 | 30.17453 | -1.82516 | JABANA | 16.2 | KIGALI | 20.5 | 7.4 | 70 | JABANA-KABARONDO | exact
+City of Kigali | Kicukiro | Gahanga | 79082 | 30.10966 | -2.03146 | KIGALI | 10.1 | JABANA | 19.0 | 8.1 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Kicukiro | Gatenga | 67084 | 30.08294 | -1.99819 | KIGALI | 5.4 | JABANA | 14.5 | 4.4 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Kicukiro | Gikondo | 19803 | 30.07871 | -1.97344 | KIGALI | 3.3 | JABANA | 11.8 | 3.3 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Kicukiro | Kagarama | 21277 | 30.11341 | -1.99751 | KIGALI | 8.0 | JABANA | 15.9 | 7.6 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Kicukiro | Kanombe | 72346 | 30.14511 | -1.99779 | KIGALI | 11.2 | JABANA | 18.0 | 11.1 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Kicukiro | Kicukiro | 14039 | 30.09699 | -1.97174 | KIGALI | 5.2 | JABANA | 12.5 | 5.2 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Kicukiro | Kigarama | 63153 | 30.06444 | -1.98765 | KIGALI | 3.2 | GATSATA | 12.3 | 2.1 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Kicukiro | Masaka | 78788 | 30.20319 | -2.02222 | KIGALI | 18.2 | JABANA | 24.5 | 14.0 | 70 | JABANA-KABARONDO | exact
+City of Kigali | Kicukiro | Niboye | 26912 | 30.11399 | -1.97626 | KIGALI | 7.2 | JABANA | 14.0 | 7.2 | 110 | KIGALI-KIGOMA | exact
+City of Kigali | Kicukiro | Nyarugunga | 49247 | 30.15809 | -1.97451 | KIGALI | 12.0 | JABANA | 17.3 | 9.3 | 70 | JABANA-KABARONDO | exact
+Southern province | Nyanza | Busasamana | 50661 | 29.75454 | -2.359 | NYANZA | 1.3 | KIGOMA | 14.7 | 0.1 | 30 | KIGOMA-NYANZA | exact
+Southern province | Nyanza | Busoro | 39644 | 29.93616 | -2.27705 | KIGOMA | 16.3 | NYANZA | 22.4 | 13.5 | 110 | KIGALI-KIGOMA | exact
+Southern province | Nyanza | Cyabakamyi | 23199 | 29.64955 | -2.29171 | NYANZA | 14.8 | KIGOMA | 17.5 | 6.6 | 110 | KARONGI-KIGOMA | exact
+Southern province | Nyanza | Kibilizi | 40939 | 29.909 | -2.3733 | NYANZA | 16.9 | KIGOMA | 20.0 | 12.8 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyanza | Kigoma | 41004 | 29.82251 | -2.29881 | KIGOMA | 7.8 | NYANZA | 10.8 | 6.7 | 30 | KIGOMA-NYANZA | exact
+Southern province | Nyanza | Mukingo | 45708 | 29.72836 | -2.28639 | KIGOMA | 9.5 | NYANZA | 9.9 | 2.3 | 30 | KIGOMA-NYANZA | exact
+Southern province | Nyanza | Muyira | 42041 | 29.84764 | -2.34517 | NYANZA | 10.4 | KIGOMA | 13.7 | 8.2 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyanza | Ntyazo | 33826 | 29.87367 | -2.42459 | NYANZA | 14.3 | KIGOMA | 22.9 | 9.0 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyanza | Nyagisozi | 28092 | 29.63565 | -2.35818 | NYANZA | 13.6 | GIKONGORO | 14.5 | 12.5 | 30 | KIGOMA-NYANZA | exact
+Southern province | Nyanza | Rwabicuma | 20604 | 29.69996 | -2.35776 | NYANZA | 6.5 | KIGOMA | 17.5 | 5.7 | 30 | KIGOMA-NYANZA | exact
+Southern province | Gisagara | Gikonko | 28772 | 29.8616 | -2.47659 | NYANZA | 16.6 | BUTARE | 18.9 | 8.7 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Gisagara | Gishubi | 31860 | 29.89979 | -2.58045 | BUTARE | 17.4 | NYANZA | 28.2 | 14.8 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Gisagara | Kansi | 22310 | 29.79158 | -2.69207 | BUTARE | 11.6 | GIKONGORO | 34.8 | 11.6 | 30 | ?-BUTARE | exact
+Southern province | Gisagara | Kibirizi | 31445 | 29.79198 | -2.63306 | BUTARE | 6.5 | NYANZA | 29.5 | 6.5 | 30 | ?-BUTARE | exact
+Southern province | Gisagara | Kigembe | 22488 | 29.76011 | -2.73846 | BUTARE | 15.6 | GIKONGORO | 36.5 | 15.6 | 30 | ?-BUTARE | exact
+Southern province | Gisagara | Mamba | 45283 | 29.92947 | -2.48096 | NYANZA | 22.8 | BUTARE | 24.4 | 16.2 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Gisagara | Muganza | 36530 | 29.88961 | -2.65763 | BUTARE | 17.4 | NYANZA | 35.2 | 17.4 | 30 | ?-BUTARE | exact
+Southern province | Gisagara | Mugombwa | 36469 | 29.8367 | -2.7011 | BUTARE | 15.3 | NYANZA | 37.8 | 15.3 | 30 | ?-BUTARE | exact
+Southern province | Gisagara | Mukindo | 32393 | 29.86031 | -2.73912 | BUTARE | 20.2 | NYANZA | 42.6 | 20.2 | 30 | ?-BUTARE | exact
+Southern province | Gisagara | Musha | 28762 | 29.84252 | -2.52418 | BUTARE | 13.8 | NYANZA | 19.6 | 7.5 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Gisagara | Ndora | 30171 | 29.83738 | -2.59705 | BUTARE | 10.4 | NYANZA | 26.7 | 8.9 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Gisagara | Nyanza | 19627 | 29.7335 | -2.78721 | BUTARE | 20.9 | GIKONGORO | 39.6 | 20.9 | 30 | ?-BUTARE | exact
+Southern province | Gisagara | Save | 30941 | 29.7888 | -2.55663 | BUTARE | 6.9 | NYANZA | 21.0 | 2.2 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyaruguru | Busanze | 29795 | 29.52604 | -2.78667 | BUTARE | 31.9 | GIKONGORO | 35.4 | 32.0 | 30 | ?-BUTARE | exact
+Southern province | Nyaruguru | Cyahinda | 24929 | 29.59534 | -2.75413 | BUTARE | 23.9 | GIKONGORO | 31.6 | 23.9 | 30 | ?-BUTARE | exact
+Southern province | Nyaruguru | Kibeho | 25885 | 29.56569 | -2.65563 | GIKONGORO | 20.5 | BUTARE | 20.8 | 19.0 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyaruguru | Kivu | 19812 | 29.42187 | -2.60624 | GIKONGORO | 22.3 | BUTARE | 35.8 | 22.3 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyaruguru | Mata | 16117 | 29.56644 | -2.59436 | GIKONGORO | 13.7 | BUTARE | 19.7 | 12.7 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyaruguru | Muganza | 21383 | 29.43536 | -2.66687 | GIKONGORO | 26.4 | BUTARE | 35.1 | 26.4 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyaruguru | Munini | 19760 | 29.54554 | -2.72525 | BUTARE | 26.1 | GIKONGORO | 28.4 | 26.1 | 30 | ?-BUTARE | exact
+Southern province | Nyaruguru | Ngera | 24242 | 29.69426 | -2.70591 | BUTARE | 13.1 | GIKONGORO | 29.5 | 13.1 | 30 | ?-BUTARE | exact
+Southern province | Nyaruguru | Ngoma | 24358 | 29.68255 | -2.76391 | BUTARE | 19.5 | GIKONGORO | 34.9 | 19.5 | 30 | ?-BUTARE | exact
+Southern province | Nyaruguru | Nyabimata | 18843 | 29.40166 | -2.72435 | GIKONGORO | 33.8 | BUTARE | 40.5 | 33.8 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyaruguru | Nyagisozi | 19674 | 29.63086 | -2.76302 | BUTARE | 22.1 | GIKONGORO | 33.2 | 22.1 | 30 | ?-BUTARE | exact
+Southern province | Nyaruguru | Ruheru | 27712 | 29.43731 | -2.77461 | GIKONGORO | 36.8 | BUTARE | 39.3 | 36.8 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyaruguru | Ruramba | 18705 | 29.51931 | -2.57876 | GIKONGORO | 13.2 | BUTARE | 25.1 | 13.2 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyaruguru | Rusenge | 26911 | 29.62957 | -2.6768 | BUTARE | 15.4 | GIKONGORO | 23.8 | 15.4 | 30 | ?-BUTARE | exact
+Southern province | Huye | Gishamvu | 14676 | 29.69647 | -2.65387 | BUTARE | 8.1 | GIKONGORO | 24.7 | 8.1 | 30 | ?-BUTARE | exact
+Southern province | Huye | Huye | 28232 | 29.6972 | -2.58209 | BUTARE | 5.5 | GIKONGORO | 18.8 | 3.9 | 30 | ?-BUTARE | exact
+Southern province | Huye | Karama | 18323 | 29.64544 | -2.60495 | BUTARE | 11.0 | GIKONGORO | 17.1 | 10.1 | 30 | ?-BUTARE | exact
+Southern province | Huye | Kigoma | 25455 | 29.64323 | -2.47452 | GIKONGORO | 8.2 | NYANZA | 17.1 | 2.9 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Huye | Kinazi | 33114 | 29.78598 | -2.41273 | NYANZA | 5.7 | KIGOMA | 20.0 | 0.8 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Huye | Maraba | 26807 | 29.63013 | -2.54232 | GIKONGORO | 10.4 | BUTARE | 14.1 | 4.6 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Huye | Mbazi | 35807 | 29.72868 | -2.5468 | BUTARE | 6.1 | GIKONGORO | 19.6 | 0.8 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Huye | Mukura | 26340 | 29.74149 | -2.66557 | BUTARE | 7.4 | GIKONGORO | 28.8 | 7.4 | 30 | ?-BUTARE | exact
+Southern province | Huye | Ngoma | 35578 | 29.73385 | -2.60186 | BUTARE | 1.2 | GIKONGORO | 23.3 | 1.1 | 30 | ?-BUTARE | exact
+Southern province | Huye | Ruhashya | 24050 | 29.73699 | -2.51997 | BUTARE | 8.8 | NYANZA | 16.8 | 2.3 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Huye | Rusatira | 29842 | 29.78366 | -2.46749 | NYANZA | 11.2 | BUTARE | 15.3 | 0.0 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Huye | Rwaniro | 23239 | 29.70774 | -2.43199 | NYANZA | 8.8 | GIKONGORO | 15.9 | 8.8 | 30 | KIGOMA-NYANZA | exact
+Southern province | Huye | Simbi | 23284 | 29.68157 | -2.50246 | BUTARE | 12.8 | GIKONGORO | 12.9 | 1.7 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Huye | Tumba | 37153 | 29.74139 | -2.62826 | BUTARE | 3.2 | GIKONGORO | 25.9 | 3.2 | 30 | ?-BUTARE | exact
+Southern province | Nyamagabe | Buruhukiro | 27146 | 29.36877 | -2.44723 | WISUMO | 17.6 | GIKONGORO | 22.5 | 17.6 | 30 | KARONGI-WISUMO | exact
+Southern province | Nyamagabe | Cyanika | 25693 | 29.61634 | -2.42863 | GIKONGORO | 7.0 | NYANZA | 16.9 | 6.4 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyamagabe | Gasaka | 41558 | 29.56472 | -2.47394 | GIKONGORO | 0.6 | NYANZA | 24.3 | 0.6 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyamagabe | Gatare | 19151 | 29.38405 | -2.37766 | WISUMO | 11.7 | GIKONGORO | 23.1 | 11.7 | 30 | KARONGI-WISUMO | exact
+Southern province | Nyamagabe | Kaduha | 22898 | 29.52075 | -2.34221 | GIKONGORO | 15.3 | WISUMO | 23.4 | 15.3 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyamagabe | Kamegeri | 14400 | 29.5669 | -2.51913 | GIKONGORO | 5.3 | BUTARE | 21.6 | 5.0 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyamagabe | Kibirizi | 23287 | 29.52783 | -2.44621 | GIKONGORO | 5.4 | NYANZA | 26.8 | 5.4 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyamagabe | Kibumbwe | 13767 | 29.52948 | -2.39978 | GIKONGORO | 9.1 | NYANZA | 25.5 | 9.1 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyamagabe | Kitabi | 28172 | 29.42281 | -2.54585 | GIKONGORO | 18.3 | WISUMO | 30.0 | 18.3 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyamagabe | Mbazi | 12511 | 29.58979 | -2.37497 | GIKONGORO | 10.9 | NYANZA | 18.6 | 10.9 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyamagabe | Mugano | 19738 | 29.5115 | -2.27986 | KARONGI | 20.3 | WISUMO | 21.9 | 12.6 | 110 | KARONGI-KIGOMA | exact
+Southern province | Nyamagabe | Musange | 20345 | 29.57267 | -2.26738 | GIKONGORO | 22.7 | NYANZA | 23.5 | 8.2 | 110 | KARONGI-KIGOMA | exact
+Southern province | Nyamagabe | Musebeya | 20416 | 29.46594 | -2.39618 | GIKONGORO | 14.2 | WISUMO | 20.0 | 14.2 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyamagabe | Mushubi | 13972 | 29.44798 | -2.31041 | WISUMO | 14.8 | KARONGI | 19.0 | 13.6 | 30 | KARONGI-WISUMO | exact
+Southern province | Nyamagabe | Nkomane | 18012 | 29.38148 | -2.31865 | WISUMO | 7.7 | KARONGI | 18.4 | 7.6 | 30 | KARONGI-WISUMO | exact
+Southern province | Nyamagabe | Tare | 24561 | 29.50604 | -2.52188 | GIKONGORO | 9.0 | BUTARE | 27.8 | 9.1 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Nyamagabe | Uwinkingi | 25874 | 29.40606 | -2.49481 | GIKONGORO | 18.4 | WISUMO | 24.1 | 18.4 | 30 | NYANZA-GIKONGORO | exact
+Southern province | Ruhango | Bweramana | 31152 | 29.70709 | -2.22706 | KIGOMA | 9.9 | NYANZA | 16.9 | 1.1 | 110 | KARONGI-KIGOMA | exact
+Southern province | Ruhango | Byimana | 40046 | 29.7471 | -2.15398 | KIGOMA | 10.4 | NYANZA | 24.1 | 3.1 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Ruhango | Kabagali | 25602 | 29.61358 | -2.22485 | KIGOMA | 20.3 | NYANZA | 22.7 | 1.9 | 110 | KARONGI-KIGOMA | exact
+Southern province | Ruhango | Kinazi | 51016 | 29.91964 | -2.18719 | KIGOMA | 14.7 | NYANZA | 27.2 | 4.6 | 110 | KIGALI-KIGOMA | exact
+Southern province | Ruhango | Kinihira | 25932 | 29.64163 | -2.17671 | KIGOMA | 18.3 | NYANZA | 25.1 | 4.3 | 110 | KARONGI-KIGOMA | exact
+Southern province | Ruhango | Mbuye | 45747 | 29.84044 | -2.14578 | KIGOMA | 10.9 | NYANZA | 26.6 | 4.5 | 110 | KIGALI-KIGOMA | exact
+Southern province | Ruhango | Mwendo | 25908 | 29.67819 | -2.14989 | KIGOMA | 16.0 | GATUMBA | 24.4 | 8.8 | 110 | KARONGI-KIGOMA | exact
+Southern province | Ruhango | Ntongwe | 38100 | 29.87513 | -2.23998 | KIGOMA | 8.8 | NYANZA | 19.6 | 6.1 | 110 | KIGALI-KIGOMA | exact
+Southern province | Ruhango | Ruhango | 75618 | 29.79203 | -2.22536 | KIGOMA | 1.0 | NYANZA | 16.6 | 0.2 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Muhanga | Cyeza | 34540 | 29.7798 | -2.01693 | GATUMBA | 17.2 | KIGOMA | 24.1 | 7.3 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Muhanga | Kabacuzi | 28192 | 29.74464 | -1.94771 | GATUMBA | 10.6 | GATSATA | 27.0 | 10.1 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Muhanga | Kibangu | 20326 | 29.69114 | -1.85873 | GATUMBA | 9.3 | RAMBURA | 28.7 | 9.3 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Muhanga | Kiyumba | 23364 | 29.76258 | -1.87921 | GATUMBA | 13.7 | GATSATA | 24.9 | 13.8 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Muhanga | Muhanga | 28700 | 29.72223 | -2.03896 | GATUMBA | 14.3 | KIGOMA | 23.1 | 1.4 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Muhanga | Mushishiro | 21071 | 29.66365 | -2.00987 | GATUMBA | 8.8 | KIGOMA | 28.9 | 0.0 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Muhanga | Nyabinoni | 16253 | 29.68666 | -1.77272 | GATUMBA | 18.2 | IPN | 19.8 | 18.2 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Muhanga | Nyamabuye | 59961 | 29.74106 | -2.08742 | KIGOMA | 17.3 | GATUMBA | 20.0 | 1.6 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Muhanga | Nyarusange | 28308 | 29.66135 | -2.0846 | GATUMBA | 17.0 | KIGOMA | 22.3 | 6.7 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Muhanga | Rongi | 29389 | 29.74165 | -1.81066 | GATUMBA | 16.9 | RULINDO | 23.0 | 16.9 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Muhanga | Rugendabari | 17363 | 29.68854 | -1.94129 | GATUMBA | 4.3 | GATSATA | 33.1 | 4.0 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Muhanga | Shyogwe | 50966 | 29.77727 | -2.10908 | KIGOMA | 14.0 | GATUMBA | 24.2 | 1.4 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Kamonyi | Gacurabwenge | 36859 | 29.89556 | -1.9995 | GATSATA | 14.0 | KIGALI | 17.8 | 13.2 | 110 | KIGALI-KIGOMA | exact
+Southern province | Kamonyi | Karama | 20879 | 29.8495 | -1.94439 | GATSATA | 15.5 | GATUMBA | 22.1 | 15.5 | 70 | JABANA-GATSATA | exact
+Southern province | Kamonyi | Kayenzi | 25209 | 29.84009 | -1.89016 | GATSATA | 16.2 | RULINDO | 21.1 | 16.2 | 70 | JABANA-GATSATA | exact
+Southern province | Kamonyi | Kayumbu | 17106 | 29.80707 | -1.95373 | GATUMBA | 17.5 | GATSATA | 20.3 | 14.7 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Kamonyi | Mugina | 45894 | 29.97316 | -2.12884 | KIGALI | 20.5 | KIGOMA | 22.9 | 3.4 | 110 | KIGALI-KIGOMA | exact
+Southern province | Kamonyi | Musambira | 42198 | 29.83945 | -2.02395 | GATSATA | 20.5 | GATUMBA | 23.3 | 11.2 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Kamonyi | Ngamba | 16416 | 29.90774 | -1.88313 | GATSATA | 9.1 | JABANA | 14.5 | 9.1 | 70 | JABANA-GATSATA | exact
+Southern province | Kamonyi | Nyamiyaga | 45645 | 29.915 | -2.08377 | KIGALI | 20.3 | GATSATA | 20.7 | 4.6 | 110 | KIGALI-KIGOMA | exact
+Southern province | Kamonyi | Nyarubaka | 28225 | 29.83525 | -2.08656 | KIGOMA | 16.9 | GATSATA | 25.7 | 8.3 | 30 | KIGOMA-GATUMBA | exact
+Southern province | Kamonyi | Rugarika | 59952 | 29.96333 | -2.02231 | KIGALI | 11.9 | GATSATA | 12.6 | 6.5 | 110 | KIGALI-KIGOMA | exact
+Southern province | Kamonyi | Rukoma | 39688 | 29.91184 | -1.93333 | GATSATA | 8.5 | JABANA | 15.4 | 8.5 | 70 | JABANA-GATSATA | exact
+Southern province | Kamonyi | Runda | 72778 | 29.96692 | -1.94833 | GATSATA | 4.6 | KIGALI | 9.5 | 4.6 | 70 | JABANA-GATSATA | exact
+Western Province | Karongi | Bwishyura | 40720 | 29.36467 | -2.08248 | KARONGI | 8.1 | RUTSIRO | 13.9 | 0.9 | 30 | KARONGI-RUTSIRO | exact
+Western Province | Karongi | Gashari | 21263 | 29.50142 | -2.15332 | KARONGI | 13.5 | RUTSIRO | 24.8 | 0.7 | 110 | KARONGI-KIGOMA | exact
+Western Province | Karongi | Gishyita | 23687 | 29.29002 | -2.15482 | NGOMA | 7.9 | KARONGI | 10.0 | 3.3 | 30 | KARONGI-NGOMA | exact
+Western Province | Karongi | Gitesi | 29312 | 29.4199 | -2.13274 | KARONGI | 5.0 | RUTSIRO | 19.5 | 3.7 | 110 | KARONGI-KIGOMA | exact
+Western Province | Karongi | Mubuga | 23455 | 29.3129 | -2.1162 | KARONGI | 8.5 | NGOMA | 12.8 | 5.8 | 30 | KARONGI-RUTSIRO | exact
+Western Province | Karongi | Murambi | 22374 | 29.56923 | -2.16889 | KARONGI | 21.1 | KIGOMA | 26.2 | 1.3 | 110 | KARONGI-KIGOMA | exact
+Western Province | Karongi | Murundi | 27236 | 29.5739 | -2.10505 | GATUMBA | 21.0 | KARONGI | 22.2 | 7.8 | 110 | KARONGI-KIGOMA | exact
+Western Province | Karongi | Mutuntu | 25652 | 29.41805 | -2.24844 | KARONGI | 11.4 | WISUMO | 12.7 | 7.3 | 30 | KARONGI-WISUMO | exact
+Western Province | Karongi | Rubengera | 40337 | 29.4227 | -2.05702 | RUTSIRO | 11.4 | KARONGI | 11.7 | 4.6 | 30 | KARONGI-RUTSIRO | exact
+Western Province | Karongi | Rugabano | 34207 | 29.48946 | -2.09859 | KARONGI | 13.6 | RUTSIRO | 19.0 | 5.0 | 110 | KARONGI-KIGOMA | exact
+Western Province | Karongi | Ruganda | 19132 | 29.48215 | -2.21441 | KARONGI | 13.2 | WISUMO | 20.8 | 5.5 | 110 | KARONGI-KIGOMA | exact
+Western Province | Karongi | Rwankuba | 38286 | 29.37024 | -2.17038 | KARONGI | 2.2 | NGOMA | 15.1 | 0.0 | 110 | KARONGI-RUSIZI I&II | exact
+Western Province | Karongi | Twumba | 28208 | 29.35067 | -2.23985 | WISUMO | 7.6 | KARONGI | 10.1 | 0.3 | 30 | KARONGI-WISUMO | exact
+Western Province | Rutsiro | Boneza | 29206 | 29.29425 | -1.90652 | RUTSIRO | 12.1 | GISENYI | 27.8 | 12.1 | 30 | KARONGI-RUTSIRO | exact
+Western Province | Rutsiro | Gihango | 27481 | 29.3854 | -1.95043 | RUTSIRO | 1.2 | KARONGI | 22.6 | 1.2 | 30 | KARONGI-RUTSIRO | exact
+Western Province | Rutsiro | Kigeyo | 24308 | 29.32643 | -1.8231 | RUTSIRO | 16.8 | GISENYI | 19.5 | 16.8 | 30 | KARONGI-RUTSIRO | exact
+Western Province | Rutsiro | Kivumu | 35027 | 29.30335 | -1.78 | GISENYI | 14.2 | GIHIRAI | 15.4 | 11.4 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Rutsiro | Manihira | 19386 | 29.43524 | -1.94341 | RUTSIRO | 5.4 | GATUMBA | 24.0 | 5.4 | 30 | KARONGI-RUTSIRO | exact
+Western Province | Rutsiro | Mukura | 38627 | 29.49025 | -2.0204 | RUTSIRO | 13.1 | KARONGI | 19.2 | 11.5 | 30 | KARONGI-RUTSIRO | exact
+Western Province | Rutsiro | Murunda | 23401 | 29.42055 | -1.87894 | RUTSIRO | 9.7 | RAMBURA | 24.9 | 9.7 | 30 | KARONGI-RUTSIRO | exact
+Western Province | Rutsiro | Musasa | 25716 | 29.34457 | -1.93902 | RUTSIRO | 5.5 | KARONGI | 24.2 | 5.5 | 30 | KARONGI-RUTSIRO | exact
+Western Province | Rutsiro | Mushonyi | 24085 | 29.32738 | -1.86404 | RUTSIRO | 12.7 | GISENYI | 23.9 | 12.7 | 30 | KARONGI-RUTSIRO | exact
+Western Province | Rutsiro | Mushubati | 31539 | 29.40612 | -1.99856 | RUTSIRO | 4.7 | KARONGI | 17.5 | 2.0 | 30 | KARONGI-RUTSIRO | exact
+Western Province | Rutsiro | Nyabirasi | 33304 | 29.38332 | -1.77293 | RAMBURA | 17.9 | GISENYI | 18.1 | 14.4 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Rutsiro | Ruhango | 30452 | 29.38988 | -1.85335 | RUTSIRO | 11.9 | RAMBURA | 24.0 | 11.9 | 30 | KARONGI-RUTSIRO | exact
+Western Province | Rutsiro | Rusebeya | 26648 | 29.4824 | -1.93729 | RUTSIRO | 10.6 | GATUMBA | 18.7 | 10.6 | 30 | KARONGI-RUTSIRO | exact
+Western Province | Rubavu | Bugeshi | 33892 | 29.37555 | -1.54047 | MUKAMURA | 14.5 | GIHIRAI | 16.3 | 11.3 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Rubavu | Busasamana | 40542 | 29.33766 | -1.5895 | GIHIRAI | 9.6 | GISENYI | 10.7 | 6.5 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Rubavu | Cyanzarwe | 38977 | 29.31827 | -1.63482 | GIHIRAI | 5.3 | GISENYI | 6.0 | 1.8 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Rubavu | Gisenyi | 51594 | 29.25918 | -1.6869 | GISENYI | 3.5 | GIHIRAI | 4.9 | 0.2 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Rubavu | Kanama | 37584 | 29.39395 | -1.70728 | RAMBURA | 13.5 | MUKAMURA | 14.4 | 7.3 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Rubavu | Kanzenze | 23127 | 29.38663 | -1.64819 | MUKAMURA | 11.4 | GIHIRAI | 12.7 | 0.7 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Rubavu | Mudende | 32077 | 29.38408 | -1.59992 | MUKAMURA | 11.1 | GIHIRAI | 13.4 | 4.7 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Rubavu | Nyakiriba | 50834 | 29.35419 | -1.67391 | GISENYI | 9.6 | GIHIRAI | 9.7 | 3.1 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Rubavu | Nyamyumba | 48718 | 29.28858 | -1.73718 | GISENYI | 9.1 | GIHIRAI | 10.4 | 6.4 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Rubavu | Nyundo | 42305 | 29.33739 | -1.72449 | GISENYI | 10.7 | GIHIRAI | 11.5 | 8.4 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Rubavu | Rubavu | 80107 | 29.2889 | -1.66009 | GISENYI | 2.2 | GIHIRAI | 2.5 | 0.6 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Rubavu | Rugerero | 66926 | 29.30089 | -1.69181 | GISENYI | 5.2 | GIHIRAI | 6.1 | 4.3 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Nyabihu | Bigogwe | 34439 | 29.42964 | -1.63292 | MUKAMURA | 6.4 | RAMBURA | 10.1 | 0.2 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Nyabihu | Jenda | 43168 | 29.46995 | -1.5837 | MUKAMURA | 3.6 | RAMBURA | 11.0 | 2.8 | 30 | RUHENGERI-MUKAMURA | exact
+Western Province | Nyabihu | Jomba | 21897 | 29.57806 | -1.72589 | RAMBURA | 9.5 | IPN | 12.9 | 9.5 | 30 | MUKAMURA-RAMBURA | exact
+Western Province | Nyabihu | Kabatwa | 20841 | 29.42105 | -1.54883 | MUKAMURA | 10.0 | RAMBURA | 17.1 | 9.0 | 30 | MUKAMURA-GISENYI | exact
+Western Province | Nyabihu | Karago | 25832 | 29.49954 | -1.64663 | RAMBURA | 3.3 | MUKAMURA | 4.1 | 0.1 | 30 | MUKAMURA-RAMBURA | exact
+Western Province | Nyabihu | Kintobo | 15315 | 29.55593 | -1.60629 | IPN | 5.7 | MUKAMURA | 8.1 | 5.7 | 30 | RUHENGERI-IPN | exact
+Western Province | Nyabihu | Mukamira | 33013 | 29.51366 | -1.59412 | MUKAMURA | 4.0 | RAMBURA | 8.9 | 2.1 | 30 | RUHENGERI-MUKAMURA | exact
+Western Province | Nyabihu | Muringa | 22599 | 29.49474 | -1.73344 | RAMBURA | 6.8 | MUKAMURA | 13.4 | 6.8 | 30 | MUKAMURA-RAMBURA | exact
+Western Province | Nyabihu | Rambura | 28820 | 29.4865 | -1.68756 | RAMBURA | 3.1 | MUKAMURA | 8.2 | 3.0 | 30 | MUKAMURA-RAMBURA | exact
+Western Province | Nyabihu | Rugera | 26938 | 29.61099 | -1.62271 | IPN | 1.2 | RUHENGERI | 12.5 | 1.2 | 30 | RUHENGERI-IPN | exact
+Western Province | Nyabihu | Rurembo | 24399 | 29.57666 | -1.65725 | IPN | 5.9 | RAMBURA | 7.6 | 5.9 | 30 | RUHENGERI-IPN | exact
+Western Province | Nyabihu | Shyira | 21786 | 29.61028 | -1.6942 | IPN | 9.0 | RAMBURA | 11.3 | 9.0 | 30 | RUHENGERI-IPN | exact
+Western Province | Ngororero | Bwira | 20012 | 29.57168 | -1.94744 | GATUMBA | 9.0 | RUTSIRO | 20.3 | 9.0 | 30 | KIGOMA-GATUMBA | exact
+Western Province | Ngororero | Gatumba | 24952 | 29.63295 | -1.95049 | GATUMBA | 2.8 | RUTSIRO | 27.1 | 2.3 | 30 | KIGOMA-GATUMBA | exact
+Western Province | Ngororero | Hindiro | 26040 | 29.59885 | -1.8002 | GATUMBA | 15.8 | RAMBURA | 17.1 | 15.8 | 30 | KIGOMA-GATUMBA | exact
+Western Province | Ngororero | Kabaya | 36324 | 29.55224 | -1.77557 | RAMBURA | 12.2 | IPN | 19.1 | 12.2 | 30 | MUKAMURA-RAMBURA | exact
+Western Province | Ngororero | Kageyo | 25929 | 29.58109 | -1.87016 | GATUMBA | 10.4 | RAMBURA | 23.2 | 10.4 | 30 | KIGOMA-GATUMBA | exact
+Western Province | Ngororero | Kavumu | 32791 | 29.52694 | -1.85597 | GATUMBA | 16.2 | RUTSIRO | 19.2 | 16.2 | 30 | KIGOMA-GATUMBA | exact
+Western Province | Ngororero | Matyazo | 27673 | 29.62986 | -1.75975 | RAMBURA | 16.4 | IPN | 16.5 | 16.4 | 30 | MUKAMURA-RAMBURA | exact
+Western Province | Ngororero | Muhanda | 31869 | 29.47627 | -1.80683 | RAMBURA | 15.3 | RUTSIRO | 19.6 | 15.3 | 30 | MUKAMURA-RAMBURA | exact
+Western Province | Ngororero | Muhororo | 22273 | 29.63404 | -1.89948 | GATUMBA | 4.1 | RUTSIRO | 28.0 | 4.1 | 30 | KIGOMA-GATUMBA | exact
+Western Province | Ngororero | Ndaro | 24444 | 29.58123 | -1.99509 | GATUMBA | 10.4 | RUTSIRO | 21.7 | 8.7 | 30 | KIGOMA-GATUMBA | exact
+Western Province | Ngororero | Ngororero | 38823 | 29.64126 | -1.83473 | GATUMBA | 10.9 | RAMBURA | 23.1 | 10.9 | 30 | KIGOMA-GATUMBA | exact
+Western Province | Ngororero | Nyange | 24859 | 29.59574 | -2.04642 | GATUMBA | 14.1 | RUTSIRO | 24.9 | 8.5 | 30 | KIGOMA-GATUMBA | exact
+Western Province | Ngororero | Sovu | 31966 | 29.52543 | -1.91433 | GATUMBA | 14.1 | RUTSIRO | 15.9 | 14.1 | 30 | KIGOMA-GATUMBA | exact
+Western Province | Rusizi | Bugarama | 42830 | 29.02853 | -2.70529 | MASHYUZA | 12.3 | RUSIZI I&II | 27.2 | 12.3 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Rusizi | Butare | 25483 | 29.16386 | -2.53606 | GISAKURA | 12.3 | MASHYUZA | 15.5 | 12.4 | 30 | MWAGA-GISAKURA | exact
+Western Province | Rusizi | Bweyeye | 18109 | 29.27781 | -2.58446 | GISAKURA | 25.6 | MASHYUZA | 26.7 | 25.7 | 30 | MWAGA-GISAKURA | exact
+Western Province | Rusizi | Gashonga | 26791 | 28.93341 | -2.59483 | RUZIZI II | 11.1 | RUSIZI I&II | 11.1 | 5.5 | 110 | KARONGI-RUSIZI I&II | exact
+Western Province | Rusizi | Giheke | 20740 | 28.9551 | -2.45898 | MWAGA | 9.9 | RUSIZI I&II | 10.0 | 1.5 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Rusizi | Gihundwe | 41615 | 28.91935 | -2.45789 | RUSIZI I&II | 7.2 | RUZIZI II | 7.3 | 2.4 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Rusizi | Gikundamvura | 21909 | 29.04416 | -2.63081 | MASHYUZA | 4.0 | GISAKURA | 19.7 | 4.0 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Rusizi | Gitambi | 25119 | 28.99043 | -2.59644 | MASHYUZA | 5.3 | RUSIZI I&II | 15.5 | 3.3 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Rusizi | Kamembe | 34883 | 28.91433 | -2.49218 | RUSIZI I&II | 4.2 | RUZIZI II | 4.3 | 2.1 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Rusizi | Muganza | 32849 | 29.01972 | -2.64359 | MASHYUZA | 5.7 | RUSIZI I&II | 21.4 | 5.7 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Rusizi | Mururu | 29774 | 28.90425 | -2.52196 | RUSIZI I&II | 2.9 | RUZIZI II | 3.0 | 0.8 | 110 | KARONGI-RUSIZI I&II | exact
+Western Province | Rusizi | Nkanka | 19857 | 28.9367 | -2.41179 | MWAGA | 10.7 | RUSIZI I&II | 12.6 | 3.3 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Rusizi | Nkombo | 18637 | 28.91039 | -2.39618 | RUSIZI I&II | 13.1 | RUZIZI II | 13.2 | 6.3 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Rusizi | Nkungu | 21696 | 28.98002 | -2.5294 | MASHYUZA | 9.7 | RUSIZI I&II | 11.2 | 1.8 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Rusizi | Nyakabuye | 33200 | 29.03074 | -2.56307 | MASHYUZA | 3.7 | GISAKURA | 13.1 | 2.3 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Rusizi | Nyakarenzo | 18384 | 28.92586 | -2.54754 | RUSIZI I&II | 6.5 | RUZIZI II | 6.5 | 1.3 | 110 | KARONGI-RUSIZI I&II | exact
+Western Province | Rusizi | Nzahaha | 30399 | 28.95065 | -2.66404 | MASHYUZA | 12.3 | RUZIZI I&II (line7) | 18.7 | 12.0 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Rusizi | Rwimbogo | 23254 | 28.97556 | -2.63573 | MASHYUZA | 8.2 | RUSIZI I&II | 17.5 | 7.8 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Nyamasheke | Bushekeri | 29680 | 29.10146 | -2.4396 | GISAKURA | 2.8 | MWAGA | 8.0 | 2.8 | 30 | MWAGA-GISAKURA | exact
+Western Province | Nyamasheke | Bushenge | 22624 | 28.98876 | -2.42575 | MWAGA | 5.0 | GISAKURA | 11.2 | 1.2 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Nyamasheke | Cyato | 26996 | 29.25941 | -2.40339 | WISUMO | 13.2 | KIBOGORA | 16.7 | 12.4 | 110 | KARONGI-RUSIZI I&II | exact
+Western Province | Nyamasheke | Gihombo | 29843 | 29.2357 | -2.19954 | NGOMA | 0.6 | WISUMO | 14.1 | 0.6 | 30 | KARONGI-NGOMA | exact
+Western Province | Nyamasheke | Kagano | 39994 | 29.11221 | -2.35587 | KIBOGORA | 4.0 | MWAGA | 11.1 | 1.1 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Nyamasheke | Kanjongo | 40341 | 29.16679 | -2.34216 | KIBOGORA | 4.4 | GISAKURA | 15.8 | 1.7 | 110 | KARONGI-RUSIZI I&II | exact
+Western Province | Nyamasheke | Karambi | 29726 | 29.27262 | -2.32379 | WISUMO | 5.5 | NGOMA | 13.8 | 3.7 | 110 | KARONGI-RUSIZI I&II | exact
+Western Province | Nyamasheke | Karengera | 32504 | 29.05667 | -2.51314 | GISAKURA | 6.9 | MASHYUZA | 9.4 | 6.8 | 110 | KARONGI-RUSIZI I&II | exact
+Western Province | Nyamasheke | Kirimbi | 25647 | 29.22762 | -2.26068 | NGOMA | 6.4 | WISUMO | 10.6 | 3.7 | 110 | KARONGI-RUSIZI I&II | exact
+Western Province | Nyamasheke | Macuba | 33319 | 29.19429 | -2.30402 | KIBOGORA | 7.4 | NGOMA | 12.1 | 0.6 | 110 | KARONGI-RUSIZI I&II | exact
+Western Province | Nyamasheke | Mahembe | 20043 | 29.2851 | -2.24042 | NGOMA | 6.5 | WISUMO | 7.3 | 4.4 | 110 | KARONGI-RUSIZI I&II | exact
+Western Province | Nyamasheke | Nyabitekeri | 29293 | 29.02704 | -2.33807 | MWAGA | 8.7 | KIBOGORA | 11.6 | 6.9 | 30 | MASHYUZA-KIBOGORA | exact
+Western Province | Nyamasheke | Rangiro | 17967 | 29.177 | -2.43418 | GISAKURA | 10.6 | KIBOGORA | 13.1 | 10.1 | 110 | KARONGI-RUSIZI I&II | exact
+Western Province | Nyamasheke | Ruharambuga | 28180 | 29.02886 | -2.46843 | MWAGA | 5.8 | GISAKURA | 6.3 | 1.1 | 110 | KARONGI-RUSIZI I&II | exact
+Western Province | Nyamasheke | Shangi | 28064 | 29.02663 | -2.39365 | MWAGA | 2.6 | GISAKURA | 9.6 | 2.4 | 30 | MASHYUZA-KIBOGORA | exact
+Northern Province | Rulindo | Base | 20528 | 29.89743 | -1.64092 | GIFURWE | 8.9 | RULINDO | 9.6 | 1.4 | 110 | GIFURWE-RULINDO | exact
+Northern Province | Rulindo | Burega | 13893 | 30.03679 | -1.73118 | RULINDO | 12.1 | JABANA | 16.1 | 9.1 | 30 | RULINDO-BYUMBA | exact
+Northern Province | Rulindo | Bushoki | 23570 | 29.90794 | -1.70178 | RULINDO | 3.2 | GIFURWE | 15.3 | 0.9 | 110 | GIFURWE-RULINDO | exact
+Northern Province | Rulindo | Buyoga | 24721 | 30.02432 | -1.69717 | RULINDO | 11.0 | BYUMBA | 13.6 | 5.5 | 30 | RULINDO-BYUMBA | exact
+Northern Province | Rulindo | Cyinzuzi | 15768 | 30.01055 | -1.75952 | RULINDO | 10.1 | JABANA | 13.3 | 5.0 | 110 | RULINDO-JABANA | exact
+Northern Province | Rulindo | Cyungo | 15350 | 29.91917 | -1.61234 | GIFURWE | 8.8 | RULINDO | 12.2 | 5.0 | 110 | GIFURWE-RULINDO | exact
+Northern Province | Rulindo | Kinihira | 17145 | 29.96536 | -1.66251 | RULINDO | 7.8 | BYUMBA | 14.6 | 1.9 | 30 | RULINDO-BYUMBA | exact
+Northern Province | Rulindo | Kisaro | 23113 | 30.03588 | -1.64323 | BYUMBA | 7.6 | RULINDO | 14.8 | 2.0 | 30 | RULINDO-BYUMBA | exact
+Northern Province | Rulindo | Masoro | 27311 | 30.06412 | -1.80407 | JABANA | 8.5 | GATSATA | 14.8 | 6.9 | 110 | RULINDO-JABANA | exact
+Northern Province | Rulindo | Mbogo | 19101 | 29.95651 | -1.76702 | RULINDO | 5.9 | JABANA | 15.1 | 0.3 | 110 | RULINDO-JABANA | exact
+Northern Province | Rulindo | Murambi | 27283 | 30.03086 | -1.81754 | JABANA | 6.5 | GATSATA | 11.6 | 3.1 | 110 | RULINDO-JABANA | exact
+Northern Province | Rulindo | Ngoma | 12703 | 29.98927 | -1.81504 | JABANA | 8.7 | GATSATA | 10.6 | 0.5 | 110 | RULINDO-JABANA | exact
+Northern Province | Rulindo | Ntarabana | 24748 | 30.09678 | -1.78325 | JABANA | 12.2 | GATSATA | 18.9 | 11.0 | 70 | JABANA-KABARONDO | exact
+Northern Province | Rulindo | Rukozo | 17021 | 29.95126 | -1.63495 | RULINDO | 10.0 | GIFURWE | 13.1 | 5.2 | 30 | RULINDO-BYUMBA | exact
+Northern Province | Rulindo | Rusiga | 13452 | 29.93669 | -1.81051 | RULINDO | 9.9 | GATSATA | 12.4 | 4.9 | 110 | RULINDO-JABANA | exact
+Northern Province | Rulindo | Shyorongi | 43744 | 29.9532 | -1.86532 | GATSATA | 6.1 | JABANA | 9.5 | 6.1 | 70 | JABANA-GATSATA | fuzzy
+Northern Province | Rulindo | Tumba | 20693 | 29.95112 | -1.70774 | RULINDO | 3.0 | GIFURWE | 18.4 | 0.6 | 30 | RULINDO-BYUMBA | exact
+Northern Province | Gakenke | Busengo | 21392 | 29.71614 | -1.63321 | MUKUNGWA | 12.0 | IPN | 12.4 | 8.8 | 110 | MUKUNGWA-GIFURWE | exact
+Northern Province | Gakenke | Coko | 17942 | 29.81043 | -1.78181 | RULINDO | 14.7 | GIFURWE | 23.1 | 14.7 | 110 | GIFURWE-RULINDO | exact
+Northern Province | Gakenke | Cyabingo | 18785 | 29.69443 | -1.58555 | MUKUNGWA | 6.8 | IPN | 10.2 | 6.0 | 110 | MUKUNGWA-GIFURWE | exact
+Northern Province | Gakenke | Gakenke | 25325 | 29.78519 | -1.67034 | GIFURWE | 12.5 | RULINDO | 16.9 | 11.1 | 110 | GIFURWE-RULINDO | exact
+Northern Province | Gakenke | Gashenyi | 22647 | 29.84979 | -1.64594 | GIFURWE | 7.6 | RULINDO | 12.1 | 3.5 | 110 | GIFURWE-RULINDO | exact
+Northern Province | Gakenke | Janja | 16007 | 29.70241 | -1.66896 | IPN | 12.3 | MUKUNGWA | 15.9 | 12.3 | 30 | RUHENGERI-IPN | exact
+Northern Province | Gakenke | Kamubuga | 23336 | 29.80192 | -1.58039 | GIFURWE | 5.2 | MUKUNGWA | 12.3 | 1.2 | 110 | MUKUNGWA-GIFURWE | exact
+Northern Province | Gakenke | Karambo | 13617 | 29.82455 | -1.62731 | GIFURWE | 6.1 | RULINDO | 15.6 | 5.0 | 110 | GIFURWE-RULINDO | exact
+Northern Province | Gakenke | Kivuruga | 19967 | 29.75739 | -1.60728 | GIFURWE | 10.6 | MUKUNGWA | 10.7 | 4.9 | 110 | MUKUNGWA-GIFURWE | exact
+Northern Province | Gakenke | Mataba | 15520 | 29.75693 | -1.72148 | GIFURWE | 19.0 | RULINDO | 19.0 | 16.7 | 110 | GIFURWE-RULINDO | exact
+Northern Province | Gakenke | Minazi | 14193 | 29.7894 | -1.73954 | RULINDO | 15.6 | GIFURWE | 19.2 | 14.5 | 110 | GIFURWE-RULINDO | exact
+Northern Province | Gakenke | Mugunga | 19963 | 29.65391 | -1.69218 | IPN | 10.2 | RAMBURA | 16.1 | 10.2 | 30 | RUHENGERI-IPN | exact
+Northern Province | Gakenke | Muhondo | 21334 | 29.88633 | -1.81079 | RULINDO | 10.9 | GATSATA | 15.6 | 9.5 | 110 | RULINDO-JABANA | exact
+Northern Province | Gakenke | Muyongwe | 16053 | 29.89078 | -1.74291 | RULINDO | 4.8 | GIFURWE | 19.0 | 4.8 | 110 | RULINDO-JABANA | exact
+Northern Province | Gakenke | Muzo | 21816 | 29.70745 | -1.70883 | IPN | 15.4 | MUKUNGWA | 20.4 | 15.4 | 30 | RUHENGERI-IPN | exact
+Northern Province | Gakenke | Nemba | 16854 | 29.78724 | -1.62048 | GIFURWE | 8.3 | MUKUNGWA | 13.9 | 5.8 | 110 | MUKUNGWA-GIFURWE | exact
+Northern Province | Gakenke | Ruli | 22464 | 29.83922 | -1.82711 | RULINDO | 15.3 | GATSATA | 18.6 | 14.8 | 110 | RULINDO-JABANA | exact
+Northern Province | Gakenke | Rusasa | 19242 | 29.6544 | -1.62529 | IPN | 5.5 | MUKUNGWA | 12.4 | 5.5 | 30 | RUHENGERI-IPN | exact
+Northern Province | Gakenke | Rushashi | 18835 | 29.85431 | -1.71588 | RULINDO | 8.2 | GIFURWE | 15.4 | 6.9 | 110 | GIFURWE-RULINDO | exact
+Northern Province | Musanze | Busogo | 28264 | 29.56178 | -1.55949 | IPN | 7.8 | RUHENGERI | 8.8 | 2.4 | 30 | RUHENGERI-MUKAMURA | exact
+Northern Province | Musanze | Cyuve | 62179 | 29.65565 | -1.474 | RUHENGERI | 5.4 | MUKUNGWA | 8.0 | 3.0 | 30 | NTARUKA-RUHENGERI | exact
+Northern Province | Musanze | Gacaca | 30719 | 29.69734 | -1.5023 | MUKUNGWA | 2.8 | NTARUKA | 4.6 | 1.4 | 30 | NTARUKA-RUHENGERI | exact
+Northern Province | Musanze | Gashaki | 14272 | 29.74688 | -1.53343 | MUKUNGWA | 4.7 | NTARUKA | 6.3 | 2.2 | 110 | MUKUNGWA-GIFURWE | exact
+Northern Province | Musanze | Gataraga | 26721 | 29.51475 | -1.53544 | MUKAMURA | 9.4 | RUHENGERI | 12.5 | 2.0 | 30 | RUHENGERI-MUKAMURA | exact
+Northern Province | Musanze | Kimonyi | 21681 | 29.59264 | -1.52386 | RUHENGERI | 3.8 | IPN | 10.0 | 0.0 | 30 | RUHENGERI-MUKAMURA | exact
+Northern Province | Musanze | Kinigi | 32297 | 29.5495 | -1.43379 | RUHENGERI | 12.0 | MUKUNGWA | 20.1 | 11.1 | 30 | RUHENGERI-MUKAMURA | exact
+Northern Province | Musanze | Muhoza | 69741 | 29.64531 | -1.51262 | RUHENGERI | 2.3 | MUKUNGWA | 6.8 | 0.3 | 30 | RUHENGERI-MUKUNGWA | exact
+Northern Province | Musanze | Muko | 26472 | 29.61962 | -1.54486 | RUHENGERI | 3.8 | IPN | 7.7 | 0.1 | 30 | RUHENGERI-IPN | exact
+Northern Province | Musanze | Musanze | 47720 | 29.58124 | -1.47802 | RUHENGERI | 6.1 | MUKUNGWA | 14.8 | 5.2 | 30 | RUHENGERI-MUKAMURA | exact
+Northern Province | Musanze | Nkotsi | 17349 | 29.61878 | -1.57592 | IPN | 4.3 | RUHENGERI | 7.2 | 0.6 | 30 | RUHENGERI-IPN | exact
+Northern Province | Musanze | Nyange | 31274 | 29.62563 | -1.4277 | RUHENGERI | 9.3 | NTARUKA | 13.0 | 8.9 | 30 | NTARUKA-RUHENGERI | exact
+Northern Province | Musanze | Remera | 19987 | 29.71935 | -1.54201 | MUKUNGWA | 2.4 | NTARUKA | 7.1 | 0.4 | 110 | MUKUNGWA-GIFURWE | exact
+Northern Province | Musanze | Rwaza | 23120 | 29.66721 | -1.5587 | MUKUNGWA | 5.6 | RUHENGERI | 7.1 | 4.3 | 30 | RUHENGERI-MUKUNGWA | exact
+Northern Province | Musanze | Shingiro | 24726 | 29.51755 | -1.49878 | RUHENGERI | 12.0 | MUKAMURA | 13.3 | 5.7 | 30 | RUHENGERI-MUKAMURA | exact
+Northern Province | Burera | Bungwe | 16322 | 29.96828 | -1.49201 | BYUMBA | 15.3 | MULINDI | 15.6 | 12.6 | 30 | BYUMBA-MULINDI | exact
+Northern Province | Burera | Butaro | 38013 | 29.85136 | -1.39586 | NTARUKA | 16.3 | GIFURWE | 20.2 | 14.5 | 30 | NTARUKA-KISORO | exact
+Northern Province | Burera | Cyanika | 44510 | 29.7216 | -1.37531 | NTARUKA | 11.6 | MUKUNGWA | 16.8 | 0.6 | 30 | NTARUKA-KISORO | exact
+Northern Province | Burera | Cyeru | 14719 | 29.82643 | -1.51361 | GIFURWE | 7.5 | NTARUKA | 11.3 | 3.4 | 110 | NTARUKA-GIFURWE | exact
+Northern Province | Burera | Gahunga | 28059 | 29.68226 | -1.42538 | NTARUKA | 8.0 | MUKUNGWA | 11.5 | 4.6 | 30 | NTARUKA-KISORO | exact
+Northern Province | Burera | Gatebe | 18867 | 29.9478 | -1.53519 | GIFURWE | 12.0 | BYUMBA | 14.7 | 12.0 | 110 | GIFURWE-RULINDO | exact
+Northern Province | Burera | Gitovu | 11531 | 29.78137 | -1.4914 | NTARUKA | 5.8 | MUKUNGWA | 9.3 | 1.6 | 110 | NTARUKA-GIFURWE | exact
+Northern Province | Burera | Kagogo | 23089 | 29.7676 | -1.38042 | NTARUKA | 11.7 | MUKUNGWA | 17.6 | 5.6 | 30 | NTARUKA-KISORO | exact
+Northern Province | Burera | Kinoni | 19017 | 29.73911 | -1.4611 | NTARUKA | 2.2 | MUKUNGWA | 8.1 | 1.1 | 30 | NTARUKA-KISORO | exact
+Northern Province | Burera | Kinyababa | 23746 | 29.80823 | -1.37957 | NTARUKA | 14.0 | MUKUNGWA | 19.9 | 10.0 | 30 | NTARUKA-KISORO | exact
+Northern Province | Burera | Kivuye | 18057 | 29.90218 | -1.46626 | GIFURWE | 13.7 | NTARUKA | 19.1 | 13.0 | 110 | NTARUKA-GIFURWE | exact
+Northern Province | Burera | Nemba | 21401 | 29.86916 | -1.57724 | GIFURWE | 2.3 | RULINDO | 17.4 | 2.0 | 110 | GIFURWE-RULINDO | exact
+Northern Province | Burera | Rugarama | 27051 | 29.73458 | -1.42291 | NTARUKA | 6.2 | MUKUNGWA | 11.9 | 1.2 | 30 | NTARUKA-KISORO | exact
+Northern Province | Burera | Rugengabari | 20920 | 29.79783 | -1.54454 | GIFURWE | 6.7 | NTARUKA | 10.4 | 1.3 | 110 | NTARUKA-GIFURWE | exact
+Northern Province | Burera | Ruhunde | 20157 | 29.91874 | -1.56324 | GIFURWE | 8.0 | BYUMBA | 17.0 | 7.6 | 110 | GIFURWE-RULINDO | exact
+Northern Province | Burera | Rusarabuye | 20659 | 29.82874 | -1.4555 | NTARUKA | 11.2 | GIFURWE | 13.7 | 8.1 | 110 | NTARUKA-GIFURWE | exact
+Northern Province | Burera | Rwerere | 21611 | 29.86964 | -1.50883 | GIFURWE | 8.0 | NTARUKA | 15.8 | 7.1 | 110 | NTARUKA-GIFURWE | exact
+Northern Province | Gicumbi | Bukure | 20454 | 30.22246 | -1.81272 | JABANA | 21.7 | KIGALI | 25.2 | 9.4 | 70 | JABANA-KABARONDO | exact
+Northern Province | Gicumbi | Bwisige | 17274 | 30.13742 | -1.5548 | BYUMBA | 8.1 | MULINDI | 19.3 | 6.9 | 30 | BYUMBA-MULINDI | exact
+Northern Province | Gicumbi | Byumba | 43134 | 30.04801 | -1.57127 | BYUMBA | 2.9 | MULINDI | 19.7 | 2.7 | 30 | BYUMBA-MULINDI | exact
+Northern Province | Gicumbi | Cyumba | 17218 | 30.01484 | -1.47884 | MULINDI | 11.1 | BYUMBA | 13.3 | 7.7 | 30 | BYUMBA-MULINDI | exact
+Northern Province | Gicumbi | Giti | 17431 | 30.24132 | -1.7771 | JABANA | 25.1 | BYUMBA | 28.6 | 13.6 | 70 | JABANA-KABARONDO | exact
+Northern Province | Gicumbi | Kageyo | 20888 | 30.08679 | -1.63198 | BYUMBA | 5.6 | RULINDO | 20.2 | 5.1 | 30 | RULINDO-BYUMBA | exact
+Northern Province | Gicumbi | Kaniga | 16772 | 30.04821 | -1.4385 | MULINDI | 5.4 | BYUMBA | 16.4 | 4.5 | 30 | BYUMBA-MULINDI | exact
+Northern Province | Gicumbi | Manyagiro | 22635 | 29.99958 | -1.53372 | BYUMBA | 9.7 | MULINDI | 17.3 | 8.6 | 30 | BYUMBA-MULINDI | exact
+Northern Province | Gicumbi | Miyove | 20223 | 29.98024 | -1.61525 | BYUMBA | 10.6 | RULINDO | 13.2 | 4.5 | 30 | RULINDO-BYUMBA | exact
+Northern Province | Gicumbi | Mukarange | 18543 | 30.06796 | -1.48894 | MULINDI | 10.4 | BYUMBA | 10.6 | 1.7 | 30 | BYUMBA-MULINDI | exact
+Northern Province | Gicumbi | Muko | 20050 | 30.22311 | -1.7125 | BYUMBA | 22.1 | JABANA | 27.4 | 20.5 | 70 | JABANA-KABARONDO | exact
+Northern Province | Gicumbi | Mutete | 27517 | 30.09591 | -1.71613 | BYUMBA | 14.9 | RULINDO | 18.6 | 12.5 | 30 | RULINDO-BYUMBA | exact
+Northern Province | Gicumbi | Nyamiyaga | 20939 | 30.14234 | -1.68095 | BYUMBA | 13.4 | RULINDO | 24.2 | 13.3 | 30 | RULINDO-BYUMBA | exact
+Northern Province | Gicumbi | Nyankenke | 27183 | 30.00408 | -1.59289 | BYUMBA | 7.5 | RULINDO | 16.6 | 4.5 | 30 | RULINDO-BYUMBA | exact
+Northern Province | Gicumbi | Rubaya | 12044 | 29.99519 | -1.46831 | MULINDI | 11.6 | BYUMBA | 15.4 | 10.0 | 30 | BYUMBA-MULINDI | exact
+Northern Province | Gicumbi | Rukomo | 28127 | 30.12215 | -1.61558 | BYUMBA | 6.7 | RULINDO | 24.6 | 6.7 | 30 | BYUMBA-MULINDI | exact
+Northern Province | Gicumbi | Rushaki | 15048 | 30.10715 | -1.47534 | MULINDI | 9.9 | BYUMBA | 12.8 | 2.4 | 30 | BYUMBA-MULINDI | exact
+Northern Province | Gicumbi | Rutare | 27837 | 30.15515 | -1.73612 | BYUMBA | 19.3 | JABANA | 20.3 | 17.0 | 70 | JABANA-KABARONDO | exact
+Northern Province | Gicumbi | Ruvune | 21990 | 30.18515 | -1.64033 | BYUMBA | 14.2 | RULINDO | 29.9 | 14.2 | 30 | BYUMBA-MULINDI | exact
+Northern Province | Gicumbi | Rwamiko | 14821 | 30.18732 | -1.77031 | JABANA | 20.3 | BYUMBA | 24.4 | 13.6 | 70 | JABANA-KABARONDO | exact
+Northern Province | Gicumbi | Shangasha | 18696 | 30.08014 | -1.53363 | BYUMBA | 5.7 | MULINDI | 15.5 | 0.3 | 30 | BYUMBA-MULINDI | exact
+Eastern Province | Rwamagana | Fumbwe | 33074 | 30.28349 | -1.86091 | JABANA | 27.3 | KIGALI | 28.2 | 4.9 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Rwamagana | Gahengeri | 35732 | 30.30496 | -1.95015 | KIGALI | 28.2 | KABARONDO | 28.6 | 2.9 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Rwamagana | Gishali | 36692 | 30.41012 | -1.89881 | KABARONDO | 21.0 | RWINKWAVU | 25.7 | 7.3 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Rwamagana | Karenge | 28525 | 30.31311 | -2.08332 | KABARONDO | 27.3 | KIGALI | 32.1 | 15.8 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Rwamagana | Kigabiro | 47358 | 30.44026 | -1.97891 | KABARONDO | 13.3 | RWINKWAVU | 21.3 | 0.2 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Rwamagana | Muhazi | 53482 | 30.45281 | -1.8895 | KABARONDO | 18.6 | RWINKWAVU | 21.6 | 2.5 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Rwamagana | Munyaga | 20812 | 30.45537 | -2.0326 | KABARONDO | 10.7 | RWINKWAVU | 21.0 | 4.7 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Rwamagana | Munyiginya | 24197 | 30.37366 | -1.91576 | KABARONDO | 23.1 | RWINKWAVU | 29.2 | 4.0 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Rwamagana | Musha | 27525 | 30.33529 | -1.90469 | KABARONDO | 27.4 | KIGALI | 32.2 | 3.2 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Rwamagana | Muyumbu | 56881 | 30.26919 | -1.99428 | KIGALI | 24.5 | JABANA | 28.9 | 9.1 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Rwamagana | Mwulire | 33936 | 30.38132 | -1.97853 | KABARONDO | 19.6 | RWINKWAVU | 27.9 | 2.1 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Rwamagana | Nyakaliro | 37538 | 30.25531 | -2.05047 | KIGALI | 24.7 | JABANA | 31.0 | 15.2 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Rwamagana | Nzige | 19285 | 30.32937 | -2.02792 | KABARONDO | 24.7 | KIGALI | 31.8 | 9.4 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Rwamagana | Rubona | 29916 | 30.39857 | -2.04447 | KABARONDO | 17.1 | RWINKWAVU | 27.4 | 8.3 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Nyagatare | Gatunda | 35310 | 30.19893 | -1.40639 | MULINDI | 14.5 | BYUMBA | 24.4 | 12.3 | 30 | BYUMBA-MULINDI | exact
+Eastern Province | Nyagatare | Karama | 32949 | 30.18231 | -1.36214 | MULINDI | 13.1 | NYAGATARE | 26.2 | 12.6 | 30 | BYUMBA-MULINDI | exact
+Eastern Province | Nyagatare | Karangazi | 96915 | 30.50413 | -1.42231 | NYAGATARE | 15.8 | MULINDI | 48.4 | 9.0 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Nyagatare | Katabagemu | 43719 | 30.31379 | -1.4694 | NYAGATARE | 20.5 | MULINDI | 28.4 | 12.6 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Nyagatare | Kiyombe | 18801 | 30.12277 | -1.41918 | MULINDI | 6.5 | BYUMBA | 19.3 | 3.7 | 30 | BYUMBA-MULINDI | exact
+Eastern Province | Nyagatare | Matimba | 28487 | 30.43907 | -1.11838 | NYAGATARE | 21.9 | MULINDI | 51.3 | 21.9 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Nyagatare | Mimuri | 34373 | 30.23128 | -1.46566 | MULINDI | 19.6 | BYUMBA | 22.2 | 16.0 | 30 | BYUMBA-MULINDI | exact
+Eastern Province | Nyagatare | Mukama | 25659 | 30.18505 | -1.46757 | MULINDI | 15.2 | BYUMBA | 18.2 | 10.9 | 30 | BYUMBA-MULINDI | exact
+Eastern Province | Nyagatare | Musheri | 37343 | 30.378 | -1.12298 | NYAGATARE | 21.6 | MULINDI | 45.8 | 21.6 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Nyagatare | Nyagatare | 81915 | 30.34592 | -1.34083 | NYAGATARE | 8.0 | MULINDI | 31.3 | 7.7 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Nyagatare | Rukomo | 43650 | 30.26564 | -1.36565 | NYAGATARE | 17.3 | MULINDI | 22.1 | 16.8 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Nyagatare | Rwempasha | 38592 | 30.32623 | -1.21687 | NYAGATARE | 14.5 | MULINDI | 34.8 | 14.5 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Nyagatare | Rwimiyaga | 82620 | 30.47046 | -1.2634 | NYAGATARE | 8.5 | MULINDI | 46.9 | 8.5 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Nyagatare | Tabagwe | 53528 | 30.23474 | -1.29819 | NYAGATARE | 19.9 | MULINDI | 21.3 | 19.9 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Gatsibo | Gasange | 20725 | 30.29253 | -1.80406 | JABANA | 29.4 | KIGALI | 32.1 | 11.3 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Gatsibo | Gatsibo | 40940 | 30.24478 | -1.60251 | BYUMBA | 19.5 | MULINDI | 30.2 | 19.5 | 30 | BYUMBA-MULINDI | exact
+Eastern Province | Gatsibo | Gitoki | 43414 | 30.33594 | -1.64047 | BYUMBA | 30.1 | NYAGATARE | 37.3 | 12.5 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Gatsibo | Kabarore | 71769 | 30.39347 | -1.56031 | NYAGATARE | 27.5 | BYUMBA | 36.0 | 4.7 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Gatsibo | Kageyo | 24702 | 30.26551 | -1.65946 | BYUMBA | 23.2 | JABANA | 34.9 | 20.6 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Gatsibo | Kiramuruzi | 40028 | 30.39925 | -1.82298 | KABARONDO | 28.0 | RWINKWAVU | 30.3 | 9.3 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Gatsibo | Kiziguro | 39757 | 30.41266 | -1.75778 | KABARONDO | 33.4 | RWINKWAVU | 33.5 | 9.0 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Gatsibo | Muhura | 33325 | 30.29489 | -1.74657 | BYUMBA | 30.8 | JABANA | 32.0 | 17.7 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Gatsibo | Murambi | 38498 | 30.34682 | -1.80993 | KABARONDO | 32.9 | JABANA | 35.1 | 12.6 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Gatsibo | Ngarama | 38006 | 30.26521 | -1.5309 | BYUMBA | 22.4 | MULINDI | 26.5 | 18.6 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Gatsibo | Nyagihanga | 28812 | 30.20176 | -1.55315 | BYUMBA | 15.0 | MULINDI | 22.9 | 14.0 | 30 | BYUMBA-MULINDI | exact
+Eastern Province | Gatsibo | Remera | 31771 | 30.3277 | -1.70893 | BYUMBA | 31.8 | JABANA | 37.2 | 16.8 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Gatsibo | Rugarama | 49442 | 30.4023 | -1.69786 | BYUMBA | 39.0 | RWINKWAVU | 39.2 | 8.9 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Gatsibo | Rwimbogo | 49975 | 30.60578 | -1.56086 | NYAGATARE | 34.8 | RWINKWAVU | 45.1 | 18.2 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kayonza | Gahini | 46009 | 30.58901 | -1.78586 | RWINKWAVU | 20.5 | KABARONDO | 26.8 | 10.8 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kayonza | Kabare | 40228 | 30.65734 | -2.04928 | RWINKWAVU | 9.8 | KABARONDO | 12.1 | 9.2 | 70 | KABARONDO-RWINKWAVU | exact
+Eastern Province | Kayonza | Kabarondo | 37839 | 30.54556 | -2.0249 | KABARONDO | 0.6 | RWINKWAVU | 11.6 | 0.3 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Kayonza | Mukarange | 54818 | 30.5063 | -1.90394 | KABARONDO | 14.3 | RWINKWAVU | 15.5 | 2.2 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kayonza | Murama | 23381 | 30.60251 | -2.03327 | KABARONDO | 5.8 | RWINKWAVU | 8.2 | 4.1 | 70 | KABARONDO-RWINKWAVU | exact
+Eastern Province | Kayonza | Murundi | 57809 | 30.74022 | -1.7017 | RWINKWAVU | 31.7 | KABARONDO | 41.6 | 26.2 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kayonza | Mwiri | 37931 | 30.71252 | -1.8372 | RWINKWAVU | 16.8 | KABARONDO | 27.5 | 16.8 | 70 | KABARONDO-RWINKWAVU | exact
+Eastern Province | Kayonza | Ndego | 24389 | 30.74394 | -1.99032 | RWINKWAVU | 12.8 | KABARONDO | 21.7 | 12.8 | 70 | KABARONDO-RWINKWAVU | exact
+Eastern Province | Kayonza | Nyamirama | 38562 | 30.52923 | -1.9499 | KABARONDO | 8.6 | RWINKWAVU | 11.5 | 1.8 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kayonza | Rukara | 38231 | 30.47246 | -1.80033 | RWINKWAVU | 25.5 | KABARONDO | 26.4 | 1.5 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kayonza | Ruramira | 21185 | 30.4987 | -1.99873 | KABARONDO | 6.5 | RWINKWAVU | 15.2 | 0.5 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Kayonza | Rwinkwavu | 36774 | 30.62147 | -1.94485 | RWINKWAVU | 2.5 | KABARONDO | 11.8 | 2.5 | 70 | KABARONDO-RWINKWAVU | exact
+Eastern Province | Kirehe | Gahara | 44462 | 30.51626 | -2.34183 | KABARONDO | 35.5 | RWINKWAVU | 43.8 | 10.1 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kirehe | Gatore | 31687 | 30.57357 | -2.33215 | KABARONDO | 34.3 | RWINKWAVU | 41.3 | 14.2 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kirehe | Kigarama | 37136 | 30.69679 | -2.35046 | KABARONDO | 39.7 | RWINKWAVU | 43.4 | 25.8 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kirehe | Kigina | 34642 | 30.70307 | -2.26022 | KABARONDO | 31.2 | RWINKWAVU | 33.7 | 20.8 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kirehe | Kirehe | 29547 | 30.63642 | -2.2596 | KABARONDO | 27.8 | RWINKWAVU | 32.7 | 14.2 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kirehe | Mahama | 81014 | 30.82736 | -2.26214 | RWINKWAVU | 39.5 | KABARONDO | 40.5 | 34.1 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kirehe | Mpanga | 40173 | 30.82331 | -2.09451 | RWINKWAVU | 25.7 | KABARONDO | 31.2 | 25.7 | 70 | KABARONDO-RWINKWAVU | exact
+Eastern Province | Kirehe | Musaza | 30095 | 30.61734 | -2.34259 | KABARONDO | 36.1 | RWINKWAVU | 42.0 | 18.6 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kirehe | Mushikiri | 32841 | 30.65937 | -2.19335 | KABARONDO | 22.3 | RWINKWAVU | 25.5 | 14.0 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kirehe | Nasho | 33665 | 30.72319 | -2.11351 | RWINKWAVU | 19.4 | KABARONDO | 21.5 | 18.8 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kirehe | Nyamugari | 42938 | 30.7857 | -2.31324 | KABARONDO | 41.4 | RWINKWAVU | 42.3 | 31.6 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Kirehe | Nyarubuye | 22660 | 30.75734 | -2.20749 | RWINKWAVU | 30.3 | KABARONDO | 30.6 | 25.0 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Ngoma | Gashanda | 19345 | 30.47144 | -2.17556 | KABARONDO | 19.0 | RWINKWAVU | 29.4 | 5.9 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Ngoma | Jarama | 31122 | 30.37674 | -2.27942 | KABARONDO | 34.4 | RWINKWAVU | 45.0 | 6.8 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Ngoma | Karembo | 17726 | 30.44995 | -2.12873 | KABARONDO | 16.2 | RWINKWAVU | 27.2 | 10.3 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Ngoma | Kazo | 32450 | 30.49841 | -2.21301 | KABARONDO | 21.8 | RWINKWAVU | 31.3 | 0.9 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Ngoma | Kibungo | 31445 | 30.56866 | -2.1357 | KABARONDO | 12.5 | RWINKWAVU | 20.2 | 2.6 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Ngoma | Mugesera | 28637 | 30.36953 | -2.11844 | KABARONDO | 22.7 | RWINKWAVU | 33.7 | 17.1 | 70 | JABANA-KABARONDO | exact
+Eastern Province | Ngoma | Murama | 26702 | 30.55809 | -2.22434 | KABARONDO | 22.3 | RWINKWAVU | 29.9 | 5.0 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Ngoma | Mutenderi | 24915 | 30.47932 | -2.28377 | KABARONDO | 29.9 | RWINKWAVU | 39.3 | 2.7 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Ngoma | Remera | 32344 | 30.5346 | -2.08283 | KABARONDO | 6.8 | RWINKWAVU | 16.9 | 2.2 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Ngoma | Rukira | 29893 | 30.61352 | -2.16008 | KABARONDO | 16.6 | RWINKWAVU | 21.8 | 8.2 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Ngoma | Rukumberi | 39420 | 30.31368 | -2.17064 | KABARONDO | 31.0 | KIGALI | 37.3 | 19.4 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Ngoma | Rurenge | 33391 | 30.49797 | -2.10603 | KABARONDO | 10.8 | RWINKWAVU | 21.6 | 5.8 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Ngoma | Sake | 28822 | 30.40694 | -2.22781 | KABARONDO | 27.7 | RWINKWAVU | 38.4 | 7.4 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Ngoma | Zaza | 27836 | 30.40575 | -2.15937 | KABARONDO | 22.1 | RWINKWAVU | 33.1 | 12.5 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Bugesera | Gashora | 32251 | 30.2488 | -2.24113 | KIGALI | 38.0 | KABARONDO | 41.4 | 21.7 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Bugesera | Juru | 33753 | 30.21839 | -2.10831 | KIGALI | 24.7 | JABANA | 32.7 | 22.0 | 110 | KIGALI-KIGOMA | exact
+Eastern Province | Bugesera | Kamabuye | 24502 | 30.14012 | -2.38985 | KIGOMA | 42.0 | NYANZA | 42.6 | 34.5 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Bugesera | Mareba | 29266 | 30.0627 | -2.25803 | KIGOMA | 29.8 | KIGALI | 33.0 | 20.8 | 110 | KIGALI-KIGOMA | exact
+Eastern Province | Bugesera | Mayange | 54084 | 30.15695 | -2.24243 | KIGALI | 33.3 | KIGOMA | 40.1 | 26.1 | 110 | KIGALI-KIGOMA | exact
+Eastern Province | Bugesera | Musenyi | 40610 | 30.02977 | -2.18872 | KIGALI | 25.3 | KIGOMA | 26.5 | 12.5 | 110 | KIGALI-KIGOMA | exact
+Eastern Province | Bugesera | Mwogo | 30171 | 30.14729 | -2.07082 | KIGALI | 16.1 | JABANA | 24.8 | 13.2 | 110 | KIGALI-KIGOMA | exact
+Eastern Province | Bugesera | Ngeruka | 37328 | 30.10219 | -2.32114 | KIGOMA | 35.4 | NYANZA | 38.7 | 29.0 | 110 | KIGALI-KIGOMA | exact
+Eastern Province | Bugesera | Ntarama | 45530 | 30.05646 | -2.09448 | KIGALI | 14.8 | GATSATA | 21.9 | 6.3 | 110 | KIGALI-KIGOMA | exact
+Eastern Province | Bugesera | Nyamata | 81480 | 30.09797 | -2.14396 | KIGALI | 20.9 | GATSATA | 28.8 | 13.4 | 110 | KIGALI-KIGOMA | exact
+Eastern Province | Bugesera | Nyarugenge | 25406 | 29.99897 | -2.30695 | KIGOMA | 24.0 | NYANZA | 27.8 | 20.5 | 110 | KIGALI-KIGOMA | exact
+Eastern Province | Bugesera | Rilima | 32862 | 30.20003 | -2.17109 | KIGALI | 28.5 | JABANA | 37.4 | 23.6 | 110 | KIGALI-KIGOMA | exact
+Eastern Province | Bugesera | Ruhuha | 30028 | 30.05839 | -2.31869 | KIGOMA | 30.7 | NYANZA | 34.0 | 25.7 | 110 | KIGALI-KIGOMA | exact
+Eastern Province | Bugesera | Rweru | 37976 | 30.27679 | -2.31694 | KABARONDO | 44.6 | KIGALI | 46.8 | 17.9 | 30 | KABARONDO-NYAGATARE | exact
+Eastern Province | Bugesera | Shyara | 15856 | 29.99839 | -2.25595 | KIGOMA | 22.6 | NYANZA | 29.7 | 16.1 | 110 | KIGALI-KIGOMA | exact

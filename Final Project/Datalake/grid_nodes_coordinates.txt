@@ -1,0 +1,43 @@
+RAW grid node coordinates (derived from line geometry; confidence marks how the position was obtained)
+node | lon | lat | status | scope | confidence | how
+BUJUMBURA | 28.9895 | -2.7055 | Existing | foreign | low | line 9 end (map clipped at border) | Burundi
+BUKAVU | 28.8585 | -2.5248 | Existing | foreign | low | line 7 end | DR Congo
+BUTARE | 29.744 | -2.5992 | Existing | rwanda | medium | line 5 start = Huye town location
+BYUMBA | 30.0706 | -1.5843 | Existing | rwanda | high | shared by 2 lines
+CIBITOKE | 29.0382 | -2.7442 | Existing | foreign | low | line 8 end (map clipped at border) | Burundi
+GATSATA | 29.9847 | -1.9107 | Existing | rwanda | medium | far end of line 36
+GATUMBA | 29.6508 | -1.9322 | Existing | rwanda | medium | far end of line 13
+GIFURWE | 29.8483 | -1.5775 | Existing | rwanda | medium | far end of line 31
+GIHIRAI | 29.272 | -1.6449 | Existing | rwanda | medium | far end of line 27
+GIKONGORO | 29.5697 | -2.4711 | Existing | rwanda | medium | far end of line 12
+GISAKURA | 29.0847 | -2.4581 | Existing | rwanda | low | line 4 end (order assumed)
+GISENYI | 29.269 | -1.6574 | Existing | rwanda | high | shared by 2 lines
+IPN | 29.6067 | -1.6131 | Existing | rwanda | medium | far end of line 28
+JABANA | 30.0381 | -1.8758 | Existing | rwanda | high | shared by 3 lines
+KABARONDO | 30.5513 | -2.0243 | Existing | rwanda | medium | far end of line 37
+KARONGI | 29.3801 | -2.1536 | Existing | rwanda | high | shared by 5 lines
+KIBOGORA | 29.1308 | -2.3253 | Existing | rwanda | low | line 3 end (order assumed)
+KIGALI | 30.0512 | -1.9619 | Existing/Planned | rwanda | high | shared by 3 lines
+KIGOMA | 29.7959 | -2.2335 | Existing | rwanda | high | shared by 4 lines
+KISORO | 29.7124 | -1.3495 | Existing | foreign | medium | far end of line 23 | Uganda (border end)
+MASHYUZA | 29.0378 | -2.5953 | Existing | rwanda | low | line 3 start (order assumed)
+MBARARA | 30.4517 | -1.0535 | Planned | foreign-planned | medium | far end of line 10 | Uganda (border end of planned line)
+MUKAMURA | 29.4834 | -1.6135 | Existing | rwanda | high | shared by 3 lines
+MUKUNGWA | 29.7054 | -1.5258 | Existing | rwanda | high | shared by 2 lines
+MULINDI | 30.0693 | -1.3951 | Existing | rwanda | medium | far end of line 32
+MWAGA | 29.0332 | -2.4165 | Existing | rwanda | low | line 4 start (order assumed)
+NGOMA | 29.2388 | -2.2043 | Existing | rwanda | medium | far end of line 17
+NTARUKA | 29.731 | -1.4789 | Existing | rwanda | medium | far end of line 24
+NYAGATARE | 30.4127 | -1.314 | Existing | rwanda | medium | north end of line 19 (auto pick landed on a junction)
+NYANZA | 29.7571 | -2.3704 | Existing | rwanda | high | shared by 2 lines
+RAMBURA | 29.5103 | -1.6739 | Existing | rwanda | medium | far end of line 6
+RUHENGERI | 29.6246 | -1.5115 | Existing | rwanda | high | shared by 4 lines
+RULINDO | 29.9283 | -1.7217 | Existing | rwanda | high | shared by 3 lines
+RUSIZI I&II | 28.8809 | -2.5102 | Existing | rwanda | medium | far end of line 18
+RUSOMOFALLS | 30.7863 | -2.3797 | Planned | rwanda-planned | medium | far end of line 1
+RUTSIRO | 29.3894 | -1.96 | Existing | rwanda | medium | far end of line 2
+RUZIZI I | 28.8739 | -2.5144 | Existing | rwanda | low | line 9 start
+RUZIZI I&II (line7) | 28.871 | -2.5162 | Existing | rwanda | low | line 7 start
+RUZIZI II | 28.88 | -2.5108 | Existing | rwanda | low | line 8 start
+RWINKWAVU | 30.6317 | -1.9653 | Existing | rwanda | medium | far end of line 14
+WISUMO | 29.315 | -2.2985 | Existing | rwanda | medium | far end of line 38

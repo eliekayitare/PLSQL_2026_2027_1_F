@@ -1,0 +1,45 @@
+RAW EXPORT - node names exactly as written in FROM_NM and TO_NM, with the feature numbers that mention them. No spelling fixes, no coordinates yet, no merging of variants. 
+format: name as written | features
+
+KIGALI | 1, 10, 15
+RUSOMOFALLS | 1
+KARONGI | 2, 16, 17, 18, 38
+RUTSIRO | 2
+MASHYUZA | 3
+KIBOGORA | 3
+MWAGA | 4
+GISAKURA | 4
+(blank) | 5
+BUTARE | 5
+MUKAMURA | 6, 25, 26
+RAMBURA | 6
+RUZUZI I & II | 7
+BUKAVU | 7
+RUZIZI II | 8
+CIBITOKE | 8
+RUZIZI I | 9
+BUJUMBURA | 9
+MBARARA | 10
+KIGOMA | 11, 13, 15, 16
+NYANZA | 11, 12
+GIKONGORO | 12
+GATUMBA | 13
+KABARONDO | 14, 19, 20, 21, 22, 37
+RWINKWAVU | 14
+NGOMA | 17
+RUSIZI I&II | 18
+NYAGATARE | 19, 20, 21, 22
+NTARUKA | 23, 24, 29
+KISORO | 23
+RUHENGERI | 24, 25, 28, 30
+GISENYI | 26, 27
+GIHIRAI | 27
+IPN | 28
+GIFURWE | 29, 31, 34
+MUKUNGWA | 30, 31
+BYUMBA | 32, 33
+MULINDI | 32
+RULINDO | 33, 34, 35
+JABANA | 35, 36, 37
+GATSATA | 36
+WISUMO | 38

@@ -1,0 +1,41 @@
+fields: feature | from_nm -> to_nm | voltage_kv | status | sources | project_nm | geometry start lon,lat | geometry end lon,lat | vertices
+note: geometry order is as stored, it does not always match from -> to
+
+1 | KIGALI -> RUSOMOFALLS | 220 | Planned | IBRD map archive #35558, Sep 2007 | | 30.78634,-2.37972 | 30.05124,-1.96195 | 2
+2 | KARONGI -> RUTSIRO | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.38015,-2.15357 | 29.38944,-1.96000 | 4
+3 | MASHYUZA -> KIBOGORA | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.03778,-2.59528 | 29.13083,-2.32528 | 6
+4 | MWAGA -> GISAKURA | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.03325,-2.41654 | 29.08472,-2.45806 | 3
+5 |  -> BUTARE | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.74405,-2.59924 | 29.71144,-2.53192 | 2
+6 | MUKAMURA -> RAMBURA | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.51028,-1.67389 | 29.48343,-1.61354 | 2
+7 | RUZUZI I & II -> BUKAVU | 70 | Existing | IBRD map archive #33686; Nov 2004 | | 28.87101,-2.51618 | 28.85852,-2.52476 | 3
+8 | RUZIZI II -> CIBITOKE | 110 | Existing | Burundi Reseau Electrique National, REGIDISO | | 28.88000,-2.51078 | 29.03817,-2.74422 | 3
+9 | RUZIZI I -> BUJUMBURA | 70 | Existing | Burundi Reseau Electrique National, REGIDISO | | 28.87392,-2.51443 | 28.98947,-2.70545 | 3
+10 | MBARARA -> KIGALI | 220 | Planned | EAPP projects | Uganda-Rwanda Interconnector | 30.45168,-1.05348 | 30.05124,-1.96195 | 2
+11 | KIGOMA -> NYANZA | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.75706,-2.37039 | 29.79586,-2.23351 | 4
+12 | NYANZA -> GIKONGORO | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.56971,-2.47109 | 29.75706,-2.37039 | 4
+13 | KIGOMA -> GATUMBA | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.79586,-2.23351 | 29.65083,-1.93222 | 4
+14 | KABARONDO -> RWINKWAVU | 70 | Existing | IBRD map archive #33686; Nov 2004 | | 30.55133,-2.02431 | 30.63167,-1.96531 | 3
+15 | KIGALI -> KIGOMA | 110 | Existing | IBRD map archive #33686; Nov 2004 | | 29.79586,-2.23351 | 30.03809,-1.87584 | 6
+16 | KARONGI -> KIGOMA | 110 | Existing | IBRD map archive #33686; Nov 2004 | | 29.38015,-2.15357 | 29.79586,-2.23351 | 6
+17 | KARONGI -> NGOMA | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.23880,-2.20432 | 29.38015,-2.15357 | 2
+18 | KARONGI -> RUSIZI I&II | 110 | Existing | IBRD map archive #33686; Nov 2004 | | 28.88088,-2.51025 | 29.38015,-2.15357 | 9
+19 | KABARONDO -> NYAGATARE | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 30.41275,-1.31399 | 30.54899,-2.01712 | 6
+20 | KABARONDO -> NYAGATARE | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 30.54899,-2.01712 | 30.55133,-2.02431 | 3
+21 | KABARONDO -> NYAGATARE | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 30.55133,-2.02431 | 30.54438,-2.13431 | 3
+22 | KABARONDO -> NYAGATARE | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 30.54438,-2.13431 | 30.43612,-2.29562 | 3
+23 | NTARUKA -> KISORO | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.73102,-1.47888 | 29.71236,-1.34947 | 3
+24 | NTARUKA -> RUHENGERI | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.62456,-1.51155 | 29.73102,-1.47888 | 2
+25 | RUHENGERI -> MUKAMURA | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.48343,-1.61354 | 29.62456,-1.51155 | 3
+26 | MUKAMURA -> GISENYI | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.24416,-1.68233 | 29.48343,-1.61354 | 5
+27 | GISENYI -> GIHIRAI | 110 | Existing | IBRD map archive #33686; Nov 2004 | | 29.26901,-1.65738 | 29.27203,-1.64487 | 2
+28 | RUHENGERI -> IPN | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.60672,-1.61313 | 29.62456,-1.51155 | 2
+29 | NTARUKA -> GIFURWE | 110 | Existing | IBRD map archive #33686; Nov 2004 | | 29.73195,-1.47859 | 29.84801,-1.57724 | 3
+30 | RUHENGERI -> MUKUNGWA | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.62456,-1.51155 | 29.70540,-1.52584 | 2
+31 | MUKUNGWA -> GIFURWE | 110 | Existing | IBRD map archive #33686; Nov 2004 | | 29.84832,-1.57750 | 29.70540,-1.52584 | 4
+32 | BYUMBA -> MULINDI | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 30.07062,-1.58433 | 30.06930,-1.39509 | 3
+33 | RULINDO -> BYUMBA | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.92831,-1.72170 | 30.07062,-1.58433 | 2
+34 | GIFURWE -> RULINDO | 110 | Existing | IBRD map archive #33686; Nov 2004 | | 29.92831,-1.72170 | 29.84832,-1.57750 | 2
+35 | RULINDO -> JABANA | 110 | Existing | IBRD map archive #33686; Nov 2004 | | 30.03809,-1.87584 | 29.92831,-1.72170 | 5
+36 | JABANA -> GATSATA | 70 | Existing | IBRD map archive #33686; Nov 2004 | | 29.98472,-1.91065 | 30.03809,-1.87584 | 3
+37 | JABANA -> KABARONDO | 70 | Existing | IBRD map archive #33686; Nov 2004 | | 30.03809,-1.87584 | 30.55133,-2.02431 | 5
+38 | KARONGI -> WISUMO | 30 | Existing | IBRD map archive #33686; Nov 2004 | | 29.31496,-2.29850 | 29.38015,-2.15357 | 3

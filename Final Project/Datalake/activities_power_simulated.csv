@@ -1,0 +1,101 @@
+activity_id,activity_name,category,subcategory,scale,min_kw,typical_kw,peak_kw,phase,hours_per_day,load_profile,notes
+A001,Household lighting and phone charging,Residential,Basic home,Small,0.05,0.2,0.5,single,6,Evening,Lights TV radio chargers
+A002,Average urban home,Residential,Standard home,Medium,0.3,1.5,4,single,10,Morning and evening peak,Fridge TV lights iron
+A003,Large home with water heater and AC,Residential,High-use home,Large,1,4,9,single,14,Morning and evening peak,Electric water heater cooker AC
+A004,Home-based tailoring,Residential,Home business,Small,0.2,0.8,1.5,single,8,Daytime,Sewing machines lighting
+A005,Home-based hair salon,Residential,Home business,Small,0.3,1.5,3,single,9,Daytime,Dryers clippers lighting
+A006,Home-based phone charging kiosk,Residential,Home business,Small,0.1,0.4,1,single,12,Daytime,Multi-port charging
+A007,Home-based small bakery (electric oven),Residential,Home business,Small,1,4,8,single,6,Early morning,Domestic or small commercial oven
+A008,Home-based welding workshop,Residential,Home business,Medium,2,6,12,three,6,Intermittent heavy,Arc welding machine
+A009,Home-based carpentry,Residential,Home business,Medium,1,4,8,three,7,Intermittent heavy,Saws planers sanders
+A010,Apartment block (10 units),Residential,Multi-unit,Large,5,15,40,three,16,Morning and evening peak,Common lighting pumps lift
+A011,Small retail shop,Commercial,Retail,Small,0.3,1,2.5,single,12,Daytime,Lights fridge display
+A012,Mini supermarket,Commercial,Retail,Medium,3,10,25,three,13,Daytime,Refrigeration lighting tills
+A013,Supermarket,Commercial,Retail,Large,20,60,120,three,14,Daytime,Cold rooms AC lighting
+A014,Shopping mall,Commercial,Retail,Very large,150,500,1200,three,14,Daytime,AC escalators lifts lighting
+A015,Open-air market stall area (lighting),Commercial,Market,Medium,1,5,12,three,12,Evening,Lighting and small devices
+A016,Barber shop,Commercial,Personal service,Small,0.3,1,2.5,single,10,Daytime,Clippers lighting fan
+A017,Beauty salon,Commercial,Personal service,Small,1,3,6,single,10,Daytime,Dryers steamers lighting
+A018,Laundromat (3 machines),Commercial,Personal service,Medium,5,12,25,three,11,Daytime,Washers dryers
+A019,Cyber cafe (10 computers),Commercial,Services,Small,1.5,4,7,single,12,Daytime and evening,Computers AC router
+A020,Printing and photocopy shop,Commercial,Services,Small,1,3,6,single,10,Daytime,Printers copiers laminators
+A021,Small restaurant,Commercial,Food service,Small,3,8,18,three,12,Midday and evening peak,Fridge cooker extractor
+A022,Large restaurant,Commercial,Food service,Large,15,40,90,three,14,Midday and evening peak,Kitchen equipment AC
+A023,Bakery (commercial),Commercial,Food service,Medium,8,25,50,three,10,Early morning,Ovens mixers proofers
+A024,Cafe,Commercial,Food service,Small,2,6,12,three,11,Daytime,Espresso machine fridges
+A025,Bar and nightclub,Commercial,Hospitality,Medium,6,20,50,three,10,Evening and night,Sound lighting fridges
+A026,Small guest house (10 rooms),Commercial,Hospitality,Medium,5,15,35,three,18,Morning and evening peak,Water heaters lighting laundry
+A027,Hotel (50 rooms),Commercial,Hospitality,Large,60,180,400,three,24,Continuous,AC lifts kitchen laundry
+A028,Large hotel or conference center,Commercial,Hospitality,Very large,200,600,1500,three,24,Continuous,AC kitchen events
+A029,Petrol station,Commercial,Fuel,Medium,3,10,25,three,16,Daytime,Pumps lighting shop
+A030,Car wash (pressure),Commercial,Automotive,Small,3,8,20,three,10,Daytime,High pressure pumps
+A031,Garage / auto repair,Commercial,Automotive,Medium,4,12,30,three,9,Intermittent heavy,Compressors lifts welders
+A032,Bank branch,Commercial,Finance,Medium,10,30,60,three,10,Daytime,AC servers ATMs
+A033,Office (small),Commercial,Offices,Small,2,6,12,single,9,Daytime,Computers AC lighting
+A034,Office block (5 floors),Commercial,Offices,Large,50,150,350,three,12,Daytime,AC lifts servers
+A035,Data center (small),Commercial,ICT,Large,50,150,300,three,24,Continuous,Servers cooling UPS
+A036,Telecom tower,Commercial,ICT,Small,2,5,10,three,24,Continuous,Radio equipment cooling
+A037,Cinema or event hall,Commercial,Entertainment,Large,15,50,120,three,8,Evening,AC projection sound
+A038,Gym with equipment,Commercial,Entertainment,Medium,5,15,35,three,14,Morning and evening peak,Treadmills AC lighting
+A039,Cold storage warehouse,Commercial,Logistics,Large,30,90,180,three,24,Continuous,Refrigeration compressors
+A040,General warehouse,Commercial,Logistics,Medium,3,10,25,three,10,Daytime,Lighting forklift charging
+A041,Electric vehicle charging station (4 fast chargers),Commercial,Mobility,Large,20,100,300,three,12,Daytime peaks,DC fast charging
+A042,Electric motorbike battery swap station,Commercial,Mobility,Medium,10,40,100,three,14,Night charging,Battery chargers
+A043,Maize or cassava milling,Industrial,Agro-processing,Small,5,15,35,three,8,Daytime,Motors hammer mill
+A044,Rice mill,Industrial,Agro-processing,Medium,20,60,120,three,10,Daytime,Huskers polishers conveyors
+A045,Coffee washing station,Industrial,Agro-processing,Medium,15,45,90,three,12,Seasonal daytime,Pulpers pumps dryers
+A046,Tea factory,Industrial,Agro-processing,Large,150,450,900,three,20,Seasonal continuous,Withering rolling drying
+A047,Dairy processing plant,Industrial,Food processing,Large,40,120,250,three,16,Daytime,Pasteurizers cooling
+A048,Milk collection center (chilling),Industrial,Food processing,Small,4,10,20,three,12,Morning and evening,Chillers
+A049,Fruit juice and beverage plant,Industrial,Food processing,Large,60,180,350,three,16,Daytime,Filling lines cooling
+A050,Brewery,Industrial,Food processing,Very large,200,600,1300,three,20,Continuous,Brewing cooling bottling
+A051,Edible oil press,Industrial,Food processing,Medium,15,50,100,three,10,Daytime,Presses heaters
+A052,Meat processing and slaughterhouse,Industrial,Food processing,Medium,20,60,130,three,10,Daytime,Cold rooms saws
+A053,Ice making plant,Industrial,Food processing,Medium,15,50,100,three,20,Continuous,Compressors
+A054,Brick making (mechanized),Industrial,Construction materials,Medium,10,35,80,three,10,Daytime,Extruders conveyors
+A055,Cement plant,Industrial,Construction materials,Very large,3000,9000,18000,three,24,Continuous,Kilns mills crushers
+A056,Concrete block factory,Industrial,Construction materials,Medium,10,30,60,three,9,Daytime,Mixers vibrators
+A057,Stone crusher or quarry,Industrial,Mining and quarrying,Large,80,250,500,three,10,Daytime,Crushers conveyors
+A058,Small-scale mining operation,Industrial,Mining and quarrying,Large,50,200,500,three,16,Continuous,Pumps hoists ventilation
+A059,Sawmill,Industrial,Wood,Medium,15,50,120,three,9,Intermittent heavy,Large saws dust extraction
+A060,Furniture factory,Industrial,Wood,Medium,10,35,80,three,9,Intermittent heavy,CNC saws sanders
+A061,Metal workshop / fabrication,Industrial,Metal,Medium,10,30,80,three,9,Intermittent heavy,Welders grinders presses
+A062,Foundry,Industrial,Metal,Large,150,500,1200,three,16,Continuous,Furnaces
+A063,Steel rolling mill,Industrial,Metal,Very large,1000,3000,8000,three,24,Continuous,Furnaces rolling stands
+A064,Plastic recycling and molding,Industrial,Plastics,Medium,20,70,150,three,16,Continuous,Extruders shredders
+A065,Textile or garment factory,Industrial,Textile,Large,40,150,300,three,12,Daytime,Sewing lines AC
+A066,Leather tannery,Industrial,Textile,Medium,15,50,100,three,10,Daytime,Drums pumps
+A067,Paper and packaging plant,Industrial,Paper,Large,100,350,800,three,20,Continuous,Pulpers presses dryers
+A068,Pharmaceutical plant,Industrial,Chemicals,Large,80,250,500,three,20,Continuous,Cleanrooms HVAC
+A069,Fertilizer or chemical plant,Industrial,Chemicals,Very large,500,1800,4000,three,24,Continuous,Reactors pumps
+A070,Soap and detergent factory,Industrial,Chemicals,Medium,15,50,110,three,10,Daytime,Mixers heaters
+A071,Bottled water plant,Industrial,Food processing,Medium,20,60,120,three,12,Daytime,Pumps UV RO filling
+A072,Water treatment plant,Industrial,Utilities,Large,50,200,500,three,24,Continuous,Pumps aeration
+A073,Wastewater plant,Industrial,Utilities,Large,40,150,350,three,24,Continuous,Blowers pumps
+A074,Large manufacturing plant (generic),Industrial,General manufacturing,Very large,500,2000,5000,three,20,Continuous,Mixed machinery
+A075,Small manufacturing workshop (generic),Industrial,General manufacturing,Small,5,20,50,three,9,Daytime,Mixed machinery
+A076,Small irrigation pump,Agricultural,Irrigation,Small,1,4,8,three,6,Daytime,Single pump
+A077,Large irrigation scheme,Agricultural,Irrigation,Large,50,200,500,three,12,Seasonal daytime,Multiple pumps
+A078,Greenhouse farm,Agricultural,Horticulture,Medium,10,40,90,three,18,Continuous,Fans pumps lighting
+A079,Poultry farm (10,000 birds),Agricultural,Livestock,Medium,5,20,45,three,24,Continuous,Ventilation heating lighting
+A080,Fish farm,Agricultural,Aquaculture,Medium,5,20,50,three,24,Continuous,Aerators pumps
+A081,Crop drying and grain storage,Agricultural,Post-harvest,Medium,10,35,80,three,12,Seasonal daytime,Dryers fans
+A082,Cold chain for produce,Agricultural,Post-harvest,Medium,15,50,110,three,24,Continuous,Cold rooms
+A083,Primary school,Institutional,Education,Small,2,6,15,three,8,Daytime,Lighting computers
+A084,Secondary school or boarding,Institutional,Education,Medium,10,30,70,three,16,Daytime and evening,Labs kitchen lighting
+A085,University campus,Institutional,Education,Very large,300,900,2000,three,16,Daytime,Labs AC servers
+A086,Health center,Institutional,Health,Medium,8,25,60,three,24,Continuous,Fridges lighting equipment
+A087,District hospital,Institutional,Health,Large,80,250,600,three,24,Continuous,Theatres imaging HVAC
+A088,Referral hospital,Institutional,Health,Very large,300,900,2000,three,24,Continuous,Theatres imaging HVAC
+A089,Church or mosque with events,Institutional,Community,Medium,3,12,30,three,6,Weekends and evenings,Sound lighting
+A090,Stadium floodlights,Institutional,Community,Large,100,300,800,three,6,Evening events,Floodlights
+A091,Street lighting (per km),Public,Infrastructure,Small,1,3,5,three,12,Night,LED lamps
+A092,Government office,Institutional,Offices,Medium,10,30,70,three,9,Daytime,AC computers
+A093,Airport terminal,Public,Transport,Very large,500,1500,3500,three,24,Continuous,HVAC baggage lighting
+A094,Railway or electric transport depot,Public,Transport,Very large,500,2000,5000,three,20,Continuous,Traction supply
+A095,Bitcoin or crypto mining operation,Industrial,ICT,Large,100,400,800,three,24,Continuous,High constant load
+A096,Film or media studio,Commercial,Entertainment,Medium,10,35,80,three,10,Daytime,Lights cameras AC
+A097,Solar-assisted mini-grid anchor business,Commercial,Energy,Medium,5,20,50,three,12,Daytime,Grid-tied export possible
+A098,Water pumping station (town supply),Public,Utilities,Large,30,100,250,three,20,Continuous,Large pumps
+A099,Fuel depot,Industrial,Fuel,Large,20,70,150,three,16,Daytime,Pumps lighting
+A100,Industrial laundry,Industrial,Services,Medium,30,90,180,three,12,Daytime,Washers dryers boilers
