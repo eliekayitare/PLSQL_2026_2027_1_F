@@ -32,6 +32,9 @@ CREATE OR REPLACE PACKAGE pkg_security AS
   -- Triggers use this to record WHO made a change in the audit log.
   FUNCTION current_user_id RETURN NUMBER;
 
+  -- Forget who is acting (called at the end of an action, so a stale identity never lingers).
+  PROCEDURE clear_current_user;
+
   -- TRUE if this user may see this cooperative:
   --   ADMIN: all   COOP_MANAGER: only their own   AGRONOMIST / FIELD_AGENT: their districts
   FUNCTION can_see_cooperative(p_user_id IN NUMBER, p_cooperative_id IN NUMBER) RETURN BOOLEAN;
@@ -67,10 +70,16 @@ CREATE OR REPLACE PACKAGE BODY pkg_security AS
     RETURN g_user_id;
   END current_user_id;
 
+  PROCEDURE clear_current_user IS
+  BEGIN
+    g_user_id := NULL;
+  END clear_current_user;
+
   PROCEDURE require_role(p_user_id IN NUMBER, p_allowed_roles IN VARCHAR2) IS
     v_status app_users.status%TYPE;
     v_role   roles.role_name%TYPE;
   BEGIN
+    g_user_id := NULL;      -- a failed check must never leave a previous person "logged in"
     -- 1. does the user exist? what are their status and role?
     BEGIN
       SELECT u.status, r.role_name INTO v_status, v_role
