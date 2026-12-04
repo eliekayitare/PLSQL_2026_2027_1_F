@@ -1,5 +1,5 @@
 -- =====================================================================
---  23_pkg_load.sql   (run as FOOTREF - after 22)
+--  23_pkg_load.sql   (run as FOOTREF - after 22, and again after 27)
 --  UCL Referee & Discipline Analytics - INSY 8311
 --  Sharangabo Marvin Joseph - 29729
 --
@@ -11,7 +11,8 @@
 --    1. checks the user: must exist, be ACTIVE and be a LEAGUE_ADMIN
 --    2. opens a load run (LOAD_RUNS) - the run is recorded even if it fails
 --    3. fresh mode: removes the old match facts (events, squads, cards)
---    4. calls pkg_etl.run_all (script 07): converts, cleans, inserts
+--    4. calls pkg_etl.run_all (script 07): converts, cleans, inserts,
+--       then pkg_uefa.load_2026 (script 27): the current season 2026/27
 --    5. prints a short report: rows read, loaded, rejected, problems by type
 --
 --  Bad rows are NEVER deleted: every problem stays in DATA_QUALITY_LOG,
@@ -206,10 +207,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
         v_read   := staging_rows;
         v_before := core_rows;
 
-        -- 4. the real work (script 07). Its step-by-step lines are hidden,
-        --    so the report below stays short.
+        -- 4. the real work. Step-by-step lines are hidden, so the report stays short.
+        --    a) Transfermarkt history 2022-2025 (script 07)
+        --    b) the current season 2026/27 from the live feed + UEFA.com (script 27)
         DBMS_OUTPUT.DISABLE;
         pkg_etl.run_all;
+        v_read := v_read + pkg_uefa.load_2026;
         DBMS_OUTPUT.ENABLE(NULL);
 
         -- 5. count and close the run
