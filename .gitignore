@@ -22,3 +22,6 @@ env/
 *.log
 .DS_Store
 Thumbs.db
+
+row_logs/
+*.csv
