@@ -1,1 +1,1 @@
-select 1 from dual;
+select count(*) from app_role;
