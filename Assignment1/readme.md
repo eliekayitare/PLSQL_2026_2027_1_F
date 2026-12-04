@@ -1,7 +1,7 @@
 # ASSIGNMENT 1: SQL QUERIES
 
 Student Name:Lynda Karinijabo  
-Student ID:*20251IMA041
+Student ID:20251IMA041
 
  About This Assignment
 
