@@ -14,9 +14,11 @@ CREATE OR REPLACE PACKAGE pkg_rules AS
 
   -- Only readings from the last N days can raise a live alert (older ones are history).
   c_alert_window_days CONSTANT PLS_INTEGER := 7;
+
+  -- A call task still PENDING after this many hours is escalated to the cooperative manager.
+  c_escalation_hours  CONSTANT NUMBER := 24;
 END pkg_rules;
 /
 
 -- CHECK: compile errors. An EMPTY result means it compiled cleanly.
 SELECT name, type, line, text FROM user_errors ORDER BY name, type, sequence;
-SELECT object_name, object_type, status FROM user_objects WHERE object_name = 'PKG_RULES';
