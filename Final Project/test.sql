@@ -1,1 +1,1 @@
-select count(*) from app_role;
+select * from owner.reading;
