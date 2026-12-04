@@ -1,6 +1,6 @@
 Assignment 1: SQL Mastery
 
-Names: Nyakare Shania 
+Names: Shania Nyakare
 
 Student ID: 29700
 
