@@ -1,10 +1,3 @@
--- =====================================================================
--- tests/05_trigger_tests.sql
--- Demo steps 8 and 9: show the triggers working and show the history.
--- Run as NHTSA_PROJ after 05_triggers.sql (and 05b_backfill_totals.sql if
--- the complaints were loaded before the triggers existed).
--- Tests 1-4 end with ROLLBACK, so they leave no test rows behind.
--- =====================================================================
 SET SERVEROUTPUT ON SIZE UNLIMITED;
 
 DECLARE
@@ -41,9 +34,9 @@ BEGIN
   END;
   ROLLBACK;
 
-  -- TEST 4: an alert is raised when the Watch threshold is reached (T4, rule R4).
+  -- TEST 4: an alert is raised when the Watch threshold is reached (T4, rule R4)
   -- Find a model that sits exactly one complaint below the Watch threshold in its
-  -- latest period and has no open alert, then add the one missing complaint.
+  -- latest period and has no open alert, then add the one missing complaint
   SELECT watch_count, period_days INTO v_watch, v_period
   FROM   thresholds WHERE model_id IS NULL FETCH FIRST 1 ROW ONLY;
 
@@ -80,8 +73,7 @@ BEGIN
 END;
 /
 
--- TEST 5 (step 9, rule R6): change the default threshold as the analyst, then put it back.
--- Both changes are saved in the history. (These two calls are committed.)
+-- TEST 5 (step 9, rule R6): change the default threshold as the analyst, then put it back
 DECLARE
   v_analyst NUMBER;
   v_thr_id  NUMBER;
