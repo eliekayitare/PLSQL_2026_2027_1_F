@@ -6,7 +6,11 @@ import pages_resident as resident
 import pages_officer as officer
 import pages_admin as admin
 
-st.set_page_config(page_title="India Air Quality", layout="wide")
+_role = st.session_state.get("role")
+st.set_page_config(
+    page_title="India Air Quality" + (" · " + _role.title() if _role else ""),
+    page_icon=":material/air:", layout="wide")
+common.inject_css()
 
 if "warmed" not in st.session_state:
     ai.warm_up()
@@ -26,6 +30,7 @@ def login_view():
                 st.session_state["user_id"] = user_id
                 st.session_state["full_name"] = name
                 st.session_state["role"] = role
+                st.query_params["uid"] = str(user_id)
                 st.rerun()
             except Exception as exc:
                 st.error(db.clean_error(exc))
@@ -47,6 +52,17 @@ MENUS = {
                 "Insights", "Ask the data"],
     "ADMIN": ["Users", "Thresholds", "Audit log", "Forecast", "Insights", "Ask the data"],
 }
+
+ICONS = {
+    "Stations": "location_on", "My alerts": "notifications", "Station history": "show_chart",
+    "Insights": "insights", "Ask the data": "smart_toy", "Add reading": "add_circle",
+    "Readings": "table_rows", "Alerts": "warning", "Load report": "receipt_long",
+    "Users": "group", "Thresholds": "tune", "Audit log": "history", "Forecast": "trending_up",
+}
+
+
+def _menu_label(choice):
+    return ":material/{icon}: {label}".format(icon=ICONS.get(choice, "circle"), label=choice)
 
 
 def route(role, choice, user_id):
@@ -83,19 +99,39 @@ def route(role, choice, user_id):
             admin.forecast_page(user_id)
 
 
+def _restore_session():
+    """Keep the user logged in across a full page reload via a uid in the URL."""
+    if "user_id" in st.session_state:
+        return
+    uid = st.query_params.get("uid")
+    if not uid:
+        return
+    try:
+        name, role = db.whoami(int(uid))
+        st.session_state["user_id"] = int(uid)
+        st.session_state["full_name"] = name
+        st.session_state["role"] = role
+    except Exception:
+        st.query_params.clear()
+
+
 def main():
+    _restore_session()
     if "user_id" not in st.session_state:
         login_view()
         return
     role = st.session_state["role"]
-    st.sidebar.write("Name: " + str(st.session_state["full_name"]))
-    st.sidebar.write("Role: " + role)
-    if st.sidebar.button("Logout"):
+    name = str(st.session_state["full_name"])
+    common.app_header(role, name)
+    st.sidebar.markdown("### Menu")
+    choice = st.sidebar.radio("Menu", MENUS[role], format_func=_menu_label,
+                              label_visibility="collapsed")
+    common.glossary_sidebar()
+    if st.sidebar.button("Log out", icon=":material/logout:"):
         for key in ["user_id", "full_name", "role"]:
             st.session_state.pop(key, None)
+        st.query_params.clear()
         st.rerun()
-    choice = st.sidebar.radio("Menu", MENUS[role])
-    common.glossary_sidebar()
     route(role, choice, st.session_state["user_id"])
 
 

@@ -5,7 +5,9 @@ import pages_common as common
 
 
 def _pick_station(df, label):
-    options = (df["STATION_ID"] + " - " + df["STATION_NAME"]).tolist()
+    nodata = df["LAST_READING_DATE"].isna()
+    options = [sid + " - " + name + ("  [no readings]" if nd else "")
+               for sid, name, nd in zip(df["STATION_ID"], df["STATION_NAME"], nodata)]
     pick = st.selectbox(label, options)
     return pick.split(" - ")[0] if pick else None
 
@@ -36,7 +38,12 @@ def readings_page(user_id):
     if station_id is None:
         return
     rows = db.read_cursor("station_readings", [user_id, station_id, 100])
-    st.dataframe(rows, use_container_width=True)
+    if len(rows) == 0:
+        st.info("This station has no readings yet. Only about half of the stations have historical "
+                "data loaded (the rest are tagged [no readings] in the list above). Pick one of "
+                "those, or record a reading from the Add reading page.")
+        return
+    st.dataframe(rows, use_container_width=True, hide_index=True)
     reading_id = st.number_input("Reading id", min_value=0, value=0, step=1)
     col1, col2 = st.columns(2)
     with col1:
