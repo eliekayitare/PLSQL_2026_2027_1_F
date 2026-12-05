@@ -1,0 +1,202 @@
+ENTITIES AND ATTRIBUTES - DRAFT 1
+Project: Outage prevention advisor (Rwanda)      Stage: data cleaning, step 1 (design only)
+Written: 2026-12-06      Status: PROPOSAL for the developer to accept or change. No table has been created and
+no data file has been changed.
+
+HOW TO READ THIS
+An entity is a "thing" the system must remember (a sector, a station, an activity). An attribute is a fact about
+it. A key identifies one record. A foreign key (FK) is an attribute that points to the key of another entity.
+Tag meaning:
+  SOURCE   = comes from a real dataset (census, boundaries, grid map, REG pages)
+  SIMULATED= made by a model or by AI in this project, NOT official data
+  DERIVED  = computed from other entities by the scripts, can be rebuilt
+Names are written in upper case to suit Oracle. "Cardinality" says how many records on one side match the other.
+
+--------------------------------------------------------------------------------------------------
+A. THE ENTITIES (15)
+--------------------------------------------------------------------------------------------------
+
+1. DISTRICT  [SOURCE]                                                         30 records
+   Key        : district_id (new number; replaces the district name used as text today)
+   Attributes : district_name, province, mean_household_size (census Table 60),
+                reg_electricity_share_pct (census Table 75, column "Electricity from REG"),
+                boundary (polygon, from geoBoundaries ADM2)
+   Comes from : district_sector_census.txt, geoBoundaries-RWA-ADM2 file
+
+2. SECTOR  [SOURCE + DERIVED]                                                 416 records
+   Key        : sector_id (new number). Natural key is district + sector name, because sector names repeat.
+   FK         : district_id -> DISTRICT
+   Attributes : sector_name, population (census Tables 96-100), area_km2 and boundary (geoBoundaries ADM3),
+                centroid_lon, centroid_lat, density_per_km2, density_class (urban / peri-urban / rural),
+                households, grid_connection_rate
+   Comes from : district_sector_census.txt, geoBoundaries-RWA-ADM3, sector_station_map_raw.txt,
+                sector_load_estimate.csv
+   Note       : households, connection rate and density class are DERIVED by headroom_model.py; population,
+                area and coordinates are SOURCE.
+
+3. STATION  [SOURCE + SIMULATED]                                              41 grid nodes, 32 used by the model
+   Key        : station_id (new number). Natural key today is the station NAME (text with spelling variants).
+   Attributes : station_name, station_type (plant or substation), lon, lat, highest_kv,
+                position_confidence (high / medium / low), alias_names (RUZIZI / RUSIZI variants, old names)
+   Comes from : grid_nodes_raw.txt, grid_nodes_coords_raw.txt (= grid_nodes_coordinates.txt)
+   Note       : coordinates were DERIVED from the 2004 map geometry, not surveyed. REG substations built after
+                2004 (Mont Kigali, Gahanga and others) are not in this entity yet.
+
+4. GRID_LINE  [SOURCE]                                                        38 records
+   Key        : line_id (the feature number 1-38 from the GeoJSON can serve)
+   FK         : from_station_id, to_station_id -> STATION (some ends are unknown or are pieces of one line)
+   Attributes : voltage_kv (30 / 70 / 110 / 220), line_status (existing / planned), source_project_name,
+                geometry (the drawn line)
+   Comes from : grid_lines_raw.txt, grid.geojson
+   Note       : features 19-22 are pieces of ONE Kabarondo - Nyagatare 30 kV line.
+
+5. REG_PROJECT  [SOURCE, AI-extracted]                                        38 records
+   Key        : project_id (P001-P038)
+   FK         : optional links to STATION (from_node, to_node) and GRID_LINE; the file holds names only
+   Attributes : project_name, category, donor_funder, effectiveness_date, closure_date, status, scope_summary,
+                geographic_coverage, voltage_kv, length_km, capacity values, capacity_unit, customers_served,
+                source_file
+   Comes from : reg_projects.txt
+   Note       : capacity cells holding several values (for example "145/147/47/50") should become a child
+                entity PROJECT_CAPACITY (project_id, meaning of value, value, unit). See open decision 5.
+
+6. SECTOR_STATION  [DERIVED]  (the relationship "which station serves this sector")   416 records
+   Key        : sector_id (one station per sector in the current model)
+   FK         : sector_id -> SECTOR, station_id -> STATION
+   Attributes : km_to_station, second_nearest_station_id, km_to_second, nearest_line_km, nearest_line_voltage_kv
+   Comes from : sector_station_map_raw.txt (= sector_station_map.txt), sector_load_estimate.csv
+   Cardinality: one station serves many sectors; each sector has one station.
+   Note       : "nearest station by straight distance" is an assumption, not the real feeder arrangement.
+
+7. ACTIVITY  [SIMULATED-AI]                                                   1000 records
+   Key        : activity_id (A001-A1000)
+   FK         : zoning_group_code -> ZONING_GROUP
+   Attributes : activity_name, category, subcategory, scale, min_kw, typical_kw, peak_kw, phase,
+                hours_per_day, load_profile, notes
+   Comes from : activities_all_1000.csv (= activities_power_simulated.csv + activities_vs_consumption.txt),
+                activity_zoning_groups.csv (for the group)
+   Note       : category and subcategory should become lookup lists (262 free-text subcategories today).
+                The loads are typical equipment-rating estimates, not measured Rwandan data.
+
+8. ZONING_GROUP  [SIMULATED]  (lookup)                                        12 records
+   Key        : zoning_group_code (home, home_business, commercial_small, commercial_large, agro_processing,
+                industry_light, industry_heavy, extraction, agriculture, institutional_core,
+                institutional_other, utility_transport)
+   Attributes : description
+   Comes from : zoning_model.py
+
+9. ZONE  [SIMULATED]  (lookup)                                                13 records
+   Key        : zone_code (R1, R2, R3, R4, C1A, C1B, C3, I1, I2, PF, PA, AG, ENV)
+   Attributes : zone_name
+   Comes from : zone_rules.csv
+
+10. ZONE_RULE  [SIMULATED, partly based on published Kigali zoning]            156 records (13 zones x 12 groups)
+   Key        : zone_code + zoning_group_code
+   FK         : zone_code -> ZONE, zoning_group_code -> ZONING_GROUP
+   Attributes : rule_status (Permitted / Conditional / Prohibited), condition_text, rule_source
+   Comes from : zone_rules.csv
+
+11. SECTOR_ZONE  [SIMULATED]  (which zones exist in a sector)                 1,530 records (416 sectors
+                                                                               x 3-5 zones)
+   Key        : sector_id + zone_code
+   FK         : sector_id -> SECTOR, zone_code -> ZONE
+   Attributes : is_dominant (Y/N), basis (why the zone was assumed), source_tag (SIMULATED), confidence
+   Comes from : sector_zoning_simulated.csv (the zones are packed in one cell "R4;C1A;PF;PA" and must be split)
+
+12. PROTECTED_AREA  [SOURCE, FUTURE]                                          not collected yet
+   Key        : site_id
+   Attributes : name, designation, iucn_category, reported_area_km2, boundary
+   Comes from : the HDX / WDPA file (https://data.humdata.org/dataset/unep_wdpca_rwa), not yet downloaded.
+   Use        : a later link to SECTOR (which sectors overlap a protected area) can replace the density-based
+                ENV guess.
+
+13. MODEL_PARAMETER  [SIMULATED]  (the assumptions, one record per value)    about 20 records
+   Key        : parameter_name (national_peak_mw, diversity_factor, line_rating_30kv ... usable_fraction)
+   Attributes : value, unit, source_or_reason, status (verified / unverified)
+   Comes from : the PARAMS block in headroom_model.py
+   Why        : the 185.16 MW national peak is still unverified; storing assumptions as data makes every result
+                explainable and lets you rerun with new values.
+
+14. STATION_LOAD_RESULT  [DERIVED]  (the power-gate answer per station)      32 records per model run
+   Key        : station_id + run_id
+   FK         : station_id -> STATION, run_id -> MODEL_RUN
+   Attributes : sectors_served, population_served, est_peak_load_kw, est_rated_kw, usable_kw, headroom_kw,
+                loading_pct, status (OVER / RED / AMBER / GREEN), safe_single_load_kw, activities_fit_count,
+                largest_fitting_activity_id
+   Comes from : station_headroom.csv
+   Note       : "largest_fitting_activity" should be stored as an activity_id, not as text with the kW inside.
+
+15. MODEL_RUN  [DERIVED]                                                      1 record now
+   Key        : run_id
+   Attributes : run_date, activity_list_used (1000 activities), parameter_set, notes
+   Why        : keeps old and new results apart when you change an assumption.
+
+SEE ALSO (not stored as tables):
+   - sector_group_verdicts.csv (4,992 rows = 416 sectors x 12 groups) is the zoning answer per sector and group.
+     It can be rebuilt from SECTOR_ZONE + ZONE_RULE, so in Oracle it is best a VIEW, not a table.
+   - sector_load_estimate.csv mixes sector facts (population, area) with sector results (est_peak_load_kw)
+     and copies of station results (station_status, station_headroom_kw). It splits into SECTOR,
+     SECTOR_STATION and a sector load result (see open decision 4).
+
+--------------------------------------------------------------------------------------------------
+B. HOW THE ENTITIES CONNECT (one line each)
+--------------------------------------------------------------------------------------------------
+  DISTRICT 1 --- many SECTOR
+  STATION  1 --- many SECTOR            (through SECTOR_STATION)
+  STATION  many --- many STATION        (through GRID_LINE: each line has two ends)
+  SECTOR   1 --- many SECTOR_ZONE --- many ZONE   (a sector has several zones; a zone is in many sectors)
+  ZONE + ZONING_GROUP --- ZONE_RULE     (every zone x group pair has one rule)
+  ZONING_GROUP 1 --- many ACTIVITY
+  STATION  1 --- many STATION_LOAD_RESULT (one per model run)
+  REG_PROJECT many --- many STATION / GRID_LINE (loose link by name, to be made explicit later)
+
+The two questions the finished tool must answer, and the path each one follows:
+  Zoning gate : activity -> ZONING_GROUP -> ZONE_RULE <- ZONE <- SECTOR_ZONE <- SECTOR
+  Power gate  : activity.peak_kw  versus  SECTOR -> SECTOR_STATION -> STATION -> STATION_LOAD_RESULT.headroom_kw
+
+--------------------------------------------------------------------------------------------------
+C. WHERE EACH CURRENT FILE GOES
+--------------------------------------------------------------------------------------------------
+  district_sector_census.txt, geoBoundaries ADM2    -> DISTRICT
+  district_sector_census.txt, geoBoundaries ADM3,
+  sector_station_map_raw.txt                         -> SECTOR, SECTOR_STATION
+  grid_nodes_raw.txt, grid_nodes_coords_raw.txt      -> STATION
+  grid_lines_raw.txt                                 -> GRID_LINE
+  reg_projects.txt                                   -> REG_PROJECT (+ PROJECT_CAPACITY)
+  activities_all_1000.csv                            -> ACTIVITY
+  activity_zoning_groups.csv                         -> ACTIVITY.zoning_group_code
+  zone_rules.csv                                     -> ZONE, ZONE_RULE, ZONING_GROUP
+  sector_zoning_simulated.csv                        -> SECTOR_ZONE
+  sector_group_verdicts.csv                          -> a VIEW (rebuildable)
+  station_headroom.csv                               -> STATION_LOAD_RESULT (and some STATION attributes)
+  headroom_model.py (PARAMS)                         -> MODEL_PARAMETER
+  station_catchment_raw.txt                          -> not a table: a summary that SECTOR_STATION can produce
+  PROTECTED_AREA                                     -> waits for the downloaded WDPA file
+
+--------------------------------------------------------------------------------------------------
+D. OPEN DECISIONS FOR THE DEVELOPER (each changes the design)
+--------------------------------------------------------------------------------------------------
+  1. Surrogate numbers. Proposal: add district_id, sector_id, station_id as plain numbers, and keep the names as
+     ordinary attributes. Reason: sector names repeat, station names have spelling variants.
+  2. Plants and substations. Proposal: one STATION entity with a type column (plant / substation), because a
+     plant is also a node of the grid. Alternative: two entities. One entity is simpler.
+  3. Derived results. Proposal: keep STATION_LOAD_RESULT as a table tied to a MODEL_RUN, so old results are not
+     overwritten. Alternative: overwrite each run and keep only the latest.
+  4. Sector load. est_peak_load_kw and the connected households per sector are model results. Proposal: keep
+     them in a SECTOR_LOAD_RESULT (sector_id, run_id, ...) beside STATION_LOAD_RESULT.
+  5. Project capacities. Proposal: split the multi-value capacity cells into PROJECT_CAPACITY rows. The meaning of
+     each value (existing, new, planned) must be read from the source REG pages, so this is a manual check.
+  6. Simulated tag. Proposal: every simulated record carries source_tag = 'SIMULATED' (ACTIVITY, ZONE_RULE,
+     SECTOR_ZONE, MODEL_PARAMETER), so the app can say "simulated" in its answer.
+  7. Zone lists. Proposal: SECTOR_ZONE with one row per sector and zone, replacing the "R4;C1A;PF;PA" cell.
+
+--------------------------------------------------------------------------------------------------
+E. FOLDER CHECK (from your screenshot of 2026-12-06)
+--------------------------------------------------------------------------------------------------
+  - Data Warehouse holds 3 files: activities_all_1000.csv, activity_zoning_groups.csv, station_headroom.csv.
+  - station_headroom.csv is ALSO in Datalake. Keep one master copy, to avoid the two drifting apart.
+  - These model outputs are in neither folder in the screenshot: sector_load_estimate.csv, zone_rules.csv,
+    sector_zoning_simulated.csv, sector_group_verdicts.csv. They are needed for SECTOR, SECTOR_ZONE, ZONE and
+    ZONE_RULE. (They were not changed in the rerun, but they have to be in the folder.)
+  - headroom_model.py and zoning_model.py should be in Scripts (not visible in the screenshot).
+  - data_lake_catalogue.txt should be updated once the files are placed (a warehouse section).
