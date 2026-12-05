@@ -1,0 +1,1001 @@
+activity_id,activity_name,category,subcategory,scale,zoning_group,peak_kw
+A001,Household lighting and phone charging,Residential,Basic home,Small,home,0.5
+A002,Average urban home,Residential,Standard home,Medium,home,4
+A003,Large home with water heater and AC,Residential,High-use home,Large,home,9
+A004,Home-based tailoring,Residential,Home business,Small,home_business,1.5
+A005,Home-based hair salon,Residential,Home business,Small,home_business,3
+A006,Home-based phone charging kiosk,Residential,Home business,Small,home_business,1
+A007,Home-based small bakery (electric oven),Residential,Home business,Small,home_business,8
+A008,Home-based welding workshop,Residential,Home business,Medium,home_business,12
+A009,Home-based carpentry,Residential,Home business,Medium,home_business,8
+A010,Apartment block (10 units),Residential,Multi-unit,Large,home,40
+A011,Small retail shop,Commercial,Retail,Small,commercial_small,2.5
+A012,Mini supermarket,Commercial,Retail,Medium,commercial_small,25
+A013,Supermarket,Commercial,Retail,Large,commercial_large,120
+A014,Shopping mall,Commercial,Retail,Very large,commercial_large,1200
+A015,Open-air market stall area (lighting),Commercial,Market,Medium,commercial_small,12
+A016,Barber shop,Commercial,Personal service,Small,commercial_small,2.5
+A017,Beauty salon,Commercial,Personal service,Small,commercial_small,6
+A018,Laundromat (3 machines),Commercial,Personal service,Medium,commercial_small,25
+A019,Cyber cafe (10 computers),Commercial,Services,Small,commercial_small,7
+A020,Printing and photocopy shop,Commercial,Services,Small,commercial_small,6
+A021,Small restaurant,Commercial,Food service,Small,commercial_small,18
+A022,Large restaurant,Commercial,Food service,Large,commercial_large,90
+A023,Bakery (commercial),Commercial,Food service,Medium,commercial_small,50
+A024,Cafe,Commercial,Food service,Small,commercial_small,12
+A025,Bar and nightclub,Commercial,Hospitality,Medium,commercial_small,50
+A026,Small guest house (10 rooms),Commercial,Hospitality,Medium,commercial_small,35
+A027,Hotel (50 rooms),Commercial,Hospitality,Large,commercial_large,400
+A028,Large hotel or conference center,Commercial,Hospitality,Very large,commercial_large,1500
+A029,Petrol station,Commercial,Fuel,Medium,commercial_large,25
+A030,Car wash (pressure),Commercial,Automotive,Small,industry_light,20
+A031,Garage / auto repair,Commercial,Automotive,Medium,industry_light,30
+A032,Bank branch,Commercial,Finance,Medium,commercial_small,60
+A033,Office (small),Commercial,Offices,Small,commercial_small,12
+A034,Office block (5 floors),Commercial,Offices,Large,commercial_large,350
+A035,Data center (small),Commercial,ICT,Large,commercial_large,300
+A036,Telecom tower,Commercial,ICT,Small,utility_transport,10
+A037,Cinema or event hall,Commercial,Entertainment,Large,commercial_large,120
+A038,Gym with equipment,Commercial,Entertainment,Medium,commercial_large,35
+A039,Cold storage warehouse,Commercial,Logistics,Large,industry_light,180
+A040,General warehouse,Commercial,Logistics,Medium,industry_light,25
+A041,Electric vehicle charging station (4 fast chargers),Commercial,Mobility,Large,commercial_large,300
+A042,Electric motorbike battery swap station,Commercial,Mobility,Medium,commercial_small,100
+A043,Maize or cassava milling,Industrial,Agro-processing,Small,agro_processing,35
+A044,Rice mill,Industrial,Agro-processing,Medium,agro_processing,120
+A045,Coffee washing station,Industrial,Agro-processing,Medium,agro_processing,90
+A046,Tea factory,Industrial,Agro-processing,Large,agro_processing,900
+A047,Dairy processing plant,Industrial,Food processing,Large,agro_processing,250
+A048,Milk collection center (chilling),Industrial,Food processing,Small,agro_processing,20
+A049,Fruit juice and beverage plant,Industrial,Food processing,Large,agro_processing,350
+A050,Brewery,Industrial,Food processing,Very large,industry_heavy,1300
+A051,Edible oil press,Industrial,Food processing,Medium,agro_processing,100
+A052,Meat processing and slaughterhouse,Industrial,Food processing,Medium,industry_heavy,130
+A053,Ice making plant,Industrial,Food processing,Medium,agro_processing,100
+A054,Brick making (mechanized),Industrial,Construction materials,Medium,industry_heavy,80
+A055,Cement plant,Industrial,Construction materials,Very large,industry_heavy,18000
+A056,Concrete block factory,Industrial,Construction materials,Medium,industry_heavy,60
+A057,Stone crusher or quarry,Industrial,Mining and quarrying,Large,extraction,500
+A058,Small-scale mining operation,Industrial,Mining and quarrying,Large,extraction,500
+A059,Sawmill,Industrial,Wood,Medium,industry_light,120
+A060,Furniture factory,Industrial,Wood,Medium,industry_light,80
+A061,Metal workshop / fabrication,Industrial,Metal,Medium,industry_light,80
+A062,Foundry,Industrial,Metal,Large,industry_heavy,1200
+A063,Steel rolling mill,Industrial,Metal,Very large,industry_heavy,8000
+A064,Plastic recycling and molding,Industrial,Plastics,Medium,industry_heavy,150
+A065,Textile or garment factory,Industrial,Textile,Large,industry_light,300
+A066,Leather tannery,Industrial,Textile,Medium,industry_heavy,100
+A067,Paper and packaging plant,Industrial,Paper,Large,industry_heavy,800
+A068,Pharmaceutical plant,Industrial,Chemicals,Large,industry_heavy,500
+A069,Fertilizer or chemical plant,Industrial,Chemicals,Very large,industry_heavy,4000
+A070,Soap and detergent factory,Industrial,Chemicals,Medium,industry_heavy,110
+A071,Bottled water plant,Industrial,Food processing,Medium,agro_processing,120
+A072,Water treatment plant,Industrial,Utilities,Large,utility_transport,500
+A073,Wastewater plant,Industrial,Utilities,Large,utility_transport,350
+A074,Large manufacturing plant (generic),Industrial,General manufacturing,Very large,industry_heavy,5000
+A075,Small manufacturing workshop (generic),Industrial,General manufacturing,Small,industry_light,50
+A076,Small irrigation pump,Agricultural,Irrigation,Small,utility_transport,8
+A077,Large irrigation scheme,Agricultural,Irrigation,Large,utility_transport,500
+A078,Greenhouse farm,Agricultural,Horticulture,Medium,agriculture,90
+A079,"Poultry farm (10,000 birds)",Agricultural,Livestock,Medium,agriculture,45
+A080,Fish farm,Agricultural,Aquaculture,Medium,agriculture,50
+A081,Crop drying and grain storage,Agricultural,Post-harvest,Medium,agro_processing,80
+A082,Cold chain for produce,Agricultural,Post-harvest,Medium,agro_processing,110
+A083,Primary school,Institutional,Education,Small,institutional_core,15
+A084,Secondary school or boarding,Institutional,Education,Medium,institutional_core,70
+A085,University campus,Institutional,Education,Very large,institutional_core,2000
+A086,Health center,Institutional,Health,Medium,institutional_core,60
+A087,District hospital,Institutional,Health,Large,institutional_core,600
+A088,Referral hospital,Institutional,Health,Very large,institutional_core,2000
+A089,Church or mosque with events,Institutional,Community,Medium,institutional_other,30
+A090,Stadium floodlights,Institutional,Community,Large,institutional_other,800
+A091,Street lighting (per km),Public,Infrastructure,Small,utility_transport,5
+A092,Government office,Institutional,Offices,Medium,institutional_other,70
+A093,Airport terminal,Public,Transport,Very large,utility_transport,3500
+A094,Railway or electric transport depot,Public,Transport,Very large,utility_transport,5000
+A095,Bitcoin or crypto mining operation,Industrial,ICT,Large,industry_light,800
+A096,Film or media studio,Commercial,Entertainment,Medium,commercial_large,80
+A097,Solar-assisted mini-grid anchor business,Commercial,Energy,Medium,utility_transport,50
+A098,Water pumping station (town supply),Public,Utilities,Large,utility_transport,250
+A099,Fuel depot,Industrial,Fuel,Large,industry_heavy,150
+A100,Industrial laundry,Industrial,Services,Medium,industry_light,180
+A101,Neighbourhood Grocery Kiosk,Commercial,Food retail,Small,commercial_small,2.5
+A102,Urban Mini Market,Commercial,Food retail,Medium,commercial_small,12
+A103,Community Supermarket,Commercial,Food retail,Large,commercial_large,85
+A104,Large Hypermarket,Commercial,Food retail,Very large,commercial_large,280
+A105,Neighbourhood Butchery,Commercial,Food retail,Small,commercial_small,6
+A106,Commercial Meat Shop,Commercial,Food retail,Medium,commercial_small,15
+A107,Artisan Bread Bakery,Commercial,Food processing,Small,commercial_small,8
+A108,Urban Bakery,Commercial,Food processing,Medium,commercial_small,22
+A109,Central Bakery Production Kitchen,Commercial,Food processing,Large,commercial_small,75
+A110,Small Neighbourhood Coffee Shop,Commercial,Hospitality,Small,commercial_small,4
+A111,Specialty Coffee House,Commercial,Hospitality,Medium,commercial_small,11
+A112,Family Dining Restaurant,Commercial,Hospitality,Medium,commercial_small,15
+A113,Large Commercial Restaurant,Commercial,Hospitality,Large,commercial_large,40
+A114,Small Guesthouse,Commercial,Accommodation,Medium,commercial_small,15
+A115,Country Lodge,Commercial,Accommodation,Large,commercial_large,65
+A116,City Business Hotel,Commercial,Accommodation,Very large,commercial_large,190
+A117,Quick Service Takeaway,Commercial,Hospitality,Small,commercial_small,7
+A118,Fresh Juice Bar,Commercial,Hospitality,Small,commercial_small,5
+A119,Milk and Dairy Bar,Commercial,Food retail,Small,commercial_small,6
+A120,Ice Cream Parlour,Commercial,Hospitality,Medium,commercial_small,10
+A121,Commercial Cold Storage Facility,Commercial,Storage,Large,commercial_large,65
+A122,Independent Community Pharmacy,Commercial,Healthcare retail,Small,commercial_small,3
+A123,Large Retail Pharmacy,Commercial,Healthcare retail,Medium,commercial_small,9
+A124,Private Outpatient Clinic,Commercial,Healthcare services,Medium,commercial_small,16
+A125,Medical Diagnostic Laboratory,Commercial,Healthcare services,Large,commercial_large,38
+A126,Dental Care Practice,Commercial,Healthcare services,Small,commercial_small,8
+A127,Animal Veterinary Clinic,Commercial,Healthcare services,Small,commercial_small,6
+A128,Optical Eye Care Shop,Commercial,Healthcare retail,Small,commercial_small,4
+A129,Neighbourhood Barber Shop,Commercial,Personal services,Small,commercial_small,2.5
+A130,Modern Hair Salon,Commercial,Personal services,Small,commercial_small,6
+A131,Beauty and Wellness Spa,Commercial,Personal services,Medium,commercial_small,14
+A132,Commercial Fitness Gym,Commercial,Recreation,Medium,commercial_small,22
+A133,Small Laundry Shop,Commercial,Personal services,Small,commercial_small,6
+A134,Commercial Laundry Centre,Commercial,Personal services,Large,commercial_large,55
+A135,Professional Dry Cleaning Shop,Commercial,Personal services,Medium,commercial_small,17
+A136,Manual Vehicle Wash Bay,Commercial,Automotive services,Small,commercial_small,4
+A137,Automated Car Wash Facility,Commercial,Automotive services,Large,commercial_large,38
+A138,Tyre Repair and Fitting Centre,Commercial,Automotive services,Medium,commercial_small,11
+A139,Small Vehicle Repair Garage,Commercial,Automotive services,Medium,commercial_small,14
+A140,Automotive Service Workshop,Commercial,Automotive services,Large,commercial_large,45
+A141,Metal Fabrication and Welding Shop,Commercial,Technical services,Medium,commercial_small,23
+A142,Custom Furniture Workshop,Commercial,Technical services,Medium,commercial_small,18
+A143,Digital Printing and Copy Shop,Commercial,Business services,Small,commercial_small,6
+A144,Large Commercial Print Centre,Commercial,Business services,Large,commercial_large,52
+A145,Document Photocopy Centre,Commercial,Business services,Small,commercial_small,3
+A146,Public Internet Cafe,Commercial,Digital services,Small,commercial_small,7
+A147,Shared Coworking Office,Commercial,Office services,Medium,commercial_small,22
+A148,Small Professional Office,Commercial,Office services,Small,commercial_small,6
+A149,Multi-Storey Office Building,Commercial,Office services,Very large,commercial_large,200
+A150,Customer Support Call Centre,Commercial,Business services,Large,commercial_large,65
+A151,Commercial Bank Branch,Commercial,Financial services,Medium,commercial_small,15
+A152,Standalone ATM Point,Commercial,Financial services,Small,commercial_small,1.5
+A153,Microfinance Service Office,Commercial,Financial services,Small,commercial_small,6
+A154,Telecommunications Retail Shop,Commercial,Digital services,Small,utility_transport,3
+A155,Mobile Money Service Kiosk,Commercial,Financial services,Small,commercial_small,1
+A156,Commercial Data Centre,Commercial,Digital infrastructure,Very large,utility_transport,650
+A157,Community Radio Broadcasting Station,Commercial,Media services,Medium,commercial_small,12
+A158,Regional Television Broadcasting Studio,Commercial,Media services,Large,commercial_large,50
+A159,Professional Photography Studio,Commercial,Media services,Small,commercial_small,6
+A160,Film and Video Production Studio,Commercial,Media services,Medium,commercial_small,23
+A161,Small Community Event Hall,Commercial,Entertainment,Medium,commercial_large,15
+A162,Conference and Exhibition Centre,Commercial,Entertainment,Very large,commercial_large,130
+A163,Commercial Cinema,Commercial,Entertainment,Large,commercial_large,75
+A164,Live Performance Theatre,Commercial,Entertainment,Large,commercial_large,48
+A165,Indoor Amusement Arcade,Commercial,Entertainment,Medium,commercial_large,19
+A166,Electronic Gaming Lounge,Commercial,Entertainment,Medium,commercial_large,13
+A167,Hotel Self-Service Laundromat,Commercial,Personal services,Medium,commercial_small,17
+A168,Urban Fuel Service Station,Commercial,Transport services,Medium,commercial_small,12
+A169,Small Electric Vehicle Charging Point,Commercial,Transport services,Medium,commercial_small,15
+A170,Electric Vehicle Fleet Charging Hub,Commercial,Transport services,Very large,commercial_large,300
+A171,Refrigerated Logistics Warehouse,Commercial,Storage,Large,commercial_large,85
+A172,General Merchandise Warehouse,Commercial,Storage,Large,commercial_large,30
+A173,Regional Goods Distribution Centre,Commercial,Logistics,Very large,industry_light,120
+A174,Commercial Freight Logistics Hub,Commercial,Logistics,Large,industry_light,75
+A175,Parcel and Courier Sorting Centre,Commercial,Logistics,Large,industry_light,48
+A176,Neighbourhood Shopping Centre,Commercial,Retail property,Large,commercial_large,65
+A177,Regional Shopping Mall,Commercial,Retail property,Very large,commercial_large,340
+A178,Construction Hardware Store,Commercial,Building supplies,Medium,commercial_small,12
+A179,Furniture and Homeware Showroom,Commercial,Retail trade,Medium,commercial_small,13
+A180,Consumer Electronics Retail Shop,Commercial,Retail trade,Small,commercial_small,5
+A181,Home Appliance Showroom,Commercial,Retail trade,Medium,commercial_small,11
+A182,Wholesale Cold Drinks Depot,Commercial,Wholesale trade,Medium,commercial_small,17
+A183,Bottled Water Retail Outlet,Commercial,Retail trade,Small,commercial_small,3
+A184,Drinking Water Refill Station,Commercial,Water services,Small,utility_transport,6
+A185,Commercial Ice Production Plant,Commercial,Food processing,Large,industry_light,72
+A186,Fresh Fish Market Outlet,Commercial,Food retail,Medium,commercial_small,13
+A187,Fresh Flower Retail Shop,Commercial,Retail trade,Small,commercial_small,3
+A188,Flower Storage and Distribution Shop,Commercial,Wholesale trade,Medium,commercial_small,13
+A189,Custom Tailoring Workshop,Commercial,Personal services,Small,commercial_small,5
+A190,Textile and Fabric Retail Store,Commercial,Retail trade,Small,commercial_small,4
+A191,Footwear Retail Store,Commercial,Retail trade,Small,commercial_small,3
+A192,Bookshop and Reading Store,Commercial,Retail trade,Small,commercial_small,3
+A193,Stationery and Office Supplies Shop,Commercial,Retail trade,Small,commercial_small,3
+A194,Commercial Frozen Food Outlet,Commercial,Food retail,Medium,commercial_small,17
+A195,Professional Catering Kitchen,Commercial,Food services,Medium,commercial_small,26
+A196,Large Institutional Catering Kitchen,Commercial,Food services,Large,commercial_large,65
+A197,Artisan Pastry and Dessert Shop,Commercial,Food processing,Small,commercial_small,9
+A198,Large Indoor Sports Centre,Commercial,Recreation,Very large,commercial_large,120
+A199,Commercial Swimming Pool Facility,Commercial,Recreation,Large,commercial_large,65
+A200,Indoor Bowling and Recreation Centre,Commercial,Entertainment,Large,commercial_large,48
+A201,Small Maize Milling Workshop,Industrial,Grain processing,Small,agro_processing,12
+A202,Medium Grain Milling Plant,Industrial,Grain processing,Medium,agro_processing,40
+A203,Large Commercial Flour Mill,Industrial,Grain processing,Large,agro_processing,200
+A204,Industrial Grain Processing Complex,Industrial,Grain processing,Very large,industry_light,650
+A205,Small Animal Feed Production Unit,Industrial,Feed manufacturing,Small,agro_processing,13
+A206,Medium Animal Feed Factory,Industrial,Feed manufacturing,Medium,agro_processing,65
+A207,Large Livestock Feed Plant,Industrial,Feed manufacturing,Large,agro_processing,220
+A208,Industrial Poultry Feed Complex,Industrial,Feed manufacturing,Very large,industry_light,550
+A209,Small Rice Processing Mill,Industrial,Agricultural processing,Small,agro_processing,14
+A210,Medium Rice Processing Factory,Industrial,Agricultural processing,Medium,agro_processing,50
+A211,Large Rice Production Facility,Industrial,Agricultural processing,Large,agro_processing,165
+A212,Coffee Hulling Workshop,Industrial,Coffee processing,Small,agro_processing,11
+A213,Commercial Coffee Washing Factory,Industrial,Coffee processing,Medium,agro_processing,45
+A214,Large Coffee Processing Plant,Industrial,Coffee processing,Large,agro_processing,150
+A215,Industrial Coffee Roasting Facility,Industrial,Coffee processing,Medium,agro_processing,50
+A216,Large Coffee Export Processing Complex,Industrial,Coffee processing,Very large,industry_light,400
+A217,Small Tea Leaf Processing Unit,Industrial,Tea processing,Medium,agro_processing,28
+A218,Commercial Tea Processing Factory,Industrial,Tea processing,Large,agro_processing,145
+A219,Industrial Tea Manufacturing Complex,Industrial,Tea processing,Very large,industry_light,550
+A220,Small Edible Oil Extraction Workshop,Industrial,Oil processing,Small,industry_heavy,14
+A221,Medium Vegetable Oil Factory,Industrial,Oil processing,Medium,industry_heavy,65
+A222,Large Cooking Oil Refinery,Industrial,Oil processing,Large,industry_heavy,260
+A223,Industrial Oilseed Processing Complex,Industrial,Oil processing,Very large,industry_heavy,700
+A224,Small Fruit Juice Processing Unit,Industrial,Beverage processing,Small,agro_processing,14
+A225,Medium Juice Manufacturing Plant,Industrial,Beverage processing,Medium,agro_processing,58
+A226,Large Fruit Beverage Factory,Industrial,Beverage processing,Large,agro_processing,230
+A227,Industrial Soft Drink Manufacturing Plant,Industrial,Beverage processing,Very large,industry_light,600
+A228,Small Bottled Water Production Unit,Industrial,Water bottling,Small,agro_processing,12
+A229,Medium Bottled Water Factory,Industrial,Water bottling,Medium,agro_processing,50
+A230,Large Mineral Water Production Plant,Industrial,Water bottling,Large,agro_processing,200
+A231,Industrial Dairy Processing Unit,Industrial,Dairy processing,Medium,agro_processing,50
+A232,Large Milk Processing Factory,Industrial,Dairy processing,Large,agro_processing,180
+A233,Industrial Cheese Manufacturing Plant,Industrial,Dairy processing,Large,agro_processing,140
+A234,Commercial Yoghurt Production Plant,Industrial,Dairy processing,Medium,agro_processing,60
+A235,Industrial Ice Cream Manufacturing Plant,Industrial,Dairy processing,Large,agro_processing,165
+A236,Small Meat Processing Workshop,Industrial,Meat processing,Small,industry_heavy,16
+A237,Medium Meat Processing Factory,Industrial,Meat processing,Medium,industry_heavy,75
+A238,Large Meat Packaging Facility,Industrial,Meat processing,Large,industry_heavy,220
+A239,Industrial Poultry Processing Plant,Industrial,Meat processing,Very large,industry_heavy,550
+A240,Small Fish Processing Workshop,Industrial,Fish processing,Small,agro_processing,14
+A241,Commercial Fish Processing Factory,Industrial,Fish processing,Medium,agro_processing,65
+A242,Industrial Frozen Fish Production Plant,Industrial,Fish processing,Large,agro_processing,200
+A243,Small Fruit Drying Facility,Industrial,Food preservation,Small,agro_processing,11
+A244,Commercial Vegetable Dehydration Plant,Industrial,Food preservation,Medium,agro_processing,45
+A245,Large Food Preservation Factory,Industrial,Food preservation,Large,agro_processing,165
+A246,Small Canning Workshop,Industrial,Food packaging,Small,agro_processing,14
+A247,Medium Canned Food Factory,Industrial,Food packaging,Medium,agro_processing,65
+A248,Large Food Canning Complex,Industrial,Food packaging,Very large,industry_light,600
+A249,Small Packaging Materials Workshop,Industrial,Packaging manufacturing,Small,industry_light,13
+A250,Plastic Packaging Manufacturing Plant,Industrial,Packaging manufacturing,Medium,industry_light,75
+A251,Large Flexible Packaging Factory,Industrial,Packaging manufacturing,Large,industry_light,260
+A252,Industrial Packaging Production Complex,Industrial,Packaging manufacturing,Very large,industry_light,700
+A253,Small Plastic Recycling Workshop,Industrial,Plastic recycling,Small,industry_heavy,14
+A254,Medium Plastic Recycling Factory,Industrial,Plastic recycling,Medium,industry_heavy,65
+A255,Large Plastic Recycling Plant,Industrial,Plastic recycling,Large,industry_heavy,220
+A256,Industrial Plastic Pipe Factory,Industrial,Plastic manufacturing,Large,industry_light,185
+A257,Small Plastic Household Goods Workshop,Industrial,Plastic manufacturing,Small,industry_light,16
+A258,Medium Plastic Products Factory,Industrial,Plastic manufacturing,Medium,industry_light,85
+A259,Large Plastic Container Manufacturing Plant,Industrial,Plastic manufacturing,Very large,industry_light,550
+A260,Small Rubber Products Workshop,Industrial,Rubber manufacturing,Small,industry_heavy,14
+A261,Industrial Rubber Processing Factory,Industrial,Rubber manufacturing,Medium,industry_heavy,78
+A262,Large Tyre Manufacturing Facility,Industrial,Rubber manufacturing,Very large,industry_heavy,750
+A263,Small Soap Production Workshop,Industrial,Chemical manufacturing,Small,industry_heavy,13
+A264,Medium Soap Manufacturing Factory,Industrial,Chemical manufacturing,Medium,industry_heavy,65
+A265,Large Detergent Production Plant,Industrial,Chemical manufacturing,Large,industry_heavy,200
+A266,Industrial Cleaning Products Complex,Industrial,Chemical manufacturing,Very large,industry_heavy,600
+A267,Small Paint Mixing Workshop,Industrial,Chemical manufacturing,Small,industry_heavy,14
+A268,Commercial Paint Manufacturing Factory,Industrial,Chemical manufacturing,Medium,industry_heavy,78
+A269,Large Industrial Paint Plant,Industrial,Chemical manufacturing,Large,industry_heavy,260
+A270,Industrial Adhesive Manufacturing Plant,Industrial,Chemical manufacturing,Medium,industry_heavy,65
+A271,Small Pharmaceutical Production Workshop,Industrial,Pharmaceutical manufacturing,Medium,industry_heavy,25
+A272,Medium Medicine Manufacturing Factory,Industrial,Pharmaceutical manufacturing,Large,industry_heavy,110
+A273,Large Pharmaceutical Production Complex,Industrial,Pharmaceutical manufacturing,Very large,industry_heavy,450
+A274,Small Textile Weaving Workshop,Industrial,Textile manufacturing,Small,industry_heavy,14
+A275,Medium Textile Manufacturing Factory,Industrial,Textile manufacturing,Medium,industry_heavy,78
+A276,Large Fabric Production Plant,Industrial,Textile manufacturing,Large,industry_heavy,260
+A277,Industrial Textile Manufacturing Complex,Industrial,Textile manufacturing,Very large,industry_heavy,700
+A278,Small Garment Manufacturing Workshop,Industrial,Garment production,Small,industry_light,11
+A279,Medium Garment Production Factory,Industrial,Garment production,Medium,industry_light,50
+A280,Large Clothing Manufacturing Plant,Industrial,Garment production,Large,industry_light,165
+A281,Small Leather Tanning Workshop,Industrial,Leather processing,Medium,industry_heavy,25
+A282,Commercial Leather Processing Factory,Industrial,Leather processing,Large,industry_heavy,110
+A283,Industrial Footwear Manufacturing Plant,Industrial,Footwear production,Medium,industry_light,65
+A284,Large Shoe Production Complex,Industrial,Footwear production,Very large,industry_light,450
+A285,Small Paper Bag Manufacturing Workshop,Industrial,Paper production,Small,industry_heavy,13
+A286,Medium Paper Packaging Factory,Industrial,Paper production,Medium,industry_heavy,78
+A287,Large Paper Mill,Industrial,Paper production,Very large,industry_heavy,900
+A288,Small Cardboard Box Factory,Industrial,Packaging manufacturing,Small,industry_light,18
+A289,Medium Corrugated Board Factory,Industrial,Packaging manufacturing,Medium,industry_light,100
+A290,Large Carton Manufacturing Plant,Industrial,Packaging manufacturing,Large,industry_light,330
+A291,Small Brick Production Workshop,Industrial,Building materials,Small,industry_light,14
+A292,Medium Concrete Block Factory,Industrial,Building materials,Medium,industry_light,55
+A293,Large Precast Concrete Plant,Industrial,Building materials,Large,industry_light,190
+A294,Industrial Cement Manufacturing Plant,Industrial,Building materials,Very large,industry_heavy,1500
+A295,Small Tile Manufacturing Workshop,Industrial,Ceramics production,Medium,industry_light,45
+A296,Large Ceramic Tile Factory,Industrial,Ceramics production,Large,industry_light,300
+A297,Industrial Glass Processing Factory,Industrial,Glass manufacturing,Large,industry_heavy,260
+A298,Large Glass Manufacturing Complex,Industrial,Glass manufacturing,Very large,industry_heavy,1100
+A299,Small Metal Casting Workshop,Industrial,Metal processing,Medium,industry_light,45
+A300,Large Metal Foundry,Industrial,Metal processing,Very large,industry_light,650
+A301,Small Drip Irrigation Vegetable Farm,Agricultural,Crop irrigation,Small,agriculture,6
+A302,Medium Commercial Irrigation Farm,Agricultural,Crop irrigation,Medium,agriculture,25
+A303,Large Mechanised Irrigation Estate,Agricultural,Crop irrigation,Large,utility_transport,120
+A304,Industrial Scale Pivot Irrigation Farm,Agricultural,Crop irrigation,Very large,agriculture,330
+A305,Small Greenhouse Vegetable Farm,Agricultural,Greenhouse farming,Small,agriculture,6
+A306,Medium Commercial Greenhouse Complex,Agricultural,Greenhouse farming,Medium,agriculture,25
+A307,Large Climate Controlled Greenhouse Estate,Agricultural,Greenhouse farming,Large,agriculture,100
+A308,Hydroponic Vegetable Production Farm,Agricultural,Hydroponic farming,Medium,agriculture,22
+A309,Small Mushroom Cultivation Farm,Agricultural,Mushroom farming,Small,agriculture,6
+A310,Commercial Mushroom Growing Facility,Agricultural,Mushroom farming,Medium,agriculture,28
+A311,Small Broiler Poultry Farm,Agricultural,Poultry farming,Small,agriculture,6
+A312,Medium Broiler Production Farm,Agricultural,Poultry farming,Medium,agriculture,22
+A313,Large Commercial Broiler Farm,Agricultural,Poultry farming,Large,agriculture,78
+A314,Integrated Industrial Poultry Estate,Agricultural,Poultry farming,Very large,agriculture,310
+A315,Small Layer Chicken Farm,Agricultural,Egg production,Small,agriculture,6
+A316,Medium Commercial Layer Farm,Agricultural,Egg production,Medium,agriculture,26
+A317,Large Automated Egg Production Farm,Agricultural,Egg production,Large,agriculture,100
+A318,Small Poultry Hatching Unit,Agricultural,Poultry breeding,Small,agriculture,6
+A319,Commercial Poultry Hatchery,Agricultural,Poultry breeding,Medium,agriculture,28
+A320,Large Industrial Hatchery Complex,Agricultural,Poultry breeding,Large,agriculture,90
+A321,Free Range Poultry Production Farm,Agricultural,Poultry farming,Small,agriculture,4
+A322,Small Family Dairy Farm,Agricultural,Dairy farming,Small,agriculture,6
+A323,Medium Commercial Dairy Farm,Agricultural,Dairy farming,Medium,agriculture,26
+A324,Large Mechanised Dairy Estate,Agricultural,Dairy farming,Large,agriculture,100
+A325,Robotic Dairy Production Farm,Agricultural,Dairy farming,Very large,agriculture,200
+A326,Small Pig Rearing Farm,Agricultural,Swine farming,Small,agriculture,4
+A327,Medium Commercial Pig Farm,Agricultural,Swine farming,Medium,agriculture,20
+A328,Large Intensive Pig Production Estate,Agricultural,Swine farming,Large,agriculture,82
+A329,Small Inland Fish Pond Farm,Agricultural,Aquaculture,Small,agriculture,6
+A330,Commercial Fish Hatchery,Agricultural,Aquaculture,Medium,agriculture,26
+A331,Medium Tilapia Aquaculture Farm,Agricultural,Aquaculture,Medium,agriculture,22
+A332,Large Commercial Fish Farm,Agricultural,Aquaculture,Large,agriculture,100
+A333,Recirculating Aquaculture Production Facility,Agricultural,Aquaculture,Very large,agriculture,230
+A334,Small Cattle Rearing Farm,Agricultural,Livestock farming,Small,agriculture,4
+A335,Medium Commercial Cattle Ranch,Agricultural,Livestock farming,Medium,agriculture,16
+A336,Large Mechanised Cattle Ranch,Agricultural,Livestock farming,Large,agriculture,65
+A337,Intensive Beef Feedlot Estate,Agricultural,Livestock farming,Large,agriculture,82
+A338,Small Sheep Rearing Farm,Agricultural,Livestock farming,Small,agriculture,2.5
+A339,Commercial Sheep Production Farm,Agricultural,Livestock farming,Medium,agriculture,11
+A340,Small Goat Production Farm,Agricultural,Livestock farming,Small,agriculture,3
+A341,Large Commercial Goat Estate,Agricultural,Livestock farming,Large,agriculture,45
+A342,Commercial Rabbit Breeding Farm,Agricultural,Livestock farming,Small,agriculture,5
+A343,Large Rabbit Production Facility,Agricultural,Livestock farming,Medium,agriculture,22
+A344,Small Commercial Beekeeping Farm,Agricultural,Apiculture,Small,agriculture,1.5
+A345,Industrial Beekeeping Production Estate,Agricultural,Apiculture,Medium,agriculture,11
+A346,Small Tree Seedling Nursery,Agricultural,Nursery production,Small,agriculture,2.5
+A347,Commercial Forestry Seedling Nursery,Agricultural,Nursery production,Medium,agriculture,11
+A348,Large Mechanised Tree Nursery,Agricultural,Nursery production,Large,agriculture,45
+A349,Commercial Flower Growing Farm,Agricultural,Floriculture,Medium,agriculture,26
+A350,Large Cut Flower Production Estate,Agricultural,Floriculture,Large,agriculture,100
+A351,Industrial Flower Cultivation Complex,Agricultural,Floriculture,Very large,agriculture,300
+A352,Small Avocado Orchard,Agricultural,Orchard farming,Small,agriculture,4
+A353,Medium Commercial Avocado Estate,Agricultural,Orchard farming,Medium,agriculture,22
+A354,Large Mechanised Fruit Orchard,Agricultural,Orchard farming,Large,agriculture,82
+A355,Small Banana Plantation,Agricultural,Plantation farming,Small,agriculture,4
+A356,Medium Commercial Banana Estate,Agricultural,Plantation farming,Medium,agriculture,22
+A357,Large Mechanised Banana Plantation,Agricultural,Plantation farming,Large,agriculture,82
+A358,Commercial Pineapple Growing Farm,Agricultural,Plantation farming,Medium,agriculture,16
+A359,Large Commercial Passion Fruit Farm,Agricultural,Plantation farming,Large,agriculture,45
+A360,Small Commercial Tomato Farm,Agricultural,Vegetable farming,Small,agriculture,5
+A361,Medium Mechanised Tomato Farm,Agricultural,Vegetable farming,Medium,agriculture,22
+A362,Large Commercial Vegetable Estate,Agricultural,Vegetable farming,Large,agriculture,100
+A363,Small Potato Seed Production Farm,Agricultural,Seed production,Small,agriculture,6
+A364,Commercial Certified Seed Farm,Agricultural,Seed production,Medium,agriculture,22
+A365,Large Hybrid Seed Production Estate,Agricultural,Seed production,Large,agriculture,82
+A366,Small Maize Seed Multiplication Farm,Agricultural,Seed production,Small,agriculture,5
+A367,Commercial Rice Seed Production Farm,Agricultural,Seed production,Medium,agriculture,22
+A368,Large Commercial Grain Seed Estate,Agricultural,Seed production,Large,agriculture,82
+A369,Small Hydroponic Fodder Farm,Agricultural,Fodder production,Small,agriculture,6
+A370,Medium Automated Fodder Production Unit,Agricultural,Fodder production,Medium,agriculture,26
+A371,Large Livestock Fodder Growing Facility,Agricultural,Fodder production,Large,agriculture,100
+A372,Small Hay Production Farm,Agricultural,Fodder production,Small,agriculture,6
+A373,Medium Mechanised Hay Farm,Agricultural,Fodder production,Medium,agriculture,28
+A374,Large Commercial Silage Farm,Agricultural,Fodder production,Large,agriculture,82
+A375,Small Farm Grain Silo Facility,Agricultural,Grain storage,Small,agro_processing,6
+A376,Medium Grain Storage and Silo Farm,Agricultural,Grain storage,Medium,agro_processing,26
+A377,Large Agricultural Grain Storage Complex,Agricultural,Grain storage,Large,agro_processing,100
+A378,Small Farm Produce Sorting Centre,Agricultural,Post harvest handling,Small,agro_processing,6
+A379,Medium Produce Grading Facility,Agricultural,Post harvest handling,Medium,agro_processing,26
+A380,Large Agricultural Produce Sorting Hub,Agricultural,Post harvest handling,Large,agro_processing,100
+A381,Small Farm Milk Collection Point,Agricultural,Dairy collection,Small,agro_processing,6
+A382,Medium Milk Collection Centre,Agricultural,Dairy collection,Medium,agro_processing,26
+A383,Large Regional Milk Collection Station,Agricultural,Dairy collection,Large,agro_processing,100
+A384,Small Farm Irrigation Pumping Station,Agricultural,Water infrastructure,Small,agriculture,9
+A385,Medium Agricultural Water Pump Station,Agricultural,Water infrastructure,Medium,utility_transport,40
+A386,Large Agricultural Water Distribution Station,Agricultural,Water infrastructure,Large,utility_transport,150
+A387,Small Farm Borehole and Water System,Agricultural,Water infrastructure,Small,agriculture,5
+A388,Medium Agricultural Borehole Network,Agricultural,Water infrastructure,Medium,utility_transport,26
+A389,Large Farm Water Supply Network,Agricultural,Water infrastructure,Large,agriculture,100
+A390,Small Agricultural Machinery Workshop,Agricultural,Farm support services,Small,agriculture,7
+A391,Medium Farm Equipment Maintenance Centre,Agricultural,Farm support services,Medium,agriculture,28
+A392,Large Agricultural Machinery Service Depot,Agricultural,Farm support services,Large,agriculture,82
+A393,Small Tractor Charging and Maintenance Yard,Agricultural,Farm support services,Small,agriculture,9
+A394,Medium Agricultural Electric Machinery Depot,Agricultural,Farm support services,Medium,agriculture,40
+A395,Large Farm Machinery Electrification Centre,Agricultural,Farm support services,Large,agriculture,150
+A396,Small Agricultural Research Greenhouse,Agricultural,Agricultural research,Small,agriculture,6
+A397,Medium Crop Research Facility,Agricultural,Agricultural research,Medium,agriculture,26
+A398,Large Agricultural Research Station,Agricultural,Agricultural research,Large,agriculture,100
+A399,Commercial Seed Germination Facility,Agricultural,Seed production,Medium,agriculture,22
+A400,Large Automated Seedling Propagation Centre,Agricultural,Nursery production,Large,agriculture,82
+A401,Small Community Nursery School,Institutional,Early childhood education,Small,institutional_core,4
+A402,Urban Nursery School,Institutional,Early childhood education,Medium,institutional_core,9
+A403,Large Early Childhood Education Centre,Institutional,Early childhood education,Large,institutional_core,28
+A404,Small Rural Primary School,Institutional,Primary education,Small,institutional_core,6
+A405,Urban Primary School,Institutional,Primary education,Medium,institutional_core,16
+A406,Large Primary School Campus,Institutional,Primary education,Large,institutional_core,50
+A407,Small Day Secondary School,Institutional,Secondary education,Medium,institutional_core,15
+A408,Large Day Secondary School,Institutional,Secondary education,Large,institutional_core,45
+A409,Boarding Secondary School,Institutional,Secondary education,Large,institutional_core,82
+A410,Large Boarding School Campus,Institutional,Secondary education,Very large,institutional_core,200
+A411,Small Technical Training Centre,Institutional,Vocational education,Medium,institutional_core,22
+A412,Regional Vocational Training College,Institutional,Vocational education,Large,institutional_core,78
+A413,Industrial Skills Training Institute,Institutional,Vocational education,Large,institutional_core,110
+A414,Small Community Computer Training Centre,Institutional,Digital education,Small,institutional_core,6
+A415,Regional Digital Learning Centre,Institutional,Digital education,Medium,institutional_core,26
+A416,Teacher Training College,Institutional,Higher education,Large,institutional_core,65
+A417,University Lecture Block,Institutional,Higher education,Large,institutional_core,100
+A418,University Campus,Institutional,Higher education,Very large,institutional_core,450
+A419,University Science Laboratory,Institutional,Research education,Large,institutional_core,82
+A420,University Engineering Workshop,Institutional,Technical education,Large,institutional_core,110
+A421,Small Public Library,Public,Library services,Small,institutional_other,4
+A422,Regional Public Library,Public,Library services,Medium,institutional_other,20
+A423,National Reference Library,Public,Library services,Large,institutional_other,78
+A424,Community Reading and Study Centre,Public,Community services,Small,institutional_other,4
+A425,Small Community Health Post,Institutional,Healthcare,Small,institutional_core,6
+A426,Rural Health Centre,Institutional,Healthcare,Medium,institutional_core,22
+A427,Urban Health Centre,Institutional,Healthcare,Large,institutional_core,55
+A428,District General Hospital,Institutional,Healthcare,Very large,institutional_core,330
+A429,Regional Referral Hospital,Institutional,Healthcare,Very large,institutional_core,650
+A430,Small Private Maternity Clinic,Institutional,Maternity services,Medium,institutional_core,16
+A431,District Maternity Hospital,Institutional,Maternity services,Large,institutional_core,70
+A432,Neonatal Intensive Care Unit,Institutional,Specialist healthcare,Large,institutional_core,82
+A433,Medical Imaging Department,Institutional,Diagnostic services,Large,institutional_core,65
+A434,Advanced Radiology Centre,Institutional,Diagnostic services,Large,institutional_core,120
+A435,Small Blood Testing Laboratory,Institutional,Diagnostic services,Small,institutional_core,9
+A436,Regional Medical Laboratory,Institutional,Diagnostic services,Large,institutional_core,55
+A437,Hospital Sterilisation Department,Institutional,Healthcare support,Medium,institutional_core,28
+A438,Hospital Operating Theatre Block,Institutional,Specialist healthcare,Large,institutional_core,100
+A439,Hospital Intensive Care Complex,Institutional,Specialist healthcare,Large,institutional_core,110
+A440,Hospital Laundry Department,Institutional,Healthcare support,Medium,institutional_core,45
+A441,Hospital Central Kitchen,Institutional,Food services,Medium,institutional_core,33
+A442,Hospital Mortuary Facility,Institutional,Healthcare support,Medium,institutional_core,16
+A443,Medical Oxygen Generation Station,Institutional,Medical utilities,Large,institutional_core,82
+A444,Public Mental Health Hospital,Institutional,Healthcare,Large,institutional_core,78
+A445,Rehabilitation and Physiotherapy Centre,Institutional,Specialist healthcare,Medium,institutional_core,22
+A446,Small Veterinary Public Clinic,Institutional,Veterinary healthcare,Small,institutional_core,6
+A447,Regional Veterinary Hospital,Institutional,Veterinary healthcare,Medium,institutional_core,28
+A448,Public Animal Disease Diagnostic Laboratory,Institutional,Veterinary research,Large,institutional_core,65
+A449,Government Administrative Office,Public,Government administration,Medium,institutional_other,16
+A450,District Administration Complex,Public,Government administration,Large,institutional_other,82
+A451,Regional Government Headquarters,Public,Government administration,Large,institutional_other,150
+A452,National Government Office Complex,Public,Government administration,Very large,institutional_other,330
+A453,Local Sector Administration Office,Public,Government administration,Small,institutional_other,6
+A454,Public Records and Archives Centre,Public,Records management,Medium,institutional_other,26
+A455,National Document Storage Facility,Public,Records management,Large,institutional_other,82
+A456,Police Station,Public,Security services,Medium,institutional_other,16
+A457,District Police Headquarters,Public,Security services,Large,institutional_other,55
+A458,Regional Police Operations Centre,Public,Security services,Large,institutional_other,100
+A459,Public Fire Station,Public,Emergency services,Medium,institutional_other,16
+A460,Regional Fire and Rescue Headquarters,Public,Emergency services,Large,institutional_other,65
+A461,Emergency Dispatch Centre,Public,Emergency services,Medium,institutional_other,28
+A462,National Emergency Operations Centre,Public,Emergency services,Very large,institutional_other,150
+A463,Public Court Building,Public,Judicial services,Medium,institutional_other,28
+A464,Regional High Court Complex,Public,Judicial services,Large,institutional_other,100
+A465,National Justice Administration Complex,Public,Judicial services,Very large,institutional_other,200
+A466,Public Election Results Centre,Public,Election services,Large,institutional_other,55
+A467,National Population Data Centre,Public,Public data services,Very large,institutional_other,330
+A468,Public Meteorological Monitoring Station,Public,Environmental monitoring,Small,commercial_small,4
+A469,Regional Weather Forecasting Centre,Public,Environmental monitoring,Medium,commercial_small,26
+A470,Public Scientific Research Institute,Institutional,Scientific research,Large,institutional_core,100
+A471,National Research Laboratory Complex,Institutional,Scientific research,Very large,institutional_core,260
+A472,Public Environmental Testing Laboratory,Institutional,Environmental research,Medium,institutional_core,28
+A473,Water Quality Testing Laboratory,Public,Water management,Small,utility_transport,9
+A474,Regional Water Quality Laboratory,Public,Water management,Medium,utility_transport,45
+A475,Small Municipal Water Pump Station,Public,Water supply,Small,utility_transport,14
+A476,District Water Distribution Station,Public,Water supply,Medium,utility_transport,55
+A477,Regional Water Supply Pumping Complex,Public,Water supply,Large,utility_transport,200
+A478,Urban Water Treatment Facility,Public,Water treatment,Large,utility_transport,150
+A479,Regional Water Purification Plant,Public,Water treatment,Very large,utility_transport,550
+A480,Small Community Wastewater Station,Public,Wastewater management,Small,utility_transport,9
+A481,Municipal Wastewater Treatment Plant,Public,Wastewater management,Large,utility_transport,200
+A482,Regional Sewage Treatment Complex,Public,Wastewater management,Very large,utility_transport,600
+A483,Small Public Waste Collection Depot,Public,Waste management,Small,utility_transport,6
+A484,Municipal Solid Waste Sorting Facility,Public,Waste management,Medium,utility_transport,45
+A485,Regional Waste Recycling Centre,Public,Waste management,Large,utility_transport,140
+A486,Large Municipal Waste Transfer Station,Public,Waste management,Large,utility_transport,65
+A487,Public Street Lighting Network,Public,Urban infrastructure,Large,utility_transport,55
+A488,Major Highway Lighting Network,Public,Transport infrastructure,Very large,utility_transport,200
+A489,Public Traffic Signal Control Centre,Public,Transport infrastructure,Small,utility_transport,6
+A490,Urban Traffic Management Network,Public,Transport infrastructure,Medium,utility_transport,28
+A491,Public Bus Terminal,Public,Transport infrastructure,Medium,utility_transport,28
+A492,Regional Bus Transit Terminal,Public,Transport infrastructure,Large,utility_transport,82
+A493,Public Railway Station,Public,Transport infrastructure,Large,utility_transport,65
+A494,Regional Railway Operations Centre,Public,Transport infrastructure,Large,utility_transport,110
+A495,Public Airport Terminal,Public,Transport infrastructure,Very large,utility_transport,330
+A496,Regional Airport Runway Lighting System,Public,Transport infrastructure,Large,utility_transport,55
+A497,Public Sports Stadium,Public,Sports facilities,Large,institutional_other,150
+A498,National Indoor Sports Arena,Public,Sports facilities,Very large,institutional_other,200
+A499,Public Swimming and Recreation Complex,Public,Recreation facilities,Large,institutional_other,82
+A500,Municipal Community Recreation Centre,Public,Community services,Medium,institutional_other,26
+A501,Single Room Rental Unit,Residential,Single room housing,Small,home,1.8
+A502,Single Bedroom Apartment,Residential,Apartment housing,Small,home,3.5
+A503,Two Bedroom Apartment,Residential,Apartment housing,Medium,home,6.5
+A504,Three Bedroom Family Apartment,Residential,Apartment housing,Medium,home,8
+A505,Four Bedroom Luxury Apartment,Residential,Apartment housing,Large,home,16
+A506,Small Detached Family House,Residential,Detached housing,Small,home,5
+A507,Medium Detached Family House,Residential,Detached housing,Medium,home,8
+A508,Large Detached Family Residence,Residential,Detached housing,Large,home,16
+A509,Executive Private Residence,Residential,Luxury housing,Large,home,28
+A510,Large Luxury Residential Mansion,Residential,Luxury housing,Very large,home,65
+A511,Small Rural Homestead,Residential,Rural housing,Small,home,2.5
+A512,Modern Rural Family House,Residential,Rural housing,Small,home,4
+A513,Large Rural Family Compound,Residential,Rural housing,Medium,home,9
+A514,Multi Generational Family Residence,Residential,Family housing,Large,home,18
+A515,Three Storey Family Home,Residential,Multi storey housing,Large,home,22
+A516,Residential Apartment Building Common Areas,Residential,Shared residential utilities,Large,home,28
+A517,Small Apartment Block,Residential,Multi unit housing,Large,home,45
+A518,Medium Apartment Complex,Residential,Multi unit housing,Very large,home,100
+A519,High Rise Residential Tower,Residential,Multi unit housing,Very large,home,200
+A520,Large Gated Residential Estate,Residential,Residential community,Very large,home,260
+A521,Small Household Refrigerator,Residential,Domestic refrigeration,Small,home,0.35
+A522,Large Household Refrigerator,Residential,Domestic refrigeration,Small,home,0.5
+A523,Domestic Chest Freezer,Residential,Domestic refrigeration,Small,home,0.45
+A524,Multiple Freezer Household,Residential,Domestic refrigeration,Medium,home,1.8
+A525,Residential Air Conditioning Unit,Residential,Space cooling,Small,home,2.8
+A526,Multi Room Home Air Conditioning,Residential,Space cooling,Medium,home,9
+A527,Central Air Conditioning Residence,Residential,Space cooling,Large,home,28
+A528,Domestic Ceiling Fan Network,Residential,Space cooling,Small,home,1.5
+A529,Portable Electric Fan Household,Residential,Space cooling,Small,home,0.8
+A530,Residential Electric Water Heating,Residential,Water heating,Small,home,5.5
+A531,Large Household Solar Water Backup Heater,Residential,Water heating,Small,home,4
+A532,Multiple Bathroom Water Heating System,Residential,Water heating,Large,home,22
+A533,Domestic Electric Shower Unit,Residential,Water heating,Small,home,7
+A534,Household Electric Kettle Usage,Residential,Kitchen appliances,Small,home,2.5
+A535,Household Electric Cooking Stove,Residential,Kitchen appliances,Medium,home,9
+A536,Domestic Induction Cooking System,Residential,Kitchen appliances,Medium,home,8
+A537,Large Household Electric Oven,Residential,Kitchen appliances,Small,home,4.5
+A538,Household Microwave Cooking,Residential,Kitchen appliances,Small,home,2
+A539,Domestic Rice Cooker Usage,Residential,Kitchen appliances,Small,home,1.2
+A540,Household Electric Pressure Cooker,Residential,Kitchen appliances,Small,home,2
+A541,Domestic Dishwasher Operation,Residential,Kitchen appliances,Small,home,3
+A542,Household Food Blender Usage,Residential,Kitchen appliances,Small,home,0.8
+A543,Domestic Water Purification System,Residential,Water treatment,Small,home,1
+A544,Household Drinking Water Dispenser,Residential,Water treatment,Small,home,0.8
+A545,Residential Washing Machine Usage,Residential,Laundry appliances,Small,home,2.8
+A546,Household Tumble Dryer Usage,Residential,Laundry appliances,Medium,home,6
+A547,Domestic Clothes Ironing Activity,Residential,Laundry appliances,Small,home,2.5
+A548,Large Household Laundry Setup,Residential,Laundry appliances,Medium,home,9
+A549,Residential Sewing Machine Usage,Residential,Home workshop,Small,home,0.8
+A550,Home Tailoring Workshop,Residential,Home workshop,Small,home,4
+A551,Home Computer and Internet Setup,Residential,Home electronics,Small,home,0.8
+A552,Multiple Computer Home Office,Residential,Home office,Small,home,3.5
+A553,Residential Gaming Computer Setup,Residential,Home electronics,Small,home,1.5
+A554,Home Entertainment System,Residential,Home electronics,Small,home,1
+A555,Large Home Cinema Room,Residential,Home entertainment,Small,home,3
+A556,Home Audio Recording Studio,Residential,Home entertainment,Medium,home,5.5
+A557,Residential Security Camera Network,Residential,Home security,Small,home,1
+A558,Large Home Security Installation,Residential,Home security,Small,home,2.5
+A559,Automatic Residential Gate System,Residential,Home security,Small,home,1.5
+A560,Home Electric Fence Installation,Residential,Home security,Small,home,0.8
+A561,Domestic Borehole Water Pump,Residential,Water supply,Small,home,4
+A562,Large Residential Water Pumping System,Residential,Water supply,Medium,home,11
+A563,Household Water Storage Pump,Residential,Water supply,Small,home,2
+A564,Residential Rainwater Harvesting System,Residential,Water supply,Small,home,1.5
+A565,Domestic Sewage Pumping System,Residential,Wastewater management,Small,home,3
+A566,Home Swimming Pool Filtration System,Residential,Swimming pool,Medium,home,5.5
+A567,Heated Residential Swimming Pool,Residential,Swimming pool,Large,home,28
+A568,Domestic Garden Irrigation System,Residential,Garden utilities,Small,home,1.5
+A569,Large Home Garden Lighting,Residential,Garden utilities,Small,home,1.2
+A570,Residential Outdoor Security Lighting,Residential,Home lighting,Small,home,1
+A571,Small Household Rooftop Solar Inverter,Residential,Backup and energy systems,Small,home,1
+A572,Large Residential Solar Battery Backup,Residential,Backup and energy systems,Medium,home,8
+A573,Whole House Battery Storage System,Residential,Backup and energy systems,Large,home,18
+A574,Domestic Standby Generator Charging,Residential,Backup and energy systems,Small,home,4
+A575,Residential Electric Vehicle Charging,Residential,Electric mobility,Medium,home,11
+A576,High Capacity Home EV Charging,Residential,Electric mobility,Large,home,28
+A577,Electric Motorcycle Home Charging,Residential,Electric mobility,Small,home,1.5
+A578,Multiple Electric Bicycle Charging,Residential,Electric mobility,Small,home,1
+A579,Domestic Home Elevator Operation,Residential,Home infrastructure,Medium,home,9
+A580,Private Home Stairlift System,Residential,Home infrastructure,Small,home,1.5
+A581,Residential Workshop Power Tools,Residential,Home workshop,Small,home,4
+A582,Home Woodworking Equipment,Residential,Home workshop,Medium,home,11
+A583,Domestic Metalworking Workshop,Residential,Home workshop,Medium,home,15
+A584,Home 3D Printing Workshop,Residential,Home workshop,Small,home,1.5
+A585,Domestic Aquaponics System,Residential,Home food production,Small,home,1.5
+A586,Residential Indoor Plant Growing System,Residential,Home food production,Small,home,2.5
+A587,Small Home Poultry Incubation Setup,Residential,Home food production,Small,home,0.8
+A588,Domestic Pet Climate Control,Residential,Pet care,Small,home,1
+A589,Home Aquarium Filtration System,Residential,Pet care,Small,home,0.8
+A590,Large Domestic Aquarium Installation,Residential,Pet care,Small,home,3
+A591,Residential Home Baking Activity,Residential,Home food production,Small,home,3.5
+A592,Home Food Preservation Equipment,Residential,Home food production,Small,home,3
+A593,Domestic Home Brewing Equipment,Residential,Home food production,Small,home,3
+A594,Residential Massage and Sauna Room,Residential,Home wellness,Medium,home,11
+A595,Home Fitness Equipment Setup,Residential,Home recreation,Small,home,2
+A596,Residential Indoor Hot Tub,Residential,Home wellness,Medium,home,11
+A597,Large Home Recreational Game Room,Residential,Home recreation,Small,home,4
+A598,Domestic Christmas and Event Lighting,Residential,Seasonal household use,Small,home,1.2
+A599,Residential Appliance Charging Hub,Residential,Home electronics,Small,home,1.5
+A600,Large Smart Home Automation System,Residential,Home automation,Medium,home,6
+A601,Small Stone Quarry Operation,Industrial,Mineral extraction,Medium,extraction,25
+A602,Commercial Granite Quarry,Industrial,Stone extraction,Large,extraction,100
+A603,Large Mechanised Limestone Quarry,Industrial,Mineral extraction,Very large,extraction,330
+A604,Small Sand and Gravel Extraction Site,Industrial,Aggregate extraction,Small,extraction,11
+A605,Commercial Aggregate Processing Yard,Industrial,Aggregate processing,Medium,industry_light,65
+A606,Large Crushed Stone Production Plant,Industrial,Aggregate processing,Large,industry_light,200
+A607,Industrial Aggregate Production Complex,Industrial,Aggregate processing,Very large,industry_light,650
+A608,Small Clay Extraction and Processing Site,Industrial,Clay processing,Small,industry_light,9
+A609,Commercial Kaolin Processing Plant,Industrial,Mineral processing,Medium,industry_light,50
+A610,Large Industrial Feldspar Processing Plant,Industrial,Mineral processing,Large,industry_light,180
+A611,Small Mineral Washing Workshop,Industrial,Mineral processing,Small,industry_light,11
+A612,Commercial Tin Ore Processing Facility,Industrial,Mineral processing,Medium,industry_light,65
+A613,Large Tin Concentration Plant,Industrial,Mineral processing,Large,industry_light,220
+A614,Industrial Tungsten Ore Processing Plant,Industrial,Mineral processing,Large,industry_light,200
+A615,Coltan Ore Separation Facility,Industrial,Mineral processing,Medium,industry_light,78
+A616,Large Tantalum Mineral Processing Complex,Industrial,Mineral processing,Very large,industry_light,450
+A617,Small Gold Ore Processing Workshop,Industrial,Precious metal processing,Small,industry_light,14
+A618,Commercial Gold Recovery Plant,Industrial,Precious metal processing,Medium,industry_light,82
+A619,Large Gold Ore Processing Facility,Industrial,Precious metal processing,Large,industry_light,280
+A620,Industrial Mineral Refining Complex,Industrial,Mineral refining,Very large,industry_heavy,850
+A621,Small Mine Dewatering Station,Industrial,Mining support,Small,extraction,9
+A622,Underground Mine Ventilation System,Industrial,Mining support,Large,extraction,82
+A623,Large Underground Mine Pumping Station,Industrial,Mining support,Large,extraction,110
+A624,Underground Mining Hoist Facility,Industrial,Mining support,Large,extraction,100
+A625,Mechanised Underground Mining Operation,Industrial,Mineral extraction,Very large,extraction,450
+A626,Surface Mining Excavation Operation,Industrial,Mineral extraction,Large,extraction,140
+A627,Small Mine Exploration Workshop,Industrial,Mine exploration,Small,extraction,6
+A628,Geological Core Sampling Facility,Industrial,Mine exploration,Medium,extraction,22
+A629,Commercial Mineral Sample Preparation Laboratory,Industrial,Mineral testing,Medium,industry_light,26
+A630,Advanced Mineral Assay Laboratory,Industrial,Mineral testing,Large,industry_light,55
+A631,Small Mining Equipment Repair Workshop,Industrial,Mining maintenance,Small,extraction,11
+A632,Commercial Heavy Equipment Maintenance Depot,Industrial,Mining maintenance,Large,commercial_large,65
+A633,Large Mining Machinery Assembly Facility,Industrial,Mining equipment manufacturing,Large,industry_light,140
+A634,Industrial Mining Equipment Manufacturing Plant,Industrial,Mining equipment manufacturing,Very large,industry_light,600
+A635,Small Industrial Metal Fabrication Yard,Industrial,Metal fabrication,Medium,industry_light,22
+A636,Commercial Structural Steel Fabrication Plant,Industrial,Metal fabrication,Large,industry_light,110
+A637,Large Steel Framework Manufacturing Facility,Industrial,Metal fabrication,Very large,industry_light,450
+A638,Small Rebar Cutting and Bending Workshop,Industrial,Steel processing,Small,industry_light,11
+A639,Commercial Reinforcement Steel Processing Centre,Industrial,Steel processing,Medium,industry_heavy,55
+A640,Large Steel Rolling Mill,Industrial,Steel manufacturing,Very large,industry_heavy,1100
+A641,Small Aluminium Fabrication Workshop,Industrial,Metal fabrication,Small,industry_light,9
+A642,Commercial Aluminium Window Manufacturing Plant,Industrial,Metal fabrication,Medium,industry_light,45
+A643,Large Aluminium Extrusion Facility,Industrial,Metal manufacturing,Very large,industry_light,600
+A644,Industrial Metal Surface Treatment Plant,Industrial,Metal finishing,Large,industry_light,110
+A645,Commercial Metal Powder Coating Facility,Industrial,Metal finishing,Medium,industry_light,33
+A646,Industrial Metal Heat Treatment Facility,Industrial,Metal finishing,Large,industry_light,165
+A647,Small Industrial Machine Shop,Industrial,Precision engineering,Small,industry_light,11
+A648,Commercial CNC Machining Workshop,Industrial,Precision engineering,Medium,industry_light,45
+A649,Large Precision Engineering Factory,Industrial,Precision engineering,Large,industry_light,165
+A650,Industrial Mechanical Components Factory,Industrial,Engineering manufacturing,Very large,industry_light,550
+A651,Small Concrete Batching Station,Industrial,Concrete production,Small,industry_light,14
+A652,Commercial Ready Mix Concrete Plant,Industrial,Concrete production,Medium,industry_light,55
+A653,Large Ready Mix Concrete Production Complex,Industrial,Concrete production,Large,industry_light,165
+A654,Mobile Concrete Batching Plant,Industrial,Concrete production,Medium,industry_light,28
+A655,Precast Concrete Pipe Manufacturing Facility,Industrial,Concrete products,Medium,industry_light,65
+A656,Large Concrete Pipe Production Plant,Industrial,Concrete products,Large,industry_light,180
+A657,Industrial Concrete Pole Manufacturing Plant,Industrial,Concrete products,Large,industry_light,100
+A658,Small Asphalt Mixing Workshop,Industrial,Road construction materials,Medium,industry_light,26
+A659,Commercial Asphalt Production Plant,Industrial,Road construction materials,Large,industry_light,110
+A660,Large Continuous Asphalt Manufacturing Plant,Industrial,Road construction materials,Very large,industry_light,330
+A661,Small Road Construction Equipment Yard,Commercial,Construction support,Small,commercial_small,6
+A662,Commercial Road Machinery Service Centre,Commercial,Construction support,Medium,commercial_small,28
+A663,Large Construction Machinery Rental Depot,Commercial,Equipment rental,Large,commercial_large,65
+A664,Heavy Construction Equipment Charging Yard,Commercial,Equipment rental,Large,commercial_large,110
+A665,Small Building Materials Testing Laboratory,Institutional,Construction testing,Small,institutional_core,6
+A666,Commercial Soil Testing Laboratory,Institutional,Geotechnical testing,Medium,institutional_core,22
+A667,Regional Geotechnical Engineering Laboratory,Institutional,Geotechnical testing,Large,institutional_core,55
+A668,Large Construction Materials Research Centre,Institutional,Construction research,Large,institutional_core,82
+A669,Small Construction Site Workshop,Commercial,Construction services,Small,commercial_small,6
+A670,Medium Building Construction Site,Commercial,Construction services,Medium,commercial_small,28
+A671,Large Multi Storey Construction Site,Commercial,Construction services,Large,commercial_large,82
+A672,Major Infrastructure Construction Site,Commercial,Construction services,Very large,commercial_large,200
+A673,Small Commercial Carpentry Factory,Industrial,Wood processing,Small,industry_light,11
+A674,Medium Engineered Wood Production Plant,Industrial,Wood processing,Medium,industry_light,55
+A675,Large Timber Treatment Facility,Industrial,Wood processing,Large,industry_light,110
+A676,Industrial Timber Drying Kiln Complex,Industrial,Wood processing,Very large,industry_light,280
+A677,Small Stone Cutting Workshop,Industrial,Stone fabrication,Small,industry_light,11
+A678,Commercial Marble Processing Factory,Industrial,Stone fabrication,Medium,industry_light,65
+A679,Large Granite Slab Processing Plant,Industrial,Stone fabrication,Large,industry_light,200
+A680,Industrial Natural Stone Finishing Complex,Industrial,Stone fabrication,Very large,industry_light,550
+A681,Small Construction Glass Cutting Workshop,Industrial,Glass fabrication,Small,industry_light,9
+A682,Commercial Toughened Glass Production Plant,Industrial,Glass fabrication,Large,industry_light,140
+A683,Large Insulated Glass Unit Factory,Industrial,Glass fabrication,Large,industry_light,100
+A684,Industrial Architectural Glass Processing Complex,Industrial,Glass fabrication,Very large,industry_light,450
+A685,Small Ceramic Sanitaryware Workshop,Industrial,Ceramics production,Medium,industry_light,28
+A686,Commercial Sanitaryware Manufacturing Plant,Industrial,Ceramics production,Large,industry_light,165
+A687,Large Refractory Brick Production Facility,Industrial,Ceramics production,Large,industry_light,140
+A688,Industrial Refractory Materials Complex,Industrial,Ceramics production,Very large,industry_light,600
+A689,Small Construction Chemical Mixing Unit,Industrial,Construction chemicals,Small,industry_light,11
+A690,Commercial Waterproofing Product Factory,Industrial,Construction chemicals,Medium,industry_light,55
+A691,Large Industrial Mortar Production Plant,Industrial,Construction materials,Large,industry_heavy,200
+A692,Industrial Dry Mix Mortar Complex,Industrial,Construction materials,Very large,industry_heavy,550
+A693,Small Construction Aggregate Laboratory,Institutional,Construction testing,Small,institutional_core,6
+A694,Commercial Pavement Testing Facility,Institutional,Infrastructure testing,Medium,commercial_small,22
+A695,Regional Bridge Construction Operations Yard,Commercial,Infrastructure construction,Large,commercial_large,82
+A696,Large Tunnel Construction Operations Base,Commercial,Infrastructure construction,Very large,commercial_large,280
+A697,Industrial Road Marking Materials Factory,Industrial,Road construction materials,Medium,industry_light,45
+A698,Commercial Traffic Barrier Manufacturing Plant,Industrial,Infrastructure equipment,Medium,industry_light,65
+A699,Large Road Sign Manufacturing Facility,Industrial,Infrastructure equipment,Large,industry_light,100
+A700,Industrial Infrastructure Components Complex,Industrial,Infrastructure manufacturing,Very large,industry_light,600
+A701,Small Solar Power Service Workshop,Commercial,Renewable energy services,Small,commercial_small,6
+A702,Medium Solar Installation Workshop,Commercial,Renewable energy services,Medium,commercial_small,16
+A703,Large Solar Engineering Workshop,Commercial,Renewable energy services,Large,commercial_large,55
+A704,Industrial Solar Panel Assembly Factory,Industrial,Renewable energy manufacturing,Large,industry_light,140
+A705,Large Photovoltaic Module Manufacturing Plant,Industrial,Renewable energy manufacturing,Very large,industry_light,600
+A706,Small Solar Battery Assembly Workshop,Industrial,Battery manufacturing,Small,industry_light,14
+A707,Medium Lithium Battery Assembly Plant,Industrial,Battery manufacturing,Medium,industry_light,65
+A708,Large Industrial Battery Manufacturing Plant,Industrial,Battery manufacturing,Large,industry_light,220
+A709,Industrial Battery Production Complex,Industrial,Battery manufacturing,Very large,industry_light,700
+A710,Small Battery Repair Centre,Commercial,Battery services,Small,commercial_small,6
+A711,Commercial Battery Refurbishment Workshop,Commercial,Battery services,Medium,commercial_small,16
+A712,Large Battery Recycling Facility,Industrial,Battery recycling,Large,industry_heavy,100
+A713,Industrial Battery Recycling Complex,Industrial,Battery recycling,Very large,industry_heavy,450
+A714,Small Solar Inverter Assembly Unit,Industrial,Electrical equipment manufacturing,Small,industry_light,9
+A715,Commercial Inverter Manufacturing Plant,Industrial,Electrical equipment manufacturing,Medium,industry_light,55
+A716,Large Power Electronics Factory,Industrial,Electrical equipment manufacturing,Large,industry_light,200
+A717,Industrial Power Converter Manufacturing Complex,Industrial,Electrical equipment manufacturing,Very large,industry_light,550
+A718,Small Electrical Transformer Workshop,Industrial,Transformer manufacturing,Small,industry_light,14
+A719,Medium Distribution Transformer Factory,Industrial,Transformer manufacturing,Medium,industry_light,65
+A720,Large Power Transformer Manufacturing Plant,Industrial,Transformer manufacturing,Large,industry_light,200
+A721,Industrial Transformer Production Complex,Industrial,Transformer manufacturing,Very large,industry_light,600
+A722,Small Electrical Cable Workshop,Industrial,Cable manufacturing,Small,industry_light,11
+A723,Medium Electrical Cable Factory,Industrial,Cable manufacturing,Medium,industry_light,65
+A724,Large Power Cable Manufacturing Plant,Industrial,Cable manufacturing,Large,industry_light,220
+A725,Industrial Cable Production Complex,Industrial,Cable manufacturing,Very large,industry_light,700
+A726,Small Electrical Switchgear Workshop,Industrial,Electrical equipment manufacturing,Small,industry_light,9
+A727,Medium Switchgear Manufacturing Factory,Industrial,Electrical equipment manufacturing,Medium,industry_light,45
+A728,Large High Voltage Switchgear Plant,Industrial,Electrical equipment manufacturing,Large,industry_light,140
+A729,Industrial Circuit Breaker Manufacturing Plant,Industrial,Electrical equipment manufacturing,Large,industry_light,110
+A730,Small Electrical Motor Rewinding Workshop,Commercial,Electrical repair services,Small,commercial_small,6
+A731,Medium Electric Motor Repair Centre,Commercial,Electrical repair services,Medium,commercial_small,22
+A732,Large Industrial Motor Refurbishment Facility,Industrial,Electrical repair services,Large,industry_light,82
+A733,Small Generator Maintenance Workshop,Commercial,Generator services,Small,commercial_small,6
+A734,Commercial Generator Repair Centre,Commercial,Generator services,Medium,commercial_small,22
+A735,Large Generator Overhaul Facility,Industrial,Generator services,Large,industry_light,100
+A736,Small Generator Rental Depot,Commercial,Energy equipment rental,Small,commercial_small,6
+A737,Medium Generator Rental Yard,Commercial,Energy equipment rental,Medium,commercial_small,22
+A738,Large Backup Generator Rental Centre,Commercial,Energy equipment rental,Large,commercial_large,82
+A739,Industrial Generator Testing Station,Industrial,Electrical testing,Large,industry_light,110
+A740,Regional Generator Commissioning Facility,Industrial,Electrical testing,Large,industry_light,82
+A741,Small Solar Mini Grid Control Station,Public,Electricity distribution,Small,utility_transport,6
+A742,Community Mini Grid Power Station,Public,Electricity generation,Medium,utility_transport,16
+A743,Large Rural Solar Mini Grid,Public,Electricity generation,Large,utility_transport,55
+A744,Regional Hybrid Mini Grid Facility,Public,Electricity generation,Large,utility_transport,100
+A745,Large Hybrid Renewable Energy Station,Public,Electricity generation,Very large,utility_transport,200
+A746,Small Hydropower Plant Auxiliary Facility,Public,Electricity generation,Small,utility_transport,6
+A747,Community Hydropower Station,Public,Electricity generation,Medium,utility_transport,22
+A748,Medium Hydroelectric Power Station,Public,Electricity generation,Large,utility_transport,65
+A749,Large Hydropower Generation Complex,Public,Electricity generation,Very large,utility_transport,200
+A750,Regional Hydro Generation Operations Centre,Public,Electricity generation,Large,utility_transport,45
+A751,Small Solar Farm Auxiliary Station,Public,Electricity generation,Small,utility_transport,4
+A752,Medium Solar Farm Operations Facility,Public,Electricity generation,Medium,utility_transport,16
+A753,Large Grid Connected Solar Farm,Public,Electricity generation,Large,utility_transport,45
+A754,Utility Scale Solar Park Auxiliary System,Public,Electricity generation,Very large,utility_transport,110
+A755,Small Wind Turbine Service Station,Commercial,Renewable energy services,Small,commercial_small,6
+A756,Medium Wind Farm Operations Base,Public,Electricity generation,Medium,utility_transport,22
+A757,Large Wind Farm Maintenance Facility,Public,Electricity generation,Large,utility_transport,55
+A758,Regional Wind Energy Control Centre,Public,Electricity distribution,Large,utility_transport,45
+A759,Small Biomass Power Station,Industrial,Electricity generation,Medium,utility_transport,26
+A760,Medium Biomass Cogeneration Plant,Industrial,Electricity generation,Large,utility_transport,82
+A761,Large Biomass Electricity Generation Complex,Industrial,Electricity generation,Very large,utility_transport,280
+A762,Small Biogas Energy Facility,Agricultural,Electricity generation,Small,utility_transport,6
+A763,Commercial Biogas Power Station,Industrial,Electricity generation,Medium,utility_transport,28
+A764,Large Agricultural Biogas Plant,Agricultural,Electricity generation,Large,utility_transport,65
+A765,Industrial Biogas Generation Complex,Industrial,Electricity generation,Very large,utility_transport,220
+A766,Small Hydropower Turbine Workshop,Industrial,Power equipment manufacturing,Small,industry_light,11
+A767,Medium Turbine Manufacturing Plant,Industrial,Power equipment manufacturing,Medium,industry_light,55
+A768,Large Hydroelectric Turbine Factory,Industrial,Power equipment manufacturing,Large,industry_light,200
+A769,Industrial Turbine Assembly Complex,Industrial,Power equipment manufacturing,Very large,industry_light,600
+A770,Small Electrical Substation,Public,Electricity transmission,Small,utility_transport,4
+A771,Medium Distribution Substation,Public,Electricity distribution,Medium,utility_transport,11
+A772,Large Urban Power Substation,Public,Electricity distribution,Large,utility_transport,45
+A773,Regional High Voltage Substation,Public,Electricity transmission,Large,utility_transport,82
+A774,National Transmission Switching Station,Public,Electricity transmission,Very large,utility_transport,140
+A775,Small Electricity Distribution Control Room,Public,Electricity distribution,Small,utility_transport,6
+A776,Regional Electricity Load Dispatch Centre,Public,Electricity transmission,Large,utility_transport,45
+A777,National Grid Control Centre,Public,Electricity transmission,Very large,utility_transport,150
+A778,Regional Power Metering Laboratory,Public,Electrical testing,Medium,institutional_core,16
+A779,National Electricity Meter Testing Centre,Public,Electrical testing,Large,commercial_large,55
+A780,Small Smart Meter Assembly Workshop,Industrial,Electrical equipment manufacturing,Small,industry_light,6
+A781,Medium Smart Meter Manufacturing Plant,Industrial,Electrical equipment manufacturing,Medium,industry_light,45
+A782,Large Smart Electricity Meter Factory,Industrial,Electrical equipment manufacturing,Large,industry_light,140
+A783,Small Grid Battery Storage Station,Public,Energy storage,Small,utility_transport,6
+A784,Medium Grid Battery Storage Facility,Public,Energy storage,Medium,utility_transport,28
+A785,Large Utility Battery Energy Storage Plant,Public,Energy storage,Large,utility_transport,110
+A786,National Grid Battery Storage Complex,Public,Energy storage,Very large,utility_transport,330
+A787,Small Energy Management Service Office,Commercial,Energy management,Small,commercial_small,4
+A788,Commercial Energy Efficiency Testing Centre,Commercial,Energy management,Medium,commercial_small,16
+A789,Regional Renewable Energy Research Laboratory,Institutional,Energy research,Large,institutional_core,55
+A790,National Energy Research Institute,Institutional,Energy research,Large,institutional_core,100
+A791,Small Electrical Safety Inspection Office,Public,Energy regulation,Small,utility_transport,4
+A792,Regional Electrical Compliance Testing Facility,Public,Energy regulation,Medium,utility_transport,22
+A793,National Power Quality Monitoring Centre,Public,Electricity monitoring,Large,utility_transport,45
+A794,Regional Power Line Maintenance Depot,Public,Electricity maintenance,Medium,utility_transport,16
+A795,Large Electricity Transmission Maintenance Base,Public,Electricity maintenance,Large,utility_transport,65
+A796,Small Power Line Pole Treatment Workshop,Industrial,Electrical infrastructure manufacturing,Small,industry_light,9
+A797,Medium Concrete Utility Pole Factory,Industrial,Electrical infrastructure manufacturing,Medium,industry_light,55
+A798,Large Electricity Transmission Tower Factory,Industrial,Electrical infrastructure manufacturing,Large,utility_transport,140
+A799,Industrial Power Distribution Equipment Complex,Industrial,Electrical infrastructure manufacturing,Very large,industry_light,450
+A800,National Electricity Infrastructure Operations Complex,Public,Electricity infrastructure,Very large,utility_transport,260
+A801,Rural Mobile Network Tower Site,Commercial,Telecommunications infrastructure,Small,utility_transport,4
+A802,Urban Mobile Network Tower Site,Commercial,Telecommunications infrastructure,Medium,utility_transport,9
+A803,High Capacity Urban Cellular Site,Commercial,Telecommunications infrastructure,Large,utility_transport,28
+A804,Regional Mobile Network Tower Cluster,Commercial,Telecommunications infrastructure,Large,utility_transport,65
+A805,National Cellular Network Hub,Commercial,Telecommunications infrastructure,Very large,utility_transport,200
+A806,Small Rural Telecom Repeater Station,Commercial,Telecommunications infrastructure,Small,utility_transport,2
+A807,Regional Microwave Relay Station,Commercial,Telecommunications infrastructure,Medium,utility_transport,6
+A808,High Altitude Microwave Transmission Station,Commercial,Telecommunications infrastructure,Large,utility_transport,16
+A809,Small Fibre Optic Network Node,Commercial,Telecommunications infrastructure,Small,utility_transport,1.5
+A810,Regional Fibre Optic Distribution Hub,Commercial,Telecommunications infrastructure,Medium,utility_transport,11
+A811,National Fibre Optic Network Exchange,Commercial,Telecommunications infrastructure,Large,utility_transport,65
+A812,Small Internet Service Provider Office,Commercial,Internet services,Small,commercial_small,6
+A813,Regional Internet Service Provider Hub,Commercial,Internet services,Medium,commercial_small,28
+A814,Large Broadband Network Operations Facility,Commercial,Internet services,Large,commercial_large,100
+A815,National Internet Backbone Facility,Commercial,Internet infrastructure,Very large,utility_transport,330
+A816,Small Community Wireless Internet Station,Commercial,Internet services,Small,commercial_small,2
+A817,Commercial Wireless Broadband Distribution Centre,Commercial,Internet services,Medium,commercial_small,16
+A818,Regional Fixed Wireless Access Hub,Commercial,Internet infrastructure,Medium,utility_transport,26
+A819,Large Wireless Communication Gateway,Commercial,Telecommunications infrastructure,Large,utility_transport,82
+A820,National Telecommunications Gateway Facility,Commercial,Telecommunications infrastructure,Very large,utility_transport,260
+A821,Small Telephone Exchange Station,Commercial,Telecommunications infrastructure,Small,utility_transport,6
+A822,Medium Digital Telephone Exchange,Commercial,Telecommunications infrastructure,Medium,utility_transport,22
+A823,Regional Voice Communications Exchange,Commercial,Telecommunications infrastructure,Large,utility_transport,65
+A824,National Telephone Switching Centre,Commercial,Telecommunications infrastructure,Very large,utility_transport,200
+A825,Small VoIP Communications Office,Commercial,Communication services,Small,commercial_small,6
+A826,Commercial VoIP Service Facility,Commercial,Communication services,Medium,commercial_small,22
+A827,Enterprise Unified Communications Centre,Commercial,Communication services,Medium,commercial_small,28
+A828,Regional Business Communications Hub,Commercial,Communication services,Large,commercial_large,65
+A829,Small Satellite Communication Ground Station,Commercial,Satellite communications,Small,utility_transport,6
+A830,Regional Satellite Uplink Facility,Commercial,Satellite communications,Medium,utility_transport,26
+A831,Large Satellite Earth Station,Commercial,Satellite communications,Large,utility_transport,82
+A832,National Satellite Communications Gateway,Commercial,Satellite communications,Very large,utility_transport,200
+A833,Small Television Signal Relay Station,Commercial,Broadcast infrastructure,Small,utility_transport,4
+A834,Regional Digital Television Transmitter,Commercial,Broadcast infrastructure,Medium,utility_transport,16
+A835,Large Television Transmission Centre,Commercial,Broadcast infrastructure,Large,utility_transport,65
+A836,Regional Radio Signal Distribution Hub,Commercial,Broadcast infrastructure,Medium,utility_transport,11
+A837,National Radio Transmission Complex,Commercial,Broadcast infrastructure,Large,utility_transport,82
+A838,Small Telecom Equipment Maintenance Workshop,Commercial,Network maintenance,Small,utility_transport,6
+A839,Medium Telecommunications Repair Centre,Commercial,Network maintenance,Medium,utility_transport,22
+A840,Large Network Equipment Refurbishment Facility,Industrial,Network equipment manufacturing,Large,industry_light,82
+A841,Small Mobile Device Repair Workshop,Commercial,Electronics repair,Small,commercial_small,3
+A842,Commercial Smartphone Repair Centre,Commercial,Electronics repair,Medium,commercial_small,11
+A843,Large Consumer Electronics Refurbishment Centre,Industrial,Electronics refurbishment,Large,industry_light,55
+A844,Small Electronics Assembly Workshop,Industrial,Electronics manufacturing,Small,industry_light,9
+A845,Medium Electronic Circuit Board Assembly Plant,Industrial,Electronics manufacturing,Medium,industry_light,65
+A846,Large Printed Circuit Board Factory,Industrial,Electronics manufacturing,Large,industry_light,220
+A847,Industrial Electronic Components Manufacturing Complex,Industrial,Electronics manufacturing,Very large,industry_light,700
+A848,Small Computer Hardware Assembly Workshop,Industrial,Computer manufacturing,Small,industry_light,11
+A849,Medium Computer Systems Assembly Plant,Industrial,Computer manufacturing,Medium,industry_light,55
+A850,Large Computer Hardware Manufacturing Facility,Industrial,Computer manufacturing,Large,industry_light,200
+A851,Small Network Router Assembly Unit,Industrial,Network equipment manufacturing,Small,industry_light,9
+A852,Commercial Network Switch Manufacturing Plant,Industrial,Network equipment manufacturing,Medium,industry_light,55
+A853,Large Telecommunications Equipment Factory,Industrial,Network equipment manufacturing,Large,utility_transport,180
+A854,Industrial Communication Hardware Manufacturing Complex,Industrial,Network equipment manufacturing,Very large,industry_light,600
+A855,Small Electronics Calibration Laboratory,Institutional,Electronics testing,Small,institutional_core,6
+A856,Regional Telecommunications Testing Laboratory,Institutional,Telecommunications research,Medium,institutional_core,22
+A857,National Radio Frequency Testing Laboratory,Institutional,Telecommunications research,Large,institutional_core,65
+A858,Advanced Wireless Technology Research Centre,Institutional,Telecommunications research,Large,institutional_core,82
+A859,Small Cybersecurity Monitoring Office,Commercial,Cybersecurity services,Small,commercial_small,6
+A860,Commercial Cybersecurity Operations Centre,Commercial,Cybersecurity services,Medium,commercial_small,28
+A861,Regional Network Security Operations Centre,Commercial,Cybersecurity services,Large,commercial_large,65
+A862,National Cybersecurity Operations Facility,Public,Cybersecurity services,Very large,institutional_other,200
+A863,Small Digital Transaction Processing Office,Commercial,Digital financial services,Small,commercial_small,6
+A864,Commercial Electronic Payment Switching Centre,Commercial,Digital financial services,Medium,commercial_small,45
+A865,National Digital Payment Processing Hub,Commercial,Digital financial services,Large,commercial_large,140
+A866,Regional Financial Transaction Clearing Centre,Commercial,Financial technology,Large,commercial_large,82
+A867,National Electronic Transaction Exchange,Public,Digital public services,Very large,institutional_other,260
+A868,Small Cloud Computing Service Office,Commercial,Cloud computing,Medium,commercial_small,16
+A869,Regional Cloud Computing Facility,Commercial,Cloud computing,Large,commercial_large,140
+A870,Telecommunications Edge Computing Station,Commercial,Cloud computing,Medium,utility_transport,28
+A871,Regional Edge Computing Facility,Commercial,Cloud computing,Large,commercial_large,100
+A872,Small Network Data Backup Facility,Commercial,Digital storage,Small,commercial_small,11
+A873,Regional Digital Archiving Facility,Commercial,Digital storage,Medium,commercial_small,45
+A874,Large Digital Content Distribution Hub,Commercial,Internet infrastructure,Large,utility_transport,110
+A875,National Digital Content Delivery Centre,Commercial,Internet infrastructure,Very large,utility_transport,330
+A876,Small Video Streaming Production Office,Commercial,Digital media services,Small,commercial_small,6
+A877,Commercial Video Streaming Operations Facility,Commercial,Digital media services,Medium,commercial_small,28
+A878,Large Live Digital Broadcasting Centre,Commercial,Digital media services,Large,commercial_large,82
+A879,Small Digital Animation Studio,Commercial,Digital media production,Small,commercial_small,6
+A880,Medium Computer Graphics Production Studio,Commercial,Digital media production,Medium,commercial_small,28
+A881,Large Animation Rendering Facility,Commercial,Digital media production,Large,commercial_large,110
+A882,Industrial Computer Rendering Farm,Commercial,Cloud computing,Very large,commercial_large,450
+A883,Small Software Development Office,Commercial,Software services,Small,commercial_small,4
+A884,Medium Software Engineering Centre,Commercial,Software services,Medium,commercial_small,16
+A885,Large Software Development Campus,Commercial,Software services,Large,commercial_large,82
+A886,Small Digital Skills Training Laboratory,Institutional,ICT education,Small,institutional_core,6
+A887,Medium ICT Training Institute,Institutional,ICT education,Medium,institutional_core,22
+A888,Large Telecommunications Training Campus,Institutional,ICT education,Large,institutional_core,65
+A889,Small Internet Exchange Node,Commercial,Internet infrastructure,Small,utility_transport,6
+A890,Regional Internet Exchange Point,Commercial,Internet infrastructure,Medium,utility_transport,28
+A891,National Internet Exchange Facility,Commercial,Internet infrastructure,Large,utility_transport,100
+A892,Small Telecom Battery Backup Station,Commercial,Telecommunications infrastructure,Small,utility_transport,4
+A893,Regional Telecom Power Backup Facility,Commercial,Telecommunications infrastructure,Medium,utility_transport,22
+A894,Large Telecommunications Backup Power Centre,Commercial,Telecommunications infrastructure,Large,utility_transport,82
+A895,Small Network Operations Monitoring Office,Commercial,Network management,Small,commercial_small,6
+A896,Regional Network Operations Centre,Commercial,Network management,Medium,commercial_small,28
+A897,Large National Network Management Centre,Commercial,Network management,Large,commercial_large,100
+A898,National Telecommunications Disaster Recovery Centre,Commercial,Network resilience,Large,utility_transport,140
+A899,Regional Emergency Communication Coordination Hub,Public,Emergency communications,Medium,utility_transport,28
+A900,National Integrated Communications Coordination Centre,Public,Emergency communications,Very large,utility_transport,200
+A901,Urban Taxi Dispatch Centre,Commercial,Passenger transport services,Small,commercial_small,4
+A902,Regional Taxi Fleet Operations Depot,Commercial,Passenger transport services,Medium,commercial_small,16
+A903,National Ride Hailing Operations Centre,Commercial,Passenger transport services,Large,commercial_large,45
+A904,Motorcycle Taxi Association Office,Commercial,Passenger transport services,Small,commercial_small,3
+A905,Commercial Motorcycle Taxi Parking Hub,Commercial,Passenger transport services,Medium,commercial_small,11
+A906,Electric Motorcycle Battery Swapping Station,Commercial,Electric mobility services,Medium,commercial_small,28
+A907,Regional Electric Motorcycle Charging Depot,Commercial,Electric mobility services,Large,commercial_large,65
+A908,Electric Bicycle Rental and Charging Station,Commercial,Electric mobility services,Small,commercial_small,6
+A909,Commercial Electric Bicycle Fleet Depot,Commercial,Electric mobility services,Medium,commercial_small,22
+A910,Public Bicycle Sharing Operations Centre,Public,Urban mobility services,Medium,commercial_small,11
+A911,Urban Car Rental Service Branch,Commercial,Vehicle rental services,Small,commercial_small,6
+A912,Regional Vehicle Rental Operations Depot,Commercial,Vehicle rental services,Medium,commercial_small,22
+A913,Large Commercial Car Rental Fleet Centre,Commercial,Vehicle rental services,Large,commercial_large,65
+A914,Intercity Coach Operations Office,Commercial,Passenger transport services,Small,commercial_small,6
+A915,Regional Intercity Coach Depot,Commercial,Passenger transport services,Large,commercial_large,45
+A916,National Coach Fleet Management Centre,Commercial,Passenger transport services,Large,commercial_large,65
+A917,School Bus Fleet Parking Facility,Commercial,Passenger transport services,Medium,commercial_small,16
+A918,Large School Transport Operations Depot,Commercial,Passenger transport services,Large,commercial_large,45
+A919,Employee Shuttle Bus Operations Base,Commercial,Passenger transport services,Medium,commercial_small,22
+A920,Urban Minibus Fleet Parking Depot,Commercial,Passenger transport services,Medium,commercial_small,16
+A921,Large Public Bus Fleet Depot,Public,Public transport services,Large,utility_transport,82
+A922,Electric Public Bus Charging Depot,Public,Public transport infrastructure,Very large,utility_transport,260
+A923,Urban Electric Bus Battery Exchange Facility,Public,Public transport infrastructure,Large,utility_transport,110
+A924,Public Bus Fleet Maintenance Workshop,Public,Public transport maintenance,Large,utility_transport,65
+A925,Bus Engine Reconditioning Centre,Industrial,Vehicle component manufacturing,Medium,industry_light,45
+A926,Commercial Bus Body Manufacturing Factory,Industrial,Vehicle manufacturing,Large,industry_light,165
+A927,Industrial Bus Assembly Plant,Industrial,Vehicle manufacturing,Very large,industry_light,600
+A928,Small Motorcycle Assembly Workshop,Industrial,Vehicle manufacturing,Medium,industry_light,28
+A929,Commercial Motorcycle Assembly Factory,Industrial,Vehicle manufacturing,Large,industry_light,110
+A930,Industrial Motorcycle Manufacturing Complex,Industrial,Vehicle manufacturing,Very large,industry_light,450
+A931,Small Three Wheeler Assembly Workshop,Industrial,Vehicle manufacturing,Medium,industry_light,26
+A932,Commercial Three Wheeler Production Plant,Industrial,Vehicle manufacturing,Large,industry_light,140
+A933,Large Passenger Vehicle Assembly Plant,Industrial,Vehicle manufacturing,Very large,industry_light,700
+A934,Commercial Light Truck Assembly Factory,Industrial,Vehicle manufacturing,Large,industry_light,200
+A935,Industrial Heavy Truck Manufacturing Plant,Industrial,Vehicle manufacturing,Very large,industry_light,850
+A936,Small Vehicle Body Repair Workshop,Commercial,Vehicle body services,Small,commercial_small,9
+A937,Commercial Vehicle Body Fabrication Factory,Industrial,Vehicle body manufacturing,Medium,industry_light,65
+A938,Large Automotive Body Stamping Plant,Industrial,Vehicle component manufacturing,Large,industry_light,260
+A939,Industrial Vehicle Chassis Manufacturing Plant,Industrial,Vehicle component manufacturing,Very large,industry_light,550
+A940,Small Automotive Seat Manufacturing Workshop,Industrial,Vehicle component manufacturing,Small,industry_light,14
+A941,Commercial Vehicle Interior Components Factory,Industrial,Vehicle component manufacturing,Medium,industry_light,65
+A942,Large Automotive Upholstery Manufacturing Plant,Industrial,Vehicle component manufacturing,Large,industry_light,140
+A943,Small Automotive Wiring Harness Workshop,Industrial,Vehicle component manufacturing,Small,industry_light,9
+A944,Commercial Vehicle Electrical Harness Factory,Industrial,Vehicle component manufacturing,Medium,industry_light,55
+A945,Large Automotive Electronics Assembly Plant,Industrial,Vehicle component manufacturing,Large,industry_light,200
+A946,Small Vehicle Radiator Manufacturing Workshop,Industrial,Vehicle component manufacturing,Small,industry_light,14
+A947,Commercial Automotive Cooling Systems Factory,Industrial,Vehicle component manufacturing,Medium,industry_light,65
+A948,Large Vehicle Exhaust Manufacturing Plant,Industrial,Vehicle component manufacturing,Large,industry_light,110
+A949,Small Automotive Brake Component Workshop,Industrial,Vehicle component manufacturing,Small,industry_light,14
+A950,Commercial Brake Pad Manufacturing Factory,Industrial,Vehicle component manufacturing,Medium,industry_light,78
+A951,Large Automotive Brake Systems Plant,Industrial,Vehicle component manufacturing,Large,industry_light,220
+A952,Small Vehicle Filter Manufacturing Unit,Industrial,Vehicle component manufacturing,Small,industry_light,11
+A953,Commercial Automotive Filter Production Factory,Industrial,Vehicle component manufacturing,Medium,industry_light,55
+A954,Large Automotive Lubricant Packaging Plant,Industrial,Vehicle component manufacturing,Large,industry_light,100
+A955,Small Vehicle Wheel Manufacturing Workshop,Industrial,Vehicle component manufacturing,Medium,industry_light,26
+A956,Commercial Alloy Wheel Production Plant,Industrial,Vehicle component manufacturing,Large,industry_light,165
+A957,Large Automotive Wheel Machining Factory,Industrial,Vehicle component manufacturing,Large,industry_light,140
+A958,Small Tyre Retreading Workshop,Industrial,Tyre services,Small,industry_light,14
+A959,Commercial Tyre Remoulding Factory,Industrial,Tyre services,Medium,industry_light,65
+A960,Large Commercial Tyre Retreading Plant,Industrial,Tyre services,Large,industry_light,165
+A961,Small Vehicle Glass Installation Centre,Commercial,Vehicle glass services,Small,commercial_small,6
+A962,Commercial Automotive Glass Processing Factory,Industrial,Vehicle component manufacturing,Medium,industry_light,55
+A963,Large Vehicle Windscreen Manufacturing Plant,Industrial,Vehicle component manufacturing,Large,industry_light,200
+A964,Small Vehicle Paint and Finishing Workshop,Commercial,Vehicle finishing services,Small,commercial_small,11
+A965,Commercial Automotive Paint Centre,Commercial,Vehicle finishing services,Medium,commercial_small,28
+A966,Large Vehicle Industrial Paint Facility,Industrial,Vehicle finishing services,Large,industry_light,140
+A967,Commercial Vehicle Inspection Centre,Commercial,Vehicle testing services,Medium,commercial_small,16
+A968,Regional Motor Vehicle Technical Inspection Facility,Public,Vehicle testing services,Large,commercial_large,45
+A969,National Vehicle Emissions Testing Centre,Public,Environmental testing,Medium,commercial_small,22
+A970,Commercial Vehicle Roadworthiness Testing Complex,Public,Vehicle testing services,Large,commercial_large,82
+A971,Small Driver Training School,Commercial,Driver training services,Small,commercial_small,4
+A972,Regional Driving Simulation Training Centre,Institutional,Transport education,Medium,institutional_core,16
+A973,Large Commercial Driver Training Campus,Institutional,Transport education,Large,institutional_core,55
+A974,Small Traffic Enforcement Office,Public,Transport administration,Small,industry_heavy,4
+A975,Regional Road Traffic Monitoring Centre,Public,Transport administration,Medium,institutional_other,22
+A976,National Road Traffic Control Complex,Public,Transport administration,Large,institutional_other,82
+A977,Commercial Vehicle Weighbridge Station,Public,Road transport infrastructure,Small,utility_transport,6
+A978,Regional Heavy Vehicle Weighing Complex,Public,Road transport infrastructure,Medium,utility_transport,26
+A979,Large Automated Highway Weighing Station,Public,Road transport infrastructure,Large,utility_transport,55
+A980,Commercial Inland Container Handling Yard,Commercial,Freight transport services,Large,commercial_large,100
+A981,Regional Container Freight Transfer Depot,Commercial,Freight transport services,Large,commercial_large,140
+A982,Large Intermodal Freight Terminal,Commercial,Freight transport services,Very large,commercial_large,330
+A983,Small Cargo Consolidation Warehouse,Commercial,Freight transport services,Medium,commercial_small,16
+A984,Regional Freight Cargo Handling Centre,Commercial,Freight transport services,Large,commercial_large,82
+A985,Large Heavy Goods Vehicle Parking Facility,Commercial,Road transport services,Large,commercial_large,45
+A986,Commercial Long Distance Truck Fleet Depot,Commercial,Road transport services,Large,commercial_large,65
+A987,Regional Truck Driver Rest Facility,Commercial,Road transport services,Medium,commercial_small,22
+A988,Large Commercial Truck Washing Centre,Commercial,Vehicle cleaning services,Medium,commercial_small,28
+A989,Industrial Heavy Vehicle Washing Facility,Commercial,Vehicle cleaning services,Large,commercial_large,82
+A990,Small Aircraft Maintenance Workshop,Commercial,Aviation maintenance services,Medium,commercial_small,26
+A991,Regional Aircraft Maintenance Hangar,Commercial,Aviation maintenance services,Large,commercial_large,100
+A992,Large Aircraft Overhaul Facility,Industrial,Aviation maintenance services,Very large,industry_light,450
+A993,Aircraft Component Repair Laboratory,Commercial,Aviation maintenance services,Medium,commercial_small,28
+A994,Aircraft Avionics Testing Centre,Commercial,Aviation maintenance services,Medium,commercial_small,22
+A995,Airport Ground Support Equipment Depot,Commercial,Airport support services,Large,utility_transport,65
+A996,Airport Baggage Handling Maintenance Centre,Commercial,Airport support services,Medium,utility_transport,45
+A997,Airport Aircraft Catering Preparation Facility,Commercial,Aviation support services,Large,utility_transport,82
+A998,Regional Airport Ground Vehicle Charging Depot,Commercial,Airport support services,Medium,utility_transport,45
+A999,Inland Water Ferry Operations Base,Public,Water transport services,Medium,commercial_small,16
+A1000,Commercial Lake Transport Vessel Maintenance Yard,Commercial,Water transport services,Large,commercial_large,65

@@ -1,0 +1,33 @@
+station,type,lon,lat,highest_kv,lines,sectors,population,est_peak_load_kw,est_rated_kw,usable_kw,headroom_kw,loading_pct,status,safe_single_load_kw,activities_that_fit_of_1000,largest_fitting_activity,median_sector_km,position_confidence
+KIGALI,substation,30.0512,-1.9619,110,1,41,1893073,78914,76547,61238,-17676,103.1,OVER,0,0,none,9.1,high
+BUTARE,substation,29.744,-2.5992,30,1,27,736108,8334,8191,6553,-1781,101.7,OVER,0,0,none,13.1,medium
+MASHYUZA,substation,29.0378,-2.5953,30,1,8,231256,4794,5005,4004,-790,95.8,OVER,0,0,none,8.2,low
+RUTSIRO,substation,29.3894,-1.96,30,1,12,341186,3452,3798,3038,-414,90.9,OVER,0,0,none,11.4,medium
+GATUMBA,substation,29.6508,-1.9322,30,1,22,563937,3020,3408,2727,-293,88.6,OVER,0,0,none,14.1,medium
+NYAGATARE,substation,30.4127,-1.314,30,1,11,628513,2835,3242,2594,-241,87.4,OVER,0,0,none,19.9,medium
+RUHENGERI,substation,29.6246,-1.5115,30,4,8,316090,8639,10538,8430,-209,82,OVER,0,0,none,6.1,high
+BYUMBA,substation,30.0706,-1.5843,30,2,23,646340,4673,5586,4469,-203,83.6,OVER,0,0,none,14.9,high
+IPN,substation,29.6067,-1.6131,30,1,10,211079,2059,2544,2035,-24,80.9,OVER,0,0,none,7.8,medium
+MULINDI,plant,30.0693,-1.3951,30,1,10,226717,1845,2351,1881,36,78.5,AMBER,18,358,Professional Dry Cleaning Shop (17 kW),11.6,medium
+GIKONGORO,substation,29.5697,-2.4711,30,1,21,474201,1756,2271,1817,61,77.3,AMBER,30,486,Garage / auto repair (30 kW),13.7,medium
+RAMBURA,substation,29.5103,-1.6739,30,1,9,265902,1746,2262,1810,63,77.2,AMBER,32,486,Garage / auto repair (30 kW),12.2,medium
+MWAGA,substation,29.0332,-2.4165,30,1,6,148758,1488,2030,1624,136,73.3,AMBER,68,641,Country Lodge (65 kW),8.7,low
+KIBOGORA,substation,29.1308,-2.3253,30,1,3,113654,1335,1892,1514,179,70.6,AMBER,89,710,Community Supermarket (85 kW),4.4,low
+NYANZA,substation,29.7571,-2.3704,30,2,12,399612,3218,4277,3422,204,75.2,AMBER,102,753,Electric motorbike battery swap station (100 kW),13.6,high
+NGOMA,substation,29.2388,-2.2043,30,1,4,99220,946,1542,1234,288,61.3,AMBER,144,806,Industrial Cheese Manufacturing Plant (140 kW),6.5,medium
+GISAKURA,substation,29.0847,-2.4581,30,1,5,123743,650,1275,1020,371,50.9,GREEN,185,835,Industrial Plastic Pipe Factory (185 kW),10.6,low
+WISUMO,substation,29.315,-2.2985,30,1,7,163211,397,1047,838,441,37.9,GREEN,221,878,Large Livestock Feed Plant (220 kW),11.7,medium
+MUKAMURA,substation,29.4834,-1.6135,30,3,8,247278,2693,4496,3596,903,59.9,AMBER,452,936,Large Pharmaceutical Production Complex (450 kW),10,high
+GISENYI,substation,29.269,-1.6574,110,2,7,375511,14177,18975,15180,1003,74.7,AMBER,501,941,Stone crusher or quarry (500 kW),9.1,high
+GATSATA,substation,29.9847,-1.9107,70,1,9,328797,3188,5287,4229,1041,60.3,AMBER,520,941,Stone crusher or quarry (500 kW),9.1,medium
+KABARONDO,substation,30.5513,-2.0243,70,3,41,1341168,11813,16157,12925,1112,73.1,AMBER,556,951,Industrial Poultry Feed Complex (550 kW),22.3,medium
+RWINKWAVU,substation,30.6317,-1.9653,70,1,11,458883,2850,4982,3986,1136,57.2,AMBER,568,951,Industrial Poultry Feed Complex (550 kW),20.5,medium
+JABANA,substation,30.0381,-1.8758,110,3,16,652389,23343,31367,25094,1751,74.4,AMBER,876,983,Industrial Mineral Refining Complex (850 kW),13.2,high
+RUSIZI I&II,plant,28.88,-2.5108,110,1,6,170084,4644,9704,7763,3120,47.9,GREEN,1560,992,Large hotel or conference center (1500 kW),7.3,medium
+GIHIRAI,plant,29.272,-1.6449,110,1,2,79519,1017,6440,5152,4135,15.8,GREEN,2068,994,University campus (2000 kW),9.6,medium
+MUKUNGWA,plant,29.7054,-1.5258,110,2,6,128275,1453,7523,6019,4565,19.3,GREEN,2283,994,University campus (2000 kW),5.6,high
+NTARUKA,plant,29.731,-1.4789,110,3,9,235675,2529,9182,7346,4817,27.5,GREEN,2408,994,University campus (2000 kW),11.2,medium
+KIGOMA,substation,29.7959,-2.2335,110,4,21,787015,10170,21584,17267,7097,47.1,GREEN,3548,995,Airport terminal (3500 kW),16.3,high
+RULINDO,substation,29.9283,-1.7217,110,3,15,276185,1138,12764,10212,9073,8.9,GREEN,4537,996,Fertilizer or chemical plant (4000 kW),10,high
+KARONGI,substation,29.3801,-2.1536,110,5,10,274139,1435,14413,11530,10095,10,GREEN,5048,998,Large manufacturing plant (generic) (5000 kW),13.2,high
+GIFURWE,substation,29.8483,-1.5775,110,3,16,308876,2383,18719,14975,12592,12.7,GREEN,6296,998,Large manufacturing plant (generic) (5000 kW),8.3,medium

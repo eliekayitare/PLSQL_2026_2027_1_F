@@ -1,0 +1,1001 @@
+activity_id,activity_name,category,subcategory,scale,min_kw,typical_kw,peak_kw,phase,hours_per_day,load_profile,notes
+A001,Household lighting and phone charging,Residential,Basic home,Small,0.05,0.2,0.5,single,6,Evening,Lights TV radio chargers
+A002,Average urban home,Residential,Standard home,Medium,0.3,1.5,4,single,10,Morning and evening peak,Fridge TV lights iron
+A003,Large home with water heater and AC,Residential,High-use home,Large,1,4,9,single,14,Morning and evening peak,Electric water heater cooker AC
+A004,Home-based tailoring,Residential,Home business,Small,0.2,0.8,1.5,single,8,Daytime,Sewing machines lighting
+A005,Home-based hair salon,Residential,Home business,Small,0.3,1.5,3,single,9,Daytime,Dryers clippers lighting
+A006,Home-based phone charging kiosk,Residential,Home business,Small,0.1,0.4,1,single,12,Daytime,Multi-port charging
+A007,Home-based small bakery (electric oven),Residential,Home business,Small,1,4,8,single,6,Early morning,Domestic or small commercial oven
+A008,Home-based welding workshop,Residential,Home business,Medium,2,6,12,three,6,Intermittent heavy,Arc welding machine
+A009,Home-based carpentry,Residential,Home business,Medium,1,4,8,three,7,Intermittent heavy,Saws planers sanders
+A010,Apartment block (10 units),Residential,Multi-unit,Large,5,15,40,three,16,Morning and evening peak,Common lighting pumps lift
+A011,Small retail shop,Commercial,Retail,Small,0.3,1,2.5,single,12,Daytime,Lights fridge display
+A012,Mini supermarket,Commercial,Retail,Medium,3,10,25,three,13,Daytime,Refrigeration lighting tills
+A013,Supermarket,Commercial,Retail,Large,20,60,120,three,14,Daytime,Cold rooms AC lighting
+A014,Shopping mall,Commercial,Retail,Very large,150,500,1200,three,14,Daytime,AC escalators lifts lighting
+A015,Open-air market stall area (lighting),Commercial,Market,Medium,1,5,12,three,12,Evening,Lighting and small devices
+A016,Barber shop,Commercial,Personal service,Small,0.3,1,2.5,single,10,Daytime,Clippers lighting fan
+A017,Beauty salon,Commercial,Personal service,Small,1,3,6,single,10,Daytime,Dryers steamers lighting
+A018,Laundromat (3 machines),Commercial,Personal service,Medium,5,12,25,three,11,Daytime,Washers dryers
+A019,Cyber cafe (10 computers),Commercial,Services,Small,1.5,4,7,single,12,Daytime and evening,Computers AC router
+A020,Printing and photocopy shop,Commercial,Services,Small,1,3,6,single,10,Daytime,Printers copiers laminators
+A021,Small restaurant,Commercial,Food service,Small,3,8,18,three,12,Midday and evening peak,Fridge cooker extractor
+A022,Large restaurant,Commercial,Food service,Large,15,40,90,three,14,Midday and evening peak,Kitchen equipment AC
+A023,Bakery (commercial),Commercial,Food service,Medium,8,25,50,three,10,Early morning,Ovens mixers proofers
+A024,Cafe,Commercial,Food service,Small,2,6,12,three,11,Daytime,Espresso machine fridges
+A025,Bar and nightclub,Commercial,Hospitality,Medium,6,20,50,three,10,Evening and night,Sound lighting fridges
+A026,Small guest house (10 rooms),Commercial,Hospitality,Medium,5,15,35,three,18,Morning and evening peak,Water heaters lighting laundry
+A027,Hotel (50 rooms),Commercial,Hospitality,Large,60,180,400,three,24,Continuous,AC lifts kitchen laundry
+A028,Large hotel or conference center,Commercial,Hospitality,Very large,200,600,1500,three,24,Continuous,AC kitchen events
+A029,Petrol station,Commercial,Fuel,Medium,3,10,25,three,16,Daytime,Pumps lighting shop
+A030,Car wash (pressure),Commercial,Automotive,Small,3,8,20,three,10,Daytime,High pressure pumps
+A031,Garage / auto repair,Commercial,Automotive,Medium,4,12,30,three,9,Intermittent heavy,Compressors lifts welders
+A032,Bank branch,Commercial,Finance,Medium,10,30,60,three,10,Daytime,AC servers ATMs
+A033,Office (small),Commercial,Offices,Small,2,6,12,single,9,Daytime,Computers AC lighting
+A034,Office block (5 floors),Commercial,Offices,Large,50,150,350,three,12,Daytime,AC lifts servers
+A035,Data center (small),Commercial,ICT,Large,50,150,300,three,24,Continuous,Servers cooling UPS
+A036,Telecom tower,Commercial,ICT,Small,2,5,10,three,24,Continuous,Radio equipment cooling
+A037,Cinema or event hall,Commercial,Entertainment,Large,15,50,120,three,8,Evening,AC projection sound
+A038,Gym with equipment,Commercial,Entertainment,Medium,5,15,35,three,14,Morning and evening peak,Treadmills AC lighting
+A039,Cold storage warehouse,Commercial,Logistics,Large,30,90,180,three,24,Continuous,Refrigeration compressors
+A040,General warehouse,Commercial,Logistics,Medium,3,10,25,three,10,Daytime,Lighting forklift charging
+A041,Electric vehicle charging station (4 fast chargers),Commercial,Mobility,Large,20,100,300,three,12,Daytime peaks,DC fast charging
+A042,Electric motorbike battery swap station,Commercial,Mobility,Medium,10,40,100,three,14,Night charging,Battery chargers
+A043,Maize or cassava milling,Industrial,Agro-processing,Small,5,15,35,three,8,Daytime,Motors hammer mill
+A044,Rice mill,Industrial,Agro-processing,Medium,20,60,120,three,10,Daytime,Huskers polishers conveyors
+A045,Coffee washing station,Industrial,Agro-processing,Medium,15,45,90,three,12,Seasonal daytime,Pulpers pumps dryers
+A046,Tea factory,Industrial,Agro-processing,Large,150,450,900,three,20,Seasonal continuous,Withering rolling drying
+A047,Dairy processing plant,Industrial,Food processing,Large,40,120,250,three,16,Daytime,Pasteurizers cooling
+A048,Milk collection center (chilling),Industrial,Food processing,Small,4,10,20,three,12,Morning and evening,Chillers
+A049,Fruit juice and beverage plant,Industrial,Food processing,Large,60,180,350,three,16,Daytime,Filling lines cooling
+A050,Brewery,Industrial,Food processing,Very large,200,600,1300,three,20,Continuous,Brewing cooling bottling
+A051,Edible oil press,Industrial,Food processing,Medium,15,50,100,three,10,Daytime,Presses heaters
+A052,Meat processing and slaughterhouse,Industrial,Food processing,Medium,20,60,130,three,10,Daytime,Cold rooms saws
+A053,Ice making plant,Industrial,Food processing,Medium,15,50,100,three,20,Continuous,Compressors
+A054,Brick making (mechanized),Industrial,Construction materials,Medium,10,35,80,three,10,Daytime,Extruders conveyors
+A055,Cement plant,Industrial,Construction materials,Very large,3000,9000,18000,three,24,Continuous,Kilns mills crushers
+A056,Concrete block factory,Industrial,Construction materials,Medium,10,30,60,three,9,Daytime,Mixers vibrators
+A057,Stone crusher or quarry,Industrial,Mining and quarrying,Large,80,250,500,three,10,Daytime,Crushers conveyors
+A058,Small-scale mining operation,Industrial,Mining and quarrying,Large,50,200,500,three,16,Continuous,Pumps hoists ventilation
+A059,Sawmill,Industrial,Wood,Medium,15,50,120,three,9,Intermittent heavy,Large saws dust extraction
+A060,Furniture factory,Industrial,Wood,Medium,10,35,80,three,9,Intermittent heavy,CNC saws sanders
+A061,Metal workshop / fabrication,Industrial,Metal,Medium,10,30,80,three,9,Intermittent heavy,Welders grinders presses
+A062,Foundry,Industrial,Metal,Large,150,500,1200,three,16,Continuous,Furnaces
+A063,Steel rolling mill,Industrial,Metal,Very large,1000,3000,8000,three,24,Continuous,Furnaces rolling stands
+A064,Plastic recycling and molding,Industrial,Plastics,Medium,20,70,150,three,16,Continuous,Extruders shredders
+A065,Textile or garment factory,Industrial,Textile,Large,40,150,300,three,12,Daytime,Sewing lines AC
+A066,Leather tannery,Industrial,Textile,Medium,15,50,100,three,10,Daytime,Drums pumps
+A067,Paper and packaging plant,Industrial,Paper,Large,100,350,800,three,20,Continuous,Pulpers presses dryers
+A068,Pharmaceutical plant,Industrial,Chemicals,Large,80,250,500,three,20,Continuous,Cleanrooms HVAC
+A069,Fertilizer or chemical plant,Industrial,Chemicals,Very large,500,1800,4000,three,24,Continuous,Reactors pumps
+A070,Soap and detergent factory,Industrial,Chemicals,Medium,15,50,110,three,10,Daytime,Mixers heaters
+A071,Bottled water plant,Industrial,Food processing,Medium,20,60,120,three,12,Daytime,Pumps UV RO filling
+A072,Water treatment plant,Industrial,Utilities,Large,50,200,500,three,24,Continuous,Pumps aeration
+A073,Wastewater plant,Industrial,Utilities,Large,40,150,350,three,24,Continuous,Blowers pumps
+A074,Large manufacturing plant (generic),Industrial,General manufacturing,Very large,500,2000,5000,three,20,Continuous,Mixed machinery
+A075,Small manufacturing workshop (generic),Industrial,General manufacturing,Small,5,20,50,three,9,Daytime,Mixed machinery
+A076,Small irrigation pump,Agricultural,Irrigation,Small,1,4,8,three,6,Daytime,Single pump
+A077,Large irrigation scheme,Agricultural,Irrigation,Large,50,200,500,three,12,Seasonal daytime,Multiple pumps
+A078,Greenhouse farm,Agricultural,Horticulture,Medium,10,40,90,three,18,Continuous,Fans pumps lighting
+A079,"Poultry farm (10,000 birds)",Agricultural,Livestock,Medium,5,20,45,three,24,Continuous,Ventilation heating lighting
+A080,Fish farm,Agricultural,Aquaculture,Medium,5,20,50,three,24,Continuous,Aerators pumps
+A081,Crop drying and grain storage,Agricultural,Post-harvest,Medium,10,35,80,three,12,Seasonal daytime,Dryers fans
+A082,Cold chain for produce,Agricultural,Post-harvest,Medium,15,50,110,three,24,Continuous,Cold rooms
+A083,Primary school,Institutional,Education,Small,2,6,15,three,8,Daytime,Lighting computers
+A084,Secondary school or boarding,Institutional,Education,Medium,10,30,70,three,16,Daytime and evening,Labs kitchen lighting
+A085,University campus,Institutional,Education,Very large,300,900,2000,three,16,Daytime,Labs AC servers
+A086,Health center,Institutional,Health,Medium,8,25,60,three,24,Continuous,Fridges lighting equipment
+A087,District hospital,Institutional,Health,Large,80,250,600,three,24,Continuous,Theatres imaging HVAC
+A088,Referral hospital,Institutional,Health,Very large,300,900,2000,three,24,Continuous,Theatres imaging HVAC
+A089,Church or mosque with events,Institutional,Community,Medium,3,12,30,three,6,Weekends and evenings,Sound lighting
+A090,Stadium floodlights,Institutional,Community,Large,100,300,800,three,6,Evening events,Floodlights
+A091,Street lighting (per km),Public,Infrastructure,Small,1,3,5,three,12,Night,LED lamps
+A092,Government office,Institutional,Offices,Medium,10,30,70,three,9,Daytime,AC computers
+A093,Airport terminal,Public,Transport,Very large,500,1500,3500,three,24,Continuous,HVAC baggage lighting
+A094,Railway or electric transport depot,Public,Transport,Very large,500,2000,5000,three,20,Continuous,Traction supply
+A095,Bitcoin or crypto mining operation,Industrial,ICT,Large,100,400,800,three,24,Continuous,High constant load
+A096,Film or media studio,Commercial,Entertainment,Medium,10,35,80,three,10,Daytime,Lights cameras AC
+A097,Solar-assisted mini-grid anchor business,Commercial,Energy,Medium,5,20,50,three,12,Daytime,Grid-tied export possible
+A098,Water pumping station (town supply),Public,Utilities,Large,30,100,250,three,20,Continuous,Large pumps
+A099,Fuel depot,Industrial,Fuel,Large,20,70,150,three,16,Daytime,Pumps lighting
+A100,Industrial laundry,Industrial,Services,Medium,30,90,180,three,12,Daytime,Washers dryers boilers
+A101,Neighbourhood Grocery Kiosk,Commercial,Food retail,Small,0.3,1.2,2.5,single,14,Daytime,LED lights and freezer
+A102,Urban Mini Market,Commercial,Food retail,Medium,2,6,12,three,16,Daytime,Display fridges and tills
+A103,Community Supermarket,Commercial,Food retail,Large,12,45,85,three,16,Daytime,Refrigeration and air conditioning
+A104,Large Hypermarket,Commercial,Food retail,Very large,45,150,280,three,16,Daytime,HVAC and refrigeration systems
+A105,Neighbourhood Butchery,Commercial,Food retail,Small,1,3,6,single,12,Daytime,Meat display and grinder
+A106,Commercial Meat Shop,Commercial,Food retail,Medium,3,8,15,three,13,Daytime,Cold storage and meat slicers
+A107,Artisan Bread Bakery,Commercial,Food processing,Small,2,5,8,single,10,Morning and evening peak,Bread oven and mixer
+A108,Urban Bakery,Commercial,Food processing,Medium,5,12,22,three,14,Daytime,Deck ovens and mixers
+A109,Central Bakery Production Kitchen,Commercial,Food processing,Large,15,40,75,three,16,Daytime,Industrial ovens and mixers
+A110,Small Neighbourhood Coffee Shop,Commercial,Hospitality,Small,0.8,2,4,single,12,Daytime,Coffee machine and fridge
+A111,Specialty Coffee House,Commercial,Hospitality,Medium,2,6,11,three,14,Daytime,Espresso machines and HVAC
+A112,Family Dining Restaurant,Commercial,Hospitality,Medium,3,8,15,three,12,Daytime,Kitchen equipment and refrigeration
+A113,Large Commercial Restaurant,Commercial,Hospitality,Large,8,22,40,three,14,Daytime,Kitchen ovens and HVAC
+A114,Small Guesthouse,Commercial,Accommodation,Medium,3,8,15,three,18,Continuous,Water heaters and pumps
+A115,Country Lodge,Commercial,Accommodation,Large,12,35,65,three,24,Continuous,Laundry and water heating
+A116,City Business Hotel,Commercial,Accommodation,Very large,35,100,190,three,24,Continuous,HVAC and kitchen systems
+A117,Quick Service Takeaway,Commercial,Hospitality,Small,1.5,4,7,single,12,Daytime,Fryers and food warmers
+A118,Fresh Juice Bar,Commercial,Hospitality,Small,0.8,2.5,5,single,10,Daytime,Blenders and chillers
+A119,Milk and Dairy Bar,Commercial,Food retail,Small,1,3,6,single,12,Daytime,Milk cooler and dispenser
+A120,Ice Cream Parlour,Commercial,Hospitality,Medium,2,5,10,three,12,Daytime,Ice cream freezers and mixer
+A121,Commercial Cold Storage Facility,Commercial,Storage,Large,12,35,65,three,24,Continuous,Industrial cooling compressors
+A122,Independent Community Pharmacy,Commercial,Healthcare retail,Small,0.5,1.5,3,single,12,Daytime,Medicine fridge and lighting
+A123,Large Retail Pharmacy,Commercial,Healthcare retail,Medium,2,5,9,three,14,Daytime,Refrigeration and computers
+A124,Private Outpatient Clinic,Commercial,Healthcare services,Medium,3,8,16,three,12,Daytime,Medical equipment and HVAC
+A125,Medical Diagnostic Laboratory,Commercial,Healthcare services,Large,7,20,38,three,12,Daytime,Analyzers and refrigeration
+A126,Dental Care Practice,Commercial,Healthcare services,Small,1.5,4,8,single,10,Daytime,Dental chairs and compressors
+A127,Animal Veterinary Clinic,Commercial,Healthcare services,Small,1,3,6,single,10,Daytime,Medical tools and fridge
+A128,Optical Eye Care Shop,Commercial,Healthcare retail,Small,0.8,2,4,single,10,Daytime,Eye testing equipment
+A129,Neighbourhood Barber Shop,Commercial,Personal services,Small,0.3,1.2,2.5,single,10,Daytime,Hair clippers and dryers
+A130,Modern Hair Salon,Commercial,Personal services,Small,1,3,6,single,12,Daytime,Hair dryers and styling tools
+A131,Beauty and Wellness Spa,Commercial,Personal services,Medium,3,7,14,three,12,Daytime,Steam equipment and heaters
+A132,Commercial Fitness Gym,Commercial,Recreation,Medium,4,12,22,three,15,Morning and evening peak,Treadmills and air conditioning
+A133,Small Laundry Shop,Commercial,Personal services,Small,1,3,6,single,10,Daytime,Washing machine and iron
+A134,Commercial Laundry Centre,Commercial,Personal services,Large,10,30,55,three,16,Daytime,Industrial washers and dryers
+A135,Professional Dry Cleaning Shop,Commercial,Personal services,Medium,3,9,17,three,12,Daytime,Steam press and dry cleaner
+A136,Manual Vehicle Wash Bay,Commercial,Automotive services,Small,0.8,2,4,single,9,Daytime,Pressure washer and pumps
+A137,Automated Car Wash Facility,Commercial,Automotive services,Large,8,20,38,three,10,Daytime,Wash motors and dryers
+A138,Tyre Repair and Fitting Centre,Commercial,Automotive services,Medium,2,6,11,three,10,Daytime,Air compressor and tyre changer
+A139,Small Vehicle Repair Garage,Commercial,Automotive services,Medium,2,7,14,three,10,Daytime,Power tools and compressor
+A140,Automotive Service Workshop,Commercial,Automotive services,Large,8,25,45,three,12,Daytime,Vehicle lifts and welders
+A141,Metal Fabrication and Welding Shop,Commercial,Technical services,Medium,4,12,23,three,9,Intermittent heavy,Arc welders and grinders
+A142,Custom Furniture Workshop,Commercial,Technical services,Medium,3,9,18,three,9,Daytime,Wood saws and planers
+A143,Digital Printing and Copy Shop,Commercial,Business services,Small,1,3,6,single,10,Daytime,Printers and copiers
+A144,Large Commercial Print Centre,Commercial,Business services,Large,10,28,52,three,12,Daytime,Printing presses and cutters
+A145,Document Photocopy Centre,Commercial,Business services,Small,0.5,1.5,3,single,10,Daytime,Copiers and computers
+A146,Public Internet Cafe,Commercial,Digital services,Small,1.5,4,7,single,12,Daytime,Computers and routers
+A147,Shared Coworking Office,Commercial,Office services,Medium,4,12,22,three,12,Daytime,Computers and air conditioning
+A148,Small Professional Office,Commercial,Office services,Small,1,3,6,single,9,Daytime,Computers and printers
+A149,Multi-Storey Office Building,Commercial,Office services,Very large,35,110,200,three,12,Daytime,Lifts and central HVAC
+A150,Customer Support Call Centre,Commercial,Business services,Large,12,35,65,three,16,Continuous,Computer systems and HVAC
+A151,Commercial Bank Branch,Commercial,Financial services,Medium,3,8,15,three,10,Daytime,Computers and security systems
+A152,Standalone ATM Point,Commercial,Financial services,Small,0.2,0.7,1.5,single,24,Continuous,ATM and cooling unit
+A153,Microfinance Service Office,Commercial,Financial services,Small,1,3,6,single,9,Daytime,Computers and printers
+A154,Telecommunications Retail Shop,Commercial,Digital services,Small,0.5,1.5,3,single,10,Daytime,Computers and displays
+A155,Mobile Money Service Kiosk,Commercial,Financial services,Small,0.1,0.5,1,single,12,Daytime,Phone chargers and lighting
+A156,Commercial Data Centre,Commercial,Digital infrastructure,Very large,100,350,650,three,24,Continuous,Servers and cooling systems
+A157,Community Radio Broadcasting Station,Commercial,Media services,Medium,2,6,12,three,18,Continuous,Transmitters and studio equipment
+A158,Regional Television Broadcasting Studio,Commercial,Media services,Large,8,25,50,three,16,Daytime,Studio lights and transmitters
+A159,Professional Photography Studio,Commercial,Media services,Small,1,3,6,single,8,Daytime,Studio lights and computers
+A160,Film and Video Production Studio,Commercial,Media services,Medium,4,12,23,three,10,Daytime,Lighting rigs and editing systems
+A161,Small Community Event Hall,Commercial,Entertainment,Medium,3,8,15,three,8,Weekends and evenings,Sound system and lighting
+A162,Conference and Exhibition Centre,Commercial,Entertainment,Very large,20,70,130,three,12,Weekends and evenings,Stage lighting and HVAC
+A163,Commercial Cinema,Commercial,Entertainment,Large,12,40,75,three,12,Evening,Projectors and air conditioning
+A164,Live Performance Theatre,Commercial,Entertainment,Large,8,25,48,three,10,Weekends and evenings,Stage lighting and sound
+A165,Indoor Amusement Arcade,Commercial,Entertainment,Medium,3,10,19,three,12,Weekends and evenings,Arcade machines and lighting
+A166,Electronic Gaming Lounge,Commercial,Entertainment,Medium,2,7,13,three,12,Evening,Gaming computers and cooling
+A167,Hotel Self-Service Laundromat,Commercial,Personal services,Medium,3,9,17,three,14,Daytime,Washers and tumble dryers
+A168,Urban Fuel Service Station,Commercial,Transport services,Medium,2,6,12,three,24,Continuous,Fuel pumps and lighting
+A169,Small Electric Vehicle Charging Point,Commercial,Transport services,Medium,3,8,15,three,8,Night charging,EV chargers and controls
+A170,Electric Vehicle Fleet Charging Hub,Commercial,Transport services,Very large,40,150,300,three,10,Night charging,Fast chargers and transformers
+A171,Refrigerated Logistics Warehouse,Commercial,Storage,Large,15,45,85,three,24,Continuous,Cold rooms and conveyors
+A172,General Merchandise Warehouse,Commercial,Storage,Large,5,16,30,three,12,Daytime,Conveyors and forklifts
+A173,Regional Goods Distribution Centre,Commercial,Logistics,Very large,20,65,120,three,18,Continuous,Sorting lines and conveyors
+A174,Commercial Freight Logistics Hub,Commercial,Logistics,Large,12,40,75,three,16,Daytime,Loading equipment and lighting
+A175,Parcel and Courier Sorting Centre,Commercial,Logistics,Large,8,25,48,three,14,Daytime,Sorting belts and scanners
+A176,Neighbourhood Shopping Centre,Commercial,Retail property,Large,12,35,65,three,14,Daytime,Common lighting and HVAC
+A177,Regional Shopping Mall,Commercial,Retail property,Very large,50,180,340,three,16,Daytime,Escalators and central HVAC
+A178,Construction Hardware Store,Commercial,Building supplies,Medium,2,6,12,three,10,Daytime,Display systems and cutters
+A179,Furniture and Homeware Showroom,Commercial,Retail trade,Medium,2,7,13,three,10,Daytime,Lighting and air conditioning
+A180,Consumer Electronics Retail Shop,Commercial,Retail trade,Small,0.8,2.5,5,single,10,Daytime,Display screens and lighting
+A181,Home Appliance Showroom,Commercial,Retail trade,Medium,2,6,11,three,10,Daytime,Appliance displays and lighting
+A182,Wholesale Cold Drinks Depot,Commercial,Wholesale trade,Medium,3,9,17,three,12,Daytime,Beverage coolers and handling
+A183,Bottled Water Retail Outlet,Commercial,Retail trade,Small,0.5,1.5,3,single,10,Daytime,Water coolers and lighting
+A184,Drinking Water Refill Station,Commercial,Water services,Small,1,3,6,single,12,Daytime,Filtration pumps and UV
+A185,Commercial Ice Production Plant,Commercial,Food processing,Large,12,38,72,three,20,Continuous,Ice machines and compressors
+A186,Fresh Fish Market Outlet,Commercial,Food retail,Medium,2,7,13,three,12,Daytime,Ice makers and display chillers
+A187,Fresh Flower Retail Shop,Commercial,Retail trade,Small,0.5,1.5,3,single,10,Daytime,Display lights and cooler
+A188,Flower Storage and Distribution Shop,Commercial,Wholesale trade,Medium,2,7,13,three,14,Daytime,Cold room and packing equipment
+A189,Custom Tailoring Workshop,Commercial,Personal services,Small,0.8,2.5,5,single,9,Daytime,Sewing machines and irons
+A190,Textile and Fabric Retail Store,Commercial,Retail trade,Small,0.5,2,4,single,10,Daytime,Lighting and point of sale
+A191,Footwear Retail Store,Commercial,Retail trade,Small,0.4,1.5,3,single,10,Daytime,Lighting and computers
+A192,Bookshop and Reading Store,Commercial,Retail trade,Small,0.5,1.5,3,single,10,Daytime,Lighting and computers
+A193,Stationery and Office Supplies Shop,Commercial,Retail trade,Small,0.4,1.5,3,single,10,Daytime,Lighting and computers
+A194,Commercial Frozen Food Outlet,Commercial,Food retail,Medium,3,9,17,three,14,Daytime,Freezers and display coolers
+A195,Professional Catering Kitchen,Commercial,Food services,Medium,5,14,26,three,10,Intermittent heavy,Commercial ovens and fryers
+A196,Large Institutional Catering Kitchen,Commercial,Food services,Large,12,35,65,three,12,Daytime,Industrial cookers and extractors
+A197,Artisan Pastry and Dessert Shop,Commercial,Food processing,Small,2,5,9,three,10,Daytime,Convection oven and mixer
+A198,Large Indoor Sports Centre,Commercial,Recreation,Very large,20,65,120,three,14,Weekends and evenings,Court lighting and HVAC
+A199,Commercial Swimming Pool Facility,Commercial,Recreation,Large,12,35,65,three,14,Daytime,Pool pumps and heaters
+A200,Indoor Bowling and Recreation Centre,Commercial,Entertainment,Large,8,25,48,three,12,Weekends and evenings,Bowling motors and lighting
+A201,Small Maize Milling Workshop,Industrial,Grain processing,Small,3,7,12,three,10,Daytime,Maize mill and sieve
+A202,Medium Grain Milling Plant,Industrial,Grain processing,Medium,8,22,40,three,14,Daytime,Roller mills and conveyors
+A203,Large Commercial Flour Mill,Industrial,Grain processing,Large,35,110,200,three,20,Continuous,Industrial mills and elevators
+A204,Industrial Grain Processing Complex,Industrial,Grain processing,Very large,120,350,650,three,24,Continuous,Processing lines and motors
+A205,Small Animal Feed Production Unit,Industrial,Feed manufacturing,Small,3,7,13,three,8,Daytime,Mixers and pelletizers
+A206,Medium Animal Feed Factory,Industrial,Feed manufacturing,Medium,12,35,65,three,16,Daytime,Feed grinders and mixers
+A207,Large Livestock Feed Plant,Industrial,Feed manufacturing,Large,40,120,220,three,20,Continuous,Extruders and conveyors
+A208,Industrial Poultry Feed Complex,Industrial,Feed manufacturing,Very large,100,300,550,three,24,Continuous,Automated feed production
+A209,Small Rice Processing Mill,Industrial,Agricultural processing,Small,3,8,14,three,10,Daytime,Rice huller and polisher
+A210,Medium Rice Processing Factory,Industrial,Agricultural processing,Medium,10,28,50,three,14,Daytime,Dryers and husking machines
+A211,Large Rice Production Facility,Industrial,Agricultural processing,Large,30,90,165,three,18,Seasonal daytime,Industrial rice machinery
+A212,Coffee Hulling Workshop,Industrial,Coffee processing,Small,2,6,11,three,8,Seasonal daytime,Coffee hullers and sorters
+A213,Commercial Coffee Washing Factory,Industrial,Coffee processing,Medium,8,25,45,three,12,Seasonal daytime,Washers and pulpers
+A214,Large Coffee Processing Plant,Industrial,Coffee processing,Large,25,80,150,three,16,Seasonal daytime,Dryers and grading machines
+A215,Industrial Coffee Roasting Facility,Industrial,Coffee processing,Medium,10,28,50,three,12,Daytime,Roasters and packaging machines
+A216,Large Coffee Export Processing Complex,Industrial,Coffee processing,Very large,70,220,400,three,20,Continuous,Roasting and sorting lines
+A217,Small Tea Leaf Processing Unit,Industrial,Tea processing,Medium,5,15,28,three,12,Seasonal daytime,Tea rollers and dryers
+A218,Commercial Tea Processing Factory,Industrial,Tea processing,Large,25,80,145,three,18,Seasonal daytime,Drying and fermentation equipment
+A219,Industrial Tea Manufacturing Complex,Industrial,Tea processing,Very large,100,300,550,three,24,Continuous,Automated tea processing
+A220,Small Edible Oil Extraction Workshop,Industrial,Oil processing,Small,3,8,14,three,8,Daytime,Oil presses and filters
+A221,Medium Vegetable Oil Factory,Industrial,Oil processing,Medium,12,35,65,three,14,Daytime,Extractors and refining equipment
+A222,Large Cooking Oil Refinery,Industrial,Oil processing,Large,45,140,260,three,22,Continuous,Refining pumps and heaters
+A223,Industrial Oilseed Processing Complex,Industrial,Oil processing,Very large,120,380,700,three,24,Continuous,Crushers and refining systems
+A224,Small Fruit Juice Processing Unit,Industrial,Beverage processing,Small,3,8,14,three,8,Daytime,Juicers and pasteurizers
+A225,Medium Juice Manufacturing Plant,Industrial,Beverage processing,Medium,12,32,58,three,14,Daytime,Fillers and cooling systems
+A226,Large Fruit Beverage Factory,Industrial,Beverage processing,Large,40,125,230,three,20,Continuous,Processing and bottling lines
+A227,Industrial Soft Drink Manufacturing Plant,Industrial,Beverage processing,Very large,100,320,600,three,24,Continuous,Carbonation and filling systems
+A228,Small Bottled Water Production Unit,Industrial,Water bottling,Small,3,7,12,three,10,Daytime,Purifiers and filling machines
+A229,Medium Bottled Water Factory,Industrial,Water bottling,Medium,10,28,50,three,16,Daytime,Filtration and bottling lines
+A230,Large Mineral Water Production Plant,Industrial,Water bottling,Large,35,110,200,three,20,Continuous,RO systems and compressors
+A231,Industrial Dairy Processing Unit,Industrial,Dairy processing,Medium,10,28,50,three,14,Daytime,Milk pasteurizers and chillers
+A232,Large Milk Processing Factory,Industrial,Dairy processing,Large,35,100,180,three,20,Continuous,Homogenizers and separators
+A233,Industrial Cheese Manufacturing Plant,Industrial,Dairy processing,Large,25,75,140,three,16,Daytime,Cheese vats and refrigeration
+A234,Commercial Yoghurt Production Plant,Industrial,Dairy processing,Medium,12,32,60,three,14,Daytime,Fermentation tanks and chillers
+A235,Industrial Ice Cream Manufacturing Plant,Industrial,Dairy processing,Large,30,90,165,three,18,Continuous,Freezers and filling machines
+A236,Small Meat Processing Workshop,Industrial,Meat processing,Small,4,9,16,three,8,Daytime,Meat cutters and cold rooms
+A237,Medium Meat Processing Factory,Industrial,Meat processing,Medium,15,42,75,three,14,Daytime,Processing machines and chillers
+A238,Large Meat Packaging Facility,Industrial,Meat processing,Large,40,120,220,three,18,Continuous,Packaging lines and refrigeration
+A239,Industrial Poultry Processing Plant,Industrial,Meat processing,Very large,100,300,550,three,24,Continuous,Automated processing equipment
+A240,Small Fish Processing Workshop,Industrial,Fish processing,Small,3,8,14,three,8,Daytime,Filleting tools and freezers
+A241,Commercial Fish Processing Factory,Industrial,Fish processing,Medium,12,35,65,three,14,Daytime,Conveyors and cold storage
+A242,Industrial Frozen Fish Production Plant,Industrial,Fish processing,Large,35,110,200,three,20,Continuous,Blast freezers and compressors
+A243,Small Fruit Drying Facility,Industrial,Food preservation,Small,2,6,11,three,8,Seasonal daytime,Dryers and packing machines
+A244,Commercial Vegetable Dehydration Plant,Industrial,Food preservation,Medium,8,24,45,three,12,Seasonal daytime,Dehydrators and conveyors
+A245,Large Food Preservation Factory,Industrial,Food preservation,Large,30,90,165,three,18,Continuous,Industrial dryers and chillers
+A246,Small Canning Workshop,Industrial,Food packaging,Small,3,8,14,three,8,Daytime,Sealing machines and cookers
+A247,Medium Canned Food Factory,Industrial,Food packaging,Medium,12,35,65,three,14,Daytime,Can fillers and sterilizers
+A248,Large Food Canning Complex,Industrial,Food packaging,Very large,100,320,600,three,24,Continuous,Automated canning lines
+A249,Small Packaging Materials Workshop,Industrial,Packaging manufacturing,Small,3,7,13,three,8,Daytime,Cutting and sealing machines
+A250,Plastic Packaging Manufacturing Plant,Industrial,Packaging manufacturing,Medium,15,42,75,three,16,Daytime,Extruders and printing machines
+A251,Large Flexible Packaging Factory,Industrial,Packaging manufacturing,Large,45,140,260,three,20,Continuous,Film extrusion and laminators
+A252,Industrial Packaging Production Complex,Industrial,Packaging manufacturing,Very large,120,380,700,three,24,Continuous,Production lines and compressors
+A253,Small Plastic Recycling Workshop,Industrial,Plastic recycling,Small,3,8,14,three,8,Daytime,Shredders and washing units
+A254,Medium Plastic Recycling Factory,Industrial,Plastic recycling,Medium,12,35,65,three,14,Daytime,Granulators and extruders
+A255,Large Plastic Recycling Plant,Industrial,Plastic recycling,Large,40,120,220,three,20,Continuous,Sorting and extrusion systems
+A256,Industrial Plastic Pipe Factory,Industrial,Plastic manufacturing,Large,35,100,185,three,20,Continuous,Pipe extruders and chillers
+A257,Small Plastic Household Goods Workshop,Industrial,Plastic manufacturing,Small,4,9,16,three,8,Daytime,Injection moulders and grinders
+A258,Medium Plastic Products Factory,Industrial,Plastic manufacturing,Medium,15,45,85,three,16,Daytime,Injection moulding machines
+A259,Large Plastic Container Manufacturing Plant,Industrial,Plastic manufacturing,Very large,100,300,550,three,24,Continuous,Moulding machines and compressors
+A260,Small Rubber Products Workshop,Industrial,Rubber manufacturing,Small,3,8,14,three,8,Daytime,Rubber mixers and presses
+A261,Industrial Rubber Processing Factory,Industrial,Rubber manufacturing,Medium,15,42,78,three,16,Daytime,Compounding mills and presses
+A262,Large Tyre Manufacturing Facility,Industrial,Rubber manufacturing,Very large,120,400,750,three,24,Continuous,Vulcanizers and assembly lines
+A263,Small Soap Production Workshop,Industrial,Chemical manufacturing,Small,3,7,13,three,8,Daytime,Mixers and moulding equipment
+A264,Medium Soap Manufacturing Factory,Industrial,Chemical manufacturing,Medium,12,35,65,three,14,Daytime,Mixing tanks and cutters
+A265,Large Detergent Production Plant,Industrial,Chemical manufacturing,Large,35,110,200,three,20,Continuous,Blenders and filling systems
+A266,Industrial Cleaning Products Complex,Industrial,Chemical manufacturing,Very large,100,320,600,three,24,Continuous,Reactors and packaging lines
+A267,Small Paint Mixing Workshop,Industrial,Chemical manufacturing,Small,3,8,14,three,8,Daytime,Mixers and grinding units
+A268,Commercial Paint Manufacturing Factory,Industrial,Chemical manufacturing,Medium,15,42,78,three,14,Daytime,Dispersion mills and mixers
+A269,Large Industrial Paint Plant,Industrial,Chemical manufacturing,Large,45,140,260,three,20,Continuous,Reactors and filling equipment
+A270,Industrial Adhesive Manufacturing Plant,Industrial,Chemical manufacturing,Medium,12,35,65,three,16,Daytime,Mixing vessels and pumps
+A271,Small Pharmaceutical Production Workshop,Industrial,Pharmaceutical manufacturing,Medium,5,14,25,three,8,Daytime,Mixers and tablet presses
+A272,Medium Medicine Manufacturing Factory,Industrial,Pharmaceutical manufacturing,Large,20,60,110,three,16,Daytime,Tablet presses and chillers
+A273,Large Pharmaceutical Production Complex,Industrial,Pharmaceutical manufacturing,Very large,80,250,450,three,24,Continuous,Production lines and HVAC
+A274,Small Textile Weaving Workshop,Industrial,Textile manufacturing,Small,3,8,14,three,8,Daytime,Weaving looms and motors
+A275,Medium Textile Manufacturing Factory,Industrial,Textile manufacturing,Medium,15,42,78,three,16,Daytime,Industrial looms and spindles
+A276,Large Fabric Production Plant,Industrial,Textile manufacturing,Large,45,140,260,three,20,Continuous,Spinning and weaving machines
+A277,Industrial Textile Manufacturing Complex,Industrial,Textile manufacturing,Very large,120,380,700,three,24,Continuous,Automated textile machinery
+A278,Small Garment Manufacturing Workshop,Industrial,Garment production,Small,2,6,11,three,8,Daytime,Sewing machines and irons
+A279,Medium Garment Production Factory,Industrial,Garment production,Medium,10,28,50,three,12,Daytime,Sewing lines and cutters
+A280,Large Clothing Manufacturing Plant,Industrial,Garment production,Large,30,90,165,three,16,Daytime,Automated sewing equipment
+A281,Small Leather Tanning Workshop,Industrial,Leather processing,Medium,5,14,25,three,8,Daytime,Tanning drums and pumps
+A282,Commercial Leather Processing Factory,Industrial,Leather processing,Large,20,60,110,three,16,Daytime,Finishing machines and dryers
+A283,Industrial Footwear Manufacturing Plant,Industrial,Footwear production,Medium,12,35,65,three,14,Daytime,Cutting presses and stitching machines
+A284,Large Shoe Production Complex,Industrial,Footwear production,Very large,80,250,450,three,20,Continuous,Moulding and finishing lines
+A285,Small Paper Bag Manufacturing Workshop,Industrial,Paper production,Small,3,7,13,three,8,Daytime,Paper cutters and gluers
+A286,Medium Paper Packaging Factory,Industrial,Paper production,Medium,15,42,78,three,16,Daytime,Printing and converting machines
+A287,Large Paper Mill,Industrial,Paper production,Very large,150,500,900,three,24,Continuous,Pulpers and paper machines
+A288,Small Cardboard Box Factory,Industrial,Packaging manufacturing,Small,4,10,18,three,8,Daytime,Die cutters and folder gluers
+A289,Medium Corrugated Board Factory,Industrial,Packaging manufacturing,Medium,20,55,100,three,16,Daytime,Corrugators and printing presses
+A290,Large Carton Manufacturing Plant,Industrial,Packaging manufacturing,Large,60,180,330,three,20,Continuous,Corrugators and converting lines
+A291,Small Brick Production Workshop,Industrial,Building materials,Small,3,8,14,three,8,Daytime,Mixers and moulding machines
+A292,Medium Concrete Block Factory,Industrial,Building materials,Medium,10,30,55,three,10,Daytime,Block machines and mixers
+A293,Large Precast Concrete Plant,Industrial,Building materials,Large,35,105,190,three,14,Daytime,Concrete mixers and cranes
+A294,Industrial Cement Manufacturing Plant,Industrial,Building materials,Very large,250,800,1500,three,24,Continuous,Kilns and grinding mills
+A295,Small Tile Manufacturing Workshop,Industrial,Ceramics production,Medium,8,24,45,three,10,Daytime,Presses and ceramic kilns
+A296,Large Ceramic Tile Factory,Industrial,Ceramics production,Large,50,160,300,three,20,Continuous,Roller kilns and presses
+A297,Industrial Glass Processing Factory,Industrial,Glass manufacturing,Large,45,140,260,three,18,Continuous,Furnaces and cutting equipment
+A298,Large Glass Manufacturing Complex,Industrial,Glass manufacturing,Very large,180,600,1100,three,24,Continuous,Glass furnaces and conveyors
+A299,Small Metal Casting Workshop,Industrial,Metal processing,Medium,8,25,45,three,8,Intermittent heavy,Melting furnaces and moulds
+A300,Large Metal Foundry,Industrial,Metal processing,Very large,100,350,650,three,20,Intermittent heavy,Induction furnaces and cranes
+A301,Small Drip Irrigation Vegetable Farm,Agricultural,Crop irrigation,Small,1,3,6,single,8,Seasonal daytime,Water pumps and filters
+A302,Medium Commercial Irrigation Farm,Agricultural,Crop irrigation,Medium,5,14,25,three,10,Seasonal daytime,Electric pumps and sprinklers
+A303,Large Mechanised Irrigation Estate,Agricultural,Crop irrigation,Large,20,65,120,three,12,Seasonal daytime,Pumping stations and motors
+A304,Industrial Scale Pivot Irrigation Farm,Agricultural,Crop irrigation,Very large,60,180,330,three,16,Seasonal daytime,Centre pivot irrigation systems
+A305,Small Greenhouse Vegetable Farm,Agricultural,Greenhouse farming,Small,1,3,6,single,12,Daytime,Ventilation fans and pumps
+A306,Medium Commercial Greenhouse Complex,Agricultural,Greenhouse farming,Medium,5,14,25,three,14,Daytime,Climate controls and irrigation
+A307,Large Climate Controlled Greenhouse Estate,Agricultural,Greenhouse farming,Large,18,55,100,three,18,Continuous,HVAC systems and pumps
+A308,Hydroponic Vegetable Production Farm,Agricultural,Hydroponic farming,Medium,4,12,22,three,16,Continuous,Nutrient pumps and LED lights
+A309,Small Mushroom Cultivation Farm,Agricultural,Mushroom farming,Small,1,3,6,single,16,Continuous,Humidity controls and fans
+A310,Commercial Mushroom Growing Facility,Agricultural,Mushroom farming,Medium,5,15,28,three,20,Continuous,Cooling systems and humidifiers
+A311,Small Broiler Poultry Farm,Agricultural,Poultry farming,Small,1,3,6,single,16,Daytime,Feeders and ventilation fans
+A312,Medium Broiler Production Farm,Agricultural,Poultry farming,Medium,4,12,22,three,18,Continuous,Incandescent heaters and fans
+A313,Large Commercial Broiler Farm,Agricultural,Poultry farming,Large,15,42,78,three,20,Continuous,Automated feeders and ventilation
+A314,Integrated Industrial Poultry Estate,Agricultural,Poultry farming,Very large,55,170,310,three,24,Continuous,Climate control and conveyors
+A315,Small Layer Chicken Farm,Agricultural,Egg production,Small,1,3,6,single,14,Daytime,Feeders and egg collectors
+A316,Medium Commercial Layer Farm,Agricultural,Egg production,Medium,5,14,26,three,18,Continuous,Nesting systems and ventilation
+A317,Large Automated Egg Production Farm,Agricultural,Egg production,Large,18,55,100,three,20,Continuous,Conveyor systems and lighting
+A318,Small Poultry Hatching Unit,Agricultural,Poultry breeding,Small,1,3,6,single,24,Continuous,Incubators and temperature controls
+A319,Commercial Poultry Hatchery,Agricultural,Poultry breeding,Medium,5,15,28,three,24,Continuous,Incubators and ventilation
+A320,Large Industrial Hatchery Complex,Agricultural,Poultry breeding,Large,18,50,90,three,24,Continuous,Automated incubators and chillers
+A321,Free Range Poultry Production Farm,Agricultural,Poultry farming,Small,0.5,2,4,single,10,Daytime,Lighting and water pumps
+A322,Small Family Dairy Farm,Agricultural,Dairy farming,Small,1,3,6,single,8,Morning and evening peak,Milking machines and pumps
+A323,Medium Commercial Dairy Farm,Agricultural,Dairy farming,Medium,5,14,26,three,10,Morning and evening peak,Milking systems and chillers
+A324,Large Mechanised Dairy Estate,Agricultural,Dairy farming,Large,18,55,100,three,16,Daytime,Automated milking and cooling
+A325,Robotic Dairy Production Farm,Agricultural,Dairy farming,Very large,35,110,200,three,24,Continuous,Robotic milking systems
+A326,Small Pig Rearing Farm,Agricultural,Swine farming,Small,0.5,2,4,single,10,Daytime,Water pumps and feeders
+A327,Medium Commercial Pig Farm,Agricultural,Swine farming,Medium,4,11,20,three,16,Continuous,Feeding systems and ventilation
+A328,Large Intensive Pig Production Estate,Agricultural,Swine farming,Large,15,45,82,three,20,Continuous,Climate controls and conveyors
+A329,Small Inland Fish Pond Farm,Agricultural,Aquaculture,Small,1,3,6,single,12,Daytime,Water pumps and aerators
+A330,Commercial Fish Hatchery,Agricultural,Aquaculture,Medium,5,14,26,three,24,Continuous,Aerators and incubation tanks
+A331,Medium Tilapia Aquaculture Farm,Agricultural,Aquaculture,Medium,4,12,22,three,18,Daytime,Aerators and circulation pumps
+A332,Large Commercial Fish Farm,Agricultural,Aquaculture,Large,18,55,100,three,20,Continuous,Pumping systems and aerators
+A333,Recirculating Aquaculture Production Facility,Agricultural,Aquaculture,Very large,40,125,230,three,24,Continuous,Filtration pumps and oxygenators
+A334,Small Cattle Rearing Farm,Agricultural,Livestock farming,Small,0.5,2,4,single,8,Daytime,Water pumps and lighting
+A335,Medium Commercial Cattle Ranch,Agricultural,Livestock farming,Medium,3,9,16,three,10,Daytime,Water pumps and electric fencing
+A336,Large Mechanised Cattle Ranch,Agricultural,Livestock farming,Large,12,35,65,three,14,Daytime,Borehole pumps and fencing
+A337,Intensive Beef Feedlot Estate,Agricultural,Livestock farming,Large,15,45,82,three,16,Daytime,Feed mixers and water pumps
+A338,Small Sheep Rearing Farm,Agricultural,Livestock farming,Small,0.3,1.2,2.5,single,8,Daytime,Water pumps and lighting
+A339,Commercial Sheep Production Farm,Agricultural,Livestock farming,Medium,2,6,11,three,10,Daytime,Water pumps and shearing machines
+A340,Small Goat Production Farm,Agricultural,Livestock farming,Small,0.3,1.5,3,single,8,Daytime,Lighting and water pumps
+A341,Large Commercial Goat Estate,Agricultural,Livestock farming,Large,8,25,45,three,12,Daytime,Water pumps and milking machines
+A342,Commercial Rabbit Breeding Farm,Agricultural,Livestock farming,Small,0.8,2.5,5,single,12,Daytime,Lighting and ventilation fans
+A343,Large Rabbit Production Facility,Agricultural,Livestock farming,Medium,4,12,22,three,16,Continuous,Automated feeders and fans
+A344,Small Commercial Beekeeping Farm,Agricultural,Apiculture,Small,0.2,0.8,1.5,single,4,Daytime,Electric honey extractors
+A345,Industrial Beekeeping Production Estate,Agricultural,Apiculture,Medium,2,6,11,three,8,Daytime,Honey extractors and pumps
+A346,Small Tree Seedling Nursery,Agricultural,Nursery production,Small,0.3,1.2,2.5,single,10,Daytime,Irrigation pumps and lighting
+A347,Commercial Forestry Seedling Nursery,Agricultural,Nursery production,Medium,2,6,11,three,12,Daytime,Water pumps and misting systems
+A348,Large Mechanised Tree Nursery,Agricultural,Nursery production,Large,8,25,45,three,14,Daytime,Automated irrigation systems
+A349,Commercial Flower Growing Farm,Agricultural,Floriculture,Medium,5,14,26,three,14,Daytime,Irrigation pumps and fans
+A350,Large Cut Flower Production Estate,Agricultural,Floriculture,Large,18,55,100,three,18,Daytime,Greenhouse controls and pumps
+A351,Industrial Flower Cultivation Complex,Agricultural,Floriculture,Very large,50,160,300,three,20,Continuous,Climate control and lighting
+A352,Small Avocado Orchard,Agricultural,Orchard farming,Small,0.5,2,4,single,8,Seasonal daytime,Water pumps and sprayers
+A353,Medium Commercial Avocado Estate,Agricultural,Orchard farming,Medium,4,12,22,three,10,Seasonal daytime,Irrigation pumps and motors
+A354,Large Mechanised Fruit Orchard,Agricultural,Orchard farming,Large,15,45,82,three,12,Seasonal daytime,Water pumps and sprayers
+A355,Small Banana Plantation,Agricultural,Plantation farming,Small,0.5,2,4,single,8,Seasonal daytime,Irrigation pumps and lighting
+A356,Medium Commercial Banana Estate,Agricultural,Plantation farming,Medium,4,12,22,three,10,Seasonal daytime,Water pumps and conveyors
+A357,Large Mechanised Banana Plantation,Agricultural,Plantation farming,Large,15,45,82,three,12,Seasonal daytime,Pumping stations and motors
+A358,Commercial Pineapple Growing Farm,Agricultural,Plantation farming,Medium,3,9,16,three,10,Seasonal daytime,Irrigation pumps and sprayers
+A359,Large Commercial Passion Fruit Farm,Agricultural,Plantation farming,Large,8,25,45,three,12,Seasonal daytime,Drip irrigation and pumps
+A360,Small Commercial Tomato Farm,Agricultural,Vegetable farming,Small,0.8,2.5,5,single,8,Daytime,Water pumps and sprayers
+A361,Medium Mechanised Tomato Farm,Agricultural,Vegetable farming,Medium,4,12,22,three,10,Daytime,Irrigation and ventilation pumps
+A362,Large Commercial Vegetable Estate,Agricultural,Vegetable farming,Large,18,55,100,three,14,Daytime,Pumping stations and machinery
+A363,Small Potato Seed Production Farm,Agricultural,Seed production,Small,1,3,6,single,8,Seasonal daytime,Water pumps and sprayers
+A364,Commercial Certified Seed Farm,Agricultural,Seed production,Medium,4,12,22,three,10,Seasonal daytime,Irrigation and grading equipment
+A365,Large Hybrid Seed Production Estate,Agricultural,Seed production,Large,15,45,82,three,14,Seasonal daytime,Pumps and sorting equipment
+A366,Small Maize Seed Multiplication Farm,Agricultural,Seed production,Small,0.8,2.5,5,single,8,Seasonal daytime,Irrigation pumps and lighting
+A367,Commercial Rice Seed Production Farm,Agricultural,Seed production,Medium,4,12,22,three,10,Seasonal daytime,Water pumps and sprayers
+A368,Large Commercial Grain Seed Estate,Agricultural,Seed production,Large,15,45,82,three,12,Seasonal daytime,Irrigation systems and conveyors
+A369,Small Hydroponic Fodder Farm,Agricultural,Fodder production,Small,1,3,6,single,16,Continuous,LED lights and water pumps
+A370,Medium Automated Fodder Production Unit,Agricultural,Fodder production,Medium,5,14,26,three,18,Continuous,Hydroponic racks and pumps
+A371,Large Livestock Fodder Growing Facility,Agricultural,Fodder production,Large,18,55,100,three,20,Continuous,Lighting systems and conveyors
+A372,Small Hay Production Farm,Agricultural,Fodder production,Small,1,3,6,single,8,Seasonal daytime,Hay balers and motors
+A373,Medium Mechanised Hay Farm,Agricultural,Fodder production,Medium,5,15,28,three,10,Seasonal daytime,Balers and forage cutters
+A374,Large Commercial Silage Farm,Agricultural,Fodder production,Large,15,45,82,three,12,Seasonal daytime,Forage harvesters and conveyors
+A375,Small Farm Grain Silo Facility,Agricultural,Grain storage,Small,1,3,6,single,8,Seasonal daytime,Aeration fans and elevators
+A376,Medium Grain Storage and Silo Farm,Agricultural,Grain storage,Medium,5,14,26,three,12,Seasonal daytime,Grain elevators and fans
+A377,Large Agricultural Grain Storage Complex,Agricultural,Grain storage,Large,18,55,100,three,18,Seasonal daytime,Conveyors and ventilation systems
+A378,Small Farm Produce Sorting Centre,Agricultural,Post harvest handling,Small,1,3,6,single,8,Daytime,Sorting belts and scales
+A379,Medium Produce Grading Facility,Agricultural,Post harvest handling,Medium,5,14,26,three,10,Daytime,Grading machines and conveyors
+A380,Large Agricultural Produce Sorting Hub,Agricultural,Post harvest handling,Large,18,55,100,three,14,Daytime,Automated sorting and conveyors
+A381,Small Farm Milk Collection Point,Agricultural,Dairy collection,Small,1,3,6,single,8,Morning and evening peak,Bulk milk cooler and pump
+A382,Medium Milk Collection Centre,Agricultural,Dairy collection,Medium,5,14,26,three,12,Morning and evening peak,Milk chillers and pumps
+A383,Large Regional Milk Collection Station,Agricultural,Dairy collection,Large,18,55,100,three,16,Continuous,Chilling tanks and compressors
+A384,Small Farm Irrigation Pumping Station,Agricultural,Water infrastructure,Small,2,5,9,three,8,Seasonal daytime,Electric pumps and controls
+A385,Medium Agricultural Water Pump Station,Agricultural,Water infrastructure,Medium,8,22,40,three,12,Seasonal daytime,High pressure pumps and motors
+A386,Large Agricultural Water Distribution Station,Agricultural,Water infrastructure,Large,25,80,150,three,16,Continuous,Booster pumps and controls
+A387,Small Farm Borehole and Water System,Agricultural,Water infrastructure,Small,0.8,2.5,5,single,6,Daytime,Submersible pump and controls
+A388,Medium Agricultural Borehole Network,Agricultural,Water infrastructure,Medium,5,14,26,three,10,Daytime,Borehole pumps and panels
+A389,Large Farm Water Supply Network,Agricultural,Water infrastructure,Large,18,55,100,three,16,Continuous,Booster pumps and reservoirs
+A390,Small Agricultural Machinery Workshop,Agricultural,Farm support services,Small,1.5,4,7,single,8,Daytime,Drills and welding equipment
+A391,Medium Farm Equipment Maintenance Centre,Agricultural,Farm support services,Medium,5,15,28,three,9,Daytime,Compressors and welding machines
+A392,Large Agricultural Machinery Service Depot,Agricultural,Farm support services,Large,15,45,82,three,12,Daytime,Lathes and hydraulic tools
+A393,Small Tractor Charging and Maintenance Yard,Agricultural,Farm support services,Small,2,5,9,three,8,Daytime,Battery chargers and tools
+A394,Medium Agricultural Electric Machinery Depot,Agricultural,Farm support services,Medium,8,22,40,three,10,Daytime,Chargers and service equipment
+A395,Large Farm Machinery Electrification Centre,Agricultural,Farm support services,Large,25,80,150,three,14,Daytime,Fast chargers and transformers
+A396,Small Agricultural Research Greenhouse,Agricultural,Agricultural research,Small,1,3,6,single,12,Daytime,Growth lights and pumps
+A397,Medium Crop Research Facility,Agricultural,Agricultural research,Medium,5,14,26,three,12,Daytime,Research equipment and HVAC
+A398,Large Agricultural Research Station,Agricultural,Agricultural research,Large,18,55,100,three,16,Daytime,Laboratory equipment and pumps
+A399,Commercial Seed Germination Facility,Agricultural,Seed production,Medium,4,12,22,three,16,Continuous,Germination chambers and fans
+A400,Large Automated Seedling Propagation Centre,Agricultural,Nursery production,Large,15,45,82,three,18,Continuous,Propagation lights and irrigation
+A401,Small Community Nursery School,Institutional,Early childhood education,Small,0.5,2,4,single,9,Daytime,Lighting and computers
+A402,Urban Nursery School,Institutional,Early childhood education,Medium,2,5,9,three,10,Daytime,Kitchen equipment and computers
+A403,Large Early Childhood Education Centre,Institutional,Early childhood education,Large,5,15,28,three,10,Daytime,Classroom equipment and kitchen
+A404,Small Rural Primary School,Institutional,Primary education,Small,0.8,3,6,single,9,Daytime,Lighting and computers
+A405,Urban Primary School,Institutional,Primary education,Medium,3,9,16,three,10,Daytime,Computers and water pumps
+A406,Large Primary School Campus,Institutional,Primary education,Large,10,28,50,three,10,Daytime,Computer labs and kitchens
+A407,Small Day Secondary School,Institutional,Secondary education,Medium,3,8,15,three,10,Daytime,Computers and laboratory equipment
+A408,Large Day Secondary School,Institutional,Secondary education,Large,8,24,45,three,10,Daytime,Science labs and computers
+A409,Boarding Secondary School,Institutional,Secondary education,Large,15,45,82,three,16,Continuous,Dormitory and kitchen equipment
+A410,Large Boarding School Campus,Institutional,Secondary education,Very large,35,110,200,three,20,Continuous,Kitchen and water heating
+A411,Small Technical Training Centre,Institutional,Vocational education,Medium,4,12,22,three,10,Daytime,Workshop tools and computers
+A412,Regional Vocational Training College,Institutional,Vocational education,Large,15,42,78,three,12,Daytime,Welding machines and laboratories
+A413,Industrial Skills Training Institute,Institutional,Vocational education,Large,20,60,110,three,12,Daytime,Machinery and welding equipment
+A414,Small Community Computer Training Centre,Institutional,Digital education,Small,1,3,6,single,9,Daytime,Computers and networking equipment
+A415,Regional Digital Learning Centre,Institutional,Digital education,Medium,5,14,26,three,12,Daytime,Computer servers and projectors
+A416,Teacher Training College,Institutional,Higher education,Large,12,35,65,three,14,Daytime,Classroom equipment and computers
+A417,University Lecture Block,Institutional,Higher education,Large,18,55,100,three,12,Daytime,Projectors and air conditioning
+A418,University Campus,Institutional,Higher education,Very large,80,250,450,three,18,Continuous,Laboratories and campus lighting
+A419,University Science Laboratory,Institutional,Research education,Large,15,45,82,three,12,Daytime,Lab equipment and extraction
+A420,University Engineering Workshop,Institutional,Technical education,Large,20,60,110,three,10,Intermittent heavy,Machine tools and compressors
+A421,Small Public Library,Public,Library services,Small,0.5,2,4,single,10,Daytime,Lighting and computers
+A422,Regional Public Library,Public,Library services,Medium,4,11,20,three,12,Daytime,Computers and air conditioning
+A423,National Reference Library,Public,Library services,Large,15,42,78,three,14,Daytime,Digital archives and HVAC
+A424,Community Reading and Study Centre,Public,Community services,Small,0.5,2,4,single,12,Evening,Lighting and computers
+A425,Small Community Health Post,Institutional,Healthcare,Small,0.8,3,6,single,12,Daytime,Medical equipment and fridge
+A426,Rural Health Centre,Institutional,Healthcare,Medium,4,12,22,three,16,Continuous,Medical equipment and refrigeration
+A427,Urban Health Centre,Institutional,Healthcare,Large,10,30,55,three,18,Continuous,Medical equipment and pumps
+A428,District General Hospital,Institutional,Healthcare,Very large,60,180,330,three,24,Continuous,Medical equipment and HVAC
+A429,Regional Referral Hospital,Institutional,Healthcare,Very large,120,350,650,three,24,Continuous,Operating theatres and imaging
+A430,Small Private Maternity Clinic,Institutional,Maternity services,Medium,3,9,16,three,16,Continuous,Delivery equipment and lighting
+A431,District Maternity Hospital,Institutional,Maternity services,Large,12,38,70,three,24,Continuous,Medical equipment and incubators
+A432,Neonatal Intensive Care Unit,Institutional,Specialist healthcare,Large,15,45,82,three,24,Continuous,Incubators and ventilators
+A433,Medical Imaging Department,Institutional,Diagnostic services,Large,12,35,65,three,12,Daytime,CT scanner and cooling
+A434,Advanced Radiology Centre,Institutional,Diagnostic services,Large,20,65,120,three,14,Daytime,MRI scanner and chiller
+A435,Small Blood Testing Laboratory,Institutional,Diagnostic services,Small,2,5,9,three,12,Daytime,Analyzers and refrigerators
+A436,Regional Medical Laboratory,Institutional,Diagnostic services,Large,10,30,55,three,16,Continuous,Lab analyzers and freezers
+A437,Hospital Sterilisation Department,Institutional,Healthcare support,Medium,5,15,28,three,12,Daytime,Autoclaves and washers
+A438,Hospital Operating Theatre Block,Institutional,Specialist healthcare,Large,18,55,100,three,16,Continuous,Surgical equipment and HVAC
+A439,Hospital Intensive Care Complex,Institutional,Specialist healthcare,Large,20,60,110,three,24,Continuous,Medical ventilators and monitors
+A440,Hospital Laundry Department,Institutional,Healthcare support,Medium,8,24,45,three,14,Daytime,Industrial washers and dryers
+A441,Hospital Central Kitchen,Institutional,Food services,Medium,6,18,33,three,14,Daytime,Commercial cookers and extractors
+A442,Hospital Mortuary Facility,Institutional,Healthcare support,Medium,3,9,16,three,24,Continuous,Cold storage and ventilation
+A443,Medical Oxygen Generation Station,Institutional,Medical utilities,Large,15,45,82,three,24,Continuous,Oxygen compressors and dryers
+A444,Public Mental Health Hospital,Institutional,Healthcare,Large,15,42,78,three,24,Continuous,Medical equipment and kitchen
+A445,Rehabilitation and Physiotherapy Centre,Institutional,Specialist healthcare,Medium,4,12,22,three,12,Daytime,Therapy equipment and treadmills
+A446,Small Veterinary Public Clinic,Institutional,Veterinary healthcare,Small,1,3,6,single,10,Daytime,Medical equipment and fridge
+A447,Regional Veterinary Hospital,Institutional,Veterinary healthcare,Medium,5,15,28,three,14,Daytime,Imaging equipment and pumps
+A448,Public Animal Disease Diagnostic Laboratory,Institutional,Veterinary research,Large,12,35,65,three,16,Continuous,Laboratory equipment and freezers
+A449,Government Administrative Office,Public,Government administration,Medium,3,9,16,three,9,Daytime,Computers and printers
+A450,District Administration Complex,Public,Government administration,Large,15,45,82,three,10,Daytime,Office equipment and HVAC
+A451,Regional Government Headquarters,Public,Government administration,Large,25,80,150,three,12,Daytime,Lifts and central HVAC
+A452,National Government Office Complex,Public,Government administration,Very large,60,180,330,three,12,Daytime,Central HVAC and servers
+A453,Local Sector Administration Office,Public,Government administration,Small,1,3,6,single,9,Daytime,Computers and lighting
+A454,Public Records and Archives Centre,Public,Records management,Medium,5,14,26,three,12,Continuous,Archive cooling and servers
+A455,National Document Storage Facility,Public,Records management,Large,15,45,82,three,24,Continuous,Climate control and servers
+A456,Police Station,Public,Security services,Medium,3,9,16,three,24,Continuous,Computers and communications
+A457,District Police Headquarters,Public,Security services,Large,10,30,55,three,24,Continuous,Communications and security systems
+A458,Regional Police Operations Centre,Public,Security services,Large,18,55,100,three,24,Continuous,Control systems and servers
+A459,Public Fire Station,Public,Emergency services,Medium,3,9,16,three,24,Continuous,Communications and equipment
+A460,Regional Fire and Rescue Headquarters,Public,Emergency services,Large,12,35,65,three,24,Continuous,Workshop tools and pumps
+A461,Emergency Dispatch Centre,Public,Emergency services,Medium,5,15,28,three,24,Continuous,Radio systems and servers
+A462,National Emergency Operations Centre,Public,Emergency services,Very large,25,80,150,three,24,Continuous,Control systems and communications
+A463,Public Court Building,Public,Judicial services,Medium,5,15,28,three,10,Daytime,Computers and ventilation
+A464,Regional High Court Complex,Public,Judicial services,Large,18,55,100,three,12,Daytime,Lifts and air conditioning
+A465,National Justice Administration Complex,Public,Judicial services,Very large,35,110,200,three,12,Daytime,Servers and central HVAC
+A466,Public Election Results Centre,Public,Election services,Large,10,30,55,three,16,Intermittent heavy,Servers and networking equipment
+A467,National Population Data Centre,Public,Public data services,Very large,60,180,330,three,24,Continuous,Servers and cooling systems
+A468,Public Meteorological Monitoring Station,Public,Environmental monitoring,Small,0.5,2,4,single,24,Continuous,Sensors and communication equipment
+A469,Regional Weather Forecasting Centre,Public,Environmental monitoring,Medium,5,14,26,three,24,Continuous,Computers and radar systems
+A470,Public Scientific Research Institute,Institutional,Scientific research,Large,18,55,100,three,14,Daytime,Laboratory equipment and HVAC
+A471,National Research Laboratory Complex,Institutional,Scientific research,Very large,45,140,260,three,24,Continuous,Research equipment and chillers
+A472,Public Environmental Testing Laboratory,Institutional,Environmental research,Medium,5,15,28,three,12,Daytime,Testing instruments and pumps
+A473,Water Quality Testing Laboratory,Public,Water management,Small,2,5,9,three,10,Daytime,Testing equipment and computers
+A474,Regional Water Quality Laboratory,Public,Water management,Medium,8,24,45,three,14,Daytime,Analyzers and laboratory pumps
+A475,Small Municipal Water Pump Station,Public,Water supply,Small,3,8,14,three,16,Continuous,Booster pumps and controls
+A476,District Water Distribution Station,Public,Water supply,Medium,10,30,55,three,20,Continuous,Distribution pumps and valves
+A477,Regional Water Supply Pumping Complex,Public,Water supply,Large,35,110,200,three,24,Continuous,High pressure pumps and motors
+A478,Urban Water Treatment Facility,Public,Water treatment,Large,25,80,150,three,24,Continuous,Filtration pumps and mixers
+A479,Regional Water Purification Plant,Public,Water treatment,Very large,100,300,550,three,24,Continuous,Treatment pumps and clarifiers
+A480,Small Community Wastewater Station,Public,Wastewater management,Small,2,5,9,three,16,Continuous,Sewage pumps and controls
+A481,Municipal Wastewater Treatment Plant,Public,Wastewater management,Large,35,110,200,three,24,Continuous,Aerators and treatment pumps
+A482,Regional Sewage Treatment Complex,Public,Wastewater management,Very large,100,320,600,three,24,Continuous,Blowers and sludge pumps
+A483,Small Public Waste Collection Depot,Public,Waste management,Small,1,3,6,single,10,Daytime,Lighting and equipment
+A484,Municipal Solid Waste Sorting Facility,Public,Waste management,Medium,8,24,45,three,12,Daytime,Sorting belts and compactors
+A485,Regional Waste Recycling Centre,Public,Waste management,Large,25,75,140,three,16,Daytime,Shredders and conveyors
+A486,Large Municipal Waste Transfer Station,Public,Waste management,Large,12,35,65,three,14,Daytime,Compactors and conveyors
+A487,Public Street Lighting Network,Public,Urban infrastructure,Large,10,30,55,three,12,Night charging,LED streetlights and controls
+A488,Major Highway Lighting Network,Public,Transport infrastructure,Very large,35,110,200,three,12,Night charging,Highway lighting and controls
+A489,Public Traffic Signal Control Centre,Public,Transport infrastructure,Small,1,3,6,single,24,Continuous,Traffic controllers and servers
+A490,Urban Traffic Management Network,Public,Transport infrastructure,Medium,5,15,28,three,24,Continuous,Cameras and control systems
+A491,Public Bus Terminal,Public,Transport infrastructure,Medium,5,15,28,three,18,Daytime,Lighting and passenger systems
+A492,Regional Bus Transit Terminal,Public,Transport infrastructure,Large,15,45,82,three,20,Continuous,Passenger systems and lighting
+A493,Public Railway Station,Public,Transport infrastructure,Large,12,35,65,three,18,Daytime,Signalling and station lighting
+A494,Regional Railway Operations Centre,Public,Transport infrastructure,Large,20,60,110,three,24,Continuous,Signalling and communications
+A495,Public Airport Terminal,Public,Transport infrastructure,Very large,60,180,330,three,24,Continuous,Passenger systems and HVAC
+A496,Regional Airport Runway Lighting System,Public,Transport infrastructure,Large,10,30,55,three,12,Night charging,Runway lights and controls
+A497,Public Sports Stadium,Public,Sports facilities,Large,25,80,150,three,12,Weekends and evenings,Floodlights and scoreboards
+A498,National Indoor Sports Arena,Public,Sports facilities,Very large,35,110,200,three,14,Weekends and evenings,Lighting and ventilation
+A499,Public Swimming and Recreation Complex,Public,Recreation facilities,Large,15,45,82,three,14,Daytime,Pool pumps and filtration
+A500,Municipal Community Recreation Centre,Public,Community services,Medium,5,14,26,three,12,Weekends and evenings,Sound systems and lighting
+A501,Single Room Rental Unit,Residential,Single room housing,Small,0.2,0.8,1.8,single,8,Evening,LED lights and phone chargers
+A502,Single Bedroom Apartment,Residential,Apartment housing,Small,0.5,1.8,3.5,single,10,Evening,Lighting and kitchen appliances
+A503,Two Bedroom Apartment,Residential,Apartment housing,Medium,1,3.5,6.5,single,12,Evening,Refrigerator and television
+A504,Three Bedroom Family Apartment,Residential,Apartment housing,Medium,1.5,4.5,8,single,14,Evening,Kitchen appliances and lighting
+A505,Four Bedroom Luxury Apartment,Residential,Apartment housing,Large,3,9,16,three,16,Evening,Air conditioning and appliances
+A506,Small Detached Family House,Residential,Detached housing,Small,0.8,2.5,5,single,12,Evening,Lighting and refrigerator
+A507,Medium Detached Family House,Residential,Detached housing,Medium,1.5,4.5,8,single,14,Evening,Water pump and appliances
+A508,Large Detached Family Residence,Residential,Detached housing,Large,3,9,16,three,16,Evening,Air conditioning and water heating
+A509,Executive Private Residence,Residential,Luxury housing,Large,5,15,28,three,18,Evening,HVAC and electric cooking
+A510,Large Luxury Residential Mansion,Residential,Luxury housing,Very large,12,35,65,three,20,Continuous,Pool pumps and HVAC
+A511,Small Rural Homestead,Residential,Rural housing,Small,0.3,1.2,2.5,single,8,Evening,Lighting and radio
+A512,Modern Rural Family House,Residential,Rural housing,Small,0.5,2,4,single,10,Evening,Television and refrigerator
+A513,Large Rural Family Compound,Residential,Rural housing,Medium,1.5,5,9,three,12,Evening,Water pumps and appliances
+A514,Multi Generational Family Residence,Residential,Family housing,Large,3,10,18,three,16,Evening,Kitchen appliances and lighting
+A515,Three Storey Family Home,Residential,Multi storey housing,Large,4,12,22,three,16,Evening,Lifts and water pumps
+A516,Residential Apartment Building Common Areas,Residential,Shared residential utilities,Large,5,15,28,three,18,Continuous,Lifts and corridor lighting
+A517,Small Apartment Block,Residential,Multi unit housing,Large,8,24,45,three,18,Continuous,Lifts and water pumps
+A518,Medium Apartment Complex,Residential,Multi unit housing,Very large,18,55,100,three,20,Continuous,Lifts and common lighting
+A519,High Rise Residential Tower,Residential,Multi unit housing,Very large,35,110,200,three,24,Continuous,Lifts and central pumps
+A520,Large Gated Residential Estate,Residential,Residential community,Very large,45,140,260,three,18,Continuous,Street lighting and security
+A521,Small Household Refrigerator,Residential,Domestic refrigeration,Small,0.05,0.15,0.35,single,24,Continuous,Compressor and cooling fan
+A522,Large Household Refrigerator,Residential,Domestic refrigeration,Small,0.08,0.25,0.5,single,24,Continuous,Refrigerator compressor and lights
+A523,Domestic Chest Freezer,Residential,Domestic refrigeration,Small,0.06,0.2,0.45,single,24,Continuous,Freezer compressor and thermostat
+A524,Multiple Freezer Household,Residential,Domestic refrigeration,Medium,0.3,0.9,1.8,single,24,Continuous,Freezers and cooling units
+A525,Residential Air Conditioning Unit,Residential,Space cooling,Small,0.5,1.5,2.8,single,10,Evening,Split AC and compressor
+A526,Multi Room Home Air Conditioning,Residential,Space cooling,Medium,2,5,9,three,12,Evening,Multiple AC units
+A527,Central Air Conditioning Residence,Residential,Space cooling,Large,5,15,28,three,14,Continuous,Central cooling system
+A528,Domestic Ceiling Fan Network,Residential,Space cooling,Small,0.2,0.8,1.5,single,12,Evening,Ceiling fans and regulators
+A529,Portable Electric Fan Household,Residential,Space cooling,Small,0.1,0.4,0.8,single,10,Evening,Portable fans and chargers
+A530,Residential Electric Water Heating,Residential,Water heating,Small,1,3,5.5,single,3,Morning and evening peak,Storage water heater
+A531,Large Household Solar Water Backup Heater,Residential,Water heating,Small,0.5,2,4,single,3,Morning and evening peak,Electric backup heater
+A532,Multiple Bathroom Water Heating System,Residential,Water heating,Large,4,12,22,three,4,Morning and evening peak,Instant shower heaters
+A533,Domestic Electric Shower Unit,Residential,Water heating,Small,2,4,7,single,2,Morning and evening peak,Instant electric shower
+A534,Household Electric Kettle Usage,Residential,Kitchen appliances,Small,0.5,1.5,2.5,single,2,Morning and evening peak,Electric kettle and base
+A535,Household Electric Cooking Stove,Residential,Kitchen appliances,Medium,2,5,9,three,4,Morning and evening peak,Electric cooker and oven
+A536,Domestic Induction Cooking System,Residential,Kitchen appliances,Medium,1.5,4,8,single,4,Morning and evening peak,Induction hob and cookware
+A537,Large Household Electric Oven,Residential,Kitchen appliances,Small,1,2.5,4.5,single,2,Evening,Electric oven and thermostat
+A538,Household Microwave Cooking,Residential,Kitchen appliances,Small,0.5,1.2,2,single,2,Evening,Microwave and control panel
+A539,Domestic Rice Cooker Usage,Residential,Kitchen appliances,Small,0.2,0.7,1.2,single,3,Morning and evening peak,Rice cooker and warmer
+A540,Household Electric Pressure Cooker,Residential,Kitchen appliances,Small,0.5,1.2,2,single,2,Evening,Pressure cooker and controls
+A541,Domestic Dishwasher Operation,Residential,Kitchen appliances,Small,0.8,1.8,3,single,2,Night charging,Dishwasher and heating element
+A542,Household Food Blender Usage,Residential,Kitchen appliances,Small,0.1,0.4,0.8,single,1,Morning and evening peak,Blender and food processor
+A543,Domestic Water Purification System,Residential,Water treatment,Small,0.1,0.5,1,single,6,Daytime,Filter pump and UV lamp
+A544,Household Drinking Water Dispenser,Residential,Water treatment,Small,0.1,0.4,0.8,single,12,Continuous,Water cooler and heater
+A545,Residential Washing Machine Usage,Residential,Laundry appliances,Small,0.5,1.5,2.8,single,3,Daytime,Washing machine and motor
+A546,Household Tumble Dryer Usage,Residential,Laundry appliances,Medium,1.5,3.5,6,single,3,Daytime,Tumble dryer and heater
+A547,Domestic Clothes Ironing Activity,Residential,Laundry appliances,Small,0.5,1.5,2.5,single,2,Evening,Electric iron and thermostat
+A548,Large Household Laundry Setup,Residential,Laundry appliances,Medium,2,5,9,three,5,Daytime,Washer dryer and iron
+A549,Residential Sewing Machine Usage,Residential,Home workshop,Small,0.1,0.4,0.8,single,5,Daytime,Sewing machine and motor
+A550,Home Tailoring Workshop,Residential,Home workshop,Small,0.5,2,4,single,8,Daytime,Sewing machines and iron
+A551,Home Computer and Internet Setup,Residential,Home electronics,Small,0.1,0.4,0.8,single,10,Daytime,Computer and router
+A552,Multiple Computer Home Office,Residential,Home office,Small,0.5,1.8,3.5,single,10,Daytime,Computers and printers
+A553,Residential Gaming Computer Setup,Residential,Home electronics,Small,0.3,0.8,1.5,single,8,Evening,Gaming PC and monitor
+A554,Home Entertainment System,Residential,Home electronics,Small,0.1,0.5,1,single,6,Evening,Television and soundbar
+A555,Large Home Cinema Room,Residential,Home entertainment,Small,0.5,1.5,3,single,5,Evening,Projector and speakers
+A556,Home Audio Recording Studio,Residential,Home entertainment,Medium,1,3,5.5,single,8,Evening,Studio monitors and mixer
+A557,Residential Security Camera Network,Residential,Home security,Small,0.1,0.5,1,single,24,Continuous,CCTV cameras and recorder
+A558,Large Home Security Installation,Residential,Home security,Small,0.3,1.2,2.5,single,24,Continuous,Cameras and alarm system
+A559,Automatic Residential Gate System,Residential,Home security,Small,0.2,0.7,1.5,single,2,Intermittent heavy,Gate motor and controller
+A560,Home Electric Fence Installation,Residential,Home security,Small,0.1,0.4,0.8,single,24,Continuous,Electric fence energizer
+A561,Domestic Borehole Water Pump,Residential,Water supply,Small,0.5,2,4,single,5,Daytime,Submersible pump and controls
+A562,Large Residential Water Pumping System,Residential,Water supply,Medium,2,6,11,three,6,Daytime,Booster pumps and pressure tank
+A563,Household Water Storage Pump,Residential,Water supply,Small,0.3,1,2,single,3,Morning and evening peak,Transfer pump and float switch
+A564,Residential Rainwater Harvesting System,Residential,Water supply,Small,0.2,0.8,1.5,single,4,Daytime,Collection pump and controls
+A565,Domestic Sewage Pumping System,Residential,Wastewater management,Small,0.5,1.5,3,single,5,Intermittent heavy,Sewage pump and float
+A566,Home Swimming Pool Filtration System,Residential,Swimming pool,Medium,1,3,5.5,single,8,Daytime,Pool pump and filter
+A567,Heated Residential Swimming Pool,Residential,Swimming pool,Large,5,15,28,three,10,Continuous,Pool heater and circulation
+A568,Domestic Garden Irrigation System,Residential,Garden utilities,Small,0.2,0.8,1.5,single,3,Daytime,Water pump and sprinklers
+A569,Large Home Garden Lighting,Residential,Garden utilities,Small,0.2,0.7,1.2,single,8,Evening,Garden lights and sensors
+A570,Residential Outdoor Security Lighting,Residential,Home lighting,Small,0.1,0.5,1,single,12,Night charging,LED floodlights and sensors
+A571,Small Household Rooftop Solar Inverter,Residential,Backup and energy systems,Small,0.1,0.5,1,single,10,Daytime,Solar inverter and controller
+A572,Large Residential Solar Battery Backup,Residential,Backup and energy systems,Medium,1,4,8,single,6,Evening,Battery inverter and charger
+A573,Whole House Battery Storage System,Residential,Backup and energy systems,Large,3,10,18,three,8,Evening,Battery bank and inverter
+A574,Domestic Standby Generator Charging,Residential,Backup and energy systems,Small,0.5,2,4,single,3,Intermittent heavy,Battery charger and controls
+A575,Residential Electric Vehicle Charging,Residential,Electric mobility,Medium,3,7,11,three,6,Night charging,EV wall charger and protection
+A576,High Capacity Home EV Charging,Residential,Electric mobility,Large,7,15,28,three,8,Night charging,EV charger and controller
+A577,Electric Motorcycle Home Charging,Residential,Electric mobility,Small,0.2,0.8,1.5,single,5,Night charging,Motorcycle charger and socket
+A578,Multiple Electric Bicycle Charging,Residential,Electric mobility,Small,0.1,0.5,1,single,5,Night charging,Battery chargers and sockets
+A579,Domestic Home Elevator Operation,Residential,Home infrastructure,Medium,2,5,9,three,4,Intermittent heavy,Lift motor and controller
+A580,Private Home Stairlift System,Residential,Home infrastructure,Small,0.2,0.8,1.5,single,2,Intermittent heavy,Stairlift motor and controls
+A581,Residential Workshop Power Tools,Residential,Home workshop,Small,0.5,2,4,single,4,Intermittent heavy,Drills and grinders
+A582,Home Woodworking Equipment,Residential,Home workshop,Medium,2,6,11,three,5,Intermittent heavy,Table saw and planer
+A583,Domestic Metalworking Workshop,Residential,Home workshop,Medium,3,8,15,three,5,Intermittent heavy,Welding machine and grinder
+A584,Home 3D Printing Workshop,Residential,Home workshop,Small,0.2,0.8,1.5,single,10,Continuous,Printers and ventilation fans
+A585,Domestic Aquaponics System,Residential,Home food production,Small,0.2,0.8,1.5,single,16,Continuous,Aerator and water pump
+A586,Residential Indoor Plant Growing System,Residential,Home food production,Small,0.3,1.2,2.5,single,12,Daytime,Grow lights and fans
+A587,Small Home Poultry Incubation Setup,Residential,Home food production,Small,0.1,0.4,0.8,single,24,Continuous,Egg incubator and thermostat
+A588,Domestic Pet Climate Control,Residential,Pet care,Small,0.1,0.5,1,single,12,Continuous,Heating pads and fans
+A589,Home Aquarium Filtration System,Residential,Pet care,Small,0.1,0.4,0.8,single,24,Continuous,Aquarium pumps and lighting
+A590,Large Domestic Aquarium Installation,Residential,Pet care,Small,0.5,1.5,3,single,24,Continuous,Water pumps and chillers
+A591,Residential Home Baking Activity,Residential,Home food production,Small,0.8,2,3.5,single,3,Daytime,Electric oven and mixer
+A592,Home Food Preservation Equipment,Residential,Home food production,Small,0.5,1.5,3,single,4,Daytime,Dehydrator and vacuum sealer
+A593,Domestic Home Brewing Equipment,Residential,Home food production,Small,0.5,1.5,3,single,5,Intermittent heavy,Brewing kettle and pump
+A594,Residential Massage and Sauna Room,Residential,Home wellness,Medium,2,6,11,three,3,Evening,Sauna heater and controls
+A595,Home Fitness Equipment Setup,Residential,Home recreation,Small,0.3,1,2,single,3,Morning and evening peak,Treadmill and exercise bike
+A596,Residential Indoor Hot Tub,Residential,Home wellness,Medium,2,6,11,three,5,Evening,Water heater and jets
+A597,Large Home Recreational Game Room,Residential,Home recreation,Small,0.5,2,4,single,6,Weekends and evenings,Game consoles and screens
+A598,Domestic Christmas and Event Lighting,Residential,Seasonal household use,Small,0.1,0.6,1.2,single,6,Weekends and evenings,Decorative LED lights
+A599,Residential Appliance Charging Hub,Residential,Home electronics,Small,0.2,0.8,1.5,single,8,Evening,Device chargers and sockets
+A600,Large Smart Home Automation System,Residential,Home automation,Medium,1,3,6,single,24,Continuous,Smart controllers and sensors
+A601,Small Stone Quarry Operation,Industrial,Mineral extraction,Medium,5,14,25,three,8,Intermittent heavy,Rock drills and crushers
+A602,Commercial Granite Quarry,Industrial,Stone extraction,Large,18,55,100,three,12,Daytime,Diamond wire saws and compressors
+A603,Large Mechanised Limestone Quarry,Industrial,Mineral extraction,Very large,60,180,330,three,16,Continuous,Excavators and crushing systems
+A604,Small Sand and Gravel Extraction Site,Industrial,Aggregate extraction,Small,2,6,11,three,8,Intermittent heavy,Screening equipment and pumps
+A605,Commercial Aggregate Processing Yard,Industrial,Aggregate processing,Medium,12,35,65,three,12,Daytime,Crushers and vibrating screens
+A606,Large Crushed Stone Production Plant,Industrial,Aggregate processing,Large,35,110,200,three,18,Continuous,Jaw crushers and conveyors
+A607,Industrial Aggregate Production Complex,Industrial,Aggregate processing,Very large,120,350,650,three,24,Continuous,Crushing lines and motors
+A608,Small Clay Extraction and Processing Site,Industrial,Clay processing,Small,2,5,9,three,8,Seasonal daytime,Clay mixers and conveyors
+A609,Commercial Kaolin Processing Plant,Industrial,Mineral processing,Medium,10,28,50,three,12,Daytime,Grinding mills and classifiers
+A610,Large Industrial Feldspar Processing Plant,Industrial,Mineral processing,Large,35,100,180,three,18,Continuous,Grinding mills and separators
+A611,Small Mineral Washing Workshop,Industrial,Mineral processing,Small,2,6,11,three,8,Daytime,Washing drums and pumps
+A612,Commercial Tin Ore Processing Facility,Industrial,Mineral processing,Medium,12,35,65,three,14,Daytime,Gravity concentrators and pumps
+A613,Large Tin Concentration Plant,Industrial,Mineral processing,Large,40,120,220,three,20,Continuous,Spiral separators and conveyors
+A614,Industrial Tungsten Ore Processing Plant,Industrial,Mineral processing,Large,35,110,200,three,20,Continuous,Crushers and gravity tables
+A615,Coltan Ore Separation Facility,Industrial,Mineral processing,Medium,15,42,78,three,16,Daytime,Magnetic separators and mills
+A616,Large Tantalum Mineral Processing Complex,Industrial,Mineral processing,Very large,80,250,450,three,24,Continuous,Separation systems and pumps
+A617,Small Gold Ore Processing Workshop,Industrial,Precious metal processing,Small,3,8,14,three,8,Intermittent heavy,Crushers and shaking tables
+A618,Commercial Gold Recovery Plant,Industrial,Precious metal processing,Medium,15,45,82,three,16,Continuous,Grinding mills and concentrators
+A619,Large Gold Ore Processing Facility,Industrial,Precious metal processing,Large,50,150,280,three,20,Continuous,Leaching tanks and pumps
+A620,Industrial Mineral Refining Complex,Industrial,Mineral refining,Very large,150,450,850,three,24,Continuous,Refining equipment and compressors
+A621,Small Mine Dewatering Station,Industrial,Mining support,Small,2,5,9,three,16,Continuous,Submersible pumps and controls
+A622,Underground Mine Ventilation System,Industrial,Mining support,Large,15,45,82,three,24,Continuous,Axial fans and motors
+A623,Large Underground Mine Pumping Station,Industrial,Mining support,Large,20,60,110,three,24,Continuous,High pressure pumps and controls
+A624,Underground Mining Hoist Facility,Industrial,Mining support,Large,18,55,100,three,16,Intermittent heavy,Hoist motors and brakes
+A625,Mechanised Underground Mining Operation,Industrial,Mineral extraction,Very large,80,250,450,three,20,Continuous,Drilling rigs and ventilation
+A626,Surface Mining Excavation Operation,Industrial,Mineral extraction,Large,25,75,140,three,12,Intermittent heavy,Excavators and rock drills
+A627,Small Mine Exploration Workshop,Industrial,Mine exploration,Small,1,3,6,single,8,Daytime,Survey equipment and chargers
+A628,Geological Core Sampling Facility,Industrial,Mine exploration,Medium,4,12,22,three,10,Daytime,Core drills and saws
+A629,Commercial Mineral Sample Preparation Laboratory,Industrial,Mineral testing,Medium,5,14,26,three,12,Daytime,Crushers and laboratory ovens
+A630,Advanced Mineral Assay Laboratory,Industrial,Mineral testing,Large,10,30,55,three,12,Daytime,Assay instruments and ventilation
+A631,Small Mining Equipment Repair Workshop,Industrial,Mining maintenance,Small,2,6,11,three,8,Intermittent heavy,Welders and hydraulic tools
+A632,Commercial Heavy Equipment Maintenance Depot,Industrial,Mining maintenance,Large,12,35,65,three,10,Daytime,Vehicle lifts and compressors
+A633,Large Mining Machinery Assembly Facility,Industrial,Mining equipment manufacturing,Large,25,75,140,three,12,Daytime,Assembly machines and cranes
+A634,Industrial Mining Equipment Manufacturing Plant,Industrial,Mining equipment manufacturing,Very large,100,320,600,three,20,Continuous,Machine tools and production lines
+A635,Small Industrial Metal Fabrication Yard,Industrial,Metal fabrication,Medium,4,12,22,three,8,Intermittent heavy,Arc welders and cutting tools
+A636,Commercial Structural Steel Fabrication Plant,Industrial,Metal fabrication,Large,20,60,110,three,12,Intermittent heavy,CNC cutters and welding machines
+A637,Large Steel Framework Manufacturing Facility,Industrial,Metal fabrication,Very large,80,250,450,three,18,Continuous,Rolling equipment and cranes
+A638,Small Rebar Cutting and Bending Workshop,Industrial,Steel processing,Small,2,6,11,three,8,Daytime,Bar cutters and bending machines
+A639,Commercial Reinforcement Steel Processing Centre,Industrial,Steel processing,Medium,10,30,55,three,12,Daytime,Steel straighteners and cutters
+A640,Large Steel Rolling Mill,Industrial,Steel manufacturing,Very large,180,600,1100,three,24,Continuous,Rolling stands and furnaces
+A641,Small Aluminium Fabrication Workshop,Industrial,Metal fabrication,Small,2,5,9,three,8,Daytime,Cutting saws and welders
+A642,Commercial Aluminium Window Manufacturing Plant,Industrial,Metal fabrication,Medium,8,24,45,three,12,Daytime,Profile cutters and presses
+A643,Large Aluminium Extrusion Facility,Industrial,Metal manufacturing,Very large,100,320,600,three,20,Continuous,Extrusion presses and heaters
+A644,Industrial Metal Surface Treatment Plant,Industrial,Metal finishing,Large,20,60,110,three,16,Continuous,Plating tanks and rectifiers
+A645,Commercial Metal Powder Coating Facility,Industrial,Metal finishing,Medium,6,18,33,three,10,Daytime,Coating ovens and compressors
+A646,Industrial Metal Heat Treatment Facility,Industrial,Metal finishing,Large,30,90,165,three,16,Intermittent heavy,Heat treatment furnaces
+A647,Small Industrial Machine Shop,Industrial,Precision engineering,Small,2,6,11,three,8,Daytime,Lathes and milling machines
+A648,Commercial CNC Machining Workshop,Industrial,Precision engineering,Medium,8,25,45,three,12,Daytime,CNC machines and compressors
+A649,Large Precision Engineering Factory,Industrial,Precision engineering,Large,30,90,165,three,16,Continuous,CNC centres and robotic arms
+A650,Industrial Mechanical Components Factory,Industrial,Engineering manufacturing,Very large,100,300,550,three,20,Continuous,Automated machining lines
+A651,Small Concrete Batching Station,Industrial,Concrete production,Small,3,8,14,three,8,Daytime,Concrete mixers and conveyors
+A652,Commercial Ready Mix Concrete Plant,Industrial,Concrete production,Medium,10,30,55,three,10,Daytime,Batching controls and mixers
+A653,Large Ready Mix Concrete Production Complex,Industrial,Concrete production,Large,30,90,165,three,14,Daytime,Aggregate conveyors and mixers
+A654,Mobile Concrete Batching Plant,Industrial,Concrete production,Medium,5,15,28,three,8,Daytime,Mobile mixers and pumps
+A655,Precast Concrete Pipe Manufacturing Facility,Industrial,Concrete products,Medium,12,35,65,three,12,Daytime,Moulding machines and vibrators
+A656,Large Concrete Pipe Production Plant,Industrial,Concrete products,Large,35,100,180,three,16,Daytime,Centrifugal moulding machines
+A657,Industrial Concrete Pole Manufacturing Plant,Industrial,Concrete products,Large,18,55,100,three,12,Daytime,Concrete mixers and moulds
+A658,Small Asphalt Mixing Workshop,Industrial,Road construction materials,Medium,5,14,26,three,8,Intermittent heavy,Asphalt mixers and burners
+A659,Commercial Asphalt Production Plant,Industrial,Road construction materials,Large,20,60,110,three,10,Daytime,Aggregate dryers and mixers
+A660,Large Continuous Asphalt Manufacturing Plant,Industrial,Road construction materials,Very large,60,180,330,three,18,Continuous,Drying drums and conveyors
+A661,Small Road Construction Equipment Yard,Commercial,Construction support,Small,1,3,6,single,8,Daytime,Tool chargers and lighting
+A662,Commercial Road Machinery Service Centre,Commercial,Construction support,Medium,5,15,28,three,10,Daytime,Hydraulic tools and compressors
+A663,Large Construction Machinery Rental Depot,Commercial,Equipment rental,Large,12,35,65,three,12,Daytime,Workshop equipment and chargers
+A664,Heavy Construction Equipment Charging Yard,Commercial,Equipment rental,Large,20,60,110,three,10,Night charging,Equipment chargers and transformers
+A665,Small Building Materials Testing Laboratory,Institutional,Construction testing,Small,1,3,6,single,8,Daytime,Testing machines and ovens
+A666,Commercial Soil Testing Laboratory,Institutional,Geotechnical testing,Medium,4,12,22,three,10,Daytime,Compaction testers and ovens
+A667,Regional Geotechnical Engineering Laboratory,Institutional,Geotechnical testing,Large,10,30,55,three,12,Daytime,Load frames and test machines
+A668,Large Construction Materials Research Centre,Institutional,Construction research,Large,15,45,82,three,12,Daytime,Testing equipment and HVAC
+A669,Small Construction Site Workshop,Commercial,Construction services,Small,1,3,6,single,8,Daytime,Portable tools and welders
+A670,Medium Building Construction Site,Commercial,Construction services,Medium,5,15,28,three,10,Daytime,Hoists and concrete mixers
+A671,Large Multi Storey Construction Site,Commercial,Construction services,Large,15,45,82,three,12,Intermittent heavy,Tower cranes and hoists
+A672,Major Infrastructure Construction Site,Commercial,Construction services,Very large,35,110,200,three,16,Intermittent heavy,Cranes and pumping systems
+A673,Small Commercial Carpentry Factory,Industrial,Wood processing,Small,2,6,11,three,8,Daytime,Panel saws and sanders
+A674,Medium Engineered Wood Production Plant,Industrial,Wood processing,Medium,10,30,55,three,12,Daytime,Wood presses and cutters
+A675,Large Timber Treatment Facility,Industrial,Wood processing,Large,20,60,110,three,16,Continuous,Treatment tanks and drying fans
+A676,Industrial Timber Drying Kiln Complex,Industrial,Wood processing,Very large,50,150,280,three,24,Continuous,Kiln heaters and ventilation
+A677,Small Stone Cutting Workshop,Industrial,Stone fabrication,Small,2,6,11,three,8,Daytime,Stone saws and polishers
+A678,Commercial Marble Processing Factory,Industrial,Stone fabrication,Medium,12,35,65,three,12,Daytime,Bridge saws and polishers
+A679,Large Granite Slab Processing Plant,Industrial,Stone fabrication,Large,35,110,200,three,16,Continuous,Slab cutters and polishers
+A680,Industrial Natural Stone Finishing Complex,Industrial,Stone fabrication,Very large,100,300,550,three,20,Continuous,Automated cutting and polishing
+A681,Small Construction Glass Cutting Workshop,Industrial,Glass fabrication,Small,2,5,9,three,8,Daytime,Glass cutters and grinders
+A682,Commercial Toughened Glass Production Plant,Industrial,Glass fabrication,Large,25,75,140,three,16,Continuous,Tempering furnaces and conveyors
+A683,Large Insulated Glass Unit Factory,Industrial,Glass fabrication,Large,18,55,100,three,14,Daytime,Glass washers and sealing machines
+A684,Industrial Architectural Glass Processing Complex,Industrial,Glass fabrication,Very large,80,250,450,three,20,Continuous,Processing lines and furnaces
+A685,Small Ceramic Sanitaryware Workshop,Industrial,Ceramics production,Medium,5,15,28,three,10,Daytime,Ceramic moulds and kilns
+A686,Commercial Sanitaryware Manufacturing Plant,Industrial,Ceramics production,Large,30,90,165,three,18,Continuous,Industrial kilns and presses
+A687,Large Refractory Brick Production Facility,Industrial,Ceramics production,Large,25,75,140,three,16,Continuous,Mixing machines and kilns
+A688,Industrial Refractory Materials Complex,Industrial,Ceramics production,Very large,100,320,600,three,24,Continuous,Grinding mills and furnaces
+A689,Small Construction Chemical Mixing Unit,Industrial,Construction chemicals,Small,2,6,11,three,8,Daytime,Mixing tanks and pumps
+A690,Commercial Waterproofing Product Factory,Industrial,Construction chemicals,Medium,10,30,55,three,12,Daytime,Blenders and filling machines
+A691,Large Industrial Mortar Production Plant,Industrial,Construction materials,Large,35,110,200,three,18,Continuous,Grinding mills and mixers
+A692,Industrial Dry Mix Mortar Complex,Industrial,Construction materials,Very large,100,300,550,three,24,Continuous,Automated batching and packing
+A693,Small Construction Aggregate Laboratory,Institutional,Construction testing,Small,1,3,6,single,8,Daytime,Sieves and weighing scales
+A694,Commercial Pavement Testing Facility,Institutional,Infrastructure testing,Medium,4,12,22,three,10,Daytime,Load testers and sensors
+A695,Regional Bridge Construction Operations Yard,Commercial,Infrastructure construction,Large,15,45,82,three,12,Intermittent heavy,Cranes and welding equipment
+A696,Large Tunnel Construction Operations Base,Commercial,Infrastructure construction,Very large,50,150,280,three,18,Intermittent heavy,Tunnel drills and ventilation
+A697,Industrial Road Marking Materials Factory,Industrial,Road construction materials,Medium,8,24,45,three,10,Daytime,Paint mixers and filling lines
+A698,Commercial Traffic Barrier Manufacturing Plant,Industrial,Infrastructure equipment,Medium,12,35,65,three,12,Daytime,Steel presses and welders
+A699,Large Road Sign Manufacturing Facility,Industrial,Infrastructure equipment,Large,18,55,100,three,12,Daytime,Printing systems and cutters
+A700,Industrial Infrastructure Components Complex,Industrial,Infrastructure manufacturing,Very large,100,320,600,three,20,Continuous,Automated presses and cranes
+A701,Small Solar Power Service Workshop,Commercial,Renewable energy services,Small,1,3,6,single,8,Daytime,Inverter testing and wiring
+A702,Medium Solar Installation Workshop,Commercial,Renewable energy services,Medium,3,9,16,three,10,Daytime,Panel testing and power tools
+A703,Large Solar Engineering Workshop,Commercial,Renewable energy services,Large,10,30,55,three,12,Daytime,Electrical testing and compressors
+A704,Industrial Solar Panel Assembly Factory,Industrial,Renewable energy manufacturing,Large,25,75,140,three,16,Continuous,Cell assembly and laminators
+A705,Large Photovoltaic Module Manufacturing Plant,Industrial,Renewable energy manufacturing,Very large,100,320,600,three,24,Continuous,Module assembly and coating
+A706,Small Solar Battery Assembly Workshop,Industrial,Battery manufacturing,Small,3,8,14,three,8,Daytime,Cell testing and welders
+A707,Medium Lithium Battery Assembly Plant,Industrial,Battery manufacturing,Medium,12,35,65,three,16,Continuous,Battery assembly and testers
+A708,Large Industrial Battery Manufacturing Plant,Industrial,Battery manufacturing,Large,40,120,220,three,20,Continuous,Cell production and cooling
+A709,Industrial Battery Production Complex,Industrial,Battery manufacturing,Very large,120,380,700,three,24,Continuous,Automated assembly and testing
+A710,Small Battery Repair Centre,Commercial,Battery services,Small,1,3,6,single,8,Daytime,Battery testers and chargers
+A711,Commercial Battery Refurbishment Workshop,Commercial,Battery services,Medium,3,9,16,three,10,Daytime,Charging racks and analyzers
+A712,Large Battery Recycling Facility,Industrial,Battery recycling,Large,18,55,100,three,16,Continuous,Crushers and separation equipment
+A713,Industrial Battery Recycling Complex,Industrial,Battery recycling,Very large,80,250,450,three,24,Continuous,Recovery lines and ventilation
+A714,Small Solar Inverter Assembly Unit,Industrial,Electrical equipment manufacturing,Small,2,5,9,three,8,Daytime,Circuit assembly and testers
+A715,Commercial Inverter Manufacturing Plant,Industrial,Electrical equipment manufacturing,Medium,10,30,55,three,12,Daytime,Assembly lines and test benches
+A716,Large Power Electronics Factory,Industrial,Electrical equipment manufacturing,Large,35,110,200,three,18,Continuous,Electronic assembly and cooling
+A717,Industrial Power Converter Manufacturing Complex,Industrial,Electrical equipment manufacturing,Very large,100,300,550,three,24,Continuous,Automated assembly and testing
+A718,Small Electrical Transformer Workshop,Industrial,Transformer manufacturing,Small,3,8,14,three,8,Daytime,Winding machines and ovens
+A719,Medium Distribution Transformer Factory,Industrial,Transformer manufacturing,Medium,12,35,65,three,14,Daytime,Coil winding and insulation
+A720,Large Power Transformer Manufacturing Plant,Industrial,Transformer manufacturing,Large,35,110,200,three,18,Continuous,Winding machines and vacuum systems
+A721,Industrial Transformer Production Complex,Industrial,Transformer manufacturing,Very large,100,320,600,three,24,Continuous,Automated winding and testing
+A722,Small Electrical Cable Workshop,Industrial,Cable manufacturing,Small,2,6,11,three,8,Daytime,Extruders and wire drawing
+A723,Medium Electrical Cable Factory,Industrial,Cable manufacturing,Medium,12,35,65,three,14,Daytime,Cable extruders and winders
+A724,Large Power Cable Manufacturing Plant,Industrial,Cable manufacturing,Large,40,120,220,three,20,Continuous,Extrusion lines and cooling
+A725,Industrial Cable Production Complex,Industrial,Cable manufacturing,Very large,120,380,700,three,24,Continuous,Drawing lines and extruders
+A726,Small Electrical Switchgear Workshop,Industrial,Electrical equipment manufacturing,Small,2,5,9,three,8,Daytime,Metal cutters and assembly tools
+A727,Medium Switchgear Manufacturing Factory,Industrial,Electrical equipment manufacturing,Medium,8,24,45,three,12,Daytime,Assembly benches and test systems
+A728,Large High Voltage Switchgear Plant,Industrial,Electrical equipment manufacturing,Large,25,75,140,three,16,Continuous,Insulation systems and testers
+A729,Industrial Circuit Breaker Manufacturing Plant,Industrial,Electrical equipment manufacturing,Large,20,60,110,three,16,Daytime,Presses and testing equipment
+A730,Small Electrical Motor Rewinding Workshop,Commercial,Electrical repair services,Small,1,3,6,single,8,Daytime,Winding tools and ovens
+A731,Medium Electric Motor Repair Centre,Commercial,Electrical repair services,Medium,4,12,22,three,10,Daytime,Rewinding machines and lathes
+A732,Large Industrial Motor Refurbishment Facility,Industrial,Electrical repair services,Large,15,45,82,three,12,Daytime,Testing equipment and cranes
+A733,Small Generator Maintenance Workshop,Commercial,Generator services,Small,1,3,6,single,8,Daytime,Diagnostic tools and chargers
+A734,Commercial Generator Repair Centre,Commercial,Generator services,Medium,4,12,22,three,10,Daytime,Load banks and compressors
+A735,Large Generator Overhaul Facility,Industrial,Generator services,Large,18,55,100,three,14,Daytime,Crane systems and test benches
+A736,Small Generator Rental Depot,Commercial,Energy equipment rental,Small,1,3,6,single,8,Daytime,Battery chargers and lighting
+A737,Medium Generator Rental Yard,Commercial,Energy equipment rental,Medium,4,12,22,three,10,Daytime,Workshop tools and chargers
+A738,Large Backup Generator Rental Centre,Commercial,Energy equipment rental,Large,15,45,82,three,12,Daytime,Load banks and service tools
+A739,Industrial Generator Testing Station,Industrial,Electrical testing,Large,20,60,110,three,10,Intermittent heavy,Load banks and cooling fans
+A740,Regional Generator Commissioning Facility,Industrial,Electrical testing,Large,15,45,82,three,10,Intermittent heavy,Testing panels and transformers
+A741,Small Solar Mini Grid Control Station,Public,Electricity distribution,Small,1,3,6,single,24,Continuous,Control panels and batteries
+A742,Community Mini Grid Power Station,Public,Electricity generation,Medium,3,9,16,three,24,Continuous,Inverters and distribution panels
+A743,Large Rural Solar Mini Grid,Public,Electricity generation,Large,10,30,55,three,24,Continuous,Battery banks and inverters
+A744,Regional Hybrid Mini Grid Facility,Public,Electricity generation,Large,18,55,100,three,24,Continuous,Generators and battery systems
+A745,Large Hybrid Renewable Energy Station,Public,Electricity generation,Very large,35,110,200,three,24,Continuous,Inverters and control systems
+A746,Small Hydropower Plant Auxiliary Facility,Public,Electricity generation,Small,1,3,6,single,24,Continuous,Control panels and pumps
+A747,Community Hydropower Station,Public,Electricity generation,Medium,4,12,22,three,24,Continuous,Turbine controls and pumps
+A748,Medium Hydroelectric Power Station,Public,Electricity generation,Large,12,35,65,three,24,Continuous,Cooling pumps and auxiliaries
+A749,Large Hydropower Generation Complex,Public,Electricity generation,Very large,35,110,200,three,24,Continuous,Generator cooling and controls
+A750,Regional Hydro Generation Operations Centre,Public,Electricity generation,Large,8,25,45,three,24,Continuous,Monitoring systems and servers
+A751,Small Solar Farm Auxiliary Station,Public,Electricity generation,Small,0.5,2,4,single,12,Daytime,Tracking motors and controls
+A752,Medium Solar Farm Operations Facility,Public,Electricity generation,Medium,3,9,16,three,12,Daytime,Inverter cooling and pumps
+A753,Large Grid Connected Solar Farm,Public,Electricity generation,Large,8,25,45,three,12,Daytime,Panel tracking and controls
+A754,Utility Scale Solar Park Auxiliary System,Public,Electricity generation,Very large,20,60,110,three,14,Daytime,Inverter stations and transformers
+A755,Small Wind Turbine Service Station,Commercial,Renewable energy services,Small,1,3,6,single,8,Daytime,Workshop tools and chargers
+A756,Medium Wind Farm Operations Base,Public,Electricity generation,Medium,4,12,22,three,16,Continuous,Control systems and pumps
+A757,Large Wind Farm Maintenance Facility,Public,Electricity generation,Large,10,30,55,three,12,Daytime,Crane equipment and compressors
+A758,Regional Wind Energy Control Centre,Public,Electricity distribution,Large,8,24,45,three,24,Continuous,Monitoring servers and cooling
+A759,Small Biomass Power Station,Industrial,Electricity generation,Medium,5,14,26,three,16,Continuous,Feed conveyors and pumps
+A760,Medium Biomass Cogeneration Plant,Industrial,Electricity generation,Large,15,45,82,three,20,Continuous,Boiler auxiliaries and fans
+A761,Large Biomass Electricity Generation Complex,Industrial,Electricity generation,Very large,50,150,280,three,24,Continuous,Combustion fans and conveyors
+A762,Small Biogas Energy Facility,Agricultural,Electricity generation,Small,1,3,6,single,12,Continuous,Gas pumps and controls
+A763,Commercial Biogas Power Station,Industrial,Electricity generation,Medium,5,15,28,three,20,Continuous,Gas compressors and generators
+A764,Large Agricultural Biogas Plant,Agricultural,Electricity generation,Large,12,35,65,three,20,Continuous,Digester mixers and pumps
+A765,Industrial Biogas Generation Complex,Industrial,Electricity generation,Very large,40,120,220,three,24,Continuous,Gas treatment and generators
+A766,Small Hydropower Turbine Workshop,Industrial,Power equipment manufacturing,Small,2,6,11,three,8,Daytime,Machining tools and welders
+A767,Medium Turbine Manufacturing Plant,Industrial,Power equipment manufacturing,Medium,10,30,55,three,14,Daytime,CNC machines and balancing
+A768,Large Hydroelectric Turbine Factory,Industrial,Power equipment manufacturing,Large,35,110,200,three,18,Continuous,Heavy machining and cranes
+A769,Industrial Turbine Assembly Complex,Industrial,Power equipment manufacturing,Very large,100,320,600,three,20,Continuous,Assembly lines and test rigs
+A770,Small Electrical Substation,Public,Electricity transmission,Small,0.5,2,4,single,24,Continuous,Protection relays and lighting
+A771,Medium Distribution Substation,Public,Electricity distribution,Medium,2,6,11,three,24,Continuous,Transformers and cooling fans
+A772,Large Urban Power Substation,Public,Electricity distribution,Large,8,25,45,three,24,Continuous,Transformers and switchgear
+A773,Regional High Voltage Substation,Public,Electricity transmission,Large,15,45,82,three,24,Continuous,Transformers and cooling systems
+A774,National Transmission Switching Station,Public,Electricity transmission,Very large,25,75,140,three,24,Continuous,Switchgear and control systems
+A775,Small Electricity Distribution Control Room,Public,Electricity distribution,Small,1,3,6,single,24,Continuous,Control computers and cooling
+A776,Regional Electricity Load Dispatch Centre,Public,Electricity transmission,Large,8,25,45,three,24,Continuous,Dispatch servers and HVAC
+A777,National Grid Control Centre,Public,Electricity transmission,Very large,25,80,150,three,24,Continuous,Grid servers and cooling
+A778,Regional Power Metering Laboratory,Public,Electrical testing,Medium,3,9,16,three,10,Daytime,Meter calibrators and computers
+A779,National Electricity Meter Testing Centre,Public,Electrical testing,Large,10,30,55,three,12,Daytime,Calibration benches and testers
+A780,Small Smart Meter Assembly Workshop,Industrial,Electrical equipment manufacturing,Small,1,3,6,single,8,Daytime,Circuit boards and soldering
+A781,Medium Smart Meter Manufacturing Plant,Industrial,Electrical equipment manufacturing,Medium,8,24,45,three,14,Daytime,Assembly machines and testers
+A782,Large Smart Electricity Meter Factory,Industrial,Electrical equipment manufacturing,Large,25,75,140,three,18,Continuous,Automated assembly and testing
+A783,Small Grid Battery Storage Station,Public,Energy storage,Small,1,3,6,single,24,Continuous,Battery racks and cooling
+A784,Medium Grid Battery Storage Facility,Public,Energy storage,Medium,5,15,28,three,24,Continuous,Inverters and battery cooling
+A785,Large Utility Battery Energy Storage Plant,Public,Energy storage,Large,20,60,110,three,24,Continuous,Battery containers and HVAC
+A786,National Grid Battery Storage Complex,Public,Energy storage,Very large,60,180,330,three,24,Continuous,Power converters and cooling
+A787,Small Energy Management Service Office,Commercial,Energy management,Small,0.5,2,4,single,9,Daytime,Computers and monitoring
+A788,Commercial Energy Efficiency Testing Centre,Commercial,Energy management,Medium,3,9,16,three,10,Daytime,Analyzers and test benches
+A789,Regional Renewable Energy Research Laboratory,Institutional,Energy research,Large,10,30,55,three,12,Daytime,Testing equipment and climate chambers
+A790,National Energy Research Institute,Institutional,Energy research,Large,18,55,100,three,14,Daytime,Laboratory equipment and servers
+A791,Small Electrical Safety Inspection Office,Public,Energy regulation,Small,0.5,2,4,single,8,Daytime,Testing meters and computers
+A792,Regional Electrical Compliance Testing Facility,Public,Energy regulation,Medium,4,12,22,three,10,Daytime,Insulation testers and load banks
+A793,National Power Quality Monitoring Centre,Public,Electricity monitoring,Large,8,25,45,three,24,Continuous,Monitoring equipment and servers
+A794,Regional Power Line Maintenance Depot,Public,Electricity maintenance,Medium,3,9,16,three,10,Daytime,Service vehicles and tools
+A795,Large Electricity Transmission Maintenance Base,Public,Electricity maintenance,Large,12,35,65,three,12,Daytime,Workshop equipment and cranes
+A796,Small Power Line Pole Treatment Workshop,Industrial,Electrical infrastructure manufacturing,Small,2,5,9,three,8,Daytime,Wood treatment tanks and pumps
+A797,Medium Concrete Utility Pole Factory,Industrial,Electrical infrastructure manufacturing,Medium,10,30,55,three,12,Daytime,Mixers and vibration equipment
+A798,Large Electricity Transmission Tower Factory,Industrial,Electrical infrastructure manufacturing,Large,25,75,140,three,16,Daytime,Steel cutters and welding machines
+A799,Industrial Power Distribution Equipment Complex,Industrial,Electrical infrastructure manufacturing,Very large,80,250,450,three,20,Continuous,Assembly lines and test systems
+A800,National Electricity Infrastructure Operations Complex,Public,Electricity infrastructure,Very large,45,140,260,three,24,Continuous,Control systems and cooling
+A801,Rural Mobile Network Tower Site,Commercial,Telecommunications infrastructure,Small,0.8,2,4,single,24,Continuous,Radio units and batteries
+A802,Urban Mobile Network Tower Site,Commercial,Telecommunications infrastructure,Medium,2,5,9,three,24,Continuous,Radio equipment and cooling
+A803,High Capacity Urban Cellular Site,Commercial,Telecommunications infrastructure,Large,5,15,28,three,24,Continuous,Antennas and baseband units
+A804,Regional Mobile Network Tower Cluster,Commercial,Telecommunications infrastructure,Large,12,35,65,three,24,Continuous,Radio systems and cooling
+A805,National Cellular Network Hub,Commercial,Telecommunications infrastructure,Very large,35,110,200,three,24,Continuous,Network equipment and servers
+A806,Small Rural Telecom Repeater Station,Commercial,Telecommunications infrastructure,Small,0.3,1,2,single,24,Continuous,Signal repeaters and batteries
+A807,Regional Microwave Relay Station,Commercial,Telecommunications infrastructure,Medium,1,3,6,single,24,Continuous,Microwave dishes and routers
+A808,High Altitude Microwave Transmission Station,Commercial,Telecommunications infrastructure,Large,3,9,16,three,24,Continuous,Transmission equipment and cooling
+A809,Small Fibre Optic Network Node,Commercial,Telecommunications infrastructure,Small,0.2,0.8,1.5,single,24,Continuous,Optical switches and batteries
+A810,Regional Fibre Optic Distribution Hub,Commercial,Telecommunications infrastructure,Medium,2,6,11,three,24,Continuous,Fibre switches and routers
+A811,National Fibre Optic Network Exchange,Commercial,Telecommunications infrastructure,Large,12,35,65,three,24,Continuous,Optical routers and servers
+A812,Small Internet Service Provider Office,Commercial,Internet services,Small,1,3,6,single,12,Daytime,Servers and routers
+A813,Regional Internet Service Provider Hub,Commercial,Internet services,Medium,5,15,28,three,24,Continuous,Network servers and cooling
+A814,Large Broadband Network Operations Facility,Commercial,Internet services,Large,18,55,100,three,24,Continuous,Core routers and servers
+A815,National Internet Backbone Facility,Commercial,Internet infrastructure,Very large,60,180,330,three,24,Continuous,Backbone routers and cooling
+A816,Small Community Wireless Internet Station,Commercial,Internet services,Small,0.3,1,2,single,24,Continuous,Wireless access points and routers
+A817,Commercial Wireless Broadband Distribution Centre,Commercial,Internet services,Medium,3,9,16,three,24,Continuous,Radio transmitters and servers
+A818,Regional Fixed Wireless Access Hub,Commercial,Internet infrastructure,Medium,5,14,26,three,24,Continuous,Antennas and network switches
+A819,Large Wireless Communication Gateway,Commercial,Telecommunications infrastructure,Large,15,45,82,three,24,Continuous,Gateway routers and cooling
+A820,National Telecommunications Gateway Facility,Commercial,Telecommunications infrastructure,Very large,45,140,260,three,24,Continuous,Switching systems and servers
+A821,Small Telephone Exchange Station,Commercial,Telecommunications infrastructure,Small,1,3,6,single,24,Continuous,Telephone switches and batteries
+A822,Medium Digital Telephone Exchange,Commercial,Telecommunications infrastructure,Medium,4,12,22,three,24,Continuous,Switching equipment and cooling
+A823,Regional Voice Communications Exchange,Commercial,Telecommunications infrastructure,Large,12,35,65,three,24,Continuous,Voice switches and routers
+A824,National Telephone Switching Centre,Commercial,Telecommunications infrastructure,Very large,35,110,200,three,24,Continuous,Digital switches and servers
+A825,Small VoIP Communications Office,Commercial,Communication services,Small,1,3,6,single,12,Daytime,Voice servers and routers
+A826,Commercial VoIP Service Facility,Commercial,Communication services,Medium,4,12,22,three,24,Continuous,Voice gateways and switches
+A827,Enterprise Unified Communications Centre,Commercial,Communication services,Medium,5,15,28,three,16,Daytime,Communication servers and cooling
+A828,Regional Business Communications Hub,Commercial,Communication services,Large,12,35,65,three,18,Continuous,Telephone systems and servers
+A829,Small Satellite Communication Ground Station,Commercial,Satellite communications,Small,1,3,6,single,24,Continuous,Satellite dishes and receivers
+A830,Regional Satellite Uplink Facility,Commercial,Satellite communications,Medium,5,14,26,three,18,Continuous,Uplink transmitters and cooling
+A831,Large Satellite Earth Station,Commercial,Satellite communications,Large,15,45,82,three,24,Continuous,Tracking antennas and transmitters
+A832,National Satellite Communications Gateway,Commercial,Satellite communications,Very large,35,110,200,three,24,Continuous,Satellite systems and servers
+A833,Small Television Signal Relay Station,Commercial,Broadcast infrastructure,Small,0.5,2,4,single,24,Continuous,Transmitters and antennas
+A834,Regional Digital Television Transmitter,Commercial,Broadcast infrastructure,Medium,3,9,16,three,24,Continuous,Broadcast transmitters and cooling
+A835,Large Television Transmission Centre,Commercial,Broadcast infrastructure,Large,12,35,65,three,24,Continuous,High power transmitters
+A836,Regional Radio Signal Distribution Hub,Commercial,Broadcast infrastructure,Medium,2,6,11,three,24,Continuous,Radio transmitters and antennas
+A837,National Radio Transmission Complex,Commercial,Broadcast infrastructure,Large,15,45,82,three,24,Continuous,Transmission equipment and cooling
+A838,Small Telecom Equipment Maintenance Workshop,Commercial,Network maintenance,Small,1,3,6,single,8,Daytime,Testing tools and soldering
+A839,Medium Telecommunications Repair Centre,Commercial,Network maintenance,Medium,4,12,22,three,10,Daytime,Diagnostic equipment and benches
+A840,Large Network Equipment Refurbishment Facility,Industrial,Network equipment manufacturing,Large,15,45,82,three,14,Daytime,Repair stations and testers
+A841,Small Mobile Device Repair Workshop,Commercial,Electronics repair,Small,0.5,1.5,3,single,10,Daytime,Soldering tools and testers
+A842,Commercial Smartphone Repair Centre,Commercial,Electronics repair,Medium,2,6,11,three,12,Daytime,Repair benches and microscopes
+A843,Large Consumer Electronics Refurbishment Centre,Industrial,Electronics refurbishment,Large,10,30,55,three,14,Daytime,Testing benches and assembly tools
+A844,Small Electronics Assembly Workshop,Industrial,Electronics manufacturing,Small,2,5,9,three,8,Daytime,Soldering stations and testers
+A845,Medium Electronic Circuit Board Assembly Plant,Industrial,Electronics manufacturing,Medium,12,35,65,three,16,Daytime,Assembly machines and ovens
+A846,Large Printed Circuit Board Factory,Industrial,Electronics manufacturing,Large,40,120,220,three,20,Continuous,PCB production and ventilation
+A847,Industrial Electronic Components Manufacturing Complex,Industrial,Electronics manufacturing,Very large,120,380,700,three,24,Continuous,Automated assembly and ovens
+A848,Small Computer Hardware Assembly Workshop,Industrial,Computer manufacturing,Small,2,6,11,three,8,Daytime,Assembly benches and testers
+A849,Medium Computer Systems Assembly Plant,Industrial,Computer manufacturing,Medium,10,30,55,three,14,Daytime,Assembly lines and test systems
+A850,Large Computer Hardware Manufacturing Facility,Industrial,Computer manufacturing,Large,35,110,200,three,18,Continuous,Automated assembly and cooling
+A851,Small Network Router Assembly Unit,Industrial,Network equipment manufacturing,Small,2,5,9,three,8,Daytime,Circuit assembly and testers
+A852,Commercial Network Switch Manufacturing Plant,Industrial,Network equipment manufacturing,Medium,10,30,55,three,14,Daytime,Assembly machines and test benches
+A853,Large Telecommunications Equipment Factory,Industrial,Network equipment manufacturing,Large,35,100,180,three,18,Continuous,Production lines and cooling
+A854,Industrial Communication Hardware Manufacturing Complex,Industrial,Network equipment manufacturing,Very large,100,320,600,three,24,Continuous,Automated assembly and testing
+A855,Small Electronics Calibration Laboratory,Institutional,Electronics testing,Small,1,3,6,single,8,Daytime,Calibration benches and meters
+A856,Regional Telecommunications Testing Laboratory,Institutional,Telecommunications research,Medium,4,12,22,three,12,Daytime,Signal analyzers and computers
+A857,National Radio Frequency Testing Laboratory,Institutional,Telecommunications research,Large,12,35,65,three,14,Daytime,Radiation chambers and analyzers
+A858,Advanced Wireless Technology Research Centre,Institutional,Telecommunications research,Large,15,45,82,three,14,Daytime,Testing equipment and servers
+A859,Small Cybersecurity Monitoring Office,Commercial,Cybersecurity services,Small,1,3,6,single,12,Daytime,Workstations and routers
+A860,Commercial Cybersecurity Operations Centre,Commercial,Cybersecurity services,Medium,5,15,28,three,24,Continuous,Security servers and displays
+A861,Regional Network Security Operations Centre,Commercial,Cybersecurity services,Large,12,35,65,three,24,Continuous,Monitoring servers and cooling
+A862,National Cybersecurity Operations Facility,Public,Cybersecurity services,Very large,35,110,200,three,24,Continuous,Security systems and servers
+A863,Small Digital Transaction Processing Office,Commercial,Digital financial services,Small,1,3,6,single,12,Daytime,Transaction servers and routers
+A864,Commercial Electronic Payment Switching Centre,Commercial,Digital financial services,Medium,8,24,45,three,24,Continuous,Payment servers and cooling
+A865,National Digital Payment Processing Hub,Commercial,Digital financial services,Large,25,75,140,three,24,Continuous,Processing servers and UPS
+A866,Regional Financial Transaction Clearing Centre,Commercial,Financial technology,Large,15,45,82,three,24,Continuous,Database servers and cooling
+A867,National Electronic Transaction Exchange,Public,Digital public services,Very large,45,140,260,three,24,Continuous,Exchange servers and cooling
+A868,Small Cloud Computing Service Office,Commercial,Cloud computing,Medium,3,9,16,three,16,Continuous,Servers and networking equipment
+A869,Regional Cloud Computing Facility,Commercial,Cloud computing,Large,25,75,140,three,24,Continuous,Server racks and cooling
+A870,Telecommunications Edge Computing Station,Commercial,Cloud computing,Medium,5,15,28,three,24,Continuous,Edge servers and cooling
+A871,Regional Edge Computing Facility,Commercial,Cloud computing,Large,18,55,100,three,24,Continuous,Server racks and UPS
+A872,Small Network Data Backup Facility,Commercial,Digital storage,Small,2,6,11,three,24,Continuous,Storage servers and cooling
+A873,Regional Digital Archiving Facility,Commercial,Digital storage,Medium,8,24,45,three,24,Continuous,Storage arrays and cooling
+A874,Large Digital Content Distribution Hub,Commercial,Internet infrastructure,Large,20,60,110,three,24,Continuous,Content servers and routers
+A875,National Digital Content Delivery Centre,Commercial,Internet infrastructure,Very large,60,180,330,three,24,Continuous,Cache servers and cooling
+A876,Small Video Streaming Production Office,Commercial,Digital media services,Small,1,3,6,single,10,Daytime,Encoding computers and routers
+A877,Commercial Video Streaming Operations Facility,Commercial,Digital media services,Medium,5,15,28,three,18,Continuous,Encoding servers and cooling
+A878,Large Live Digital Broadcasting Centre,Commercial,Digital media services,Large,15,45,82,three,16,Continuous,Video encoders and servers
+A879,Small Digital Animation Studio,Commercial,Digital media production,Small,1,3,6,single,10,Daytime,Workstations and graphics cards
+A880,Medium Computer Graphics Production Studio,Commercial,Digital media production,Medium,5,15,28,three,12,Daytime,Rendering computers and cooling
+A881,Large Animation Rendering Facility,Commercial,Digital media production,Large,20,60,110,three,18,Continuous,Rendering servers and cooling
+A882,Industrial Computer Rendering Farm,Commercial,Cloud computing,Very large,80,250,450,three,24,Continuous,GPU servers and cooling
+A883,Small Software Development Office,Commercial,Software services,Small,0.5,2,4,single,9,Daytime,Computers and networking
+A884,Medium Software Engineering Centre,Commercial,Software services,Medium,3,9,16,three,10,Daytime,Workstations and servers
+A885,Large Software Development Campus,Commercial,Software services,Large,15,45,82,three,12,Daytime,Computer systems and HVAC
+A886,Small Digital Skills Training Laboratory,Institutional,ICT education,Small,1,3,6,single,9,Daytime,Computers and projectors
+A887,Medium ICT Training Institute,Institutional,ICT education,Medium,4,12,22,three,10,Daytime,Computer labs and networking
+A888,Large Telecommunications Training Campus,Institutional,ICT education,Large,12,35,65,three,12,Daytime,Network labs and servers
+A889,Small Internet Exchange Node,Commercial,Internet infrastructure,Small,1,3,6,single,24,Continuous,Routing switches and UPS
+A890,Regional Internet Exchange Point,Commercial,Internet infrastructure,Medium,5,15,28,three,24,Continuous,Core switches and routers
+A891,National Internet Exchange Facility,Commercial,Internet infrastructure,Large,18,55,100,three,24,Continuous,Peering routers and cooling
+A892,Small Telecom Battery Backup Station,Commercial,Telecommunications infrastructure,Small,0.5,2,4,single,24,Continuous,Battery banks and chargers
+A893,Regional Telecom Power Backup Facility,Commercial,Telecommunications infrastructure,Medium,4,12,22,three,24,Continuous,Rectifiers and battery racks
+A894,Large Telecommunications Backup Power Centre,Commercial,Telecommunications infrastructure,Large,15,45,82,three,24,Continuous,UPS systems and ventilation
+A895,Small Network Operations Monitoring Office,Commercial,Network management,Small,1,3,6,single,16,Continuous,Monitoring screens and routers
+A896,Regional Network Operations Centre,Commercial,Network management,Medium,5,15,28,three,24,Continuous,Control consoles and servers
+A897,Large National Network Management Centre,Commercial,Network management,Large,18,55,100,three,24,Continuous,Network servers and cooling
+A898,National Telecommunications Disaster Recovery Centre,Commercial,Network resilience,Large,25,75,140,three,24,Continuous,Backup servers and UPS
+A899,Regional Emergency Communication Coordination Hub,Public,Emergency communications,Medium,5,15,28,three,24,Continuous,Radio systems and servers
+A900,National Integrated Communications Coordination Centre,Public,Emergency communications,Very large,35,110,200,three,24,Continuous,Communication servers and cooling
+A901,Urban Taxi Dispatch Centre,Commercial,Passenger transport services,Small,0.5,2,4,single,12,Daytime,Computers and communication systems
+A902,Regional Taxi Fleet Operations Depot,Commercial,Passenger transport services,Medium,3,9,16,three,16,Continuous,Dispatch systems and lighting
+A903,National Ride Hailing Operations Centre,Commercial,Passenger transport services,Large,8,24,45,three,18,Continuous,Servers and control systems
+A904,Motorcycle Taxi Association Office,Commercial,Passenger transport services,Small,0.3,1.5,3,single,10,Daytime,Computers and charging sockets
+A905,Commercial Motorcycle Taxi Parking Hub,Commercial,Passenger transport services,Medium,2,6,11,three,16,Continuous,Lighting and battery chargers
+A906,Electric Motorcycle Battery Swapping Station,Commercial,Electric mobility services,Medium,5,15,28,three,18,Continuous,Battery chargers and cooling
+A907,Regional Electric Motorcycle Charging Depot,Commercial,Electric mobility services,Large,12,35,65,three,16,Night charging,Charging racks and transformers
+A908,Electric Bicycle Rental and Charging Station,Commercial,Electric mobility services,Small,1,3,6,single,12,Daytime,Bicycle chargers and lockers
+A909,Commercial Electric Bicycle Fleet Depot,Commercial,Electric mobility services,Medium,4,12,22,three,14,Night charging,Battery chargers and diagnostic tools
+A910,Public Bicycle Sharing Operations Centre,Public,Urban mobility services,Medium,2,6,11,three,14,Daytime,Control systems and chargers
+A911,Urban Car Rental Service Branch,Commercial,Vehicle rental services,Small,1,3,6,single,10,Daytime,Computers and security systems
+A912,Regional Vehicle Rental Operations Depot,Commercial,Vehicle rental services,Medium,4,12,22,three,12,Daytime,Vehicle chargers and workshop tools
+A913,Large Commercial Car Rental Fleet Centre,Commercial,Vehicle rental services,Large,12,35,65,three,16,Continuous,Charging equipment and compressors
+A914,Intercity Coach Operations Office,Commercial,Passenger transport services,Small,1,3,6,single,12,Daytime,Computers and communication systems
+A915,Regional Intercity Coach Depot,Commercial,Passenger transport services,Large,8,25,45,three,18,Continuous,Maintenance tools and lighting
+A916,National Coach Fleet Management Centre,Commercial,Passenger transport services,Large,12,35,65,three,20,Continuous,Dispatch servers and monitoring
+A917,School Bus Fleet Parking Facility,Commercial,Passenger transport services,Medium,3,9,16,three,10,Daytime,Lighting and maintenance tools
+A918,Large School Transport Operations Depot,Commercial,Passenger transport services,Large,8,24,45,three,14,Daytime,Vehicle chargers and compressors
+A919,Employee Shuttle Bus Operations Base,Commercial,Passenger transport services,Medium,4,12,22,three,14,Daytime,Charging equipment and lighting
+A920,Urban Minibus Fleet Parking Depot,Commercial,Passenger transport services,Medium,3,9,16,three,16,Continuous,Lighting and battery chargers
+A921,Large Public Bus Fleet Depot,Public,Public transport services,Large,15,45,82,three,20,Continuous,Workshop equipment and chargers
+A922,Electric Public Bus Charging Depot,Public,Public transport infrastructure,Very large,45,140,260,three,18,Night charging,Fast chargers and transformers
+A923,Urban Electric Bus Battery Exchange Facility,Public,Public transport infrastructure,Large,20,60,110,three,18,Continuous,Battery racks and cooling
+A924,Public Bus Fleet Maintenance Workshop,Public,Public transport maintenance,Large,12,35,65,three,12,Daytime,Vehicle lifts and compressors
+A925,Bus Engine Reconditioning Centre,Industrial,Vehicle component manufacturing,Medium,8,24,45,three,12,Intermittent heavy,Engine benches and lathes
+A926,Commercial Bus Body Manufacturing Factory,Industrial,Vehicle manufacturing,Large,30,90,165,three,16,Daytime,Welding robots and presses
+A927,Industrial Bus Assembly Plant,Industrial,Vehicle manufacturing,Very large,100,320,600,three,20,Continuous,Assembly conveyors and welders
+A928,Small Motorcycle Assembly Workshop,Industrial,Vehicle manufacturing,Medium,5,15,28,three,10,Daytime,Assembly tools and compressors
+A929,Commercial Motorcycle Assembly Factory,Industrial,Vehicle manufacturing,Large,20,60,110,three,16,Daytime,Assembly lines and testing equipment
+A930,Industrial Motorcycle Manufacturing Complex,Industrial,Vehicle manufacturing,Very large,80,250,450,three,20,Continuous,Automated assembly and conveyors
+A931,Small Three Wheeler Assembly Workshop,Industrial,Vehicle manufacturing,Medium,5,14,26,three,10,Daytime,Assembly tools and welders
+A932,Commercial Three Wheeler Production Plant,Industrial,Vehicle manufacturing,Large,25,75,140,three,16,Daytime,Assembly lines and paint booths
+A933,Large Passenger Vehicle Assembly Plant,Industrial,Vehicle manufacturing,Very large,120,380,700,three,20,Continuous,Robotic welding and conveyors
+A934,Commercial Light Truck Assembly Factory,Industrial,Vehicle manufacturing,Large,35,110,200,three,18,Continuous,Assembly lines and hydraulic presses
+A935,Industrial Heavy Truck Manufacturing Plant,Industrial,Vehicle manufacturing,Very large,150,450,850,three,24,Continuous,Heavy assembly and robotic welders
+A936,Small Vehicle Body Repair Workshop,Commercial,Vehicle body services,Small,2,5,9,three,8,Daytime,Body tools and welders
+A937,Commercial Vehicle Body Fabrication Factory,Industrial,Vehicle body manufacturing,Medium,12,35,65,three,14,Daytime,Metal presses and welding
+A938,Large Automotive Body Stamping Plant,Industrial,Vehicle component manufacturing,Large,45,140,260,three,18,Continuous,Hydraulic presses and feeders
+A939,Industrial Vehicle Chassis Manufacturing Plant,Industrial,Vehicle component manufacturing,Very large,100,300,550,three,20,Continuous,Robotic welders and conveyors
+A940,Small Automotive Seat Manufacturing Workshop,Industrial,Vehicle component manufacturing,Small,3,8,14,three,8,Daytime,Sewing machines and cutters
+A941,Commercial Vehicle Interior Components Factory,Industrial,Vehicle component manufacturing,Medium,12,35,65,three,14,Daytime,Cutting machines and presses
+A942,Large Automotive Upholstery Manufacturing Plant,Industrial,Vehicle component manufacturing,Large,25,75,140,three,16,Daytime,Industrial sewing and foam cutters
+A943,Small Automotive Wiring Harness Workshop,Industrial,Vehicle component manufacturing,Small,2,5,9,three,8,Daytime,Crimping machines and testers
+A944,Commercial Vehicle Electrical Harness Factory,Industrial,Vehicle component manufacturing,Medium,10,30,55,three,14,Daytime,Cable cutters and testers
+A945,Large Automotive Electronics Assembly Plant,Industrial,Vehicle component manufacturing,Large,35,110,200,three,18,Continuous,Assembly machines and testers
+A946,Small Vehicle Radiator Manufacturing Workshop,Industrial,Vehicle component manufacturing,Small,3,8,14,three,8,Daytime,Brazing tools and compressors
+A947,Commercial Automotive Cooling Systems Factory,Industrial,Vehicle component manufacturing,Medium,12,35,65,three,14,Daytime,Assembly machines and testers
+A948,Large Vehicle Exhaust Manufacturing Plant,Industrial,Vehicle component manufacturing,Large,20,60,110,three,16,Daytime,Metal forming and welders
+A949,Small Automotive Brake Component Workshop,Industrial,Vehicle component manufacturing,Small,3,8,14,three,8,Daytime,Grinding machines and presses
+A950,Commercial Brake Pad Manufacturing Factory,Industrial,Vehicle component manufacturing,Medium,15,42,78,three,16,Continuous,Mixing presses and curing ovens
+A951,Large Automotive Brake Systems Plant,Industrial,Vehicle component manufacturing,Large,40,120,220,three,18,Continuous,Hydraulic presses and test benches
+A952,Small Vehicle Filter Manufacturing Unit,Industrial,Vehicle component manufacturing,Small,2,6,11,three,8,Daytime,Filter presses and cutters
+A953,Commercial Automotive Filter Production Factory,Industrial,Vehicle component manufacturing,Medium,10,30,55,three,14,Daytime,Assembly machines and sealing equipment
+A954,Large Automotive Lubricant Packaging Plant,Industrial,Vehicle component manufacturing,Large,18,55,100,three,16,Daytime,Filling machines and conveyors
+A955,Small Vehicle Wheel Manufacturing Workshop,Industrial,Vehicle component manufacturing,Medium,5,14,26,three,8,Daytime,Metal presses and lathes
+A956,Commercial Alloy Wheel Production Plant,Industrial,Vehicle component manufacturing,Large,30,90,165,three,16,Continuous,Casting machines and furnaces
+A957,Large Automotive Wheel Machining Factory,Industrial,Vehicle component manufacturing,Large,25,75,140,three,18,Daytime,CNC lathes and grinders
+A958,Small Tyre Retreading Workshop,Industrial,Tyre services,Small,3,8,14,three,8,Daytime,Tyre buffers and curing press
+A959,Commercial Tyre Remoulding Factory,Industrial,Tyre services,Medium,12,35,65,three,14,Daytime,Curing presses and compressors
+A960,Large Commercial Tyre Retreading Plant,Industrial,Tyre services,Large,30,90,165,three,18,Continuous,Industrial buffers and curing chambers
+A961,Small Vehicle Glass Installation Centre,Commercial,Vehicle glass services,Small,1,3,6,single,8,Daytime,Glass cutters and polishers
+A962,Commercial Automotive Glass Processing Factory,Industrial,Vehicle component manufacturing,Medium,10,30,55,three,12,Daytime,Glass cutters and tempering ovens
+A963,Large Vehicle Windscreen Manufacturing Plant,Industrial,Vehicle component manufacturing,Large,35,110,200,three,18,Continuous,Glass furnaces and laminators
+A964,Small Vehicle Paint and Finishing Workshop,Commercial,Vehicle finishing services,Small,2,6,11,three,8,Daytime,Paint compressors and extractors
+A965,Commercial Automotive Paint Centre,Commercial,Vehicle finishing services,Medium,5,15,28,three,10,Daytime,Spray booths and compressors
+A966,Large Vehicle Industrial Paint Facility,Industrial,Vehicle finishing services,Large,25,75,140,three,16,Continuous,Paint booths and curing ovens
+A967,Commercial Vehicle Inspection Centre,Commercial,Vehicle testing services,Medium,3,9,16,three,10,Daytime,Inspection lifts and testers
+A968,Regional Motor Vehicle Technical Inspection Facility,Public,Vehicle testing services,Large,8,24,45,three,12,Daytime,Diagnostic equipment and lifts
+A969,National Vehicle Emissions Testing Centre,Public,Environmental testing,Medium,4,12,22,three,10,Daytime,Gas analyzers and computers
+A970,Commercial Vehicle Roadworthiness Testing Complex,Public,Vehicle testing services,Large,15,45,82,three,14,Daytime,Brake testers and rollers
+A971,Small Driver Training School,Commercial,Driver training services,Small,0.5,2,4,single,8,Daytime,Computers and simulators
+A972,Regional Driving Simulation Training Centre,Institutional,Transport education,Medium,3,9,16,three,10,Daytime,Driving simulators and projectors
+A973,Large Commercial Driver Training Campus,Institutional,Transport education,Large,10,30,55,three,12,Daytime,Simulators and workshop equipment
+A974,Small Traffic Enforcement Office,Public,Transport administration,Small,0.5,2,4,single,10,Daytime,Computers and communication systems
+A975,Regional Road Traffic Monitoring Centre,Public,Transport administration,Medium,4,12,22,three,24,Continuous,Cameras and monitoring servers
+A976,National Road Traffic Control Complex,Public,Transport administration,Large,15,45,82,three,24,Continuous,Traffic servers and communication systems
+A977,Commercial Vehicle Weighbridge Station,Public,Road transport infrastructure,Small,1,3,6,single,16,Continuous,Weighing sensors and computers
+A978,Regional Heavy Vehicle Weighing Complex,Public,Road transport infrastructure,Medium,5,14,26,three,18,Continuous,Weighbridge systems and lighting
+A979,Large Automated Highway Weighing Station,Public,Road transport infrastructure,Large,10,30,55,three,24,Continuous,Automated sensors and cameras
+A980,Commercial Inland Container Handling Yard,Commercial,Freight transport services,Large,18,55,100,three,16,Daytime,Container cranes and lighting
+A981,Regional Container Freight Transfer Depot,Commercial,Freight transport services,Large,25,75,140,three,18,Daytime,Reach stackers and conveyors
+A982,Large Intermodal Freight Terminal,Commercial,Freight transport services,Very large,60,180,330,three,20,Continuous,Container cranes and loaders
+A983,Small Cargo Consolidation Warehouse,Commercial,Freight transport services,Medium,3,9,16,three,12,Daytime,Sorting equipment and scanners
+A984,Regional Freight Cargo Handling Centre,Commercial,Freight transport services,Large,15,45,82,three,16,Daytime,Conveyors and loading systems
+A985,Large Heavy Goods Vehicle Parking Facility,Commercial,Road transport services,Large,8,24,45,three,18,Continuous,Lighting and security systems
+A986,Commercial Long Distance Truck Fleet Depot,Commercial,Road transport services,Large,12,35,65,three,16,Continuous,Workshop tools and compressors
+A987,Regional Truck Driver Rest Facility,Commercial,Road transport services,Medium,4,12,22,three,16,Continuous,Kitchen equipment and lighting
+A988,Large Commercial Truck Washing Centre,Commercial,Vehicle cleaning services,Medium,5,15,28,three,12,Daytime,Pressure washers and pumps
+A989,Industrial Heavy Vehicle Washing Facility,Commercial,Vehicle cleaning services,Large,15,45,82,three,14,Daytime,Water pumps and drying systems
+A990,Small Aircraft Maintenance Workshop,Commercial,Aviation maintenance services,Medium,5,14,26,three,10,Intermittent heavy,Aircraft tools and compressors
+A991,Regional Aircraft Maintenance Hangar,Commercial,Aviation maintenance services,Large,18,55,100,three,14,Daytime,Hangar lighting and lifts
+A992,Large Aircraft Overhaul Facility,Industrial,Aviation maintenance services,Very large,80,250,450,three,20,Continuous,Engine test equipment and cranes
+A993,Aircraft Component Repair Laboratory,Commercial,Aviation maintenance services,Medium,5,15,28,three,12,Daytime,Precision tools and testers
+A994,Aircraft Avionics Testing Centre,Commercial,Aviation maintenance services,Medium,4,12,22,three,12,Daytime,Avionics benches and analyzers
+A995,Airport Ground Support Equipment Depot,Commercial,Airport support services,Large,12,35,65,three,16,Continuous,Ground equipment and chargers
+A996,Airport Baggage Handling Maintenance Centre,Commercial,Airport support services,Medium,8,24,45,three,18,Continuous,Conveyor motors and controls
+A997,Airport Aircraft Catering Preparation Facility,Commercial,Aviation support services,Large,15,45,82,three,16,Daytime,Industrial ovens and chillers
+A998,Regional Airport Ground Vehicle Charging Depot,Commercial,Airport support services,Medium,8,24,45,three,16,Night charging,Vehicle chargers and transformers
+A999,Inland Water Ferry Operations Base,Public,Water transport services,Medium,3,9,16,three,14,Daytime,Navigation systems and pumps
+A1000,Commercial Lake Transport Vessel Maintenance Yard,Commercial,Water transport services,Large,12,35,65,three,12,Intermittent heavy,Welding tools and lifting equipment
