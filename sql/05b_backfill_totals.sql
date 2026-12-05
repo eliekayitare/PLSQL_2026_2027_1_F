@@ -1,12 +1,3 @@
--- =====================================================================
--- 05b_backfill_totals.sql
--- Run ONCE, after 05_triggers.sql, if complaints were loaded BEFORE the
--- triggers existed (their severity_class is empty and model_totals is empty).
--- It is safe to run again: it only fills what is missing and rebuilds the totals.
--- Run as NHTSA_PROJ with Run Script (F5).
--- =====================================================================
-
--- The totals are rebuilt in one go below, so switch the totals trigger off meanwhile
 ALTER TRIGGER trg_cmpl_update_totals DISABLE;
 
 -- 1. Fill severity_class for rows loaded before trigger T1 existed
@@ -35,7 +26,7 @@ COMMIT;
 
 ALTER TRIGGER trg_cmpl_update_totals ENABLE;
 
--- 3. Check: the two numbers must be equal
+-- 3. Check
 SELECT (SELECT COUNT(*) FROM complaints)                  AS complaints_rows,
        (SELECT NVL(SUM(total_complaints), 0) FROM model_totals) AS totals_sum
 FROM   dual;
