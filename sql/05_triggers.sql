@@ -1,24 +1,17 @@
 -- =====================================================================
 -- 05_triggers.sql
--- Project : Vehicle Safety Recall and Complaint Tracker (NHTSA)
--- Run as  : NHTSA_PROJ (after 04_etl_load_pkg.sql)
 -- Purpose : Step 8 and 9 - automatic actions and the audit history
 --   T1 trg_cmpl_set_severity     auto-fill severity_class (BEFORE, row level)
 --   T2 trg_cmpl_validate_guard   block bad direct DML (BEFORE, row level)  rules R2, R3
 --   T3 trg_cmpl_update_totals    keep model_totals up to date (compound)
 --   T4 trg_cmpl_threshold_alert  raise / escalate alerts (compound)       rule R4
 --   T5 trg_audit_thresholds, trg_audit_alerts, trg_audit_users            history, rule R6
--- Re-runnable (CREATE OR REPLACE).
--- Before a very large bulk load, disable the two compound triggers:
---   ALTER TRIGGER trg_cmpl_threshold_alert DISABLE;
---   ALTER TRIGGER trg_cmpl_update_totals   DISABLE;
--- and enable them again afterwards (then run 05b_backfill_totals.sql).
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- Helper: the application user set by nhtsa_rules_pkg.check_user_access.
+-- Helper: the application user set by nhtsa_rules_pkg.check_user_access
 -- Returns NULL (never an error) when no valid user id is set, so an odd
--- CLIENT_IDENTIFIER can never make a trigger fail.
+-- CLIENT_IDENTIFIER can never make a trigger fail
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_app_user RETURN NUMBER IS
   v_id VARCHAR2(64) := SYS_CONTEXT('USERENV', 'CLIENT_IDENTIFIER');
@@ -53,8 +46,7 @@ END trg_cmpl_set_severity;
 /
 
 -- ---------------------------------------------------------------------
--- T2: Guard on direct inserts and updates (the ETL package already checks
---     these rules; this trigger protects the table from any other route)
+-- T2: Guard on direct inserts and updates 
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE TRIGGER trg_cmpl_validate_guard
 BEFORE INSERT OR UPDATE ON complaints
@@ -82,9 +74,9 @@ END trg_cmpl_validate_guard;
 -- T3: Keep model_totals up to date (compound trigger)
 --     Each row only records a small change in memory. After the statement,
 --     ONE merge per affected model is applied (not one merge per row),
---     which is much faster for 1000-row batches.
+--     which is much faster for 1000-row batches
 --     It fires on every UPDATE, so a change of crash/fire/injured/deaths
---     (which changes severity_class through T1) is also counted.
+--     (which changes severity_class through T1) is also counted
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE TRIGGER trg_cmpl_update_totals
 FOR INSERT OR UPDATE OR DELETE ON complaints
@@ -163,7 +155,7 @@ END trg_cmpl_update_totals;
 --     escalate an alert. Querying COMPLAINTS here is safe because this
 --     part runs after the statement, so there is no mutating-table error.
 --     Severity: WATCH / WARNING / CRITICAL from the counts; CRITICAL also
---     when the period contains a crash, fire or death complaint.
+--     when the period contains a fire or death complaint.
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE TRIGGER trg_cmpl_threshold_alert
 FOR INSERT ON complaints
@@ -212,7 +204,7 @@ COMPOUND TRIGGER
 
       IF v_found THEN
         SELECT COUNT(*), MIN(received_date), MAX(received_date),
-               COUNT(CASE WHEN severity_class = 'CRITICAL' THEN 1 END)
+               COUNT(CASE WHEN fire_flag = 'Y' OR deaths > 0 THEN 1 END)
         INTO   v_cnt, v_min_dt, v_max_dt, v_crit_cnt
         FROM   complaints
         WHERE  model_id = v_model_id
