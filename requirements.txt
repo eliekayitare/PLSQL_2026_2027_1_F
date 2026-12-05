@@ -1,0 +1,4 @@
+oracledb
+pandas
+matplotlib
+jupyter
