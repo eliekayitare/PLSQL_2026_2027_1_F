@@ -1,4 +1,4 @@
--- 01b_role_permissions.sql
+-- 01c_role_permissions.sql
 
 
 insert into role_permissions
