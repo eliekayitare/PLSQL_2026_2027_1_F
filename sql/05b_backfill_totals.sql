@@ -1,7 +1,6 @@
 ALTER TRIGGER trg_cmpl_update_totals DISABLE;
 
 -- 1. Fill severity_class for rows loaded before trigger T1 existed
---    (same rule as T1: CRITICAL if crash, fire or death; SERIOUS if injured)
 UPDATE complaints
 SET    severity_class = CASE
                           WHEN crash_flag = 'Y' OR fire_flag = 'Y' OR deaths > 0 THEN 'CRITICAL'
