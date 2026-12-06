@@ -4,7 +4,7 @@ import { Badge, Button, Card, HowItWorks, ResultBox, StatTile, Table, useAction,
 
 export default function AdminPage({ onUsersChanged }: { onUsersChanged: () => void }) {
   const { t, tv, roles } = useT();
-  const { data, reload } = useData(["users", "departments", "alerts", "audit"]);
+  const { data, reload } = useData(["users", "departments", "rooms", "alerts", "audit"]);
   const { result, run, busy, clear } = useAction(() => {
     reload();
     onUsersChanged();
@@ -28,6 +28,7 @@ export default function AdminPage({ onUsersChanged }: { onUsersChanged: () => vo
         <p>{t("admin.how2")}</p>
         <p>{t("admin.how3")}</p>
         <p>{t("admin.how4")}</p>
+        <p>{t("admin.how5")}</p>
       </HowItWorks>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -70,8 +71,36 @@ export default function AdminPage({ onUsersChanged }: { onUsersChanged: () => vo
         </Card>
       </div>
 
+      <Card title={t("admin.roomThresholds")} role={tv("role", "ADMINISTRATOR")} note={t("admin.roomThresholdsNote")}>
+        <div className="grid max-h-96 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
+          {(data.rooms ?? []).map((r) => (
+            <form key={String(r.room_id)} className="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const value = Number(new FormData(e.currentTarget).get("threshold"));
+                run(`rooms/${r.room_id}/threshold`, { threshold: value },
+                  () => t("ok.roomThreshold", { room: r.room_number, value }));
+              }}>
+              <span className="mr-auto">
+                <strong>{r.room_number}</strong>{" "}
+                <Badge tone={r.room_state === "FULL" ? "bad" : r.room_state === "ALMOST_FULL" ? "warn" : "plain"}>
+                  {tv("roomState", r.room_state)}
+                </Badge>
+                <span className="block text-xs text-muted">
+                  {r.department_name} · {t("rooms.freeOf", { free: r.free_beds, total: r.total_beds })}
+                </span>
+              </span>
+              <input name="threshold" type="number" min={1} max={9} defaultValue={String(r.low_beds_threshold)}
+                aria-label={`${r.room_number}: ${t("admin.freeBeds")}`}
+                className="w-14 rounded-lg border border-line bg-surface px-2 py-1 text-right tabular-nums text-ink" />
+              <Button type="submit" kind="plain" disabled={busy}>{t("admin.save")}</Button>
+            </form>
+          ))}
+        </div>
+      </Card>
+
       <Card title={t("admin.alerts")} note={t("admin.alertsNote")}>
-        <Table search rows={alerts} columns={[["alert_id", t("admin.colId")], ["created_at", t("admin.colCreated")], ["department_name", t("admin.colDepartment")],
+        <Table search rows={alerts} columns={[["alert_id", t("admin.colId")], ["created_at", t("admin.colCreated")], ["department_name", t("admin.colDepartment")], ["room_number", t("admin.colRoom")],
           ["alert_type", t("admin.colType")], ["alert_status", t("admin.colStatus")], ["alert_message", t("admin.colMessage")]]} />
       </Card>
 

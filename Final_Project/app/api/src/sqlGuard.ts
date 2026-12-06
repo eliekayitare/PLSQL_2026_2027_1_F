@@ -4,7 +4,8 @@
 
 // The only objects the chatbot may read: aggregated reporting views, no patient names.
 export const APPROVED_VIEWS: Record<string, string> = {
-  V_BED_SUMMARY: "Live beds per demo department: total, available, occupied, cleaning, maintenance, occupancy % and alert threshold %.",
+  V_BED_SUMMARY: "Live beds per department: total, available, occupied, cleaning, maintenance, occupancy % and alert threshold %.",
+  V_ROOM_SUMMARY: "Live beds per room: room number, department, total, free, occupied, cleaning beds, the reminder threshold (low_beds_threshold) and room_state (OK, ALMOST_FULL, FULL).",
   V_REM20_MONTHLY: "Chile REM-20 data, one row per hospital ward per month (2014-2026): beds, occupancy %, stays, discharges, deaths, mortality %, quality flag.",
   V_NATIONAL_MONTHLY_OCCUPANCY: "National average occupancy % per month and care level.",
   V_Q1_TOP_OCCUPANCY_12M: "Q1: wards ranked by average occupancy over the last 12 months (occupancy_rank 1 = highest).",
