@@ -16,6 +16,8 @@ from functools import wraps
 
 import oracledb
 from dotenv import load_dotenv
+from datetime import date
+
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 
 from db import close_db, get_db, oracle_message, report
@@ -30,8 +32,8 @@ app.teardown_appcontext(close_db)
 # which menu items each role sees (the database checks again anyway)
 # (title, roles, page) - page None = not built yet
 MENU = [
-    ("Data entry",       "DATA_ENTRY,ADMIN",                    None),
-    ("Review & alerts",  "SUPERVISOR,ADMIN",                    None),
+    ("Data entry",       "DATA_ENTRY,ADMIN",                    "entry"),
+    ("Review & alerts",  "SUPERVISOR,ADMIN",                    "review"),
     ("Reports & graphs", "ANALYST,SUPERVISOR,ADMIN,DATA_ENTRY", "reports"),
     ("Prediction",       "ANALYST,SUPERVISOR,ADMIN",            None),
     ("Ask the AI",       "ANALYST,SUPERVISOR,ADMIN,DATA_ENTRY", None),
@@ -143,6 +145,171 @@ def reports():
                  f"{min(milk, key=lambda m: m['LITRES'])['MONTH_LABEL']}.") if milk else "No milk recorded.",
     }
     return render_template("reports.html", d=data, insights=insights, fmt=fmt)
+
+
+
+# ---------------------------------------------------------------------
+# Data entry (PKG_HARVEST). The page only sends what the user typed;
+# Oracle decides: the role (package), the district, the status, the
+# yield and alerts (triggers), and writes the history.
+# ---------------------------------------------------------------------
+def number(field):
+    """A number typed in a form field, or None when left empty."""
+    text = request.form.get(field, "").strip().replace(",", "")
+    return float(text) if text else None
+
+
+@app.route("/entry")
+@login_required
+def entry():
+    segment = request.args.get("segment", "").strip()
+    farmer_no = request.args.get("farmer", "").strip()
+    district = request.args.get("district", "").strip()
+    crops, districts, my_farmers, pending = [], [], [], []
+    farmer = plots = harvests = None
+    try:
+        crops = report("pkg_harvest.crop_list")
+        districts = report("pkg_harvest.district_list")
+        my_farmers = report("pkg_harvest.my_farmers")
+        pending = report("pkg_harvest.pending_harvests")
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")            # not allowed on this page at all
+        return redirect(url_for("home"))
+
+    # a district chosen in the drop-down: Oracle decides if this user may see it
+    if district:
+        try:
+            my_farmers = report("pkg_harvest.district_farmers", int(district))
+        except oracledb.DatabaseError as e:
+            flash(oracle_message(e), "error")        # e.g. DATA_ENTRY choosing another district
+            district = ""
+
+    if segment and farmer_no:
+        try:
+            farmer = report("pkg_harvest.find_farmer", int(segment), int(farmer_no))[0]
+            plots = report("pkg_harvest.farmer_plots", farmer["FARMER_ID"])
+            harvests = report("pkg_harvest.farmer_harvests", farmer["FARMER_ID"])
+        except oracledb.DatabaseError as e:
+            flash(oracle_message(e), "error")        # wrong district, farmer not found
+            farmer = None
+        except ValueError:
+            flash("Segment and farmer number must be numbers.", "error")
+
+    shown = int(district) if district else session.get("district")
+    return render_template("entry.html", crops=crops, districts=districts, shown=shown,
+                           my_farmers=my_farmers, pending=pending,
+                           farmer=farmer, plots=plots, harvests=harvests, fmt=fmt,
+                           segment=segment, farmer_no=farmer_no, today=date.today().isoformat())
+
+
+def back_to_farmer():
+    return redirect(url_for("entry", segment=request.form.get("segment"),
+                            farmer=request.form.get("farmer")))
+
+
+@app.route("/entry/add", methods=["POST"])
+@login_required
+def entry_add():
+    try:
+        interview = request.form.get("interview") or None
+        new_id = get_db().cursor().callfunc("pkg_harvest.add_harvest", int, [
+            int(request.form["plot_id"]),
+            int(request.form["crop_id"]),
+            number("qty_kg"),
+            request.form.get("unit") or "Kg",
+            request.form.get("seed_type") or None,
+            request.form.get("sowing_period") or None,
+            date.fromisoformat(interview) if interview else date.today(),
+        ])
+        flash(f"Harvest {new_id} saved. It now waits for a supervisor (PENDING).", "info")
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")
+    except (KeyError, ValueError):
+        flash("Please choose a plot and a crop, and type numbers only.", "error")
+    return back_to_farmer()
+
+
+@app.route("/entry/<int:harvest_id>/update", methods=["POST"])
+@login_required
+def entry_update(harvest_id):
+    try:
+        get_db().cursor().callproc("pkg_harvest.update_qty", [harvest_id, number("qty_kg")])
+        flash(f"Harvest {harvest_id} changed. It goes back to the supervisor (PENDING).", "info")
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")
+    except ValueError:
+        flash("Type a number for the kilograms.", "error")
+    return back_to_farmer()
+
+
+@app.route("/entry/<int:harvest_id>/delete", methods=["POST"])
+@login_required
+def entry_delete(harvest_id):
+    try:
+        get_db().cursor().callproc("pkg_harvest.delete_harvest", [harvest_id])
+        flash(f"Harvest {harvest_id} deleted.", "info")
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")
+    return back_to_farmer()
+
+
+
+# ---------------------------------------------------------------------
+# Review & alerts (PKG_REVIEW): the supervisor's desk
+# ---------------------------------------------------------------------
+@app.route("/review")
+@login_required
+def review():
+    try:
+        lists = {
+            "pending":  report("pkg_review.pending_harvests"),
+            "approved": report("pkg_review.approved_harvests"),
+            "locked":   report("pkg_review.locked_harvests"),
+            "alerts":   report("pkg_review.open_alerts"),
+            "refused":  report("pkg_review.refused_attempts"),
+        }
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")           # e.g. DATA_ENTRY or ANALYST
+        return redirect(url_for("home"))
+    return render_template("review.html", fmt=fmt, **lists)
+
+
+# button name -> (package procedure, message)
+REVIEW_ACTIONS = {
+    "approve":   ("pkg_review.approve_harvest", "approved"),
+    "lock":      ("pkg_review.lock_harvest",    "locked"),
+    "send_back": ("pkg_review.send_back",       "sent back to PENDING"),
+}
+
+
+@app.route("/review/<int:harvest_id>/<action>", methods=["POST"])
+@login_required
+def review_action(harvest_id, action):
+    try:
+        if action == "unlock":
+            get_db().cursor().callproc("pkg_review.unlock_harvest",
+                                       [harvest_id, request.form.get("reason", "")])
+            flash(f"Harvest {harvest_id} unlocked. Your reason is saved in the history.", "info")
+        elif action in REVIEW_ACTIONS:
+            procedure, done = REVIEW_ACTIONS[action]
+            get_db().cursor().callproc(procedure, [harvest_id])
+            flash(f"Harvest {harvest_id} {done}.", "info")
+        else:
+            flash("Unknown action.", "error")
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")
+    return redirect(url_for("review"))
+
+
+@app.route("/review/alert/<int:alert_id>/<decision>", methods=["POST"])
+@login_required
+def review_alert(alert_id, decision):
+    try:
+        get_db().cursor().callproc("pkg_review.review_alert", [alert_id, decision.upper()])
+        flash(f"Alert {alert_id} {'accepted' if decision.upper() == 'APPROVED' else 'rejected'}.", "info")
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")
+    return redirect(url_for("review"))
 
 
 if __name__ == "__main__":

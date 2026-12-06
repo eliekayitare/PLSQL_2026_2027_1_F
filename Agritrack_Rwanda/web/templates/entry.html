@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Data entry - AgriTrack Rwanda{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('home') }}">&larr; Home</a></p>
+<h1>Data entry: harvests</h1>
+<p class="muted">
+  Find a farmer, then add or correct a harvest.
+  {% if session.role == 'DATA_ENTRY' %}
+    You work on <strong>district {{ session.district }}</strong>; everything you save waits for a supervisor (PENDING).
+  {% endif %}
+</p>
+
+<div class="entry-layout">
+  <!-- left: find a farmer -->
+  <aside class="card">
+    <h2>Find a farmer</h2>
+    <form method="get" action="{{ url_for('entry') }}" class="form-grid">
+      <label>Segment number <input name="segment" value="{{ segment }}" inputmode="numeric" required></label>
+      <label>Farmer number  <input name="farmer"  value="{{ farmer_no }}" inputmode="numeric" required></label>
+      <button class="btn" type="submit">Find</button>
+    </form>
+
+    <h3>Browse a district</h3>
+    <form method="get" action="{{ url_for('entry') }}">
+      <select name="district" onchange="this.form.submit()" class="district-select">
+        {% set ns = namespace(prov='') %}
+        {% for d in districts %}
+          {% if d.PROVINCE_NAME != ns.prov %}
+            {% if ns.prov %}</optgroup>{% endif %}
+            <optgroup label="{{ d.PROVINCE_NAME }}">
+            {% set ns.prov = d.PROVINCE_NAME %}
+          {% endif %}
+          <option value="{{ d.DISTRICT_ID }}" {{ 'selected' if d.DISTRICT_ID == shown }}>
+            {{ d.DISTRICT_NAME }}{{ ' (yours)' if d.DISTRICT_ID == session.district }}
+          </option>
+        {% endfor %}
+        </optgroup>
+      </select>
+    </form>
+
+    <h3>Farmers</h3>
+    <ul class="pick-list">
+      {% for f in my_farmers %}
+        <li><a href="{{ url_for('entry', segment=f.SEGMENT_ID, farmer=f.FARMER_NO) }}">
+          Segment {{ f.SEGMENT_ID }} &middot; farmer {{ f.FARMER_NO }}</a>
+          <span class="muted">{{ f.DISTRICT_NAME }}, {{ f.PLOTS }} plot{{ 's' if f.PLOTS != 1 }}</span></li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <!-- right: the farmer -->
+  <section>
+    {% if farmer %}
+      <div class="card">
+        <h2>Farmer {{ farmer.FARMER_NO }}, segment {{ farmer.SEGMENT_ID }}</h2>
+        <p class="muted">
+          {{ farmer.DISTRICT_NAME }} &middot; {{ farmer.FARMER_TYPE }}
+          {% if farmer.SEX %} &middot; {{ 'Woman' if farmer.SEX == 'F' else 'Man' }}{% endif %}
+          {%- if farmer.AGE %}, {{ farmer.AGE }} years{% endif %}
+          &middot; total harvest <strong>{{ fmt(farmer.TOTAL_HARVEST_KG) }} kg</strong>
+        </p>
+
+        <h3>Harvests</h3>
+        <table class="table">
+          <thead><tr><th>#</th><th>Plot</th><th>Crop</th><th>Kg</th><th>Yield t/ha</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          {% for h in harvests %}
+            <tr>
+              <td>{{ h.HARVEST_ID }}</td>
+              <td>{{ h.PLOT_NO }}</td>
+              <td>{{ h.CROP_NAME }}</td>
+              <td>
+                <form method="post" action="{{ url_for('entry_update', harvest_id=h.HARVEST_ID) }}" class="inline">
+                  <input type="hidden" name="segment" value="{{ segment }}">
+                  <input type="hidden" name="farmer"  value="{{ farmer_no }}">
+                  <input name="qty_kg" value="{{ h.QTY_KG if h.QTY_KG is not none }}" size="8" {% if h.STATUS == 'LOCKED' %}disabled{% endif %}>
+                  {% if h.STATUS != 'LOCKED' %}<button class="btn btn-small" type="submit">Save</button>{% endif %}
+                </form>
+              </td>
+              <td class="{{ 'too-high' if h.MAX_YIELD_T_HA and h.YIELD_T_HA and h.YIELD_T_HA > h.MAX_YIELD_T_HA }}">
+                {{ h.YIELD_T_HA if h.YIELD_T_HA is not none else '-' }}
+              </td>
+              <td><span class="status status-{{ h.STATUS|lower }}">{{ h.STATUS }}</span></td>
+              <td>
+                {% if h.STATUS == 'PENDING' %}
+                <form method="post" action="{{ url_for('entry_delete', harvest_id=h.HARVEST_ID) }}"
+                      onsubmit="return confirm('Delete harvest {{ h.HARVEST_ID }}?');">
+                  <input type="hidden" name="segment" value="{{ segment }}">
+                  <input type="hidden" name="farmer"  value="{{ farmer_no }}">
+                  <button class="btn btn-small btn-danger" type="submit">Delete</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="7" class="muted">No harvests yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Add a harvest</h2>
+        <form method="post" action="{{ url_for('entry_add') }}" class="form-grid two">
+          <input type="hidden" name="segment" value="{{ segment }}">
+          <input type="hidden" name="farmer"  value="{{ farmer_no }}">
+          <label>Plot
+            <select name="plot_id" required>
+              {% for p in plots %}
+                <option value="{{ p.FARM_PLOT_ID }}">Plot {{ p.PLOT_NO }} ({{ fmt(p.AREA_SQM) }} m&sup2;{{ ', irrigated' if p.IRRIGATED == 'Y' }})</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Crop
+            <select name="crop_id" required>
+              <option value="">Choose a crop</option>
+              {% for c in crops %}<option value="{{ c.CROP_ID }}">{{ c.CROP_NAME }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Harvest (kg) <input name="qty_kg" inputmode="decimal" placeholder="empty = not harvested yet"></label>
+          <label>Unit used
+            <select name="unit">
+              <option>Kg</option><option>Bag</option><option>Basket</option><option>Bunch</option><option>Piece</option>
+            </select>
+          </label>
+          <label>Seed type
+            <select name="seed_type">
+              <option value="">-</option><option>Traditional</option><option>Improved</option><option>Traditional and improved</option>
+            </select>
+          </label>
+          <label>Interview date <input type="date" name="interview" value="{{ today }}"></label>
+          <button class="btn" type="submit">Save harvest</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="card empty">
+        <p>Choose a farmer on the left, or type a segment and farmer number.</p>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <h2>Waiting for a supervisor</h2>
+      <table class="table">
+        <thead><tr><th>#</th><th>Farmer</th><th>Plot</th><th>Crop</th><th>Kg</th><th>Yield t/ha</th><th>District</th></tr></thead>
+        <tbody>
+        {% for h in pending %}
+          <tr>
+            <td>{{ h.HARVEST_ID }}</td>
+            <td><a href="{{ url_for('entry', segment=h.SEGMENT_ID, farmer=h.FARMER_NO) }}">{{ h.SEGMENT_ID }} / {{ h.FARMER_NO }}</a></td>
+            <td>{{ h.PLOT_NO }}</td><td>{{ h.CROP_NAME }}</td>
+            <td>{{ fmt(h.QTY_KG) }}</td><td>{{ h.YIELD_T_HA if h.YIELD_T_HA is not none else '-' }}</td>
+            <td>{{ h.DISTRICT_NAME }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="muted">Nothing is waiting.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

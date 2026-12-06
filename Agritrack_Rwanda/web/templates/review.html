@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Review & alerts - AgriTrack Rwanda{% endblock %}
+
+{% macro harvest_rows(rows, buttons) %}
+  <table class="table">
+    <thead><tr><th>#</th><th>Farmer</th><th>Crop</th><th>Kg</th><th>Yield t/ha</th><th>District</th><th>Last change</th><th></th></tr></thead>
+    <tbody>
+    {% for h in rows %}
+      <tr>
+        <td>{{ h.HARVEST_ID }}</td>
+        <td>{{ h.SEGMENT_ID }} / {{ h.FARMER_NO }} <span class="muted">plot {{ h.PLOT_NO }}</span></td>
+        <td>{{ h.CROP_NAME }}</td>
+        <td>{{ fmt(h.QTY_KG) }}</td>
+        <td class="{{ 'too-high' if h.MAX_YIELD_T_HA and h.YIELD_T_HA and h.YIELD_T_HA > h.MAX_YIELD_T_HA }}">
+          {{ h.YIELD_T_HA if h.YIELD_T_HA is not none else '-' }}
+          {% if h.MAX_YIELD_T_HA %}<span class="muted">/ max {{ h.MAX_YIELD_T_HA }}</span>{% endif %}
+        </td>
+        <td>{{ h.DISTRICT_NAME }}</td>
+        <td class="muted">{{ h.LAST_BY or '-' }}{% if h.LAST_AT %}<br>{{ h.LAST_AT.strftime('%d %b %H:%M') }}{% endif %}</td>
+        <td class="actions">{{ caller(h) }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="muted">Nothing here.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endmacro %}
+
+{% macro button(h, action, label, style='') %}
+  <form method="post" action="{{ url_for('review_action', harvest_id=h.HARVEST_ID, action=action) }}">
+    <button class="btn btn-small {{ style }}" type="submit">{{ label }}</button>
+  </form>
+{% endmacro %}
+
+{% block content %}
+<p><a href="{{ url_for('home') }}">&larr; Home</a></p>
+<h1>Review &amp; alerts</h1>
+<p class="muted">Check what the data-entry staff saved. Flow: <span class="status status-pending">PENDING</span> &rarr;
+  approve &rarr; <span class="status status-approved">APPROVED</span> &rarr; lock &rarr; <span class="status status-locked">LOCKED</span></p>
+
+<div class="review-stack">
+  <section class="card">
+    <h2>Waiting for approval <span class="count">{{ pending|length }}</span></h2>
+    {% call(h) harvest_rows(pending) %}
+      {{ button(h, 'approve', 'Approve') }}
+    {% endcall %}
+  </section>
+
+  <section class="card">
+    <h2>Open alerts <span class="count">{{ alerts|length }}</span></h2>
+    <p class="muted">Records that were saved but look suspicious. Accept if the value is right, reject if it is wrong.</p>
+    <table class="table">
+      <thead><tr><th>#</th><th>Table</th><th>Record</th><th>Rule</th><th>Message</th><th>Raised</th><th></th></tr></thead>
+      <tbody>
+      {% for a in alerts %}
+        <tr>
+          <td>{{ a.ALERT_ID }}</td><td>{{ a.TABLE_NAME }}</td><td>{{ a.RECORD_KEY }}</td>
+          <td><span class="rule">{{ a.RULE_CODE }}</span></td><td>{{ a.MESSAGE }}</td>
+          <td class="muted">{{ a.CREATED }}</td>
+          <td class="actions">
+            <form method="post" action="{{ url_for('review_alert', alert_id=a.ALERT_ID, decision='approved') }}">
+              <button class="btn btn-small" type="submit">Accept</button></form>
+            <form method="post" action="{{ url_for('review_alert', alert_id=a.ALERT_ID, decision='rejected') }}">
+              <button class="btn btn-small btn-danger" type="submit">Reject</button></form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="muted">No open alerts.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Refused attempts <span class="count count-red">{{ refused|length }}</span></h2>
+    <p class="muted">People who tried something they are not allowed to do (last 7 days). Nothing was changed.</p>
+    <table class="table">
+      <thead><tr><th>When</th><th>Who</th><th>Role</th><th>What happened</th></tr></thead>
+      <tbody>
+      {% for r in refused %}
+        <tr>
+          <td class="muted">{{ r.AT_TIME }}</td>
+          <td><strong>{{ r.USERNAME }}</strong></td>
+          <td>{{ r.ROLE_NAME or '-' }}</td>
+          <td>{{ r.REASON }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">No refused attempts.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Approved, not yet locked <span class="count">{{ approved|length }}</span></h2>
+    <p class="muted">Records people worked on. Lock them when they are final, or send them back.</p>
+    {% call(h) harvest_rows(approved) %}
+      {{ button(h, 'lock', 'Lock') }}
+      {{ button(h, 'send_back', 'Send back', 'btn-light-border') }}
+    {% endcall %}
+  </section>
+
+  <section class="card">
+    <h2>Locked <span class="count">{{ locked|length }}</span></h2>
+    <p class="muted">Final records. Only an ADMIN can unlock one, and must say why.</p>
+    {% call(h) harvest_rows(locked) %}
+      {% if session.role == 'ADMIN' %}
+        <form method="post" action="{{ url_for('review_action', harvest_id=h.HARVEST_ID, action='unlock') }}" class="inline">
+          <input name="reason" placeholder="Reason (at least 10 characters)" required minlength="10" size="22">
+          <button class="btn btn-small btn-danger" type="submit">Unlock</button>
+        </form>
+      {% else %}
+        <span class="muted">ADMIN only</span>
+      {% endif %}
+    {% endcall %}
+  </section>
+</div>
+{% endblock %} 

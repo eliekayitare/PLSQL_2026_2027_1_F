@@ -49,12 +49,14 @@ def oracle_message(error):
     return first_line
 
 
-def report(function_name):
+def report(function_name, *args):
     """
-    Run a report function that returns a SYS_REFCURSOR and give back
+    Run a package function that returns a SYS_REFCURSOR and give back
     a list of rows, each row a dict:  [{'CROP_NAME': 'Maize', 'TONNES': 35679.4}, ...]
+    Extra arguments are passed to the function, e.g.
+        report("pkg_harvest.farmer_plots", 8765)
     """
     cur = get_db().cursor()
-    result = cur.callfunc(function_name, oracledb.DB_TYPE_CURSOR)
+    result = cur.callfunc(function_name, oracledb.DB_TYPE_CURSOR, list(args))
     columns = [col[0] for col in result.description]
     return [dict(zip(columns, row)) for row in result.fetchall()]
