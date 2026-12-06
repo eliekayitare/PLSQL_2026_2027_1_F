@@ -1,0 +1,319 @@
+subcategory_id,category_code,subcategory_name
+1,AGR,Agricultural research
+2,AGR,Apiculture
+3,AGR,Aquaculture
+4,AGR,Crop irrigation
+5,AGR,Dairy collection
+6,AGR,Dairy farming
+7,AGR,Egg production
+8,AGR,Electricity generation
+9,AGR,Farm support services
+10,AGR,Floriculture
+11,AGR,Fodder production
+12,AGR,Grain storage
+13,AGR,Greenhouse farming
+14,AGR,Horticulture
+15,AGR,Hydroponic farming
+16,AGR,Irrigation
+17,AGR,Livestock
+18,AGR,Livestock farming
+19,AGR,Mushroom farming
+20,AGR,Nursery production
+21,AGR,Orchard farming
+22,AGR,Plantation farming
+23,AGR,Post harvest handling
+24,AGR,Post-harvest
+25,AGR,Poultry breeding
+26,AGR,Poultry farming
+27,AGR,Seed production
+28,AGR,Swine farming
+29,AGR,Vegetable farming
+30,AGR,Water infrastructure
+31,COM,Accommodation
+32,COM,Airport support services
+33,COM,Automotive
+34,COM,Automotive services
+35,COM,Aviation maintenance services
+36,COM,Aviation support services
+37,COM,Battery services
+38,COM,Broadcast infrastructure
+39,COM,Building supplies
+40,COM,Business services
+41,COM,Cloud computing
+42,COM,Communication services
+43,COM,Construction services
+44,COM,Construction support
+45,COM,Cybersecurity services
+46,COM,Digital financial services
+47,COM,Digital infrastructure
+48,COM,Digital media production
+49,COM,Digital media services
+50,COM,Digital services
+51,COM,Digital storage
+52,COM,Driver training services
+53,COM,Electric mobility services
+54,COM,Electrical repair services
+55,COM,Electronics repair
+56,COM,Energy
+57,COM,Energy equipment rental
+58,COM,Energy management
+59,COM,Entertainment
+60,COM,Equipment rental
+61,COM,Finance
+62,COM,Financial services
+63,COM,Financial technology
+64,COM,Food processing
+65,COM,Food retail
+66,COM,Food services
+67,COM,Freight transport services
+68,COM,Fuel
+69,COM,Generator services
+70,COM,Healthcare retail
+71,COM,Healthcare services
+72,COM,Hospitality
+73,COM,ICT
+74,COM,Infrastructure construction
+75,COM,Internet infrastructure
+76,COM,Internet services
+77,COM,Logistics
+78,COM,Market
+79,COM,Media services
+80,COM,Mobility
+81,COM,Network maintenance
+82,COM,Network management
+83,COM,Network resilience
+84,COM,Office services
+85,COM,Offices
+86,COM,Passenger transport services
+87,COM,Personal services
+88,COM,Recreation
+89,COM,Renewable energy services
+90,COM,Retail
+91,COM,Retail property
+92,COM,Retail trade
+93,COM,Road transport services
+94,COM,Satellite communications
+95,COM,Services
+96,COM,Software services
+97,COM,Storage
+98,COM,Technical services
+99,COM,Telecommunications infrastructure
+100,COM,Transport services
+101,COM,Vehicle body services
+102,COM,Vehicle cleaning services
+103,COM,Vehicle finishing services
+104,COM,Vehicle glass services
+105,COM,Vehicle rental services
+106,COM,Vehicle testing services
+107,COM,Water services
+108,COM,Water transport services
+109,COM,Wholesale trade
+110,IND,Aggregate extraction
+111,IND,Aggregate processing
+112,IND,Agricultural processing
+113,IND,Agro-processing
+114,IND,Aviation maintenance services
+115,IND,Battery manufacturing
+116,IND,Battery recycling
+117,IND,Beverage processing
+118,IND,Building materials
+119,IND,Cable manufacturing
+120,IND,Ceramics production
+121,IND,Chemical manufacturing
+122,IND,Chemicals
+123,IND,Clay processing
+124,IND,Coffee processing
+125,IND,Computer manufacturing
+126,IND,Concrete production
+127,IND,Concrete products
+128,IND,Construction chemicals
+129,IND,Construction materials
+130,IND,Dairy processing
+131,IND,Electrical equipment manufacturing
+132,IND,Electrical infrastructure manufacturing
+133,IND,Electrical repair services
+134,IND,Electrical testing
+135,IND,Electricity generation
+136,IND,Electronics manufacturing
+137,IND,Electronics refurbishment
+138,IND,Engineering manufacturing
+139,IND,Feed manufacturing
+140,IND,Fish processing
+141,IND,Food packaging
+142,IND,Food preservation
+143,IND,Food processing
+144,IND,Footwear production
+145,IND,Fuel
+146,IND,Garment production
+147,IND,General manufacturing
+148,IND,Generator services
+149,IND,Glass fabrication
+150,IND,Glass manufacturing
+151,IND,Grain processing
+152,IND,ICT
+153,IND,Infrastructure equipment
+154,IND,Infrastructure manufacturing
+155,IND,Leather processing
+156,IND,Meat processing
+157,IND,Metal
+158,IND,Metal fabrication
+159,IND,Metal finishing
+160,IND,Metal manufacturing
+161,IND,Metal processing
+162,IND,Mine exploration
+163,IND,Mineral extraction
+164,IND,Mineral processing
+165,IND,Mineral refining
+166,IND,Mineral testing
+167,IND,Mining and quarrying
+168,IND,Mining equipment manufacturing
+169,IND,Mining maintenance
+170,IND,Mining support
+171,IND,Network equipment manufacturing
+172,IND,Oil processing
+173,IND,Packaging manufacturing
+174,IND,Paper
+175,IND,Paper production
+176,IND,Pharmaceutical manufacturing
+177,IND,Plastic manufacturing
+178,IND,Plastic recycling
+179,IND,Plastics
+180,IND,Power equipment manufacturing
+181,IND,Precious metal processing
+182,IND,Precision engineering
+183,IND,Renewable energy manufacturing
+184,IND,Road construction materials
+185,IND,Rubber manufacturing
+186,IND,Services
+187,IND,Steel manufacturing
+188,IND,Steel processing
+189,IND,Stone extraction
+190,IND,Stone fabrication
+191,IND,Tea processing
+192,IND,Textile
+193,IND,Textile manufacturing
+194,IND,Transformer manufacturing
+195,IND,Tyre services
+196,IND,Utilities
+197,IND,Vehicle body manufacturing
+198,IND,Vehicle component manufacturing
+199,IND,Vehicle finishing services
+200,IND,Vehicle manufacturing
+201,IND,Water bottling
+202,IND,Wood
+203,IND,Wood processing
+204,INS,Community
+205,INS,Construction research
+206,INS,Construction testing
+207,INS,Diagnostic services
+208,INS,Digital education
+209,INS,Early childhood education
+210,INS,Education
+211,INS,Electronics testing
+212,INS,Energy research
+213,INS,Environmental research
+214,INS,Food services
+215,INS,Geotechnical testing
+216,INS,Health
+217,INS,Healthcare
+218,INS,Healthcare support
+219,INS,Higher education
+220,INS,ICT education
+221,INS,Infrastructure testing
+222,INS,Maternity services
+223,INS,Medical utilities
+224,INS,Offices
+225,INS,Primary education
+226,INS,Research education
+227,INS,Scientific research
+228,INS,Secondary education
+229,INS,Specialist healthcare
+230,INS,Technical education
+231,INS,Telecommunications research
+232,INS,Transport education
+233,INS,Veterinary healthcare
+234,INS,Veterinary research
+235,INS,Vocational education
+236,PUB,Community services
+237,PUB,Cybersecurity services
+238,PUB,Digital public services
+239,PUB,Election services
+240,PUB,Electrical testing
+241,PUB,Electricity distribution
+242,PUB,Electricity generation
+243,PUB,Electricity infrastructure
+244,PUB,Electricity maintenance
+245,PUB,Electricity monitoring
+246,PUB,Electricity transmission
+247,PUB,Emergency communications
+248,PUB,Emergency services
+249,PUB,Energy regulation
+250,PUB,Energy storage
+251,PUB,Environmental monitoring
+252,PUB,Environmental testing
+253,PUB,Government administration
+254,PUB,Infrastructure
+255,PUB,Judicial services
+256,PUB,Library services
+257,PUB,Public data services
+258,PUB,Public transport infrastructure
+259,PUB,Public transport maintenance
+260,PUB,Public transport services
+261,PUB,Records management
+262,PUB,Recreation facilities
+263,PUB,Road transport infrastructure
+264,PUB,Security services
+265,PUB,Sports facilities
+266,PUB,Transport
+267,PUB,Transport administration
+268,PUB,Transport infrastructure
+269,PUB,Urban infrastructure
+270,PUB,Urban mobility services
+271,PUB,Utilities
+272,PUB,Vehicle testing services
+273,PUB,Waste management
+274,PUB,Wastewater management
+275,PUB,Water management
+276,PUB,Water supply
+277,PUB,Water transport services
+278,PUB,Water treatment
+279,RES,Apartment housing
+280,RES,Backup and energy systems
+281,RES,Basic home
+282,RES,Detached housing
+283,RES,Domestic refrigeration
+284,RES,Electric mobility
+285,RES,Family housing
+286,RES,Garden utilities
+287,RES,High-use home
+288,RES,Home automation
+289,RES,Home business
+290,RES,Home electronics
+291,RES,Home entertainment
+292,RES,Home food production
+293,RES,Home infrastructure
+294,RES,Home lighting
+295,RES,Home office
+296,RES,Home recreation
+297,RES,Home security
+298,RES,Home wellness
+299,RES,Home workshop
+300,RES,Kitchen appliances
+301,RES,Laundry appliances
+302,RES,Luxury housing
+303,RES,Multi storey housing
+304,RES,Multi unit housing
+305,RES,Multi-unit
+306,RES,Pet care
+307,RES,Residential community
+308,RES,Rural housing
+309,RES,Seasonal household use
+310,RES,Shared residential utilities
+311,RES,Single room housing
+312,RES,Space cooling
+313,RES,Standard home
+314,RES,Swimming pool
+315,RES,Wastewater management
+316,RES,Water heating
+317,RES,Water supply
+318,RES,Water treatment

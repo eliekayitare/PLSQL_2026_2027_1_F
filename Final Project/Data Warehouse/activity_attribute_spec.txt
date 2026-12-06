@@ -1,0 +1,57 @@
+ACTIVITY TABLES - ATTRIBUTE SPECIFICATION AND CLEANING REPORT        2026-12-07
+Scope: activities_all_1000.csv + activity_zoning_groups.csv  ->  6 clean tables. Produced by clean_activities.py.
+
+1. WHAT WAS DONE
+  - The two warehouse tables describe the same 1000 activities (same IDs, and the 5 copied columns match in every row), so they
+    are merged into ONE table, ACTIVITY, with the zoning group as a foreign key.
+  - Repeated text became lookup tables: category (6), subcategory (318 category + subcategory pairs), scale (4), zoning group (12).
+  - Every record carries source_tag = SIMULATED.
+  - Only 7 values were changed: "Personal service" -> "Personal services" (A016-A018 and others) and "Food service" ->
+    "Food services". Listed in activity_cleaning_log.txt. No number was changed.
+
+2. TABLES AND ATTRIBUTES (type = proposed Oracle type)
+  ACTIVITY (1000 rows)   key: activity_id
+    activity_id        VARCHAR2(6)    NOT NULL  A001..A1000
+    activity_name      VARCHAR2(120)  NOT NULL
+    category_code      VARCHAR2(3)    NOT NULL  FK -> ACTIVITY_CATEGORY
+    subcategory_id     NUMBER(4)      NOT NULL  FK -> ACTIVITY_SUBCATEGORY
+    scale_code         VARCHAR2(2)    NOT NULL  FK -> ACTIVITY_SCALE
+    min_kw, typical_kw, peak_kw  NUMBER(10,2) NOT NULL   rule: min <= typical <= peak (holds in all 1000)
+    phase              VARCHAR2(6)    NOT NULL  'single' or 'three'
+    hours_per_day      NUMBER(4,1)    NOT NULL  1 to 24
+    load_profile       VARCHAR2(40)   NOT NULL  17 text values (see 3.4)
+    zoning_group_code  VARCHAR2(20)   NOT NULL  FK -> ZONING_GROUP
+    notes              VARCHAR2(200)  NULL
+    source_tag         VARCHAR2(10)   NOT NULL  'SIMULATED'
+  ACTIVITY_CATEGORY    category_code (RES, COM, IND, AGR, INS, PUB), category_name
+  ACTIVITY_SUBCATEGORY subcategory_id, category_code (FK), subcategory_name     unique on category_code + subcategory_name
+  ACTIVITY_SCALE       scale_code (S, M, L, XL), scale_name, observed_min_peak_kw, observed_max_peak_kw, activity_count
+  ZONING_GROUP         zoning_group_code, description, source_tag
+
+3. FINDINGS (checked; items marked DECIDE need the developer)
+  3.1 No blanks, no stray spaces, no non-ASCII characters, no duplicate IDs. FK checks all pass.
+  3.2 DECIDE - the two batches use different size ranges. The first 100 activities include 8 above 1,500 kW (cement plant
+      18,000; steel rolling mill 8,000; large manufacturing plant 5,000; railway depot 5,000; fertilizer plant 4,000; airport
+      terminal 3,500; university 2,000; referral hospital 2,000), while the other 900 stop at 1,500 kW. Kept as is. Station
+      "activities that fit" counts are not affected, but any user query above ~1,500 kW compares against the first batch only.
+  3.3 DECIDE - "Continuous" with fewer than 24 hours: 168 activities have load_profile Continuous but hours_per_day of 10-22
+      (for example Brewery 20 h, Foundry 16 h). Either "Continuous" means "runs all shift" or the hours are wrong. Kept as is.
+  3.4 DECIDE - load_profile has 17 free-text values (Daytime 458, Continuous 363, Intermittent heavy 40, Evening 38, Seasonal
+      daytime 38, Morning and evening peak 22, Night charging 17, Weekends and evenings 12, and 9 rarer ones). Proposal: make it
+      a lookup table once you decide whether to merge near-equal values such as "Morning and evening" and
+      "Morning and evening peak".
+  3.5 DECIDE - 318 subcategories is high. Near-duplicates left alone because the merge changes meaning: "Transport services" vs
+      "Road transport services", "Waste management" vs "Wastewater management", "Concrete production" vs "Concrete products",
+      "Livestock" vs "Livestock farming", "Finance" vs "Financial services". Several names occur in two categories (for example
+      "Electricity generation" in Agricultural, Industrial and Public). That is allowed by the design (the pair is unique).
+  3.6 Two single-phase activities exceed 8 kW (both in the first 100). Kept as is.
+  3.7 "University campus" (A085, 2,000 kW) and "University Campus" (A418, 450 kW) have the same name and different size. Both kept.
+  3.8 A079 name contains a comma ("Poultry farm (10,000 birds)"); it is now correctly quoted in the CSV.
+  3.9 The zoning group is rule-assigned (SIMULATED). Some groups are debatable, for example data centres are in utility_transport.
+      The mapping can be edited in zoning_model.py and the tables rebuilt.
+
+4. FILES TO PLACE (Data Warehouse)
+  New: activity.csv, activity_category.csv, activity_subcategory.csv, activity_scale.csv, zoning_group.csv,
+       activity_cleaning_log.txt, activity_attribute_spec.txt, clean_activities.py (put the script in Scripts)
+  Now superseded by activity.csv (keep in the Datalake as source, remove from Data Warehouse to avoid two masters):
+       activities_all_1000.csv, activity_zoning_groups.csv

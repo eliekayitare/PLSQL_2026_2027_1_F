@@ -1,0 +1,1001 @@
+activity_id,activity_name,category_code,subcategory_id,scale_code,min_kw,typical_kw,peak_kw,phase,hours_per_day,load_profile,zoning_group_code,notes,source_tag
+A001,Household lighting and phone charging,RES,281,S,0.05,0.2,0.5,single,6,Evening,home,Lights TV radio chargers,SIMULATED
+A002,Average urban home,RES,313,M,0.3,1.5,4,single,10,Morning and evening peak,home,Fridge TV lights iron,SIMULATED
+A003,Large home with water heater and AC,RES,287,L,1,4,9,single,14,Morning and evening peak,home,Electric water heater cooker AC,SIMULATED
+A004,Home-based tailoring,RES,289,S,0.2,0.8,1.5,single,8,Daytime,home_business,Sewing machines lighting,SIMULATED
+A005,Home-based hair salon,RES,289,S,0.3,1.5,3,single,9,Daytime,home_business,Dryers clippers lighting,SIMULATED
+A006,Home-based phone charging kiosk,RES,289,S,0.1,0.4,1,single,12,Daytime,home_business,Multi-port charging,SIMULATED
+A007,Home-based small bakery (electric oven),RES,289,S,1,4,8,single,6,Early morning,home_business,Domestic or small commercial oven,SIMULATED
+A008,Home-based welding workshop,RES,289,M,2,6,12,three,6,Intermittent heavy,home_business,Arc welding machine,SIMULATED
+A009,Home-based carpentry,RES,289,M,1,4,8,three,7,Intermittent heavy,home_business,Saws planers sanders,SIMULATED
+A010,Apartment block (10 units),RES,305,L,5,15,40,three,16,Morning and evening peak,home,Common lighting pumps lift,SIMULATED
+A011,Small retail shop,COM,90,S,0.3,1,2.5,single,12,Daytime,commercial_small,Lights fridge display,SIMULATED
+A012,Mini supermarket,COM,90,M,3,10,25,three,13,Daytime,commercial_small,Refrigeration lighting tills,SIMULATED
+A013,Supermarket,COM,90,L,20,60,120,three,14,Daytime,commercial_large,Cold rooms AC lighting,SIMULATED
+A014,Shopping mall,COM,90,XL,150,500,1200,three,14,Daytime,commercial_large,AC escalators lifts lighting,SIMULATED
+A015,Open-air market stall area (lighting),COM,78,M,1,5,12,three,12,Evening,commercial_small,Lighting and small devices,SIMULATED
+A016,Barber shop,COM,87,S,0.3,1,2.5,single,10,Daytime,commercial_small,Clippers lighting fan,SIMULATED
+A017,Beauty salon,COM,87,S,1,3,6,single,10,Daytime,commercial_small,Dryers steamers lighting,SIMULATED
+A018,Laundromat (3 machines),COM,87,M,5,12,25,three,11,Daytime,commercial_small,Washers dryers,SIMULATED
+A019,Cyber cafe (10 computers),COM,95,S,1.5,4,7,single,12,Daytime and evening,commercial_small,Computers AC router,SIMULATED
+A020,Printing and photocopy shop,COM,95,S,1,3,6,single,10,Daytime,commercial_small,Printers copiers laminators,SIMULATED
+A021,Small restaurant,COM,66,S,3,8,18,three,12,Midday and evening peak,commercial_small,Fridge cooker extractor,SIMULATED
+A022,Large restaurant,COM,66,L,15,40,90,three,14,Midday and evening peak,commercial_large,Kitchen equipment AC,SIMULATED
+A023,Bakery (commercial),COM,66,M,8,25,50,three,10,Early morning,commercial_small,Ovens mixers proofers,SIMULATED
+A024,Cafe,COM,66,S,2,6,12,three,11,Daytime,commercial_small,Espresso machine fridges,SIMULATED
+A025,Bar and nightclub,COM,72,M,6,20,50,three,10,Evening and night,commercial_small,Sound lighting fridges,SIMULATED
+A026,Small guest house (10 rooms),COM,72,M,5,15,35,three,18,Morning and evening peak,commercial_small,Water heaters lighting laundry,SIMULATED
+A027,Hotel (50 rooms),COM,72,L,60,180,400,three,24,Continuous,commercial_large,AC lifts kitchen laundry,SIMULATED
+A028,Large hotel or conference center,COM,72,XL,200,600,1500,three,24,Continuous,commercial_large,AC kitchen events,SIMULATED
+A029,Petrol station,COM,68,M,3,10,25,three,16,Daytime,commercial_large,Pumps lighting shop,SIMULATED
+A030,Car wash (pressure),COM,33,S,3,8,20,three,10,Daytime,industry_light,High pressure pumps,SIMULATED
+A031,Garage / auto repair,COM,33,M,4,12,30,three,9,Intermittent heavy,industry_light,Compressors lifts welders,SIMULATED
+A032,Bank branch,COM,61,M,10,30,60,three,10,Daytime,commercial_small,AC servers ATMs,SIMULATED
+A033,Office (small),COM,85,S,2,6,12,single,9,Daytime,commercial_small,Computers AC lighting,SIMULATED
+A034,Office block (5 floors),COM,85,L,50,150,350,three,12,Daytime,commercial_large,AC lifts servers,SIMULATED
+A035,Data center (small),COM,73,L,50,150,300,three,24,Continuous,commercial_large,Servers cooling UPS,SIMULATED
+A036,Telecom tower,COM,73,S,2,5,10,three,24,Continuous,utility_transport,Radio equipment cooling,SIMULATED
+A037,Cinema or event hall,COM,59,L,15,50,120,three,8,Evening,commercial_large,AC projection sound,SIMULATED
+A038,Gym with equipment,COM,59,M,5,15,35,three,14,Morning and evening peak,commercial_large,Treadmills AC lighting,SIMULATED
+A039,Cold storage warehouse,COM,77,L,30,90,180,three,24,Continuous,industry_light,Refrigeration compressors,SIMULATED
+A040,General warehouse,COM,77,M,3,10,25,three,10,Daytime,industry_light,Lighting forklift charging,SIMULATED
+A041,Electric vehicle charging station (4 fast chargers),COM,80,L,20,100,300,three,12,Daytime peaks,commercial_large,DC fast charging,SIMULATED
+A042,Electric motorbike battery swap station,COM,80,M,10,40,100,three,14,Night charging,commercial_small,Battery chargers,SIMULATED
+A043,Maize or cassava milling,IND,113,S,5,15,35,three,8,Daytime,agro_processing,Motors hammer mill,SIMULATED
+A044,Rice mill,IND,113,M,20,60,120,three,10,Daytime,agro_processing,Huskers polishers conveyors,SIMULATED
+A045,Coffee washing station,IND,113,M,15,45,90,three,12,Seasonal daytime,agro_processing,Pulpers pumps dryers,SIMULATED
+A046,Tea factory,IND,113,L,150,450,900,three,20,Seasonal continuous,agro_processing,Withering rolling drying,SIMULATED
+A047,Dairy processing plant,IND,143,L,40,120,250,three,16,Daytime,agro_processing,Pasteurizers cooling,SIMULATED
+A048,Milk collection center (chilling),IND,143,S,4,10,20,three,12,Morning and evening,agro_processing,Chillers,SIMULATED
+A049,Fruit juice and beverage plant,IND,143,L,60,180,350,three,16,Daytime,agro_processing,Filling lines cooling,SIMULATED
+A050,Brewery,IND,143,XL,200,600,1300,three,20,Continuous,industry_heavy,Brewing cooling bottling,SIMULATED
+A051,Edible oil press,IND,143,M,15,50,100,three,10,Daytime,agro_processing,Presses heaters,SIMULATED
+A052,Meat processing and slaughterhouse,IND,143,M,20,60,130,three,10,Daytime,industry_heavy,Cold rooms saws,SIMULATED
+A053,Ice making plant,IND,143,M,15,50,100,three,20,Continuous,agro_processing,Compressors,SIMULATED
+A054,Brick making (mechanized),IND,129,M,10,35,80,three,10,Daytime,industry_heavy,Extruders conveyors,SIMULATED
+A055,Cement plant,IND,129,XL,3000,9000,18000,three,24,Continuous,industry_heavy,Kilns mills crushers,SIMULATED
+A056,Concrete block factory,IND,129,M,10,30,60,three,9,Daytime,industry_heavy,Mixers vibrators,SIMULATED
+A057,Stone crusher or quarry,IND,167,L,80,250,500,three,10,Daytime,extraction,Crushers conveyors,SIMULATED
+A058,Small-scale mining operation,IND,167,L,50,200,500,three,16,Continuous,extraction,Pumps hoists ventilation,SIMULATED
+A059,Sawmill,IND,202,M,15,50,120,three,9,Intermittent heavy,industry_light,Large saws dust extraction,SIMULATED
+A060,Furniture factory,IND,202,M,10,35,80,three,9,Intermittent heavy,industry_light,CNC saws sanders,SIMULATED
+A061,Metal workshop / fabrication,IND,157,M,10,30,80,three,9,Intermittent heavy,industry_light,Welders grinders presses,SIMULATED
+A062,Foundry,IND,157,L,150,500,1200,three,16,Continuous,industry_heavy,Furnaces,SIMULATED
+A063,Steel rolling mill,IND,157,XL,1000,3000,8000,three,24,Continuous,industry_heavy,Furnaces rolling stands,SIMULATED
+A064,Plastic recycling and molding,IND,179,M,20,70,150,three,16,Continuous,industry_heavy,Extruders shredders,SIMULATED
+A065,Textile or garment factory,IND,192,L,40,150,300,three,12,Daytime,industry_light,Sewing lines AC,SIMULATED
+A066,Leather tannery,IND,192,M,15,50,100,three,10,Daytime,industry_heavy,Drums pumps,SIMULATED
+A067,Paper and packaging plant,IND,174,L,100,350,800,three,20,Continuous,industry_heavy,Pulpers presses dryers,SIMULATED
+A068,Pharmaceutical plant,IND,122,L,80,250,500,three,20,Continuous,industry_heavy,Cleanrooms HVAC,SIMULATED
+A069,Fertilizer or chemical plant,IND,122,XL,500,1800,4000,three,24,Continuous,industry_heavy,Reactors pumps,SIMULATED
+A070,Soap and detergent factory,IND,122,M,15,50,110,three,10,Daytime,industry_heavy,Mixers heaters,SIMULATED
+A071,Bottled water plant,IND,143,M,20,60,120,three,12,Daytime,agro_processing,Pumps UV RO filling,SIMULATED
+A072,Water treatment plant,IND,196,L,50,200,500,three,24,Continuous,utility_transport,Pumps aeration,SIMULATED
+A073,Wastewater plant,IND,196,L,40,150,350,three,24,Continuous,utility_transport,Blowers pumps,SIMULATED
+A074,Large manufacturing plant (generic),IND,147,XL,500,2000,5000,three,20,Continuous,industry_heavy,Mixed machinery,SIMULATED
+A075,Small manufacturing workshop (generic),IND,147,S,5,20,50,three,9,Daytime,industry_light,Mixed machinery,SIMULATED
+A076,Small irrigation pump,AGR,16,S,1,4,8,three,6,Daytime,utility_transport,Single pump,SIMULATED
+A077,Large irrigation scheme,AGR,16,L,50,200,500,three,12,Seasonal daytime,utility_transport,Multiple pumps,SIMULATED
+A078,Greenhouse farm,AGR,14,M,10,40,90,three,18,Continuous,agriculture,Fans pumps lighting,SIMULATED
+A079,"Poultry farm (10,000 birds)",AGR,17,M,5,20,45,three,24,Continuous,agriculture,Ventilation heating lighting,SIMULATED
+A080,Fish farm,AGR,3,M,5,20,50,three,24,Continuous,agriculture,Aerators pumps,SIMULATED
+A081,Crop drying and grain storage,AGR,24,M,10,35,80,three,12,Seasonal daytime,agro_processing,Dryers fans,SIMULATED
+A082,Cold chain for produce,AGR,24,M,15,50,110,three,24,Continuous,agro_processing,Cold rooms,SIMULATED
+A083,Primary school,INS,210,S,2,6,15,three,8,Daytime,institutional_core,Lighting computers,SIMULATED
+A084,Secondary school or boarding,INS,210,M,10,30,70,three,16,Daytime and evening,institutional_core,Labs kitchen lighting,SIMULATED
+A085,University campus,INS,210,XL,300,900,2000,three,16,Daytime,institutional_core,Labs AC servers,SIMULATED
+A086,Health center,INS,216,M,8,25,60,three,24,Continuous,institutional_core,Fridges lighting equipment,SIMULATED
+A087,District hospital,INS,216,L,80,250,600,three,24,Continuous,institutional_core,Theatres imaging HVAC,SIMULATED
+A088,Referral hospital,INS,216,XL,300,900,2000,three,24,Continuous,institutional_core,Theatres imaging HVAC,SIMULATED
+A089,Church or mosque with events,INS,204,M,3,12,30,three,6,Weekends and evenings,institutional_other,Sound lighting,SIMULATED
+A090,Stadium floodlights,INS,204,L,100,300,800,three,6,Evening events,institutional_other,Floodlights,SIMULATED
+A091,Street lighting (per km),PUB,254,S,1,3,5,three,12,Night,utility_transport,LED lamps,SIMULATED
+A092,Government office,INS,224,M,10,30,70,three,9,Daytime,institutional_other,AC computers,SIMULATED
+A093,Airport terminal,PUB,266,XL,500,1500,3500,three,24,Continuous,utility_transport,HVAC baggage lighting,SIMULATED
+A094,Railway or electric transport depot,PUB,266,XL,500,2000,5000,three,20,Continuous,utility_transport,Traction supply,SIMULATED
+A095,Bitcoin or crypto mining operation,IND,152,L,100,400,800,three,24,Continuous,industry_light,High constant load,SIMULATED
+A096,Film or media studio,COM,59,M,10,35,80,three,10,Daytime,commercial_large,Lights cameras AC,SIMULATED
+A097,Solar-assisted mini-grid anchor business,COM,56,M,5,20,50,three,12,Daytime,utility_transport,Grid-tied export possible,SIMULATED
+A098,Water pumping station (town supply),PUB,271,L,30,100,250,three,20,Continuous,utility_transport,Large pumps,SIMULATED
+A099,Fuel depot,IND,145,L,20,70,150,three,16,Daytime,industry_heavy,Pumps lighting,SIMULATED
+A100,Industrial laundry,IND,186,M,30,90,180,three,12,Daytime,industry_light,Washers dryers boilers,SIMULATED
+A101,Neighbourhood Grocery Kiosk,COM,65,S,0.3,1.2,2.5,single,14,Daytime,commercial_small,LED lights and freezer,SIMULATED
+A102,Urban Mini Market,COM,65,M,2,6,12,three,16,Daytime,commercial_small,Display fridges and tills,SIMULATED
+A103,Community Supermarket,COM,65,L,12,45,85,three,16,Daytime,commercial_large,Refrigeration and air conditioning,SIMULATED
+A104,Large Hypermarket,COM,65,XL,45,150,280,three,16,Daytime,commercial_large,HVAC and refrigeration systems,SIMULATED
+A105,Neighbourhood Butchery,COM,65,S,1,3,6,single,12,Daytime,commercial_small,Meat display and grinder,SIMULATED
+A106,Commercial Meat Shop,COM,65,M,3,8,15,three,13,Daytime,commercial_small,Cold storage and meat slicers,SIMULATED
+A107,Artisan Bread Bakery,COM,64,S,2,5,8,single,10,Morning and evening peak,commercial_small,Bread oven and mixer,SIMULATED
+A108,Urban Bakery,COM,64,M,5,12,22,three,14,Daytime,commercial_small,Deck ovens and mixers,SIMULATED
+A109,Central Bakery Production Kitchen,COM,64,L,15,40,75,three,16,Daytime,commercial_small,Industrial ovens and mixers,SIMULATED
+A110,Small Neighbourhood Coffee Shop,COM,72,S,0.8,2,4,single,12,Daytime,commercial_small,Coffee machine and fridge,SIMULATED
+A111,Specialty Coffee House,COM,72,M,2,6,11,three,14,Daytime,commercial_small,Espresso machines and HVAC,SIMULATED
+A112,Family Dining Restaurant,COM,72,M,3,8,15,three,12,Daytime,commercial_small,Kitchen equipment and refrigeration,SIMULATED
+A113,Large Commercial Restaurant,COM,72,L,8,22,40,three,14,Daytime,commercial_large,Kitchen ovens and HVAC,SIMULATED
+A114,Small Guesthouse,COM,31,M,3,8,15,three,18,Continuous,commercial_small,Water heaters and pumps,SIMULATED
+A115,Country Lodge,COM,31,L,12,35,65,three,24,Continuous,commercial_large,Laundry and water heating,SIMULATED
+A116,City Business Hotel,COM,31,XL,35,100,190,three,24,Continuous,commercial_large,HVAC and kitchen systems,SIMULATED
+A117,Quick Service Takeaway,COM,72,S,1.5,4,7,single,12,Daytime,commercial_small,Fryers and food warmers,SIMULATED
+A118,Fresh Juice Bar,COM,72,S,0.8,2.5,5,single,10,Daytime,commercial_small,Blenders and chillers,SIMULATED
+A119,Milk and Dairy Bar,COM,65,S,1,3,6,single,12,Daytime,commercial_small,Milk cooler and dispenser,SIMULATED
+A120,Ice Cream Parlour,COM,72,M,2,5,10,three,12,Daytime,commercial_small,Ice cream freezers and mixer,SIMULATED
+A121,Commercial Cold Storage Facility,COM,97,L,12,35,65,three,24,Continuous,commercial_large,Industrial cooling compressors,SIMULATED
+A122,Independent Community Pharmacy,COM,70,S,0.5,1.5,3,single,12,Daytime,commercial_small,Medicine fridge and lighting,SIMULATED
+A123,Large Retail Pharmacy,COM,70,M,2,5,9,three,14,Daytime,commercial_small,Refrigeration and computers,SIMULATED
+A124,Private Outpatient Clinic,COM,71,M,3,8,16,three,12,Daytime,commercial_small,Medical equipment and HVAC,SIMULATED
+A125,Medical Diagnostic Laboratory,COM,71,L,7,20,38,three,12,Daytime,commercial_large,Analyzers and refrigeration,SIMULATED
+A126,Dental Care Practice,COM,71,S,1.5,4,8,single,10,Daytime,commercial_small,Dental chairs and compressors,SIMULATED
+A127,Animal Veterinary Clinic,COM,71,S,1,3,6,single,10,Daytime,commercial_small,Medical tools and fridge,SIMULATED
+A128,Optical Eye Care Shop,COM,70,S,0.8,2,4,single,10,Daytime,commercial_small,Eye testing equipment,SIMULATED
+A129,Neighbourhood Barber Shop,COM,87,S,0.3,1.2,2.5,single,10,Daytime,commercial_small,Hair clippers and dryers,SIMULATED
+A130,Modern Hair Salon,COM,87,S,1,3,6,single,12,Daytime,commercial_small,Hair dryers and styling tools,SIMULATED
+A131,Beauty and Wellness Spa,COM,87,M,3,7,14,three,12,Daytime,commercial_small,Steam equipment and heaters,SIMULATED
+A132,Commercial Fitness Gym,COM,88,M,4,12,22,three,15,Morning and evening peak,commercial_small,Treadmills and air conditioning,SIMULATED
+A133,Small Laundry Shop,COM,87,S,1,3,6,single,10,Daytime,commercial_small,Washing machine and iron,SIMULATED
+A134,Commercial Laundry Centre,COM,87,L,10,30,55,three,16,Daytime,commercial_large,Industrial washers and dryers,SIMULATED
+A135,Professional Dry Cleaning Shop,COM,87,M,3,9,17,three,12,Daytime,commercial_small,Steam press and dry cleaner,SIMULATED
+A136,Manual Vehicle Wash Bay,COM,34,S,0.8,2,4,single,9,Daytime,commercial_small,Pressure washer and pumps,SIMULATED
+A137,Automated Car Wash Facility,COM,34,L,8,20,38,three,10,Daytime,commercial_large,Wash motors and dryers,SIMULATED
+A138,Tyre Repair and Fitting Centre,COM,34,M,2,6,11,three,10,Daytime,commercial_small,Air compressor and tyre changer,SIMULATED
+A139,Small Vehicle Repair Garage,COM,34,M,2,7,14,three,10,Daytime,commercial_small,Power tools and compressor,SIMULATED
+A140,Automotive Service Workshop,COM,34,L,8,25,45,three,12,Daytime,commercial_large,Vehicle lifts and welders,SIMULATED
+A141,Metal Fabrication and Welding Shop,COM,98,M,4,12,23,three,9,Intermittent heavy,commercial_small,Arc welders and grinders,SIMULATED
+A142,Custom Furniture Workshop,COM,98,M,3,9,18,three,9,Daytime,commercial_small,Wood saws and planers,SIMULATED
+A143,Digital Printing and Copy Shop,COM,40,S,1,3,6,single,10,Daytime,commercial_small,Printers and copiers,SIMULATED
+A144,Large Commercial Print Centre,COM,40,L,10,28,52,three,12,Daytime,commercial_large,Printing presses and cutters,SIMULATED
+A145,Document Photocopy Centre,COM,40,S,0.5,1.5,3,single,10,Daytime,commercial_small,Copiers and computers,SIMULATED
+A146,Public Internet Cafe,COM,50,S,1.5,4,7,single,12,Daytime,commercial_small,Computers and routers,SIMULATED
+A147,Shared Coworking Office,COM,84,M,4,12,22,three,12,Daytime,commercial_small,Computers and air conditioning,SIMULATED
+A148,Small Professional Office,COM,84,S,1,3,6,single,9,Daytime,commercial_small,Computers and printers,SIMULATED
+A149,Multi-Storey Office Building,COM,84,XL,35,110,200,three,12,Daytime,commercial_large,Lifts and central HVAC,SIMULATED
+A150,Customer Support Call Centre,COM,40,L,12,35,65,three,16,Continuous,commercial_large,Computer systems and HVAC,SIMULATED
+A151,Commercial Bank Branch,COM,62,M,3,8,15,three,10,Daytime,commercial_small,Computers and security systems,SIMULATED
+A152,Standalone ATM Point,COM,62,S,0.2,0.7,1.5,single,24,Continuous,commercial_small,ATM and cooling unit,SIMULATED
+A153,Microfinance Service Office,COM,62,S,1,3,6,single,9,Daytime,commercial_small,Computers and printers,SIMULATED
+A154,Telecommunications Retail Shop,COM,50,S,0.5,1.5,3,single,10,Daytime,utility_transport,Computers and displays,SIMULATED
+A155,Mobile Money Service Kiosk,COM,62,S,0.1,0.5,1,single,12,Daytime,commercial_small,Phone chargers and lighting,SIMULATED
+A156,Commercial Data Centre,COM,47,XL,100,350,650,three,24,Continuous,utility_transport,Servers and cooling systems,SIMULATED
+A157,Community Radio Broadcasting Station,COM,79,M,2,6,12,three,18,Continuous,commercial_small,Transmitters and studio equipment,SIMULATED
+A158,Regional Television Broadcasting Studio,COM,79,L,8,25,50,three,16,Daytime,commercial_large,Studio lights and transmitters,SIMULATED
+A159,Professional Photography Studio,COM,79,S,1,3,6,single,8,Daytime,commercial_small,Studio lights and computers,SIMULATED
+A160,Film and Video Production Studio,COM,79,M,4,12,23,three,10,Daytime,commercial_small,Lighting rigs and editing systems,SIMULATED
+A161,Small Community Event Hall,COM,59,M,3,8,15,three,8,Weekends and evenings,commercial_large,Sound system and lighting,SIMULATED
+A162,Conference and Exhibition Centre,COM,59,XL,20,70,130,three,12,Weekends and evenings,commercial_large,Stage lighting and HVAC,SIMULATED
+A163,Commercial Cinema,COM,59,L,12,40,75,three,12,Evening,commercial_large,Projectors and air conditioning,SIMULATED
+A164,Live Performance Theatre,COM,59,L,8,25,48,three,10,Weekends and evenings,commercial_large,Stage lighting and sound,SIMULATED
+A165,Indoor Amusement Arcade,COM,59,M,3,10,19,three,12,Weekends and evenings,commercial_large,Arcade machines and lighting,SIMULATED
+A166,Electronic Gaming Lounge,COM,59,M,2,7,13,three,12,Evening,commercial_large,Gaming computers and cooling,SIMULATED
+A167,Hotel Self-Service Laundromat,COM,87,M,3,9,17,three,14,Daytime,commercial_small,Washers and tumble dryers,SIMULATED
+A168,Urban Fuel Service Station,COM,100,M,2,6,12,three,24,Continuous,commercial_small,Fuel pumps and lighting,SIMULATED
+A169,Small Electric Vehicle Charging Point,COM,100,M,3,8,15,three,8,Night charging,commercial_small,EV chargers and controls,SIMULATED
+A170,Electric Vehicle Fleet Charging Hub,COM,100,XL,40,150,300,three,10,Night charging,commercial_large,Fast chargers and transformers,SIMULATED
+A171,Refrigerated Logistics Warehouse,COM,97,L,15,45,85,three,24,Continuous,commercial_large,Cold rooms and conveyors,SIMULATED
+A172,General Merchandise Warehouse,COM,97,L,5,16,30,three,12,Daytime,commercial_large,Conveyors and forklifts,SIMULATED
+A173,Regional Goods Distribution Centre,COM,77,XL,20,65,120,three,18,Continuous,industry_light,Sorting lines and conveyors,SIMULATED
+A174,Commercial Freight Logistics Hub,COM,77,L,12,40,75,three,16,Daytime,industry_light,Loading equipment and lighting,SIMULATED
+A175,Parcel and Courier Sorting Centre,COM,77,L,8,25,48,three,14,Daytime,industry_light,Sorting belts and scanners,SIMULATED
+A176,Neighbourhood Shopping Centre,COM,91,L,12,35,65,three,14,Daytime,commercial_large,Common lighting and HVAC,SIMULATED
+A177,Regional Shopping Mall,COM,91,XL,50,180,340,three,16,Daytime,commercial_large,Escalators and central HVAC,SIMULATED
+A178,Construction Hardware Store,COM,39,M,2,6,12,three,10,Daytime,commercial_small,Display systems and cutters,SIMULATED
+A179,Furniture and Homeware Showroom,COM,92,M,2,7,13,three,10,Daytime,commercial_small,Lighting and air conditioning,SIMULATED
+A180,Consumer Electronics Retail Shop,COM,92,S,0.8,2.5,5,single,10,Daytime,commercial_small,Display screens and lighting,SIMULATED
+A181,Home Appliance Showroom,COM,92,M,2,6,11,three,10,Daytime,commercial_small,Appliance displays and lighting,SIMULATED
+A182,Wholesale Cold Drinks Depot,COM,109,M,3,9,17,three,12,Daytime,commercial_small,Beverage coolers and handling,SIMULATED
+A183,Bottled Water Retail Outlet,COM,92,S,0.5,1.5,3,single,10,Daytime,commercial_small,Water coolers and lighting,SIMULATED
+A184,Drinking Water Refill Station,COM,107,S,1,3,6,single,12,Daytime,utility_transport,Filtration pumps and UV,SIMULATED
+A185,Commercial Ice Production Plant,COM,64,L,12,38,72,three,20,Continuous,industry_light,Ice machines and compressors,SIMULATED
+A186,Fresh Fish Market Outlet,COM,65,M,2,7,13,three,12,Daytime,commercial_small,Ice makers and display chillers,SIMULATED
+A187,Fresh Flower Retail Shop,COM,92,S,0.5,1.5,3,single,10,Daytime,commercial_small,Display lights and cooler,SIMULATED
+A188,Flower Storage and Distribution Shop,COM,109,M,2,7,13,three,14,Daytime,commercial_small,Cold room and packing equipment,SIMULATED
+A189,Custom Tailoring Workshop,COM,87,S,0.8,2.5,5,single,9,Daytime,commercial_small,Sewing machines and irons,SIMULATED
+A190,Textile and Fabric Retail Store,COM,92,S,0.5,2,4,single,10,Daytime,commercial_small,Lighting and point of sale,SIMULATED
+A191,Footwear Retail Store,COM,92,S,0.4,1.5,3,single,10,Daytime,commercial_small,Lighting and computers,SIMULATED
+A192,Bookshop and Reading Store,COM,92,S,0.5,1.5,3,single,10,Daytime,commercial_small,Lighting and computers,SIMULATED
+A193,Stationery and Office Supplies Shop,COM,92,S,0.4,1.5,3,single,10,Daytime,commercial_small,Lighting and computers,SIMULATED
+A194,Commercial Frozen Food Outlet,COM,65,M,3,9,17,three,14,Daytime,commercial_small,Freezers and display coolers,SIMULATED
+A195,Professional Catering Kitchen,COM,66,M,5,14,26,three,10,Intermittent heavy,commercial_small,Commercial ovens and fryers,SIMULATED
+A196,Large Institutional Catering Kitchen,COM,66,L,12,35,65,three,12,Daytime,commercial_large,Industrial cookers and extractors,SIMULATED
+A197,Artisan Pastry and Dessert Shop,COM,64,S,2,5,9,three,10,Daytime,commercial_small,Convection oven and mixer,SIMULATED
+A198,Large Indoor Sports Centre,COM,88,XL,20,65,120,three,14,Weekends and evenings,commercial_large,Court lighting and HVAC,SIMULATED
+A199,Commercial Swimming Pool Facility,COM,88,L,12,35,65,three,14,Daytime,commercial_large,Pool pumps and heaters,SIMULATED
+A200,Indoor Bowling and Recreation Centre,COM,59,L,8,25,48,three,12,Weekends and evenings,commercial_large,Bowling motors and lighting,SIMULATED
+A201,Small Maize Milling Workshop,IND,151,S,3,7,12,three,10,Daytime,agro_processing,Maize mill and sieve,SIMULATED
+A202,Medium Grain Milling Plant,IND,151,M,8,22,40,three,14,Daytime,agro_processing,Roller mills and conveyors,SIMULATED
+A203,Large Commercial Flour Mill,IND,151,L,35,110,200,three,20,Continuous,agro_processing,Industrial mills and elevators,SIMULATED
+A204,Industrial Grain Processing Complex,IND,151,XL,120,350,650,three,24,Continuous,industry_light,Processing lines and motors,SIMULATED
+A205,Small Animal Feed Production Unit,IND,139,S,3,7,13,three,8,Daytime,agro_processing,Mixers and pelletizers,SIMULATED
+A206,Medium Animal Feed Factory,IND,139,M,12,35,65,three,16,Daytime,agro_processing,Feed grinders and mixers,SIMULATED
+A207,Large Livestock Feed Plant,IND,139,L,40,120,220,three,20,Continuous,agro_processing,Extruders and conveyors,SIMULATED
+A208,Industrial Poultry Feed Complex,IND,139,XL,100,300,550,three,24,Continuous,industry_light,Automated feed production,SIMULATED
+A209,Small Rice Processing Mill,IND,112,S,3,8,14,three,10,Daytime,agro_processing,Rice huller and polisher,SIMULATED
+A210,Medium Rice Processing Factory,IND,112,M,10,28,50,three,14,Daytime,agro_processing,Dryers and husking machines,SIMULATED
+A211,Large Rice Production Facility,IND,112,L,30,90,165,three,18,Seasonal daytime,agro_processing,Industrial rice machinery,SIMULATED
+A212,Coffee Hulling Workshop,IND,124,S,2,6,11,three,8,Seasonal daytime,agro_processing,Coffee hullers and sorters,SIMULATED
+A213,Commercial Coffee Washing Factory,IND,124,M,8,25,45,three,12,Seasonal daytime,agro_processing,Washers and pulpers,SIMULATED
+A214,Large Coffee Processing Plant,IND,124,L,25,80,150,three,16,Seasonal daytime,agro_processing,Dryers and grading machines,SIMULATED
+A215,Industrial Coffee Roasting Facility,IND,124,M,10,28,50,three,12,Daytime,agro_processing,Roasters and packaging machines,SIMULATED
+A216,Large Coffee Export Processing Complex,IND,124,XL,70,220,400,three,20,Continuous,industry_light,Roasting and sorting lines,SIMULATED
+A217,Small Tea Leaf Processing Unit,IND,191,M,5,15,28,three,12,Seasonal daytime,agro_processing,Tea rollers and dryers,SIMULATED
+A218,Commercial Tea Processing Factory,IND,191,L,25,80,145,three,18,Seasonal daytime,agro_processing,Drying and fermentation equipment,SIMULATED
+A219,Industrial Tea Manufacturing Complex,IND,191,XL,100,300,550,three,24,Continuous,industry_light,Automated tea processing,SIMULATED
+A220,Small Edible Oil Extraction Workshop,IND,172,S,3,8,14,three,8,Daytime,industry_heavy,Oil presses and filters,SIMULATED
+A221,Medium Vegetable Oil Factory,IND,172,M,12,35,65,three,14,Daytime,industry_heavy,Extractors and refining equipment,SIMULATED
+A222,Large Cooking Oil Refinery,IND,172,L,45,140,260,three,22,Continuous,industry_heavy,Refining pumps and heaters,SIMULATED
+A223,Industrial Oilseed Processing Complex,IND,172,XL,120,380,700,three,24,Continuous,industry_heavy,Crushers and refining systems,SIMULATED
+A224,Small Fruit Juice Processing Unit,IND,117,S,3,8,14,three,8,Daytime,agro_processing,Juicers and pasteurizers,SIMULATED
+A225,Medium Juice Manufacturing Plant,IND,117,M,12,32,58,three,14,Daytime,agro_processing,Fillers and cooling systems,SIMULATED
+A226,Large Fruit Beverage Factory,IND,117,L,40,125,230,three,20,Continuous,agro_processing,Processing and bottling lines,SIMULATED
+A227,Industrial Soft Drink Manufacturing Plant,IND,117,XL,100,320,600,three,24,Continuous,industry_light,Carbonation and filling systems,SIMULATED
+A228,Small Bottled Water Production Unit,IND,201,S,3,7,12,three,10,Daytime,agro_processing,Purifiers and filling machines,SIMULATED
+A229,Medium Bottled Water Factory,IND,201,M,10,28,50,three,16,Daytime,agro_processing,Filtration and bottling lines,SIMULATED
+A230,Large Mineral Water Production Plant,IND,201,L,35,110,200,three,20,Continuous,agro_processing,RO systems and compressors,SIMULATED
+A231,Industrial Dairy Processing Unit,IND,130,M,10,28,50,three,14,Daytime,agro_processing,Milk pasteurizers and chillers,SIMULATED
+A232,Large Milk Processing Factory,IND,130,L,35,100,180,three,20,Continuous,agro_processing,Homogenizers and separators,SIMULATED
+A233,Industrial Cheese Manufacturing Plant,IND,130,L,25,75,140,three,16,Daytime,agro_processing,Cheese vats and refrigeration,SIMULATED
+A234,Commercial Yoghurt Production Plant,IND,130,M,12,32,60,three,14,Daytime,agro_processing,Fermentation tanks and chillers,SIMULATED
+A235,Industrial Ice Cream Manufacturing Plant,IND,130,L,30,90,165,three,18,Continuous,agro_processing,Freezers and filling machines,SIMULATED
+A236,Small Meat Processing Workshop,IND,156,S,4,9,16,three,8,Daytime,industry_heavy,Meat cutters and cold rooms,SIMULATED
+A237,Medium Meat Processing Factory,IND,156,M,15,42,75,three,14,Daytime,industry_heavy,Processing machines and chillers,SIMULATED
+A238,Large Meat Packaging Facility,IND,156,L,40,120,220,three,18,Continuous,industry_heavy,Packaging lines and refrigeration,SIMULATED
+A239,Industrial Poultry Processing Plant,IND,156,XL,100,300,550,three,24,Continuous,industry_heavy,Automated processing equipment,SIMULATED
+A240,Small Fish Processing Workshop,IND,140,S,3,8,14,three,8,Daytime,agro_processing,Filleting tools and freezers,SIMULATED
+A241,Commercial Fish Processing Factory,IND,140,M,12,35,65,three,14,Daytime,agro_processing,Conveyors and cold storage,SIMULATED
+A242,Industrial Frozen Fish Production Plant,IND,140,L,35,110,200,three,20,Continuous,agro_processing,Blast freezers and compressors,SIMULATED
+A243,Small Fruit Drying Facility,IND,142,S,2,6,11,three,8,Seasonal daytime,agro_processing,Dryers and packing machines,SIMULATED
+A244,Commercial Vegetable Dehydration Plant,IND,142,M,8,24,45,three,12,Seasonal daytime,agro_processing,Dehydrators and conveyors,SIMULATED
+A245,Large Food Preservation Factory,IND,142,L,30,90,165,three,18,Continuous,agro_processing,Industrial dryers and chillers,SIMULATED
+A246,Small Canning Workshop,IND,141,S,3,8,14,three,8,Daytime,agro_processing,Sealing machines and cookers,SIMULATED
+A247,Medium Canned Food Factory,IND,141,M,12,35,65,three,14,Daytime,agro_processing,Can fillers and sterilizers,SIMULATED
+A248,Large Food Canning Complex,IND,141,XL,100,320,600,three,24,Continuous,industry_light,Automated canning lines,SIMULATED
+A249,Small Packaging Materials Workshop,IND,173,S,3,7,13,three,8,Daytime,industry_light,Cutting and sealing machines,SIMULATED
+A250,Plastic Packaging Manufacturing Plant,IND,173,M,15,42,75,three,16,Daytime,industry_light,Extruders and printing machines,SIMULATED
+A251,Large Flexible Packaging Factory,IND,173,L,45,140,260,three,20,Continuous,industry_light,Film extrusion and laminators,SIMULATED
+A252,Industrial Packaging Production Complex,IND,173,XL,120,380,700,three,24,Continuous,industry_light,Production lines and compressors,SIMULATED
+A253,Small Plastic Recycling Workshop,IND,178,S,3,8,14,three,8,Daytime,industry_heavy,Shredders and washing units,SIMULATED
+A254,Medium Plastic Recycling Factory,IND,178,M,12,35,65,three,14,Daytime,industry_heavy,Granulators and extruders,SIMULATED
+A255,Large Plastic Recycling Plant,IND,178,L,40,120,220,three,20,Continuous,industry_heavy,Sorting and extrusion systems,SIMULATED
+A256,Industrial Plastic Pipe Factory,IND,177,L,35,100,185,three,20,Continuous,industry_light,Pipe extruders and chillers,SIMULATED
+A257,Small Plastic Household Goods Workshop,IND,177,S,4,9,16,three,8,Daytime,industry_light,Injection moulders and grinders,SIMULATED
+A258,Medium Plastic Products Factory,IND,177,M,15,45,85,three,16,Daytime,industry_light,Injection moulding machines,SIMULATED
+A259,Large Plastic Container Manufacturing Plant,IND,177,XL,100,300,550,three,24,Continuous,industry_light,Moulding machines and compressors,SIMULATED
+A260,Small Rubber Products Workshop,IND,185,S,3,8,14,three,8,Daytime,industry_heavy,Rubber mixers and presses,SIMULATED
+A261,Industrial Rubber Processing Factory,IND,185,M,15,42,78,three,16,Daytime,industry_heavy,Compounding mills and presses,SIMULATED
+A262,Large Tyre Manufacturing Facility,IND,185,XL,120,400,750,three,24,Continuous,industry_heavy,Vulcanizers and assembly lines,SIMULATED
+A263,Small Soap Production Workshop,IND,121,S,3,7,13,three,8,Daytime,industry_heavy,Mixers and moulding equipment,SIMULATED
+A264,Medium Soap Manufacturing Factory,IND,121,M,12,35,65,three,14,Daytime,industry_heavy,Mixing tanks and cutters,SIMULATED
+A265,Large Detergent Production Plant,IND,121,L,35,110,200,three,20,Continuous,industry_heavy,Blenders and filling systems,SIMULATED
+A266,Industrial Cleaning Products Complex,IND,121,XL,100,320,600,three,24,Continuous,industry_heavy,Reactors and packaging lines,SIMULATED
+A267,Small Paint Mixing Workshop,IND,121,S,3,8,14,three,8,Daytime,industry_heavy,Mixers and grinding units,SIMULATED
+A268,Commercial Paint Manufacturing Factory,IND,121,M,15,42,78,three,14,Daytime,industry_heavy,Dispersion mills and mixers,SIMULATED
+A269,Large Industrial Paint Plant,IND,121,L,45,140,260,three,20,Continuous,industry_heavy,Reactors and filling equipment,SIMULATED
+A270,Industrial Adhesive Manufacturing Plant,IND,121,M,12,35,65,three,16,Daytime,industry_heavy,Mixing vessels and pumps,SIMULATED
+A271,Small Pharmaceutical Production Workshop,IND,176,M,5,14,25,three,8,Daytime,industry_heavy,Mixers and tablet presses,SIMULATED
+A272,Medium Medicine Manufacturing Factory,IND,176,L,20,60,110,three,16,Daytime,industry_heavy,Tablet presses and chillers,SIMULATED
+A273,Large Pharmaceutical Production Complex,IND,176,XL,80,250,450,three,24,Continuous,industry_heavy,Production lines and HVAC,SIMULATED
+A274,Small Textile Weaving Workshop,IND,193,S,3,8,14,three,8,Daytime,industry_heavy,Weaving looms and motors,SIMULATED
+A275,Medium Textile Manufacturing Factory,IND,193,M,15,42,78,three,16,Daytime,industry_heavy,Industrial looms and spindles,SIMULATED
+A276,Large Fabric Production Plant,IND,193,L,45,140,260,three,20,Continuous,industry_heavy,Spinning and weaving machines,SIMULATED
+A277,Industrial Textile Manufacturing Complex,IND,193,XL,120,380,700,three,24,Continuous,industry_heavy,Automated textile machinery,SIMULATED
+A278,Small Garment Manufacturing Workshop,IND,146,S,2,6,11,three,8,Daytime,industry_light,Sewing machines and irons,SIMULATED
+A279,Medium Garment Production Factory,IND,146,M,10,28,50,three,12,Daytime,industry_light,Sewing lines and cutters,SIMULATED
+A280,Large Clothing Manufacturing Plant,IND,146,L,30,90,165,three,16,Daytime,industry_light,Automated sewing equipment,SIMULATED
+A281,Small Leather Tanning Workshop,IND,155,M,5,14,25,three,8,Daytime,industry_heavy,Tanning drums and pumps,SIMULATED
+A282,Commercial Leather Processing Factory,IND,155,L,20,60,110,three,16,Daytime,industry_heavy,Finishing machines and dryers,SIMULATED
+A283,Industrial Footwear Manufacturing Plant,IND,144,M,12,35,65,three,14,Daytime,industry_light,Cutting presses and stitching machines,SIMULATED
+A284,Large Shoe Production Complex,IND,144,XL,80,250,450,three,20,Continuous,industry_light,Moulding and finishing lines,SIMULATED
+A285,Small Paper Bag Manufacturing Workshop,IND,175,S,3,7,13,three,8,Daytime,industry_heavy,Paper cutters and gluers,SIMULATED
+A286,Medium Paper Packaging Factory,IND,175,M,15,42,78,three,16,Daytime,industry_heavy,Printing and converting machines,SIMULATED
+A287,Large Paper Mill,IND,175,XL,150,500,900,three,24,Continuous,industry_heavy,Pulpers and paper machines,SIMULATED
+A288,Small Cardboard Box Factory,IND,173,S,4,10,18,three,8,Daytime,industry_light,Die cutters and folder gluers,SIMULATED
+A289,Medium Corrugated Board Factory,IND,173,M,20,55,100,three,16,Daytime,industry_light,Corrugators and printing presses,SIMULATED
+A290,Large Carton Manufacturing Plant,IND,173,L,60,180,330,three,20,Continuous,industry_light,Corrugators and converting lines,SIMULATED
+A291,Small Brick Production Workshop,IND,118,S,3,8,14,three,8,Daytime,industry_light,Mixers and moulding machines,SIMULATED
+A292,Medium Concrete Block Factory,IND,118,M,10,30,55,three,10,Daytime,industry_light,Block machines and mixers,SIMULATED
+A293,Large Precast Concrete Plant,IND,118,L,35,105,190,three,14,Daytime,industry_light,Concrete mixers and cranes,SIMULATED
+A294,Industrial Cement Manufacturing Plant,IND,118,XL,250,800,1500,three,24,Continuous,industry_heavy,Kilns and grinding mills,SIMULATED
+A295,Small Tile Manufacturing Workshop,IND,120,M,8,24,45,three,10,Daytime,industry_light,Presses and ceramic kilns,SIMULATED
+A296,Large Ceramic Tile Factory,IND,120,L,50,160,300,three,20,Continuous,industry_light,Roller kilns and presses,SIMULATED
+A297,Industrial Glass Processing Factory,IND,150,L,45,140,260,three,18,Continuous,industry_heavy,Furnaces and cutting equipment,SIMULATED
+A298,Large Glass Manufacturing Complex,IND,150,XL,180,600,1100,three,24,Continuous,industry_heavy,Glass furnaces and conveyors,SIMULATED
+A299,Small Metal Casting Workshop,IND,161,M,8,25,45,three,8,Intermittent heavy,industry_light,Melting furnaces and moulds,SIMULATED
+A300,Large Metal Foundry,IND,161,XL,100,350,650,three,20,Intermittent heavy,industry_light,Induction furnaces and cranes,SIMULATED
+A301,Small Drip Irrigation Vegetable Farm,AGR,4,S,1,3,6,single,8,Seasonal daytime,agriculture,Water pumps and filters,SIMULATED
+A302,Medium Commercial Irrigation Farm,AGR,4,M,5,14,25,three,10,Seasonal daytime,agriculture,Electric pumps and sprinklers,SIMULATED
+A303,Large Mechanised Irrigation Estate,AGR,4,L,20,65,120,three,12,Seasonal daytime,utility_transport,Pumping stations and motors,SIMULATED
+A304,Industrial Scale Pivot Irrigation Farm,AGR,4,XL,60,180,330,three,16,Seasonal daytime,agriculture,Centre pivot irrigation systems,SIMULATED
+A305,Small Greenhouse Vegetable Farm,AGR,13,S,1,3,6,single,12,Daytime,agriculture,Ventilation fans and pumps,SIMULATED
+A306,Medium Commercial Greenhouse Complex,AGR,13,M,5,14,25,three,14,Daytime,agriculture,Climate controls and irrigation,SIMULATED
+A307,Large Climate Controlled Greenhouse Estate,AGR,13,L,18,55,100,three,18,Continuous,agriculture,HVAC systems and pumps,SIMULATED
+A308,Hydroponic Vegetable Production Farm,AGR,15,M,4,12,22,three,16,Continuous,agriculture,Nutrient pumps and LED lights,SIMULATED
+A309,Small Mushroom Cultivation Farm,AGR,19,S,1,3,6,single,16,Continuous,agriculture,Humidity controls and fans,SIMULATED
+A310,Commercial Mushroom Growing Facility,AGR,19,M,5,15,28,three,20,Continuous,agriculture,Cooling systems and humidifiers,SIMULATED
+A311,Small Broiler Poultry Farm,AGR,26,S,1,3,6,single,16,Daytime,agriculture,Feeders and ventilation fans,SIMULATED
+A312,Medium Broiler Production Farm,AGR,26,M,4,12,22,three,18,Continuous,agriculture,Incandescent heaters and fans,SIMULATED
+A313,Large Commercial Broiler Farm,AGR,26,L,15,42,78,three,20,Continuous,agriculture,Automated feeders and ventilation,SIMULATED
+A314,Integrated Industrial Poultry Estate,AGR,26,XL,55,170,310,three,24,Continuous,agriculture,Climate control and conveyors,SIMULATED
+A315,Small Layer Chicken Farm,AGR,7,S,1,3,6,single,14,Daytime,agriculture,Feeders and egg collectors,SIMULATED
+A316,Medium Commercial Layer Farm,AGR,7,M,5,14,26,three,18,Continuous,agriculture,Nesting systems and ventilation,SIMULATED
+A317,Large Automated Egg Production Farm,AGR,7,L,18,55,100,three,20,Continuous,agriculture,Conveyor systems and lighting,SIMULATED
+A318,Small Poultry Hatching Unit,AGR,25,S,1,3,6,single,24,Continuous,agriculture,Incubators and temperature controls,SIMULATED
+A319,Commercial Poultry Hatchery,AGR,25,M,5,15,28,three,24,Continuous,agriculture,Incubators and ventilation,SIMULATED
+A320,Large Industrial Hatchery Complex,AGR,25,L,18,50,90,three,24,Continuous,agriculture,Automated incubators and chillers,SIMULATED
+A321,Free Range Poultry Production Farm,AGR,26,S,0.5,2,4,single,10,Daytime,agriculture,Lighting and water pumps,SIMULATED
+A322,Small Family Dairy Farm,AGR,6,S,1,3,6,single,8,Morning and evening peak,agriculture,Milking machines and pumps,SIMULATED
+A323,Medium Commercial Dairy Farm,AGR,6,M,5,14,26,three,10,Morning and evening peak,agriculture,Milking systems and chillers,SIMULATED
+A324,Large Mechanised Dairy Estate,AGR,6,L,18,55,100,three,16,Daytime,agriculture,Automated milking and cooling,SIMULATED
+A325,Robotic Dairy Production Farm,AGR,6,XL,35,110,200,three,24,Continuous,agriculture,Robotic milking systems,SIMULATED
+A326,Small Pig Rearing Farm,AGR,28,S,0.5,2,4,single,10,Daytime,agriculture,Water pumps and feeders,SIMULATED
+A327,Medium Commercial Pig Farm,AGR,28,M,4,11,20,three,16,Continuous,agriculture,Feeding systems and ventilation,SIMULATED
+A328,Large Intensive Pig Production Estate,AGR,28,L,15,45,82,three,20,Continuous,agriculture,Climate controls and conveyors,SIMULATED
+A329,Small Inland Fish Pond Farm,AGR,3,S,1,3,6,single,12,Daytime,agriculture,Water pumps and aerators,SIMULATED
+A330,Commercial Fish Hatchery,AGR,3,M,5,14,26,three,24,Continuous,agriculture,Aerators and incubation tanks,SIMULATED
+A331,Medium Tilapia Aquaculture Farm,AGR,3,M,4,12,22,three,18,Daytime,agriculture,Aerators and circulation pumps,SIMULATED
+A332,Large Commercial Fish Farm,AGR,3,L,18,55,100,three,20,Continuous,agriculture,Pumping systems and aerators,SIMULATED
+A333,Recirculating Aquaculture Production Facility,AGR,3,XL,40,125,230,three,24,Continuous,agriculture,Filtration pumps and oxygenators,SIMULATED
+A334,Small Cattle Rearing Farm,AGR,18,S,0.5,2,4,single,8,Daytime,agriculture,Water pumps and lighting,SIMULATED
+A335,Medium Commercial Cattle Ranch,AGR,18,M,3,9,16,three,10,Daytime,agriculture,Water pumps and electric fencing,SIMULATED
+A336,Large Mechanised Cattle Ranch,AGR,18,L,12,35,65,three,14,Daytime,agriculture,Borehole pumps and fencing,SIMULATED
+A337,Intensive Beef Feedlot Estate,AGR,18,L,15,45,82,three,16,Daytime,agriculture,Feed mixers and water pumps,SIMULATED
+A338,Small Sheep Rearing Farm,AGR,18,S,0.3,1.2,2.5,single,8,Daytime,agriculture,Water pumps and lighting,SIMULATED
+A339,Commercial Sheep Production Farm,AGR,18,M,2,6,11,three,10,Daytime,agriculture,Water pumps and shearing machines,SIMULATED
+A340,Small Goat Production Farm,AGR,18,S,0.3,1.5,3,single,8,Daytime,agriculture,Lighting and water pumps,SIMULATED
+A341,Large Commercial Goat Estate,AGR,18,L,8,25,45,three,12,Daytime,agriculture,Water pumps and milking machines,SIMULATED
+A342,Commercial Rabbit Breeding Farm,AGR,18,S,0.8,2.5,5,single,12,Daytime,agriculture,Lighting and ventilation fans,SIMULATED
+A343,Large Rabbit Production Facility,AGR,18,M,4,12,22,three,16,Continuous,agriculture,Automated feeders and fans,SIMULATED
+A344,Small Commercial Beekeeping Farm,AGR,2,S,0.2,0.8,1.5,single,4,Daytime,agriculture,Electric honey extractors,SIMULATED
+A345,Industrial Beekeeping Production Estate,AGR,2,M,2,6,11,three,8,Daytime,agriculture,Honey extractors and pumps,SIMULATED
+A346,Small Tree Seedling Nursery,AGR,20,S,0.3,1.2,2.5,single,10,Daytime,agriculture,Irrigation pumps and lighting,SIMULATED
+A347,Commercial Forestry Seedling Nursery,AGR,20,M,2,6,11,three,12,Daytime,agriculture,Water pumps and misting systems,SIMULATED
+A348,Large Mechanised Tree Nursery,AGR,20,L,8,25,45,three,14,Daytime,agriculture,Automated irrigation systems,SIMULATED
+A349,Commercial Flower Growing Farm,AGR,10,M,5,14,26,three,14,Daytime,agriculture,Irrigation pumps and fans,SIMULATED
+A350,Large Cut Flower Production Estate,AGR,10,L,18,55,100,three,18,Daytime,agriculture,Greenhouse controls and pumps,SIMULATED
+A351,Industrial Flower Cultivation Complex,AGR,10,XL,50,160,300,three,20,Continuous,agriculture,Climate control and lighting,SIMULATED
+A352,Small Avocado Orchard,AGR,21,S,0.5,2,4,single,8,Seasonal daytime,agriculture,Water pumps and sprayers,SIMULATED
+A353,Medium Commercial Avocado Estate,AGR,21,M,4,12,22,three,10,Seasonal daytime,agriculture,Irrigation pumps and motors,SIMULATED
+A354,Large Mechanised Fruit Orchard,AGR,21,L,15,45,82,three,12,Seasonal daytime,agriculture,Water pumps and sprayers,SIMULATED
+A355,Small Banana Plantation,AGR,22,S,0.5,2,4,single,8,Seasonal daytime,agriculture,Irrigation pumps and lighting,SIMULATED
+A356,Medium Commercial Banana Estate,AGR,22,M,4,12,22,three,10,Seasonal daytime,agriculture,Water pumps and conveyors,SIMULATED
+A357,Large Mechanised Banana Plantation,AGR,22,L,15,45,82,three,12,Seasonal daytime,agriculture,Pumping stations and motors,SIMULATED
+A358,Commercial Pineapple Growing Farm,AGR,22,M,3,9,16,three,10,Seasonal daytime,agriculture,Irrigation pumps and sprayers,SIMULATED
+A359,Large Commercial Passion Fruit Farm,AGR,22,L,8,25,45,three,12,Seasonal daytime,agriculture,Drip irrigation and pumps,SIMULATED
+A360,Small Commercial Tomato Farm,AGR,29,S,0.8,2.5,5,single,8,Daytime,agriculture,Water pumps and sprayers,SIMULATED
+A361,Medium Mechanised Tomato Farm,AGR,29,M,4,12,22,three,10,Daytime,agriculture,Irrigation and ventilation pumps,SIMULATED
+A362,Large Commercial Vegetable Estate,AGR,29,L,18,55,100,three,14,Daytime,agriculture,Pumping stations and machinery,SIMULATED
+A363,Small Potato Seed Production Farm,AGR,27,S,1,3,6,single,8,Seasonal daytime,agriculture,Water pumps and sprayers,SIMULATED
+A364,Commercial Certified Seed Farm,AGR,27,M,4,12,22,three,10,Seasonal daytime,agriculture,Irrigation and grading equipment,SIMULATED
+A365,Large Hybrid Seed Production Estate,AGR,27,L,15,45,82,three,14,Seasonal daytime,agriculture,Pumps and sorting equipment,SIMULATED
+A366,Small Maize Seed Multiplication Farm,AGR,27,S,0.8,2.5,5,single,8,Seasonal daytime,agriculture,Irrigation pumps and lighting,SIMULATED
+A367,Commercial Rice Seed Production Farm,AGR,27,M,4,12,22,three,10,Seasonal daytime,agriculture,Water pumps and sprayers,SIMULATED
+A368,Large Commercial Grain Seed Estate,AGR,27,L,15,45,82,three,12,Seasonal daytime,agriculture,Irrigation systems and conveyors,SIMULATED
+A369,Small Hydroponic Fodder Farm,AGR,11,S,1,3,6,single,16,Continuous,agriculture,LED lights and water pumps,SIMULATED
+A370,Medium Automated Fodder Production Unit,AGR,11,M,5,14,26,three,18,Continuous,agriculture,Hydroponic racks and pumps,SIMULATED
+A371,Large Livestock Fodder Growing Facility,AGR,11,L,18,55,100,three,20,Continuous,agriculture,Lighting systems and conveyors,SIMULATED
+A372,Small Hay Production Farm,AGR,11,S,1,3,6,single,8,Seasonal daytime,agriculture,Hay balers and motors,SIMULATED
+A373,Medium Mechanised Hay Farm,AGR,11,M,5,15,28,three,10,Seasonal daytime,agriculture,Balers and forage cutters,SIMULATED
+A374,Large Commercial Silage Farm,AGR,11,L,15,45,82,three,12,Seasonal daytime,agriculture,Forage harvesters and conveyors,SIMULATED
+A375,Small Farm Grain Silo Facility,AGR,12,S,1,3,6,single,8,Seasonal daytime,agro_processing,Aeration fans and elevators,SIMULATED
+A376,Medium Grain Storage and Silo Farm,AGR,12,M,5,14,26,three,12,Seasonal daytime,agro_processing,Grain elevators and fans,SIMULATED
+A377,Large Agricultural Grain Storage Complex,AGR,12,L,18,55,100,three,18,Seasonal daytime,agro_processing,Conveyors and ventilation systems,SIMULATED
+A378,Small Farm Produce Sorting Centre,AGR,23,S,1,3,6,single,8,Daytime,agro_processing,Sorting belts and scales,SIMULATED
+A379,Medium Produce Grading Facility,AGR,23,M,5,14,26,three,10,Daytime,agro_processing,Grading machines and conveyors,SIMULATED
+A380,Large Agricultural Produce Sorting Hub,AGR,23,L,18,55,100,three,14,Daytime,agro_processing,Automated sorting and conveyors,SIMULATED
+A381,Small Farm Milk Collection Point,AGR,5,S,1,3,6,single,8,Morning and evening peak,agro_processing,Bulk milk cooler and pump,SIMULATED
+A382,Medium Milk Collection Centre,AGR,5,M,5,14,26,three,12,Morning and evening peak,agro_processing,Milk chillers and pumps,SIMULATED
+A383,Large Regional Milk Collection Station,AGR,5,L,18,55,100,three,16,Continuous,agro_processing,Chilling tanks and compressors,SIMULATED
+A384,Small Farm Irrigation Pumping Station,AGR,30,S,2,5,9,three,8,Seasonal daytime,agriculture,Electric pumps and controls,SIMULATED
+A385,Medium Agricultural Water Pump Station,AGR,30,M,8,22,40,three,12,Seasonal daytime,utility_transport,High pressure pumps and motors,SIMULATED
+A386,Large Agricultural Water Distribution Station,AGR,30,L,25,80,150,three,16,Continuous,utility_transport,Booster pumps and controls,SIMULATED
+A387,Small Farm Borehole and Water System,AGR,30,S,0.8,2.5,5,single,6,Daytime,agriculture,Submersible pump and controls,SIMULATED
+A388,Medium Agricultural Borehole Network,AGR,30,M,5,14,26,three,10,Daytime,utility_transport,Borehole pumps and panels,SIMULATED
+A389,Large Farm Water Supply Network,AGR,30,L,18,55,100,three,16,Continuous,agriculture,Booster pumps and reservoirs,SIMULATED
+A390,Small Agricultural Machinery Workshop,AGR,9,S,1.5,4,7,single,8,Daytime,agriculture,Drills and welding equipment,SIMULATED
+A391,Medium Farm Equipment Maintenance Centre,AGR,9,M,5,15,28,three,9,Daytime,agriculture,Compressors and welding machines,SIMULATED
+A392,Large Agricultural Machinery Service Depot,AGR,9,L,15,45,82,three,12,Daytime,agriculture,Lathes and hydraulic tools,SIMULATED
+A393,Small Tractor Charging and Maintenance Yard,AGR,9,S,2,5,9,three,8,Daytime,agriculture,Battery chargers and tools,SIMULATED
+A394,Medium Agricultural Electric Machinery Depot,AGR,9,M,8,22,40,three,10,Daytime,agriculture,Chargers and service equipment,SIMULATED
+A395,Large Farm Machinery Electrification Centre,AGR,9,L,25,80,150,three,14,Daytime,agriculture,Fast chargers and transformers,SIMULATED
+A396,Small Agricultural Research Greenhouse,AGR,1,S,1,3,6,single,12,Daytime,agriculture,Growth lights and pumps,SIMULATED
+A397,Medium Crop Research Facility,AGR,1,M,5,14,26,three,12,Daytime,agriculture,Research equipment and HVAC,SIMULATED
+A398,Large Agricultural Research Station,AGR,1,L,18,55,100,three,16,Daytime,agriculture,Laboratory equipment and pumps,SIMULATED
+A399,Commercial Seed Germination Facility,AGR,27,M,4,12,22,three,16,Continuous,agriculture,Germination chambers and fans,SIMULATED
+A400,Large Automated Seedling Propagation Centre,AGR,20,L,15,45,82,three,18,Continuous,agriculture,Propagation lights and irrigation,SIMULATED
+A401,Small Community Nursery School,INS,209,S,0.5,2,4,single,9,Daytime,institutional_core,Lighting and computers,SIMULATED
+A402,Urban Nursery School,INS,209,M,2,5,9,three,10,Daytime,institutional_core,Kitchen equipment and computers,SIMULATED
+A403,Large Early Childhood Education Centre,INS,209,L,5,15,28,three,10,Daytime,institutional_core,Classroom equipment and kitchen,SIMULATED
+A404,Small Rural Primary School,INS,225,S,0.8,3,6,single,9,Daytime,institutional_core,Lighting and computers,SIMULATED
+A405,Urban Primary School,INS,225,M,3,9,16,three,10,Daytime,institutional_core,Computers and water pumps,SIMULATED
+A406,Large Primary School Campus,INS,225,L,10,28,50,three,10,Daytime,institutional_core,Computer labs and kitchens,SIMULATED
+A407,Small Day Secondary School,INS,228,M,3,8,15,three,10,Daytime,institutional_core,Computers and laboratory equipment,SIMULATED
+A408,Large Day Secondary School,INS,228,L,8,24,45,three,10,Daytime,institutional_core,Science labs and computers,SIMULATED
+A409,Boarding Secondary School,INS,228,L,15,45,82,three,16,Continuous,institutional_core,Dormitory and kitchen equipment,SIMULATED
+A410,Large Boarding School Campus,INS,228,XL,35,110,200,three,20,Continuous,institutional_core,Kitchen and water heating,SIMULATED
+A411,Small Technical Training Centre,INS,235,M,4,12,22,three,10,Daytime,institutional_core,Workshop tools and computers,SIMULATED
+A412,Regional Vocational Training College,INS,235,L,15,42,78,three,12,Daytime,institutional_core,Welding machines and laboratories,SIMULATED
+A413,Industrial Skills Training Institute,INS,235,L,20,60,110,three,12,Daytime,institutional_core,Machinery and welding equipment,SIMULATED
+A414,Small Community Computer Training Centre,INS,208,S,1,3,6,single,9,Daytime,institutional_core,Computers and networking equipment,SIMULATED
+A415,Regional Digital Learning Centre,INS,208,M,5,14,26,three,12,Daytime,institutional_core,Computer servers and projectors,SIMULATED
+A416,Teacher Training College,INS,219,L,12,35,65,three,14,Daytime,institutional_core,Classroom equipment and computers,SIMULATED
+A417,University Lecture Block,INS,219,L,18,55,100,three,12,Daytime,institutional_core,Projectors and air conditioning,SIMULATED
+A418,University Campus,INS,219,XL,80,250,450,three,18,Continuous,institutional_core,Laboratories and campus lighting,SIMULATED
+A419,University Science Laboratory,INS,226,L,15,45,82,three,12,Daytime,institutional_core,Lab equipment and extraction,SIMULATED
+A420,University Engineering Workshop,INS,230,L,20,60,110,three,10,Intermittent heavy,institutional_core,Machine tools and compressors,SIMULATED
+A421,Small Public Library,PUB,256,S,0.5,2,4,single,10,Daytime,institutional_other,Lighting and computers,SIMULATED
+A422,Regional Public Library,PUB,256,M,4,11,20,three,12,Daytime,institutional_other,Computers and air conditioning,SIMULATED
+A423,National Reference Library,PUB,256,L,15,42,78,three,14,Daytime,institutional_other,Digital archives and HVAC,SIMULATED
+A424,Community Reading and Study Centre,PUB,236,S,0.5,2,4,single,12,Evening,institutional_other,Lighting and computers,SIMULATED
+A425,Small Community Health Post,INS,217,S,0.8,3,6,single,12,Daytime,institutional_core,Medical equipment and fridge,SIMULATED
+A426,Rural Health Centre,INS,217,M,4,12,22,three,16,Continuous,institutional_core,Medical equipment and refrigeration,SIMULATED
+A427,Urban Health Centre,INS,217,L,10,30,55,three,18,Continuous,institutional_core,Medical equipment and pumps,SIMULATED
+A428,District General Hospital,INS,217,XL,60,180,330,three,24,Continuous,institutional_core,Medical equipment and HVAC,SIMULATED
+A429,Regional Referral Hospital,INS,217,XL,120,350,650,three,24,Continuous,institutional_core,Operating theatres and imaging,SIMULATED
+A430,Small Private Maternity Clinic,INS,222,M,3,9,16,three,16,Continuous,institutional_core,Delivery equipment and lighting,SIMULATED
+A431,District Maternity Hospital,INS,222,L,12,38,70,three,24,Continuous,institutional_core,Medical equipment and incubators,SIMULATED
+A432,Neonatal Intensive Care Unit,INS,229,L,15,45,82,three,24,Continuous,institutional_core,Incubators and ventilators,SIMULATED
+A433,Medical Imaging Department,INS,207,L,12,35,65,three,12,Daytime,institutional_core,CT scanner and cooling,SIMULATED
+A434,Advanced Radiology Centre,INS,207,L,20,65,120,three,14,Daytime,institutional_core,MRI scanner and chiller,SIMULATED
+A435,Small Blood Testing Laboratory,INS,207,S,2,5,9,three,12,Daytime,institutional_core,Analyzers and refrigerators,SIMULATED
+A436,Regional Medical Laboratory,INS,207,L,10,30,55,three,16,Continuous,institutional_core,Lab analyzers and freezers,SIMULATED
+A437,Hospital Sterilisation Department,INS,218,M,5,15,28,three,12,Daytime,institutional_core,Autoclaves and washers,SIMULATED
+A438,Hospital Operating Theatre Block,INS,229,L,18,55,100,three,16,Continuous,institutional_core,Surgical equipment and HVAC,SIMULATED
+A439,Hospital Intensive Care Complex,INS,229,L,20,60,110,three,24,Continuous,institutional_core,Medical ventilators and monitors,SIMULATED
+A440,Hospital Laundry Department,INS,218,M,8,24,45,three,14,Daytime,institutional_core,Industrial washers and dryers,SIMULATED
+A441,Hospital Central Kitchen,INS,214,M,6,18,33,three,14,Daytime,institutional_core,Commercial cookers and extractors,SIMULATED
+A442,Hospital Mortuary Facility,INS,218,M,3,9,16,three,24,Continuous,institutional_core,Cold storage and ventilation,SIMULATED
+A443,Medical Oxygen Generation Station,INS,223,L,15,45,82,three,24,Continuous,institutional_core,Oxygen compressors and dryers,SIMULATED
+A444,Public Mental Health Hospital,INS,217,L,15,42,78,three,24,Continuous,institutional_core,Medical equipment and kitchen,SIMULATED
+A445,Rehabilitation and Physiotherapy Centre,INS,229,M,4,12,22,three,12,Daytime,institutional_core,Therapy equipment and treadmills,SIMULATED
+A446,Small Veterinary Public Clinic,INS,233,S,1,3,6,single,10,Daytime,institutional_core,Medical equipment and fridge,SIMULATED
+A447,Regional Veterinary Hospital,INS,233,M,5,15,28,three,14,Daytime,institutional_core,Imaging equipment and pumps,SIMULATED
+A448,Public Animal Disease Diagnostic Laboratory,INS,234,L,12,35,65,three,16,Continuous,institutional_core,Laboratory equipment and freezers,SIMULATED
+A449,Government Administrative Office,PUB,253,M,3,9,16,three,9,Daytime,institutional_other,Computers and printers,SIMULATED
+A450,District Administration Complex,PUB,253,L,15,45,82,three,10,Daytime,institutional_other,Office equipment and HVAC,SIMULATED
+A451,Regional Government Headquarters,PUB,253,L,25,80,150,three,12,Daytime,institutional_other,Lifts and central HVAC,SIMULATED
+A452,National Government Office Complex,PUB,253,XL,60,180,330,three,12,Daytime,institutional_other,Central HVAC and servers,SIMULATED
+A453,Local Sector Administration Office,PUB,253,S,1,3,6,single,9,Daytime,institutional_other,Computers and lighting,SIMULATED
+A454,Public Records and Archives Centre,PUB,261,M,5,14,26,three,12,Continuous,institutional_other,Archive cooling and servers,SIMULATED
+A455,National Document Storage Facility,PUB,261,L,15,45,82,three,24,Continuous,institutional_other,Climate control and servers,SIMULATED
+A456,Police Station,PUB,264,M,3,9,16,three,24,Continuous,institutional_other,Computers and communications,SIMULATED
+A457,District Police Headquarters,PUB,264,L,10,30,55,three,24,Continuous,institutional_other,Communications and security systems,SIMULATED
+A458,Regional Police Operations Centre,PUB,264,L,18,55,100,three,24,Continuous,institutional_other,Control systems and servers,SIMULATED
+A459,Public Fire Station,PUB,248,M,3,9,16,three,24,Continuous,institutional_other,Communications and equipment,SIMULATED
+A460,Regional Fire and Rescue Headquarters,PUB,248,L,12,35,65,three,24,Continuous,institutional_other,Workshop tools and pumps,SIMULATED
+A461,Emergency Dispatch Centre,PUB,248,M,5,15,28,three,24,Continuous,institutional_other,Radio systems and servers,SIMULATED
+A462,National Emergency Operations Centre,PUB,248,XL,25,80,150,three,24,Continuous,institutional_other,Control systems and communications,SIMULATED
+A463,Public Court Building,PUB,255,M,5,15,28,three,10,Daytime,institutional_other,Computers and ventilation,SIMULATED
+A464,Regional High Court Complex,PUB,255,L,18,55,100,three,12,Daytime,institutional_other,Lifts and air conditioning,SIMULATED
+A465,National Justice Administration Complex,PUB,255,XL,35,110,200,three,12,Daytime,institutional_other,Servers and central HVAC,SIMULATED
+A466,Public Election Results Centre,PUB,239,L,10,30,55,three,16,Intermittent heavy,institutional_other,Servers and networking equipment,SIMULATED
+A467,National Population Data Centre,PUB,257,XL,60,180,330,three,24,Continuous,institutional_other,Servers and cooling systems,SIMULATED
+A468,Public Meteorological Monitoring Station,PUB,251,S,0.5,2,4,single,24,Continuous,commercial_small,Sensors and communication equipment,SIMULATED
+A469,Regional Weather Forecasting Centre,PUB,251,M,5,14,26,three,24,Continuous,commercial_small,Computers and radar systems,SIMULATED
+A470,Public Scientific Research Institute,INS,227,L,18,55,100,three,14,Daytime,institutional_core,Laboratory equipment and HVAC,SIMULATED
+A471,National Research Laboratory Complex,INS,227,XL,45,140,260,three,24,Continuous,institutional_core,Research equipment and chillers,SIMULATED
+A472,Public Environmental Testing Laboratory,INS,213,M,5,15,28,three,12,Daytime,institutional_core,Testing instruments and pumps,SIMULATED
+A473,Water Quality Testing Laboratory,PUB,275,S,2,5,9,three,10,Daytime,utility_transport,Testing equipment and computers,SIMULATED
+A474,Regional Water Quality Laboratory,PUB,275,M,8,24,45,three,14,Daytime,utility_transport,Analyzers and laboratory pumps,SIMULATED
+A475,Small Municipal Water Pump Station,PUB,276,S,3,8,14,three,16,Continuous,utility_transport,Booster pumps and controls,SIMULATED
+A476,District Water Distribution Station,PUB,276,M,10,30,55,three,20,Continuous,utility_transport,Distribution pumps and valves,SIMULATED
+A477,Regional Water Supply Pumping Complex,PUB,276,L,35,110,200,three,24,Continuous,utility_transport,High pressure pumps and motors,SIMULATED
+A478,Urban Water Treatment Facility,PUB,278,L,25,80,150,three,24,Continuous,utility_transport,Filtration pumps and mixers,SIMULATED
+A479,Regional Water Purification Plant,PUB,278,XL,100,300,550,three,24,Continuous,utility_transport,Treatment pumps and clarifiers,SIMULATED
+A480,Small Community Wastewater Station,PUB,274,S,2,5,9,three,16,Continuous,utility_transport,Sewage pumps and controls,SIMULATED
+A481,Municipal Wastewater Treatment Plant,PUB,274,L,35,110,200,three,24,Continuous,utility_transport,Aerators and treatment pumps,SIMULATED
+A482,Regional Sewage Treatment Complex,PUB,274,XL,100,320,600,three,24,Continuous,utility_transport,Blowers and sludge pumps,SIMULATED
+A483,Small Public Waste Collection Depot,PUB,273,S,1,3,6,single,10,Daytime,utility_transport,Lighting and equipment,SIMULATED
+A484,Municipal Solid Waste Sorting Facility,PUB,273,M,8,24,45,three,12,Daytime,utility_transport,Sorting belts and compactors,SIMULATED
+A485,Regional Waste Recycling Centre,PUB,273,L,25,75,140,three,16,Daytime,utility_transport,Shredders and conveyors,SIMULATED
+A486,Large Municipal Waste Transfer Station,PUB,273,L,12,35,65,three,14,Daytime,utility_transport,Compactors and conveyors,SIMULATED
+A487,Public Street Lighting Network,PUB,269,L,10,30,55,three,12,Night charging,utility_transport,LED streetlights and controls,SIMULATED
+A488,Major Highway Lighting Network,PUB,268,XL,35,110,200,three,12,Night charging,utility_transport,Highway lighting and controls,SIMULATED
+A489,Public Traffic Signal Control Centre,PUB,268,S,1,3,6,single,24,Continuous,utility_transport,Traffic controllers and servers,SIMULATED
+A490,Urban Traffic Management Network,PUB,268,M,5,15,28,three,24,Continuous,utility_transport,Cameras and control systems,SIMULATED
+A491,Public Bus Terminal,PUB,268,M,5,15,28,three,18,Daytime,utility_transport,Lighting and passenger systems,SIMULATED
+A492,Regional Bus Transit Terminal,PUB,268,L,15,45,82,three,20,Continuous,utility_transport,Passenger systems and lighting,SIMULATED
+A493,Public Railway Station,PUB,268,L,12,35,65,three,18,Daytime,utility_transport,Signalling and station lighting,SIMULATED
+A494,Regional Railway Operations Centre,PUB,268,L,20,60,110,three,24,Continuous,utility_transport,Signalling and communications,SIMULATED
+A495,Public Airport Terminal,PUB,268,XL,60,180,330,three,24,Continuous,utility_transport,Passenger systems and HVAC,SIMULATED
+A496,Regional Airport Runway Lighting System,PUB,268,L,10,30,55,three,12,Night charging,utility_transport,Runway lights and controls,SIMULATED
+A497,Public Sports Stadium,PUB,265,L,25,80,150,three,12,Weekends and evenings,institutional_other,Floodlights and scoreboards,SIMULATED
+A498,National Indoor Sports Arena,PUB,265,XL,35,110,200,three,14,Weekends and evenings,institutional_other,Lighting and ventilation,SIMULATED
+A499,Public Swimming and Recreation Complex,PUB,262,L,15,45,82,three,14,Daytime,institutional_other,Pool pumps and filtration,SIMULATED
+A500,Municipal Community Recreation Centre,PUB,236,M,5,14,26,three,12,Weekends and evenings,institutional_other,Sound systems and lighting,SIMULATED
+A501,Single Room Rental Unit,RES,311,S,0.2,0.8,1.8,single,8,Evening,home,LED lights and phone chargers,SIMULATED
+A502,Single Bedroom Apartment,RES,279,S,0.5,1.8,3.5,single,10,Evening,home,Lighting and kitchen appliances,SIMULATED
+A503,Two Bedroom Apartment,RES,279,M,1,3.5,6.5,single,12,Evening,home,Refrigerator and television,SIMULATED
+A504,Three Bedroom Family Apartment,RES,279,M,1.5,4.5,8,single,14,Evening,home,Kitchen appliances and lighting,SIMULATED
+A505,Four Bedroom Luxury Apartment,RES,279,L,3,9,16,three,16,Evening,home,Air conditioning and appliances,SIMULATED
+A506,Small Detached Family House,RES,282,S,0.8,2.5,5,single,12,Evening,home,Lighting and refrigerator,SIMULATED
+A507,Medium Detached Family House,RES,282,M,1.5,4.5,8,single,14,Evening,home,Water pump and appliances,SIMULATED
+A508,Large Detached Family Residence,RES,282,L,3,9,16,three,16,Evening,home,Air conditioning and water heating,SIMULATED
+A509,Executive Private Residence,RES,302,L,5,15,28,three,18,Evening,home,HVAC and electric cooking,SIMULATED
+A510,Large Luxury Residential Mansion,RES,302,XL,12,35,65,three,20,Continuous,home,Pool pumps and HVAC,SIMULATED
+A511,Small Rural Homestead,RES,308,S,0.3,1.2,2.5,single,8,Evening,home,Lighting and radio,SIMULATED
+A512,Modern Rural Family House,RES,308,S,0.5,2,4,single,10,Evening,home,Television and refrigerator,SIMULATED
+A513,Large Rural Family Compound,RES,308,M,1.5,5,9,three,12,Evening,home,Water pumps and appliances,SIMULATED
+A514,Multi Generational Family Residence,RES,285,L,3,10,18,three,16,Evening,home,Kitchen appliances and lighting,SIMULATED
+A515,Three Storey Family Home,RES,303,L,4,12,22,three,16,Evening,home,Lifts and water pumps,SIMULATED
+A516,Residential Apartment Building Common Areas,RES,310,L,5,15,28,three,18,Continuous,home,Lifts and corridor lighting,SIMULATED
+A517,Small Apartment Block,RES,304,L,8,24,45,three,18,Continuous,home,Lifts and water pumps,SIMULATED
+A518,Medium Apartment Complex,RES,304,XL,18,55,100,three,20,Continuous,home,Lifts and common lighting,SIMULATED
+A519,High Rise Residential Tower,RES,304,XL,35,110,200,three,24,Continuous,home,Lifts and central pumps,SIMULATED
+A520,Large Gated Residential Estate,RES,307,XL,45,140,260,three,18,Continuous,home,Street lighting and security,SIMULATED
+A521,Small Household Refrigerator,RES,283,S,0.05,0.15,0.35,single,24,Continuous,home,Compressor and cooling fan,SIMULATED
+A522,Large Household Refrigerator,RES,283,S,0.08,0.25,0.5,single,24,Continuous,home,Refrigerator compressor and lights,SIMULATED
+A523,Domestic Chest Freezer,RES,283,S,0.06,0.2,0.45,single,24,Continuous,home,Freezer compressor and thermostat,SIMULATED
+A524,Multiple Freezer Household,RES,283,M,0.3,0.9,1.8,single,24,Continuous,home,Freezers and cooling units,SIMULATED
+A525,Residential Air Conditioning Unit,RES,312,S,0.5,1.5,2.8,single,10,Evening,home,Split AC and compressor,SIMULATED
+A526,Multi Room Home Air Conditioning,RES,312,M,2,5,9,three,12,Evening,home,Multiple AC units,SIMULATED
+A527,Central Air Conditioning Residence,RES,312,L,5,15,28,three,14,Continuous,home,Central cooling system,SIMULATED
+A528,Domestic Ceiling Fan Network,RES,312,S,0.2,0.8,1.5,single,12,Evening,home,Ceiling fans and regulators,SIMULATED
+A529,Portable Electric Fan Household,RES,312,S,0.1,0.4,0.8,single,10,Evening,home,Portable fans and chargers,SIMULATED
+A530,Residential Electric Water Heating,RES,316,S,1,3,5.5,single,3,Morning and evening peak,home,Storage water heater,SIMULATED
+A531,Large Household Solar Water Backup Heater,RES,316,S,0.5,2,4,single,3,Morning and evening peak,home,Electric backup heater,SIMULATED
+A532,Multiple Bathroom Water Heating System,RES,316,L,4,12,22,three,4,Morning and evening peak,home,Instant shower heaters,SIMULATED
+A533,Domestic Electric Shower Unit,RES,316,S,2,4,7,single,2,Morning and evening peak,home,Instant electric shower,SIMULATED
+A534,Household Electric Kettle Usage,RES,300,S,0.5,1.5,2.5,single,2,Morning and evening peak,home,Electric kettle and base,SIMULATED
+A535,Household Electric Cooking Stove,RES,300,M,2,5,9,three,4,Morning and evening peak,home,Electric cooker and oven,SIMULATED
+A536,Domestic Induction Cooking System,RES,300,M,1.5,4,8,single,4,Morning and evening peak,home,Induction hob and cookware,SIMULATED
+A537,Large Household Electric Oven,RES,300,S,1,2.5,4.5,single,2,Evening,home,Electric oven and thermostat,SIMULATED
+A538,Household Microwave Cooking,RES,300,S,0.5,1.2,2,single,2,Evening,home,Microwave and control panel,SIMULATED
+A539,Domestic Rice Cooker Usage,RES,300,S,0.2,0.7,1.2,single,3,Morning and evening peak,home,Rice cooker and warmer,SIMULATED
+A540,Household Electric Pressure Cooker,RES,300,S,0.5,1.2,2,single,2,Evening,home,Pressure cooker and controls,SIMULATED
+A541,Domestic Dishwasher Operation,RES,300,S,0.8,1.8,3,single,2,Night charging,home,Dishwasher and heating element,SIMULATED
+A542,Household Food Blender Usage,RES,300,S,0.1,0.4,0.8,single,1,Morning and evening peak,home,Blender and food processor,SIMULATED
+A543,Domestic Water Purification System,RES,318,S,0.1,0.5,1,single,6,Daytime,home,Filter pump and UV lamp,SIMULATED
+A544,Household Drinking Water Dispenser,RES,318,S,0.1,0.4,0.8,single,12,Continuous,home,Water cooler and heater,SIMULATED
+A545,Residential Washing Machine Usage,RES,301,S,0.5,1.5,2.8,single,3,Daytime,home,Washing machine and motor,SIMULATED
+A546,Household Tumble Dryer Usage,RES,301,M,1.5,3.5,6,single,3,Daytime,home,Tumble dryer and heater,SIMULATED
+A547,Domestic Clothes Ironing Activity,RES,301,S,0.5,1.5,2.5,single,2,Evening,home,Electric iron and thermostat,SIMULATED
+A548,Large Household Laundry Setup,RES,301,M,2,5,9,three,5,Daytime,home,Washer dryer and iron,SIMULATED
+A549,Residential Sewing Machine Usage,RES,299,S,0.1,0.4,0.8,single,5,Daytime,home,Sewing machine and motor,SIMULATED
+A550,Home Tailoring Workshop,RES,299,S,0.5,2,4,single,8,Daytime,home,Sewing machines and iron,SIMULATED
+A551,Home Computer and Internet Setup,RES,290,S,0.1,0.4,0.8,single,10,Daytime,home,Computer and router,SIMULATED
+A552,Multiple Computer Home Office,RES,295,S,0.5,1.8,3.5,single,10,Daytime,home,Computers and printers,SIMULATED
+A553,Residential Gaming Computer Setup,RES,290,S,0.3,0.8,1.5,single,8,Evening,home,Gaming PC and monitor,SIMULATED
+A554,Home Entertainment System,RES,290,S,0.1,0.5,1,single,6,Evening,home,Television and soundbar,SIMULATED
+A555,Large Home Cinema Room,RES,291,S,0.5,1.5,3,single,5,Evening,home,Projector and speakers,SIMULATED
+A556,Home Audio Recording Studio,RES,291,M,1,3,5.5,single,8,Evening,home,Studio monitors and mixer,SIMULATED
+A557,Residential Security Camera Network,RES,297,S,0.1,0.5,1,single,24,Continuous,home,CCTV cameras and recorder,SIMULATED
+A558,Large Home Security Installation,RES,297,S,0.3,1.2,2.5,single,24,Continuous,home,Cameras and alarm system,SIMULATED
+A559,Automatic Residential Gate System,RES,297,S,0.2,0.7,1.5,single,2,Intermittent heavy,home,Gate motor and controller,SIMULATED
+A560,Home Electric Fence Installation,RES,297,S,0.1,0.4,0.8,single,24,Continuous,home,Electric fence energizer,SIMULATED
+A561,Domestic Borehole Water Pump,RES,317,S,0.5,2,4,single,5,Daytime,home,Submersible pump and controls,SIMULATED
+A562,Large Residential Water Pumping System,RES,317,M,2,6,11,three,6,Daytime,home,Booster pumps and pressure tank,SIMULATED
+A563,Household Water Storage Pump,RES,317,S,0.3,1,2,single,3,Morning and evening peak,home,Transfer pump and float switch,SIMULATED
+A564,Residential Rainwater Harvesting System,RES,317,S,0.2,0.8,1.5,single,4,Daytime,home,Collection pump and controls,SIMULATED
+A565,Domestic Sewage Pumping System,RES,315,S,0.5,1.5,3,single,5,Intermittent heavy,home,Sewage pump and float,SIMULATED
+A566,Home Swimming Pool Filtration System,RES,314,M,1,3,5.5,single,8,Daytime,home,Pool pump and filter,SIMULATED
+A567,Heated Residential Swimming Pool,RES,314,L,5,15,28,three,10,Continuous,home,Pool heater and circulation,SIMULATED
+A568,Domestic Garden Irrigation System,RES,286,S,0.2,0.8,1.5,single,3,Daytime,home,Water pump and sprinklers,SIMULATED
+A569,Large Home Garden Lighting,RES,286,S,0.2,0.7,1.2,single,8,Evening,home,Garden lights and sensors,SIMULATED
+A570,Residential Outdoor Security Lighting,RES,294,S,0.1,0.5,1,single,12,Night charging,home,LED floodlights and sensors,SIMULATED
+A571,Small Household Rooftop Solar Inverter,RES,280,S,0.1,0.5,1,single,10,Daytime,home,Solar inverter and controller,SIMULATED
+A572,Large Residential Solar Battery Backup,RES,280,M,1,4,8,single,6,Evening,home,Battery inverter and charger,SIMULATED
+A573,Whole House Battery Storage System,RES,280,L,3,10,18,three,8,Evening,home,Battery bank and inverter,SIMULATED
+A574,Domestic Standby Generator Charging,RES,280,S,0.5,2,4,single,3,Intermittent heavy,home,Battery charger and controls,SIMULATED
+A575,Residential Electric Vehicle Charging,RES,284,M,3,7,11,three,6,Night charging,home,EV wall charger and protection,SIMULATED
+A576,High Capacity Home EV Charging,RES,284,L,7,15,28,three,8,Night charging,home,EV charger and controller,SIMULATED
+A577,Electric Motorcycle Home Charging,RES,284,S,0.2,0.8,1.5,single,5,Night charging,home,Motorcycle charger and socket,SIMULATED
+A578,Multiple Electric Bicycle Charging,RES,284,S,0.1,0.5,1,single,5,Night charging,home,Battery chargers and sockets,SIMULATED
+A579,Domestic Home Elevator Operation,RES,293,M,2,5,9,three,4,Intermittent heavy,home,Lift motor and controller,SIMULATED
+A580,Private Home Stairlift System,RES,293,S,0.2,0.8,1.5,single,2,Intermittent heavy,home,Stairlift motor and controls,SIMULATED
+A581,Residential Workshop Power Tools,RES,299,S,0.5,2,4,single,4,Intermittent heavy,home,Drills and grinders,SIMULATED
+A582,Home Woodworking Equipment,RES,299,M,2,6,11,three,5,Intermittent heavy,home,Table saw and planer,SIMULATED
+A583,Domestic Metalworking Workshop,RES,299,M,3,8,15,three,5,Intermittent heavy,home,Welding machine and grinder,SIMULATED
+A584,Home 3D Printing Workshop,RES,299,S,0.2,0.8,1.5,single,10,Continuous,home,Printers and ventilation fans,SIMULATED
+A585,Domestic Aquaponics System,RES,292,S,0.2,0.8,1.5,single,16,Continuous,home,Aerator and water pump,SIMULATED
+A586,Residential Indoor Plant Growing System,RES,292,S,0.3,1.2,2.5,single,12,Daytime,home,Grow lights and fans,SIMULATED
+A587,Small Home Poultry Incubation Setup,RES,292,S,0.1,0.4,0.8,single,24,Continuous,home,Egg incubator and thermostat,SIMULATED
+A588,Domestic Pet Climate Control,RES,306,S,0.1,0.5,1,single,12,Continuous,home,Heating pads and fans,SIMULATED
+A589,Home Aquarium Filtration System,RES,306,S,0.1,0.4,0.8,single,24,Continuous,home,Aquarium pumps and lighting,SIMULATED
+A590,Large Domestic Aquarium Installation,RES,306,S,0.5,1.5,3,single,24,Continuous,home,Water pumps and chillers,SIMULATED
+A591,Residential Home Baking Activity,RES,292,S,0.8,2,3.5,single,3,Daytime,home,Electric oven and mixer,SIMULATED
+A592,Home Food Preservation Equipment,RES,292,S,0.5,1.5,3,single,4,Daytime,home,Dehydrator and vacuum sealer,SIMULATED
+A593,Domestic Home Brewing Equipment,RES,292,S,0.5,1.5,3,single,5,Intermittent heavy,home,Brewing kettle and pump,SIMULATED
+A594,Residential Massage and Sauna Room,RES,298,M,2,6,11,three,3,Evening,home,Sauna heater and controls,SIMULATED
+A595,Home Fitness Equipment Setup,RES,296,S,0.3,1,2,single,3,Morning and evening peak,home,Treadmill and exercise bike,SIMULATED
+A596,Residential Indoor Hot Tub,RES,298,M,2,6,11,three,5,Evening,home,Water heater and jets,SIMULATED
+A597,Large Home Recreational Game Room,RES,296,S,0.5,2,4,single,6,Weekends and evenings,home,Game consoles and screens,SIMULATED
+A598,Domestic Christmas and Event Lighting,RES,309,S,0.1,0.6,1.2,single,6,Weekends and evenings,home,Decorative LED lights,SIMULATED
+A599,Residential Appliance Charging Hub,RES,290,S,0.2,0.8,1.5,single,8,Evening,home,Device chargers and sockets,SIMULATED
+A600,Large Smart Home Automation System,RES,288,M,1,3,6,single,24,Continuous,home,Smart controllers and sensors,SIMULATED
+A601,Small Stone Quarry Operation,IND,163,M,5,14,25,three,8,Intermittent heavy,extraction,Rock drills and crushers,SIMULATED
+A602,Commercial Granite Quarry,IND,189,L,18,55,100,three,12,Daytime,extraction,Diamond wire saws and compressors,SIMULATED
+A603,Large Mechanised Limestone Quarry,IND,163,XL,60,180,330,three,16,Continuous,extraction,Excavators and crushing systems,SIMULATED
+A604,Small Sand and Gravel Extraction Site,IND,110,S,2,6,11,three,8,Intermittent heavy,extraction,Screening equipment and pumps,SIMULATED
+A605,Commercial Aggregate Processing Yard,IND,111,M,12,35,65,three,12,Daytime,industry_light,Crushers and vibrating screens,SIMULATED
+A606,Large Crushed Stone Production Plant,IND,111,L,35,110,200,three,18,Continuous,industry_light,Jaw crushers and conveyors,SIMULATED
+A607,Industrial Aggregate Production Complex,IND,111,XL,120,350,650,three,24,Continuous,industry_light,Crushing lines and motors,SIMULATED
+A608,Small Clay Extraction and Processing Site,IND,123,S,2,5,9,three,8,Seasonal daytime,industry_light,Clay mixers and conveyors,SIMULATED
+A609,Commercial Kaolin Processing Plant,IND,164,M,10,28,50,three,12,Daytime,industry_light,Grinding mills and classifiers,SIMULATED
+A610,Large Industrial Feldspar Processing Plant,IND,164,L,35,100,180,three,18,Continuous,industry_light,Grinding mills and separators,SIMULATED
+A611,Small Mineral Washing Workshop,IND,164,S,2,6,11,three,8,Daytime,industry_light,Washing drums and pumps,SIMULATED
+A612,Commercial Tin Ore Processing Facility,IND,164,M,12,35,65,three,14,Daytime,industry_light,Gravity concentrators and pumps,SIMULATED
+A613,Large Tin Concentration Plant,IND,164,L,40,120,220,three,20,Continuous,industry_light,Spiral separators and conveyors,SIMULATED
+A614,Industrial Tungsten Ore Processing Plant,IND,164,L,35,110,200,three,20,Continuous,industry_light,Crushers and gravity tables,SIMULATED
+A615,Coltan Ore Separation Facility,IND,164,M,15,42,78,three,16,Daytime,industry_light,Magnetic separators and mills,SIMULATED
+A616,Large Tantalum Mineral Processing Complex,IND,164,XL,80,250,450,three,24,Continuous,industry_light,Separation systems and pumps,SIMULATED
+A617,Small Gold Ore Processing Workshop,IND,181,S,3,8,14,three,8,Intermittent heavy,industry_light,Crushers and shaking tables,SIMULATED
+A618,Commercial Gold Recovery Plant,IND,181,M,15,45,82,three,16,Continuous,industry_light,Grinding mills and concentrators,SIMULATED
+A619,Large Gold Ore Processing Facility,IND,181,L,50,150,280,three,20,Continuous,industry_light,Leaching tanks and pumps,SIMULATED
+A620,Industrial Mineral Refining Complex,IND,165,XL,150,450,850,three,24,Continuous,industry_heavy,Refining equipment and compressors,SIMULATED
+A621,Small Mine Dewatering Station,IND,170,S,2,5,9,three,16,Continuous,extraction,Submersible pumps and controls,SIMULATED
+A622,Underground Mine Ventilation System,IND,170,L,15,45,82,three,24,Continuous,extraction,Axial fans and motors,SIMULATED
+A623,Large Underground Mine Pumping Station,IND,170,L,20,60,110,three,24,Continuous,extraction,High pressure pumps and controls,SIMULATED
+A624,Underground Mining Hoist Facility,IND,170,L,18,55,100,three,16,Intermittent heavy,extraction,Hoist motors and brakes,SIMULATED
+A625,Mechanised Underground Mining Operation,IND,163,XL,80,250,450,three,20,Continuous,extraction,Drilling rigs and ventilation,SIMULATED
+A626,Surface Mining Excavation Operation,IND,163,L,25,75,140,three,12,Intermittent heavy,extraction,Excavators and rock drills,SIMULATED
+A627,Small Mine Exploration Workshop,IND,162,S,1,3,6,single,8,Daytime,extraction,Survey equipment and chargers,SIMULATED
+A628,Geological Core Sampling Facility,IND,162,M,4,12,22,three,10,Daytime,extraction,Core drills and saws,SIMULATED
+A629,Commercial Mineral Sample Preparation Laboratory,IND,166,M,5,14,26,three,12,Daytime,industry_light,Crushers and laboratory ovens,SIMULATED
+A630,Advanced Mineral Assay Laboratory,IND,166,L,10,30,55,three,12,Daytime,industry_light,Assay instruments and ventilation,SIMULATED
+A631,Small Mining Equipment Repair Workshop,IND,169,S,2,6,11,three,8,Intermittent heavy,extraction,Welders and hydraulic tools,SIMULATED
+A632,Commercial Heavy Equipment Maintenance Depot,IND,169,L,12,35,65,three,10,Daytime,commercial_large,Vehicle lifts and compressors,SIMULATED
+A633,Large Mining Machinery Assembly Facility,IND,168,L,25,75,140,three,12,Daytime,industry_light,Assembly machines and cranes,SIMULATED
+A634,Industrial Mining Equipment Manufacturing Plant,IND,168,XL,100,320,600,three,20,Continuous,industry_light,Machine tools and production lines,SIMULATED
+A635,Small Industrial Metal Fabrication Yard,IND,158,M,4,12,22,three,8,Intermittent heavy,industry_light,Arc welders and cutting tools,SIMULATED
+A636,Commercial Structural Steel Fabrication Plant,IND,158,L,20,60,110,three,12,Intermittent heavy,industry_light,CNC cutters and welding machines,SIMULATED
+A637,Large Steel Framework Manufacturing Facility,IND,158,XL,80,250,450,three,18,Continuous,industry_light,Rolling equipment and cranes,SIMULATED
+A638,Small Rebar Cutting and Bending Workshop,IND,188,S,2,6,11,three,8,Daytime,industry_light,Bar cutters and bending machines,SIMULATED
+A639,Commercial Reinforcement Steel Processing Centre,IND,188,M,10,30,55,three,12,Daytime,industry_heavy,Steel straighteners and cutters,SIMULATED
+A640,Large Steel Rolling Mill,IND,187,XL,180,600,1100,three,24,Continuous,industry_heavy,Rolling stands and furnaces,SIMULATED
+A641,Small Aluminium Fabrication Workshop,IND,158,S,2,5,9,three,8,Daytime,industry_light,Cutting saws and welders,SIMULATED
+A642,Commercial Aluminium Window Manufacturing Plant,IND,158,M,8,24,45,three,12,Daytime,industry_light,Profile cutters and presses,SIMULATED
+A643,Large Aluminium Extrusion Facility,IND,160,XL,100,320,600,three,20,Continuous,industry_light,Extrusion presses and heaters,SIMULATED
+A644,Industrial Metal Surface Treatment Plant,IND,159,L,20,60,110,three,16,Continuous,industry_light,Plating tanks and rectifiers,SIMULATED
+A645,Commercial Metal Powder Coating Facility,IND,159,M,6,18,33,three,10,Daytime,industry_light,Coating ovens and compressors,SIMULATED
+A646,Industrial Metal Heat Treatment Facility,IND,159,L,30,90,165,three,16,Intermittent heavy,industry_light,Heat treatment furnaces,SIMULATED
+A647,Small Industrial Machine Shop,IND,182,S,2,6,11,three,8,Daytime,industry_light,Lathes and milling machines,SIMULATED
+A648,Commercial CNC Machining Workshop,IND,182,M,8,25,45,three,12,Daytime,industry_light,CNC machines and compressors,SIMULATED
+A649,Large Precision Engineering Factory,IND,182,L,30,90,165,three,16,Continuous,industry_light,CNC centres and robotic arms,SIMULATED
+A650,Industrial Mechanical Components Factory,IND,138,XL,100,300,550,three,20,Continuous,industry_light,Automated machining lines,SIMULATED
+A651,Small Concrete Batching Station,IND,126,S,3,8,14,three,8,Daytime,industry_light,Concrete mixers and conveyors,SIMULATED
+A652,Commercial Ready Mix Concrete Plant,IND,126,M,10,30,55,three,10,Daytime,industry_light,Batching controls and mixers,SIMULATED
+A653,Large Ready Mix Concrete Production Complex,IND,126,L,30,90,165,three,14,Daytime,industry_light,Aggregate conveyors and mixers,SIMULATED
+A654,Mobile Concrete Batching Plant,IND,126,M,5,15,28,three,8,Daytime,industry_light,Mobile mixers and pumps,SIMULATED
+A655,Precast Concrete Pipe Manufacturing Facility,IND,127,M,12,35,65,three,12,Daytime,industry_light,Moulding machines and vibrators,SIMULATED
+A656,Large Concrete Pipe Production Plant,IND,127,L,35,100,180,three,16,Daytime,industry_light,Centrifugal moulding machines,SIMULATED
+A657,Industrial Concrete Pole Manufacturing Plant,IND,127,L,18,55,100,three,12,Daytime,industry_light,Concrete mixers and moulds,SIMULATED
+A658,Small Asphalt Mixing Workshop,IND,184,M,5,14,26,three,8,Intermittent heavy,industry_light,Asphalt mixers and burners,SIMULATED
+A659,Commercial Asphalt Production Plant,IND,184,L,20,60,110,three,10,Daytime,industry_light,Aggregate dryers and mixers,SIMULATED
+A660,Large Continuous Asphalt Manufacturing Plant,IND,184,XL,60,180,330,three,18,Continuous,industry_light,Drying drums and conveyors,SIMULATED
+A661,Small Road Construction Equipment Yard,COM,44,S,1,3,6,single,8,Daytime,commercial_small,Tool chargers and lighting,SIMULATED
+A662,Commercial Road Machinery Service Centre,COM,44,M,5,15,28,three,10,Daytime,commercial_small,Hydraulic tools and compressors,SIMULATED
+A663,Large Construction Machinery Rental Depot,COM,60,L,12,35,65,three,12,Daytime,commercial_large,Workshop equipment and chargers,SIMULATED
+A664,Heavy Construction Equipment Charging Yard,COM,60,L,20,60,110,three,10,Night charging,commercial_large,Equipment chargers and transformers,SIMULATED
+A665,Small Building Materials Testing Laboratory,INS,206,S,1,3,6,single,8,Daytime,institutional_core,Testing machines and ovens,SIMULATED
+A666,Commercial Soil Testing Laboratory,INS,215,M,4,12,22,three,10,Daytime,institutional_core,Compaction testers and ovens,SIMULATED
+A667,Regional Geotechnical Engineering Laboratory,INS,215,L,10,30,55,three,12,Daytime,institutional_core,Load frames and test machines,SIMULATED
+A668,Large Construction Materials Research Centre,INS,205,L,15,45,82,three,12,Daytime,institutional_core,Testing equipment and HVAC,SIMULATED
+A669,Small Construction Site Workshop,COM,43,S,1,3,6,single,8,Daytime,commercial_small,Portable tools and welders,SIMULATED
+A670,Medium Building Construction Site,COM,43,M,5,15,28,three,10,Daytime,commercial_small,Hoists and concrete mixers,SIMULATED
+A671,Large Multi Storey Construction Site,COM,43,L,15,45,82,three,12,Intermittent heavy,commercial_large,Tower cranes and hoists,SIMULATED
+A672,Major Infrastructure Construction Site,COM,43,XL,35,110,200,three,16,Intermittent heavy,commercial_large,Cranes and pumping systems,SIMULATED
+A673,Small Commercial Carpentry Factory,IND,203,S,2,6,11,three,8,Daytime,industry_light,Panel saws and sanders,SIMULATED
+A674,Medium Engineered Wood Production Plant,IND,203,M,10,30,55,three,12,Daytime,industry_light,Wood presses and cutters,SIMULATED
+A675,Large Timber Treatment Facility,IND,203,L,20,60,110,three,16,Continuous,industry_light,Treatment tanks and drying fans,SIMULATED
+A676,Industrial Timber Drying Kiln Complex,IND,203,XL,50,150,280,three,24,Continuous,industry_light,Kiln heaters and ventilation,SIMULATED
+A677,Small Stone Cutting Workshop,IND,190,S,2,6,11,three,8,Daytime,industry_light,Stone saws and polishers,SIMULATED
+A678,Commercial Marble Processing Factory,IND,190,M,12,35,65,three,12,Daytime,industry_light,Bridge saws and polishers,SIMULATED
+A679,Large Granite Slab Processing Plant,IND,190,L,35,110,200,three,16,Continuous,industry_light,Slab cutters and polishers,SIMULATED
+A680,Industrial Natural Stone Finishing Complex,IND,190,XL,100,300,550,three,20,Continuous,industry_light,Automated cutting and polishing,SIMULATED
+A681,Small Construction Glass Cutting Workshop,IND,149,S,2,5,9,three,8,Daytime,industry_light,Glass cutters and grinders,SIMULATED
+A682,Commercial Toughened Glass Production Plant,IND,149,L,25,75,140,three,16,Continuous,industry_light,Tempering furnaces and conveyors,SIMULATED
+A683,Large Insulated Glass Unit Factory,IND,149,L,18,55,100,three,14,Daytime,industry_light,Glass washers and sealing machines,SIMULATED
+A684,Industrial Architectural Glass Processing Complex,IND,149,XL,80,250,450,three,20,Continuous,industry_light,Processing lines and furnaces,SIMULATED
+A685,Small Ceramic Sanitaryware Workshop,IND,120,M,5,15,28,three,10,Daytime,industry_light,Ceramic moulds and kilns,SIMULATED
+A686,Commercial Sanitaryware Manufacturing Plant,IND,120,L,30,90,165,three,18,Continuous,industry_light,Industrial kilns and presses,SIMULATED
+A687,Large Refractory Brick Production Facility,IND,120,L,25,75,140,three,16,Continuous,industry_light,Mixing machines and kilns,SIMULATED
+A688,Industrial Refractory Materials Complex,IND,120,XL,100,320,600,three,24,Continuous,industry_light,Grinding mills and furnaces,SIMULATED
+A689,Small Construction Chemical Mixing Unit,IND,128,S,2,6,11,three,8,Daytime,industry_light,Mixing tanks and pumps,SIMULATED
+A690,Commercial Waterproofing Product Factory,IND,128,M,10,30,55,three,12,Daytime,industry_light,Blenders and filling machines,SIMULATED
+A691,Large Industrial Mortar Production Plant,IND,129,L,35,110,200,three,18,Continuous,industry_heavy,Grinding mills and mixers,SIMULATED
+A692,Industrial Dry Mix Mortar Complex,IND,129,XL,100,300,550,three,24,Continuous,industry_heavy,Automated batching and packing,SIMULATED
+A693,Small Construction Aggregate Laboratory,INS,206,S,1,3,6,single,8,Daytime,institutional_core,Sieves and weighing scales,SIMULATED
+A694,Commercial Pavement Testing Facility,INS,221,M,4,12,22,three,10,Daytime,commercial_small,Load testers and sensors,SIMULATED
+A695,Regional Bridge Construction Operations Yard,COM,74,L,15,45,82,three,12,Intermittent heavy,commercial_large,Cranes and welding equipment,SIMULATED
+A696,Large Tunnel Construction Operations Base,COM,74,XL,50,150,280,three,18,Intermittent heavy,commercial_large,Tunnel drills and ventilation,SIMULATED
+A697,Industrial Road Marking Materials Factory,IND,184,M,8,24,45,three,10,Daytime,industry_light,Paint mixers and filling lines,SIMULATED
+A698,Commercial Traffic Barrier Manufacturing Plant,IND,153,M,12,35,65,three,12,Daytime,industry_light,Steel presses and welders,SIMULATED
+A699,Large Road Sign Manufacturing Facility,IND,153,L,18,55,100,three,12,Daytime,industry_light,Printing systems and cutters,SIMULATED
+A700,Industrial Infrastructure Components Complex,IND,154,XL,100,320,600,three,20,Continuous,industry_light,Automated presses and cranes,SIMULATED
+A701,Small Solar Power Service Workshop,COM,89,S,1,3,6,single,8,Daytime,commercial_small,Inverter testing and wiring,SIMULATED
+A702,Medium Solar Installation Workshop,COM,89,M,3,9,16,three,10,Daytime,commercial_small,Panel testing and power tools,SIMULATED
+A703,Large Solar Engineering Workshop,COM,89,L,10,30,55,three,12,Daytime,commercial_large,Electrical testing and compressors,SIMULATED
+A704,Industrial Solar Panel Assembly Factory,IND,183,L,25,75,140,three,16,Continuous,industry_light,Cell assembly and laminators,SIMULATED
+A705,Large Photovoltaic Module Manufacturing Plant,IND,183,XL,100,320,600,three,24,Continuous,industry_light,Module assembly and coating,SIMULATED
+A706,Small Solar Battery Assembly Workshop,IND,115,S,3,8,14,three,8,Daytime,industry_light,Cell testing and welders,SIMULATED
+A707,Medium Lithium Battery Assembly Plant,IND,115,M,12,35,65,three,16,Continuous,industry_light,Battery assembly and testers,SIMULATED
+A708,Large Industrial Battery Manufacturing Plant,IND,115,L,40,120,220,three,20,Continuous,industry_light,Cell production and cooling,SIMULATED
+A709,Industrial Battery Production Complex,IND,115,XL,120,380,700,three,24,Continuous,industry_light,Automated assembly and testing,SIMULATED
+A710,Small Battery Repair Centre,COM,37,S,1,3,6,single,8,Daytime,commercial_small,Battery testers and chargers,SIMULATED
+A711,Commercial Battery Refurbishment Workshop,COM,37,M,3,9,16,three,10,Daytime,commercial_small,Charging racks and analyzers,SIMULATED
+A712,Large Battery Recycling Facility,IND,116,L,18,55,100,three,16,Continuous,industry_heavy,Crushers and separation equipment,SIMULATED
+A713,Industrial Battery Recycling Complex,IND,116,XL,80,250,450,three,24,Continuous,industry_heavy,Recovery lines and ventilation,SIMULATED
+A714,Small Solar Inverter Assembly Unit,IND,131,S,2,5,9,three,8,Daytime,industry_light,Circuit assembly and testers,SIMULATED
+A715,Commercial Inverter Manufacturing Plant,IND,131,M,10,30,55,three,12,Daytime,industry_light,Assembly lines and test benches,SIMULATED
+A716,Large Power Electronics Factory,IND,131,L,35,110,200,three,18,Continuous,industry_light,Electronic assembly and cooling,SIMULATED
+A717,Industrial Power Converter Manufacturing Complex,IND,131,XL,100,300,550,three,24,Continuous,industry_light,Automated assembly and testing,SIMULATED
+A718,Small Electrical Transformer Workshop,IND,194,S,3,8,14,three,8,Daytime,industry_light,Winding machines and ovens,SIMULATED
+A719,Medium Distribution Transformer Factory,IND,194,M,12,35,65,three,14,Daytime,industry_light,Coil winding and insulation,SIMULATED
+A720,Large Power Transformer Manufacturing Plant,IND,194,L,35,110,200,three,18,Continuous,industry_light,Winding machines and vacuum systems,SIMULATED
+A721,Industrial Transformer Production Complex,IND,194,XL,100,320,600,three,24,Continuous,industry_light,Automated winding and testing,SIMULATED
+A722,Small Electrical Cable Workshop,IND,119,S,2,6,11,three,8,Daytime,industry_light,Extruders and wire drawing,SIMULATED
+A723,Medium Electrical Cable Factory,IND,119,M,12,35,65,three,14,Daytime,industry_light,Cable extruders and winders,SIMULATED
+A724,Large Power Cable Manufacturing Plant,IND,119,L,40,120,220,three,20,Continuous,industry_light,Extrusion lines and cooling,SIMULATED
+A725,Industrial Cable Production Complex,IND,119,XL,120,380,700,three,24,Continuous,industry_light,Drawing lines and extruders,SIMULATED
+A726,Small Electrical Switchgear Workshop,IND,131,S,2,5,9,three,8,Daytime,industry_light,Metal cutters and assembly tools,SIMULATED
+A727,Medium Switchgear Manufacturing Factory,IND,131,M,8,24,45,three,12,Daytime,industry_light,Assembly benches and test systems,SIMULATED
+A728,Large High Voltage Switchgear Plant,IND,131,L,25,75,140,three,16,Continuous,industry_light,Insulation systems and testers,SIMULATED
+A729,Industrial Circuit Breaker Manufacturing Plant,IND,131,L,20,60,110,three,16,Daytime,industry_light,Presses and testing equipment,SIMULATED
+A730,Small Electrical Motor Rewinding Workshop,COM,54,S,1,3,6,single,8,Daytime,commercial_small,Winding tools and ovens,SIMULATED
+A731,Medium Electric Motor Repair Centre,COM,54,M,4,12,22,three,10,Daytime,commercial_small,Rewinding machines and lathes,SIMULATED
+A732,Large Industrial Motor Refurbishment Facility,IND,133,L,15,45,82,three,12,Daytime,industry_light,Testing equipment and cranes,SIMULATED
+A733,Small Generator Maintenance Workshop,COM,69,S,1,3,6,single,8,Daytime,commercial_small,Diagnostic tools and chargers,SIMULATED
+A734,Commercial Generator Repair Centre,COM,69,M,4,12,22,three,10,Daytime,commercial_small,Load banks and compressors,SIMULATED
+A735,Large Generator Overhaul Facility,IND,148,L,18,55,100,three,14,Daytime,industry_light,Crane systems and test benches,SIMULATED
+A736,Small Generator Rental Depot,COM,57,S,1,3,6,single,8,Daytime,commercial_small,Battery chargers and lighting,SIMULATED
+A737,Medium Generator Rental Yard,COM,57,M,4,12,22,three,10,Daytime,commercial_small,Workshop tools and chargers,SIMULATED
+A738,Large Backup Generator Rental Centre,COM,57,L,15,45,82,three,12,Daytime,commercial_large,Load banks and service tools,SIMULATED
+A739,Industrial Generator Testing Station,IND,134,L,20,60,110,three,10,Intermittent heavy,industry_light,Load banks and cooling fans,SIMULATED
+A740,Regional Generator Commissioning Facility,IND,134,L,15,45,82,three,10,Intermittent heavy,industry_light,Testing panels and transformers,SIMULATED
+A741,Small Solar Mini Grid Control Station,PUB,241,S,1,3,6,single,24,Continuous,utility_transport,Control panels and batteries,SIMULATED
+A742,Community Mini Grid Power Station,PUB,242,M,3,9,16,three,24,Continuous,utility_transport,Inverters and distribution panels,SIMULATED
+A743,Large Rural Solar Mini Grid,PUB,242,L,10,30,55,three,24,Continuous,utility_transport,Battery banks and inverters,SIMULATED
+A744,Regional Hybrid Mini Grid Facility,PUB,242,L,18,55,100,three,24,Continuous,utility_transport,Generators and battery systems,SIMULATED
+A745,Large Hybrid Renewable Energy Station,PUB,242,XL,35,110,200,three,24,Continuous,utility_transport,Inverters and control systems,SIMULATED
+A746,Small Hydropower Plant Auxiliary Facility,PUB,242,S,1,3,6,single,24,Continuous,utility_transport,Control panels and pumps,SIMULATED
+A747,Community Hydropower Station,PUB,242,M,4,12,22,three,24,Continuous,utility_transport,Turbine controls and pumps,SIMULATED
+A748,Medium Hydroelectric Power Station,PUB,242,L,12,35,65,three,24,Continuous,utility_transport,Cooling pumps and auxiliaries,SIMULATED
+A749,Large Hydropower Generation Complex,PUB,242,XL,35,110,200,three,24,Continuous,utility_transport,Generator cooling and controls,SIMULATED
+A750,Regional Hydro Generation Operations Centre,PUB,242,L,8,25,45,three,24,Continuous,utility_transport,Monitoring systems and servers,SIMULATED
+A751,Small Solar Farm Auxiliary Station,PUB,242,S,0.5,2,4,single,12,Daytime,utility_transport,Tracking motors and controls,SIMULATED
+A752,Medium Solar Farm Operations Facility,PUB,242,M,3,9,16,three,12,Daytime,utility_transport,Inverter cooling and pumps,SIMULATED
+A753,Large Grid Connected Solar Farm,PUB,242,L,8,25,45,three,12,Daytime,utility_transport,Panel tracking and controls,SIMULATED
+A754,Utility Scale Solar Park Auxiliary System,PUB,242,XL,20,60,110,three,14,Daytime,utility_transport,Inverter stations and transformers,SIMULATED
+A755,Small Wind Turbine Service Station,COM,89,S,1,3,6,single,8,Daytime,commercial_small,Workshop tools and chargers,SIMULATED
+A756,Medium Wind Farm Operations Base,PUB,242,M,4,12,22,three,16,Continuous,utility_transport,Control systems and pumps,SIMULATED
+A757,Large Wind Farm Maintenance Facility,PUB,242,L,10,30,55,three,12,Daytime,utility_transport,Crane equipment and compressors,SIMULATED
+A758,Regional Wind Energy Control Centre,PUB,241,L,8,24,45,three,24,Continuous,utility_transport,Monitoring servers and cooling,SIMULATED
+A759,Small Biomass Power Station,IND,135,M,5,14,26,three,16,Continuous,utility_transport,Feed conveyors and pumps,SIMULATED
+A760,Medium Biomass Cogeneration Plant,IND,135,L,15,45,82,three,20,Continuous,utility_transport,Boiler auxiliaries and fans,SIMULATED
+A761,Large Biomass Electricity Generation Complex,IND,135,XL,50,150,280,three,24,Continuous,utility_transport,Combustion fans and conveyors,SIMULATED
+A762,Small Biogas Energy Facility,AGR,8,S,1,3,6,single,12,Continuous,utility_transport,Gas pumps and controls,SIMULATED
+A763,Commercial Biogas Power Station,IND,135,M,5,15,28,three,20,Continuous,utility_transport,Gas compressors and generators,SIMULATED
+A764,Large Agricultural Biogas Plant,AGR,8,L,12,35,65,three,20,Continuous,utility_transport,Digester mixers and pumps,SIMULATED
+A765,Industrial Biogas Generation Complex,IND,135,XL,40,120,220,three,24,Continuous,utility_transport,Gas treatment and generators,SIMULATED
+A766,Small Hydropower Turbine Workshop,IND,180,S,2,6,11,three,8,Daytime,industry_light,Machining tools and welders,SIMULATED
+A767,Medium Turbine Manufacturing Plant,IND,180,M,10,30,55,three,14,Daytime,industry_light,CNC machines and balancing,SIMULATED
+A768,Large Hydroelectric Turbine Factory,IND,180,L,35,110,200,three,18,Continuous,industry_light,Heavy machining and cranes,SIMULATED
+A769,Industrial Turbine Assembly Complex,IND,180,XL,100,320,600,three,20,Continuous,industry_light,Assembly lines and test rigs,SIMULATED
+A770,Small Electrical Substation,PUB,246,S,0.5,2,4,single,24,Continuous,utility_transport,Protection relays and lighting,SIMULATED
+A771,Medium Distribution Substation,PUB,241,M,2,6,11,three,24,Continuous,utility_transport,Transformers and cooling fans,SIMULATED
+A772,Large Urban Power Substation,PUB,241,L,8,25,45,three,24,Continuous,utility_transport,Transformers and switchgear,SIMULATED
+A773,Regional High Voltage Substation,PUB,246,L,15,45,82,three,24,Continuous,utility_transport,Transformers and cooling systems,SIMULATED
+A774,National Transmission Switching Station,PUB,246,XL,25,75,140,three,24,Continuous,utility_transport,Switchgear and control systems,SIMULATED
+A775,Small Electricity Distribution Control Room,PUB,241,S,1,3,6,single,24,Continuous,utility_transport,Control computers and cooling,SIMULATED
+A776,Regional Electricity Load Dispatch Centre,PUB,246,L,8,25,45,three,24,Continuous,utility_transport,Dispatch servers and HVAC,SIMULATED
+A777,National Grid Control Centre,PUB,246,XL,25,80,150,three,24,Continuous,utility_transport,Grid servers and cooling,SIMULATED
+A778,Regional Power Metering Laboratory,PUB,240,M,3,9,16,three,10,Daytime,institutional_core,Meter calibrators and computers,SIMULATED
+A779,National Electricity Meter Testing Centre,PUB,240,L,10,30,55,three,12,Daytime,commercial_large,Calibration benches and testers,SIMULATED
+A780,Small Smart Meter Assembly Workshop,IND,131,S,1,3,6,single,8,Daytime,industry_light,Circuit boards and soldering,SIMULATED
+A781,Medium Smart Meter Manufacturing Plant,IND,131,M,8,24,45,three,14,Daytime,industry_light,Assembly machines and testers,SIMULATED
+A782,Large Smart Electricity Meter Factory,IND,131,L,25,75,140,three,18,Continuous,industry_light,Automated assembly and testing,SIMULATED
+A783,Small Grid Battery Storage Station,PUB,250,S,1,3,6,single,24,Continuous,utility_transport,Battery racks and cooling,SIMULATED
+A784,Medium Grid Battery Storage Facility,PUB,250,M,5,15,28,three,24,Continuous,utility_transport,Inverters and battery cooling,SIMULATED
+A785,Large Utility Battery Energy Storage Plant,PUB,250,L,20,60,110,three,24,Continuous,utility_transport,Battery containers and HVAC,SIMULATED
+A786,National Grid Battery Storage Complex,PUB,250,XL,60,180,330,three,24,Continuous,utility_transport,Power converters and cooling,SIMULATED
+A787,Small Energy Management Service Office,COM,58,S,0.5,2,4,single,9,Daytime,commercial_small,Computers and monitoring,SIMULATED
+A788,Commercial Energy Efficiency Testing Centre,COM,58,M,3,9,16,three,10,Daytime,commercial_small,Analyzers and test benches,SIMULATED
+A789,Regional Renewable Energy Research Laboratory,INS,212,L,10,30,55,three,12,Daytime,institutional_core,Testing equipment and climate chambers,SIMULATED
+A790,National Energy Research Institute,INS,212,L,18,55,100,three,14,Daytime,institutional_core,Laboratory equipment and servers,SIMULATED
+A791,Small Electrical Safety Inspection Office,PUB,249,S,0.5,2,4,single,8,Daytime,utility_transport,Testing meters and computers,SIMULATED
+A792,Regional Electrical Compliance Testing Facility,PUB,249,M,4,12,22,three,10,Daytime,utility_transport,Insulation testers and load banks,SIMULATED
+A793,National Power Quality Monitoring Centre,PUB,245,L,8,25,45,three,24,Continuous,utility_transport,Monitoring equipment and servers,SIMULATED
+A794,Regional Power Line Maintenance Depot,PUB,244,M,3,9,16,three,10,Daytime,utility_transport,Service vehicles and tools,SIMULATED
+A795,Large Electricity Transmission Maintenance Base,PUB,244,L,12,35,65,three,12,Daytime,utility_transport,Workshop equipment and cranes,SIMULATED
+A796,Small Power Line Pole Treatment Workshop,IND,132,S,2,5,9,three,8,Daytime,industry_light,Wood treatment tanks and pumps,SIMULATED
+A797,Medium Concrete Utility Pole Factory,IND,132,M,10,30,55,three,12,Daytime,industry_light,Mixers and vibration equipment,SIMULATED
+A798,Large Electricity Transmission Tower Factory,IND,132,L,25,75,140,three,16,Daytime,utility_transport,Steel cutters and welding machines,SIMULATED
+A799,Industrial Power Distribution Equipment Complex,IND,132,XL,80,250,450,three,20,Continuous,industry_light,Assembly lines and test systems,SIMULATED
+A800,National Electricity Infrastructure Operations Complex,PUB,243,XL,45,140,260,three,24,Continuous,utility_transport,Control systems and cooling,SIMULATED
+A801,Rural Mobile Network Tower Site,COM,99,S,0.8,2,4,single,24,Continuous,utility_transport,Radio units and batteries,SIMULATED
+A802,Urban Mobile Network Tower Site,COM,99,M,2,5,9,three,24,Continuous,utility_transport,Radio equipment and cooling,SIMULATED
+A803,High Capacity Urban Cellular Site,COM,99,L,5,15,28,three,24,Continuous,utility_transport,Antennas and baseband units,SIMULATED
+A804,Regional Mobile Network Tower Cluster,COM,99,L,12,35,65,three,24,Continuous,utility_transport,Radio systems and cooling,SIMULATED
+A805,National Cellular Network Hub,COM,99,XL,35,110,200,three,24,Continuous,utility_transport,Network equipment and servers,SIMULATED
+A806,Small Rural Telecom Repeater Station,COM,99,S,0.3,1,2,single,24,Continuous,utility_transport,Signal repeaters and batteries,SIMULATED
+A807,Regional Microwave Relay Station,COM,99,M,1,3,6,single,24,Continuous,utility_transport,Microwave dishes and routers,SIMULATED
+A808,High Altitude Microwave Transmission Station,COM,99,L,3,9,16,three,24,Continuous,utility_transport,Transmission equipment and cooling,SIMULATED
+A809,Small Fibre Optic Network Node,COM,99,S,0.2,0.8,1.5,single,24,Continuous,utility_transport,Optical switches and batteries,SIMULATED
+A810,Regional Fibre Optic Distribution Hub,COM,99,M,2,6,11,three,24,Continuous,utility_transport,Fibre switches and routers,SIMULATED
+A811,National Fibre Optic Network Exchange,COM,99,L,12,35,65,three,24,Continuous,utility_transport,Optical routers and servers,SIMULATED
+A812,Small Internet Service Provider Office,COM,76,S,1,3,6,single,12,Daytime,commercial_small,Servers and routers,SIMULATED
+A813,Regional Internet Service Provider Hub,COM,76,M,5,15,28,three,24,Continuous,commercial_small,Network servers and cooling,SIMULATED
+A814,Large Broadband Network Operations Facility,COM,76,L,18,55,100,three,24,Continuous,commercial_large,Core routers and servers,SIMULATED
+A815,National Internet Backbone Facility,COM,75,XL,60,180,330,three,24,Continuous,utility_transport,Backbone routers and cooling,SIMULATED
+A816,Small Community Wireless Internet Station,COM,76,S,0.3,1,2,single,24,Continuous,commercial_small,Wireless access points and routers,SIMULATED
+A817,Commercial Wireless Broadband Distribution Centre,COM,76,M,3,9,16,three,24,Continuous,commercial_small,Radio transmitters and servers,SIMULATED
+A818,Regional Fixed Wireless Access Hub,COM,75,M,5,14,26,three,24,Continuous,utility_transport,Antennas and network switches,SIMULATED
+A819,Large Wireless Communication Gateway,COM,99,L,15,45,82,three,24,Continuous,utility_transport,Gateway routers and cooling,SIMULATED
+A820,National Telecommunications Gateway Facility,COM,99,XL,45,140,260,three,24,Continuous,utility_transport,Switching systems and servers,SIMULATED
+A821,Small Telephone Exchange Station,COM,99,S,1,3,6,single,24,Continuous,utility_transport,Telephone switches and batteries,SIMULATED
+A822,Medium Digital Telephone Exchange,COM,99,M,4,12,22,three,24,Continuous,utility_transport,Switching equipment and cooling,SIMULATED
+A823,Regional Voice Communications Exchange,COM,99,L,12,35,65,three,24,Continuous,utility_transport,Voice switches and routers,SIMULATED
+A824,National Telephone Switching Centre,COM,99,XL,35,110,200,three,24,Continuous,utility_transport,Digital switches and servers,SIMULATED
+A825,Small VoIP Communications Office,COM,42,S,1,3,6,single,12,Daytime,commercial_small,Voice servers and routers,SIMULATED
+A826,Commercial VoIP Service Facility,COM,42,M,4,12,22,three,24,Continuous,commercial_small,Voice gateways and switches,SIMULATED
+A827,Enterprise Unified Communications Centre,COM,42,M,5,15,28,three,16,Daytime,commercial_small,Communication servers and cooling,SIMULATED
+A828,Regional Business Communications Hub,COM,42,L,12,35,65,three,18,Continuous,commercial_large,Telephone systems and servers,SIMULATED
+A829,Small Satellite Communication Ground Station,COM,94,S,1,3,6,single,24,Continuous,utility_transport,Satellite dishes and receivers,SIMULATED
+A830,Regional Satellite Uplink Facility,COM,94,M,5,14,26,three,18,Continuous,utility_transport,Uplink transmitters and cooling,SIMULATED
+A831,Large Satellite Earth Station,COM,94,L,15,45,82,three,24,Continuous,utility_transport,Tracking antennas and transmitters,SIMULATED
+A832,National Satellite Communications Gateway,COM,94,XL,35,110,200,three,24,Continuous,utility_transport,Satellite systems and servers,SIMULATED
+A833,Small Television Signal Relay Station,COM,38,S,0.5,2,4,single,24,Continuous,utility_transport,Transmitters and antennas,SIMULATED
+A834,Regional Digital Television Transmitter,COM,38,M,3,9,16,three,24,Continuous,utility_transport,Broadcast transmitters and cooling,SIMULATED
+A835,Large Television Transmission Centre,COM,38,L,12,35,65,three,24,Continuous,utility_transport,High power transmitters,SIMULATED
+A836,Regional Radio Signal Distribution Hub,COM,38,M,2,6,11,three,24,Continuous,utility_transport,Radio transmitters and antennas,SIMULATED
+A837,National Radio Transmission Complex,COM,38,L,15,45,82,three,24,Continuous,utility_transport,Transmission equipment and cooling,SIMULATED
+A838,Small Telecom Equipment Maintenance Workshop,COM,81,S,1,3,6,single,8,Daytime,utility_transport,Testing tools and soldering,SIMULATED
+A839,Medium Telecommunications Repair Centre,COM,81,M,4,12,22,three,10,Daytime,utility_transport,Diagnostic equipment and benches,SIMULATED
+A840,Large Network Equipment Refurbishment Facility,IND,171,L,15,45,82,three,14,Daytime,industry_light,Repair stations and testers,SIMULATED
+A841,Small Mobile Device Repair Workshop,COM,55,S,0.5,1.5,3,single,10,Daytime,commercial_small,Soldering tools and testers,SIMULATED
+A842,Commercial Smartphone Repair Centre,COM,55,M,2,6,11,three,12,Daytime,commercial_small,Repair benches and microscopes,SIMULATED
+A843,Large Consumer Electronics Refurbishment Centre,IND,137,L,10,30,55,three,14,Daytime,industry_light,Testing benches and assembly tools,SIMULATED
+A844,Small Electronics Assembly Workshop,IND,136,S,2,5,9,three,8,Daytime,industry_light,Soldering stations and testers,SIMULATED
+A845,Medium Electronic Circuit Board Assembly Plant,IND,136,M,12,35,65,three,16,Daytime,industry_light,Assembly machines and ovens,SIMULATED
+A846,Large Printed Circuit Board Factory,IND,136,L,40,120,220,three,20,Continuous,industry_light,PCB production and ventilation,SIMULATED
+A847,Industrial Electronic Components Manufacturing Complex,IND,136,XL,120,380,700,three,24,Continuous,industry_light,Automated assembly and ovens,SIMULATED
+A848,Small Computer Hardware Assembly Workshop,IND,125,S,2,6,11,three,8,Daytime,industry_light,Assembly benches and testers,SIMULATED
+A849,Medium Computer Systems Assembly Plant,IND,125,M,10,30,55,three,14,Daytime,industry_light,Assembly lines and test systems,SIMULATED
+A850,Large Computer Hardware Manufacturing Facility,IND,125,L,35,110,200,three,18,Continuous,industry_light,Automated assembly and cooling,SIMULATED
+A851,Small Network Router Assembly Unit,IND,171,S,2,5,9,three,8,Daytime,industry_light,Circuit assembly and testers,SIMULATED
+A852,Commercial Network Switch Manufacturing Plant,IND,171,M,10,30,55,three,14,Daytime,industry_light,Assembly machines and test benches,SIMULATED
+A853,Large Telecommunications Equipment Factory,IND,171,L,35,100,180,three,18,Continuous,utility_transport,Production lines and cooling,SIMULATED
+A854,Industrial Communication Hardware Manufacturing Complex,IND,171,XL,100,320,600,three,24,Continuous,industry_light,Automated assembly and testing,SIMULATED
+A855,Small Electronics Calibration Laboratory,INS,211,S,1,3,6,single,8,Daytime,institutional_core,Calibration benches and meters,SIMULATED
+A856,Regional Telecommunications Testing Laboratory,INS,231,M,4,12,22,three,12,Daytime,institutional_core,Signal analyzers and computers,SIMULATED
+A857,National Radio Frequency Testing Laboratory,INS,231,L,12,35,65,three,14,Daytime,institutional_core,Radiation chambers and analyzers,SIMULATED
+A858,Advanced Wireless Technology Research Centre,INS,231,L,15,45,82,three,14,Daytime,institutional_core,Testing equipment and servers,SIMULATED
+A859,Small Cybersecurity Monitoring Office,COM,45,S,1,3,6,single,12,Daytime,commercial_small,Workstations and routers,SIMULATED
+A860,Commercial Cybersecurity Operations Centre,COM,45,M,5,15,28,three,24,Continuous,commercial_small,Security servers and displays,SIMULATED
+A861,Regional Network Security Operations Centre,COM,45,L,12,35,65,three,24,Continuous,commercial_large,Monitoring servers and cooling,SIMULATED
+A862,National Cybersecurity Operations Facility,PUB,237,XL,35,110,200,three,24,Continuous,institutional_other,Security systems and servers,SIMULATED
+A863,Small Digital Transaction Processing Office,COM,46,S,1,3,6,single,12,Daytime,commercial_small,Transaction servers and routers,SIMULATED
+A864,Commercial Electronic Payment Switching Centre,COM,46,M,8,24,45,three,24,Continuous,commercial_small,Payment servers and cooling,SIMULATED
+A865,National Digital Payment Processing Hub,COM,46,L,25,75,140,three,24,Continuous,commercial_large,Processing servers and UPS,SIMULATED
+A866,Regional Financial Transaction Clearing Centre,COM,63,L,15,45,82,three,24,Continuous,commercial_large,Database servers and cooling,SIMULATED
+A867,National Electronic Transaction Exchange,PUB,238,XL,45,140,260,three,24,Continuous,institutional_other,Exchange servers and cooling,SIMULATED
+A868,Small Cloud Computing Service Office,COM,41,M,3,9,16,three,16,Continuous,commercial_small,Servers and networking equipment,SIMULATED
+A869,Regional Cloud Computing Facility,COM,41,L,25,75,140,three,24,Continuous,commercial_large,Server racks and cooling,SIMULATED
+A870,Telecommunications Edge Computing Station,COM,41,M,5,15,28,three,24,Continuous,utility_transport,Edge servers and cooling,SIMULATED
+A871,Regional Edge Computing Facility,COM,41,L,18,55,100,three,24,Continuous,commercial_large,Server racks and UPS,SIMULATED
+A872,Small Network Data Backup Facility,COM,51,S,2,6,11,three,24,Continuous,commercial_small,Storage servers and cooling,SIMULATED
+A873,Regional Digital Archiving Facility,COM,51,M,8,24,45,three,24,Continuous,commercial_small,Storage arrays and cooling,SIMULATED
+A874,Large Digital Content Distribution Hub,COM,75,L,20,60,110,three,24,Continuous,utility_transport,Content servers and routers,SIMULATED
+A875,National Digital Content Delivery Centre,COM,75,XL,60,180,330,three,24,Continuous,utility_transport,Cache servers and cooling,SIMULATED
+A876,Small Video Streaming Production Office,COM,49,S,1,3,6,single,10,Daytime,commercial_small,Encoding computers and routers,SIMULATED
+A877,Commercial Video Streaming Operations Facility,COM,49,M,5,15,28,three,18,Continuous,commercial_small,Encoding servers and cooling,SIMULATED
+A878,Large Live Digital Broadcasting Centre,COM,49,L,15,45,82,three,16,Continuous,commercial_large,Video encoders and servers,SIMULATED
+A879,Small Digital Animation Studio,COM,48,S,1,3,6,single,10,Daytime,commercial_small,Workstations and graphics cards,SIMULATED
+A880,Medium Computer Graphics Production Studio,COM,48,M,5,15,28,three,12,Daytime,commercial_small,Rendering computers and cooling,SIMULATED
+A881,Large Animation Rendering Facility,COM,48,L,20,60,110,three,18,Continuous,commercial_large,Rendering servers and cooling,SIMULATED
+A882,Industrial Computer Rendering Farm,COM,41,XL,80,250,450,three,24,Continuous,commercial_large,GPU servers and cooling,SIMULATED
+A883,Small Software Development Office,COM,96,S,0.5,2,4,single,9,Daytime,commercial_small,Computers and networking,SIMULATED
+A884,Medium Software Engineering Centre,COM,96,M,3,9,16,three,10,Daytime,commercial_small,Workstations and servers,SIMULATED
+A885,Large Software Development Campus,COM,96,L,15,45,82,three,12,Daytime,commercial_large,Computer systems and HVAC,SIMULATED
+A886,Small Digital Skills Training Laboratory,INS,220,S,1,3,6,single,9,Daytime,institutional_core,Computers and projectors,SIMULATED
+A887,Medium ICT Training Institute,INS,220,M,4,12,22,three,10,Daytime,institutional_core,Computer labs and networking,SIMULATED
+A888,Large Telecommunications Training Campus,INS,220,L,12,35,65,three,12,Daytime,institutional_core,Network labs and servers,SIMULATED
+A889,Small Internet Exchange Node,COM,75,S,1,3,6,single,24,Continuous,utility_transport,Routing switches and UPS,SIMULATED
+A890,Regional Internet Exchange Point,COM,75,M,5,15,28,three,24,Continuous,utility_transport,Core switches and routers,SIMULATED
+A891,National Internet Exchange Facility,COM,75,L,18,55,100,three,24,Continuous,utility_transport,Peering routers and cooling,SIMULATED
+A892,Small Telecom Battery Backup Station,COM,99,S,0.5,2,4,single,24,Continuous,utility_transport,Battery banks and chargers,SIMULATED
+A893,Regional Telecom Power Backup Facility,COM,99,M,4,12,22,three,24,Continuous,utility_transport,Rectifiers and battery racks,SIMULATED
+A894,Large Telecommunications Backup Power Centre,COM,99,L,15,45,82,three,24,Continuous,utility_transport,UPS systems and ventilation,SIMULATED
+A895,Small Network Operations Monitoring Office,COM,82,S,1,3,6,single,16,Continuous,commercial_small,Monitoring screens and routers,SIMULATED
+A896,Regional Network Operations Centre,COM,82,M,5,15,28,three,24,Continuous,commercial_small,Control consoles and servers,SIMULATED
+A897,Large National Network Management Centre,COM,82,L,18,55,100,three,24,Continuous,commercial_large,Network servers and cooling,SIMULATED
+A898,National Telecommunications Disaster Recovery Centre,COM,83,L,25,75,140,three,24,Continuous,utility_transport,Backup servers and UPS,SIMULATED
+A899,Regional Emergency Communication Coordination Hub,PUB,247,M,5,15,28,three,24,Continuous,utility_transport,Radio systems and servers,SIMULATED
+A900,National Integrated Communications Coordination Centre,PUB,247,XL,35,110,200,three,24,Continuous,utility_transport,Communication servers and cooling,SIMULATED
+A901,Urban Taxi Dispatch Centre,COM,86,S,0.5,2,4,single,12,Daytime,commercial_small,Computers and communication systems,SIMULATED
+A902,Regional Taxi Fleet Operations Depot,COM,86,M,3,9,16,three,16,Continuous,commercial_small,Dispatch systems and lighting,SIMULATED
+A903,National Ride Hailing Operations Centre,COM,86,L,8,24,45,three,18,Continuous,commercial_large,Servers and control systems,SIMULATED
+A904,Motorcycle Taxi Association Office,COM,86,S,0.3,1.5,3,single,10,Daytime,commercial_small,Computers and charging sockets,SIMULATED
+A905,Commercial Motorcycle Taxi Parking Hub,COM,86,M,2,6,11,three,16,Continuous,commercial_small,Lighting and battery chargers,SIMULATED
+A906,Electric Motorcycle Battery Swapping Station,COM,53,M,5,15,28,three,18,Continuous,commercial_small,Battery chargers and cooling,SIMULATED
+A907,Regional Electric Motorcycle Charging Depot,COM,53,L,12,35,65,three,16,Night charging,commercial_large,Charging racks and transformers,SIMULATED
+A908,Electric Bicycle Rental and Charging Station,COM,53,S,1,3,6,single,12,Daytime,commercial_small,Bicycle chargers and lockers,SIMULATED
+A909,Commercial Electric Bicycle Fleet Depot,COM,53,M,4,12,22,three,14,Night charging,commercial_small,Battery chargers and diagnostic tools,SIMULATED
+A910,Public Bicycle Sharing Operations Centre,PUB,270,M,2,6,11,three,14,Daytime,commercial_small,Control systems and chargers,SIMULATED
+A911,Urban Car Rental Service Branch,COM,105,S,1,3,6,single,10,Daytime,commercial_small,Computers and security systems,SIMULATED
+A912,Regional Vehicle Rental Operations Depot,COM,105,M,4,12,22,three,12,Daytime,commercial_small,Vehicle chargers and workshop tools,SIMULATED
+A913,Large Commercial Car Rental Fleet Centre,COM,105,L,12,35,65,three,16,Continuous,commercial_large,Charging equipment and compressors,SIMULATED
+A914,Intercity Coach Operations Office,COM,86,S,1,3,6,single,12,Daytime,commercial_small,Computers and communication systems,SIMULATED
+A915,Regional Intercity Coach Depot,COM,86,L,8,25,45,three,18,Continuous,commercial_large,Maintenance tools and lighting,SIMULATED
+A916,National Coach Fleet Management Centre,COM,86,L,12,35,65,three,20,Continuous,commercial_large,Dispatch servers and monitoring,SIMULATED
+A917,School Bus Fleet Parking Facility,COM,86,M,3,9,16,three,10,Daytime,commercial_small,Lighting and maintenance tools,SIMULATED
+A918,Large School Transport Operations Depot,COM,86,L,8,24,45,three,14,Daytime,commercial_large,Vehicle chargers and compressors,SIMULATED
+A919,Employee Shuttle Bus Operations Base,COM,86,M,4,12,22,three,14,Daytime,commercial_small,Charging equipment and lighting,SIMULATED
+A920,Urban Minibus Fleet Parking Depot,COM,86,M,3,9,16,three,16,Continuous,commercial_small,Lighting and battery chargers,SIMULATED
+A921,Large Public Bus Fleet Depot,PUB,260,L,15,45,82,three,20,Continuous,utility_transport,Workshop equipment and chargers,SIMULATED
+A922,Electric Public Bus Charging Depot,PUB,258,XL,45,140,260,three,18,Night charging,utility_transport,Fast chargers and transformers,SIMULATED
+A923,Urban Electric Bus Battery Exchange Facility,PUB,258,L,20,60,110,three,18,Continuous,utility_transport,Battery racks and cooling,SIMULATED
+A924,Public Bus Fleet Maintenance Workshop,PUB,259,L,12,35,65,three,12,Daytime,utility_transport,Vehicle lifts and compressors,SIMULATED
+A925,Bus Engine Reconditioning Centre,IND,198,M,8,24,45,three,12,Intermittent heavy,industry_light,Engine benches and lathes,SIMULATED
+A926,Commercial Bus Body Manufacturing Factory,IND,200,L,30,90,165,three,16,Daytime,industry_light,Welding robots and presses,SIMULATED
+A927,Industrial Bus Assembly Plant,IND,200,XL,100,320,600,three,20,Continuous,industry_light,Assembly conveyors and welders,SIMULATED
+A928,Small Motorcycle Assembly Workshop,IND,200,M,5,15,28,three,10,Daytime,industry_light,Assembly tools and compressors,SIMULATED
+A929,Commercial Motorcycle Assembly Factory,IND,200,L,20,60,110,three,16,Daytime,industry_light,Assembly lines and testing equipment,SIMULATED
+A930,Industrial Motorcycle Manufacturing Complex,IND,200,XL,80,250,450,three,20,Continuous,industry_light,Automated assembly and conveyors,SIMULATED
+A931,Small Three Wheeler Assembly Workshop,IND,200,M,5,14,26,three,10,Daytime,industry_light,Assembly tools and welders,SIMULATED
+A932,Commercial Three Wheeler Production Plant,IND,200,L,25,75,140,three,16,Daytime,industry_light,Assembly lines and paint booths,SIMULATED
+A933,Large Passenger Vehicle Assembly Plant,IND,200,XL,120,380,700,three,20,Continuous,industry_light,Robotic welding and conveyors,SIMULATED
+A934,Commercial Light Truck Assembly Factory,IND,200,L,35,110,200,three,18,Continuous,industry_light,Assembly lines and hydraulic presses,SIMULATED
+A935,Industrial Heavy Truck Manufacturing Plant,IND,200,XL,150,450,850,three,24,Continuous,industry_light,Heavy assembly and robotic welders,SIMULATED
+A936,Small Vehicle Body Repair Workshop,COM,101,S,2,5,9,three,8,Daytime,commercial_small,Body tools and welders,SIMULATED
+A937,Commercial Vehicle Body Fabrication Factory,IND,197,M,12,35,65,three,14,Daytime,industry_light,Metal presses and welding,SIMULATED
+A938,Large Automotive Body Stamping Plant,IND,198,L,45,140,260,three,18,Continuous,industry_light,Hydraulic presses and feeders,SIMULATED
+A939,Industrial Vehicle Chassis Manufacturing Plant,IND,198,XL,100,300,550,three,20,Continuous,industry_light,Robotic welders and conveyors,SIMULATED
+A940,Small Automotive Seat Manufacturing Workshop,IND,198,S,3,8,14,three,8,Daytime,industry_light,Sewing machines and cutters,SIMULATED
+A941,Commercial Vehicle Interior Components Factory,IND,198,M,12,35,65,three,14,Daytime,industry_light,Cutting machines and presses,SIMULATED
+A942,Large Automotive Upholstery Manufacturing Plant,IND,198,L,25,75,140,three,16,Daytime,industry_light,Industrial sewing and foam cutters,SIMULATED
+A943,Small Automotive Wiring Harness Workshop,IND,198,S,2,5,9,three,8,Daytime,industry_light,Crimping machines and testers,SIMULATED
+A944,Commercial Vehicle Electrical Harness Factory,IND,198,M,10,30,55,three,14,Daytime,industry_light,Cable cutters and testers,SIMULATED
+A945,Large Automotive Electronics Assembly Plant,IND,198,L,35,110,200,three,18,Continuous,industry_light,Assembly machines and testers,SIMULATED
+A946,Small Vehicle Radiator Manufacturing Workshop,IND,198,S,3,8,14,three,8,Daytime,industry_light,Brazing tools and compressors,SIMULATED
+A947,Commercial Automotive Cooling Systems Factory,IND,198,M,12,35,65,three,14,Daytime,industry_light,Assembly machines and testers,SIMULATED
+A948,Large Vehicle Exhaust Manufacturing Plant,IND,198,L,20,60,110,three,16,Daytime,industry_light,Metal forming and welders,SIMULATED
+A949,Small Automotive Brake Component Workshop,IND,198,S,3,8,14,three,8,Daytime,industry_light,Grinding machines and presses,SIMULATED
+A950,Commercial Brake Pad Manufacturing Factory,IND,198,M,15,42,78,three,16,Continuous,industry_light,Mixing presses and curing ovens,SIMULATED
+A951,Large Automotive Brake Systems Plant,IND,198,L,40,120,220,three,18,Continuous,industry_light,Hydraulic presses and test benches,SIMULATED
+A952,Small Vehicle Filter Manufacturing Unit,IND,198,S,2,6,11,three,8,Daytime,industry_light,Filter presses and cutters,SIMULATED
+A953,Commercial Automotive Filter Production Factory,IND,198,M,10,30,55,three,14,Daytime,industry_light,Assembly machines and sealing equipment,SIMULATED
+A954,Large Automotive Lubricant Packaging Plant,IND,198,L,18,55,100,three,16,Daytime,industry_light,Filling machines and conveyors,SIMULATED
+A955,Small Vehicle Wheel Manufacturing Workshop,IND,198,M,5,14,26,three,8,Daytime,industry_light,Metal presses and lathes,SIMULATED
+A956,Commercial Alloy Wheel Production Plant,IND,198,L,30,90,165,three,16,Continuous,industry_light,Casting machines and furnaces,SIMULATED
+A957,Large Automotive Wheel Machining Factory,IND,198,L,25,75,140,three,18,Daytime,industry_light,CNC lathes and grinders,SIMULATED
+A958,Small Tyre Retreading Workshop,IND,195,S,3,8,14,three,8,Daytime,industry_light,Tyre buffers and curing press,SIMULATED
+A959,Commercial Tyre Remoulding Factory,IND,195,M,12,35,65,three,14,Daytime,industry_light,Curing presses and compressors,SIMULATED
+A960,Large Commercial Tyre Retreading Plant,IND,195,L,30,90,165,three,18,Continuous,industry_light,Industrial buffers and curing chambers,SIMULATED
+A961,Small Vehicle Glass Installation Centre,COM,104,S,1,3,6,single,8,Daytime,commercial_small,Glass cutters and polishers,SIMULATED
+A962,Commercial Automotive Glass Processing Factory,IND,198,M,10,30,55,three,12,Daytime,industry_light,Glass cutters and tempering ovens,SIMULATED
+A963,Large Vehicle Windscreen Manufacturing Plant,IND,198,L,35,110,200,three,18,Continuous,industry_light,Glass furnaces and laminators,SIMULATED
+A964,Small Vehicle Paint and Finishing Workshop,COM,103,S,2,6,11,three,8,Daytime,commercial_small,Paint compressors and extractors,SIMULATED
+A965,Commercial Automotive Paint Centre,COM,103,M,5,15,28,three,10,Daytime,commercial_small,Spray booths and compressors,SIMULATED
+A966,Large Vehicle Industrial Paint Facility,IND,199,L,25,75,140,three,16,Continuous,industry_light,Paint booths and curing ovens,SIMULATED
+A967,Commercial Vehicle Inspection Centre,COM,106,M,3,9,16,three,10,Daytime,commercial_small,Inspection lifts and testers,SIMULATED
+A968,Regional Motor Vehicle Technical Inspection Facility,PUB,272,L,8,24,45,three,12,Daytime,commercial_large,Diagnostic equipment and lifts,SIMULATED
+A969,National Vehicle Emissions Testing Centre,PUB,252,M,4,12,22,three,10,Daytime,commercial_small,Gas analyzers and computers,SIMULATED
+A970,Commercial Vehicle Roadworthiness Testing Complex,PUB,272,L,15,45,82,three,14,Daytime,commercial_large,Brake testers and rollers,SIMULATED
+A971,Small Driver Training School,COM,52,S,0.5,2,4,single,8,Daytime,commercial_small,Computers and simulators,SIMULATED
+A972,Regional Driving Simulation Training Centre,INS,232,M,3,9,16,three,10,Daytime,institutional_core,Driving simulators and projectors,SIMULATED
+A973,Large Commercial Driver Training Campus,INS,232,L,10,30,55,three,12,Daytime,institutional_core,Simulators and workshop equipment,SIMULATED
+A974,Small Traffic Enforcement Office,PUB,267,S,0.5,2,4,single,10,Daytime,industry_heavy,Computers and communication systems,SIMULATED
+A975,Regional Road Traffic Monitoring Centre,PUB,267,M,4,12,22,three,24,Continuous,institutional_other,Cameras and monitoring servers,SIMULATED
+A976,National Road Traffic Control Complex,PUB,267,L,15,45,82,three,24,Continuous,institutional_other,Traffic servers and communication systems,SIMULATED
+A977,Commercial Vehicle Weighbridge Station,PUB,263,S,1,3,6,single,16,Continuous,utility_transport,Weighing sensors and computers,SIMULATED
+A978,Regional Heavy Vehicle Weighing Complex,PUB,263,M,5,14,26,three,18,Continuous,utility_transport,Weighbridge systems and lighting,SIMULATED
+A979,Large Automated Highway Weighing Station,PUB,263,L,10,30,55,three,24,Continuous,utility_transport,Automated sensors and cameras,SIMULATED
+A980,Commercial Inland Container Handling Yard,COM,67,L,18,55,100,three,16,Daytime,commercial_large,Container cranes and lighting,SIMULATED
+A981,Regional Container Freight Transfer Depot,COM,67,L,25,75,140,three,18,Daytime,commercial_large,Reach stackers and conveyors,SIMULATED
+A982,Large Intermodal Freight Terminal,COM,67,XL,60,180,330,three,20,Continuous,commercial_large,Container cranes and loaders,SIMULATED
+A983,Small Cargo Consolidation Warehouse,COM,67,M,3,9,16,three,12,Daytime,commercial_small,Sorting equipment and scanners,SIMULATED
+A984,Regional Freight Cargo Handling Centre,COM,67,L,15,45,82,three,16,Daytime,commercial_large,Conveyors and loading systems,SIMULATED
+A985,Large Heavy Goods Vehicle Parking Facility,COM,93,L,8,24,45,three,18,Continuous,commercial_large,Lighting and security systems,SIMULATED
+A986,Commercial Long Distance Truck Fleet Depot,COM,93,L,12,35,65,three,16,Continuous,commercial_large,Workshop tools and compressors,SIMULATED
+A987,Regional Truck Driver Rest Facility,COM,93,M,4,12,22,three,16,Continuous,commercial_small,Kitchen equipment and lighting,SIMULATED
+A988,Large Commercial Truck Washing Centre,COM,102,M,5,15,28,three,12,Daytime,commercial_small,Pressure washers and pumps,SIMULATED
+A989,Industrial Heavy Vehicle Washing Facility,COM,102,L,15,45,82,three,14,Daytime,commercial_large,Water pumps and drying systems,SIMULATED
+A990,Small Aircraft Maintenance Workshop,COM,35,M,5,14,26,three,10,Intermittent heavy,commercial_small,Aircraft tools and compressors,SIMULATED
+A991,Regional Aircraft Maintenance Hangar,COM,35,L,18,55,100,three,14,Daytime,commercial_large,Hangar lighting and lifts,SIMULATED
+A992,Large Aircraft Overhaul Facility,IND,114,XL,80,250,450,three,20,Continuous,industry_light,Engine test equipment and cranes,SIMULATED
+A993,Aircraft Component Repair Laboratory,COM,35,M,5,15,28,three,12,Daytime,commercial_small,Precision tools and testers,SIMULATED
+A994,Aircraft Avionics Testing Centre,COM,35,M,4,12,22,three,12,Daytime,commercial_small,Avionics benches and analyzers,SIMULATED
+A995,Airport Ground Support Equipment Depot,COM,32,L,12,35,65,three,16,Continuous,utility_transport,Ground equipment and chargers,SIMULATED
+A996,Airport Baggage Handling Maintenance Centre,COM,32,M,8,24,45,three,18,Continuous,utility_transport,Conveyor motors and controls,SIMULATED
+A997,Airport Aircraft Catering Preparation Facility,COM,36,L,15,45,82,three,16,Daytime,utility_transport,Industrial ovens and chillers,SIMULATED
+A998,Regional Airport Ground Vehicle Charging Depot,COM,32,M,8,24,45,three,16,Night charging,utility_transport,Vehicle chargers and transformers,SIMULATED
+A999,Inland Water Ferry Operations Base,PUB,277,M,3,9,16,three,14,Daytime,commercial_small,Navigation systems and pumps,SIMULATED
+A1000,Commercial Lake Transport Vessel Maintenance Yard,COM,108,L,12,35,65,three,12,Intermittent heavy,commercial_large,Welding tools and lifting equipment,SIMULATED

@@ -1,0 +1,13 @@
+zoning_group_code,description,source_tag
+home,Ordinary dwelling and household use,SIMULATED
+home_business,Small business run from a home,SIMULATED
+commercial_small,"Small shop, office or service",SIMULATED
+commercial_large,"Large commercial building, mall, hotel, big service site",SIMULATED
+agro_processing,"Processing of farm produce (coffee, milk, grain, fish, beverages)",SIMULATED
+industry_light,Manufacturing and workshops with low pollution,SIMULATED
+industry_heavy,"Heavy or polluting industry (cement, chemicals, metal, tanneries, recycling)",SIMULATED
+extraction,Mining and quarrying,SIMULATED
+agriculture,"Crop and livestock farming, irrigation farms",SIMULATED
+institutional_core,"Schools, universities, hospitals, clinics, laboratories",SIMULATED
+institutional_other,"Government, courts, police, sports, community buildings",SIMULATED
+utility_transport,"Power, water, telecom, transport and data infrastructure",SIMULATED

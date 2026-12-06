@@ -1,0 +1,5 @@
+scale_code,scale_name,observed_min_peak_kw,observed_max_peak_kw,activity_count
+S,Small,0.35,50,270
+M,Medium,1.8,180,309
+L,Large,9,1200,303
+XL,Very large,65,18000,118

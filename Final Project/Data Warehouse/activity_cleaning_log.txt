@@ -1,0 +1,7 @@
+A016: subcategory "Personal service" -> "Personal services"
+A017: subcategory "Personal service" -> "Personal services"
+A018: subcategory "Personal service" -> "Personal services"
+A021: subcategory "Food service" -> "Food services"
+A022: subcategory "Food service" -> "Food services"
+A023: subcategory "Food service" -> "Food services"
+A024: subcategory "Food service" -> "Food services"
