@@ -88,7 +88,7 @@ export default function Landing({ users, onChoose, onOpen }: {
   const toRoles = () => document.getElementById("choose-user")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <div className="mt-4 space-y-10 pb-6">
+    <div className="space-y-10 pb-6">
       {/* Hero */}
       <section className="fade-in relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f3d7a] via-accent to-sky-500 px-6 py-10 text-white shadow-lg sm:px-10 sm:py-12">
         <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />

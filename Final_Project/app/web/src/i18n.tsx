@@ -84,16 +84,3 @@ export function Rich({ text }: { text: string }) {
     </>
   );
 }
-
-export function LanguageSwitch() {
-  const { lang, setLang, t } = useT();
-  return (
-    <label className="text-sm">
-      <span className="sr-only">{t("lang.label")}</span>
-      <select aria-label={t("lang.label")} value={lang} onChange={(e) => setLang(e.target.value as Lang)}
-        className="rounded-full border border-line bg-surface px-3 py-1.5 text-ink transition hover:bg-surface-2">
-        {languages.map((l) => <option key={l.code} value={l.code}>🌐 {l.name}</option>)}
-      </select>
-    </label>
-  );
-}
