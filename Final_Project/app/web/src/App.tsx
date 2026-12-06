@@ -9,6 +9,7 @@ import BedsPage from "./pages/BedsPage";
 import DashboardPage from "./pages/DashboardPage";
 import AdminPage from "./pages/AdminPage";
 import ChatPage from "./pages/ChatPage";
+import Landing from "./pages/Landing";
 
 const pages: { key: "beds" | "dashboard" | "admin" | "chat"; icon: string; label: Key; about: Key }[] = [
   { key: "beds", icon: "🛏️", label: "nav.beds", about: "nav.bedsAbout" },
@@ -121,25 +122,10 @@ export default function App() {
             : roleText(me.roles) && <span>{t("app.thisRole", { text: roleText(me.roles) })}</span>}
         </p>
       )}
-      {!me && <p className="mb-4 text-sm text-muted">{t(current.about)}.</p>}
+      {!me && !needsUser && <p className="mb-4 text-sm text-muted">{t(current.about)}.</p>}
 
       {!me && needsUser ? (
-        <section className="fade-in rounded-xl border border-line bg-surface p-5 shadow-sm">
-          <h2 className="text-base font-semibold">{t("app.whoTitle")}</h2>
-          <p className="mb-4 text-sm text-muted">{t("app.whoText")}</p>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {users.map((u) => (
-              <button key={String(u.user_id)} onClick={() => chooseUser(Number(u.user_id))}
-                className="rounded-xl border border-line bg-surface-2 px-3 py-2 text-left transition hover:-translate-y-0.5 hover:border-accent hover:shadow-sm">
-                <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                  {u.username} <Badge>{roles(u.roles)}</Badge>
-                  {u.active_flag === "N" && <Badge tone="bad">{t("common.inactive")}</Badge>}
-                </span>
-                <span className="mt-0.5 block text-xs text-muted">{roleText(u.roles) || "—"}</span>
-              </button>
-            ))}
-          </div>
-        </section>
+        <Landing users={users} onChoose={chooseUser} onOpen={(p) => setPage(p)} />
       ) : (
         <main key={page} className="fade-in">
           {page === "beds" && <BedsPage />}
