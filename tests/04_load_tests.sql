@@ -1,6 +1,6 @@
 -- =====================================================================
 -- tests/04_load_tests.sql
--- Purpose: load the real data and show the load report.
+-- Purpose: load the real data and show the load report
 -- =====================================================================
 SET SERVEROUTPUT ON SIZE UNLIMITED;
 
@@ -11,7 +11,7 @@ DECLARE
 BEGIN
   SELECT user_id INTO v_steward FROM users WHERE username = 'steward_claire';
 
-  nhtsa_etl_pkg.stage_from_external(p_user_id => v_steward, p_max_rows => 25000);
+  nhtsa_etl_pkg.stage_from_external(p_user_id => v_steward, p_max_rows => NULL);
   nhtsa_etl_pkg.load_complaints(p_user_id => v_steward, p_load_id => v_cmpl_load_id);
   nhtsa_etl_pkg.load_recalls(p_user_id => v_steward, p_load_id => v_rcl_load_id);
 END;
