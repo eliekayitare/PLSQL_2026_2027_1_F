@@ -60,12 +60,32 @@
           <td class="actions">
             <form method="post" action="{{ url_for('review_alert', alert_id=a.ALERT_ID, decision='approved') }}">
               <button class="btn btn-small" type="submit">Accept</button></form>
-            <form method="post" action="{{ url_for('review_alert', alert_id=a.ALERT_ID, decision='rejected') }}">
+            <form method="post" action="{{ url_for('review_alert', alert_id=a.ALERT_ID, decision='rejected') }}" class="inline">
+              <input name="note" placeholder="Why? (required)" required minlength="5" size="16">
               <button class="btn btn-small btn-danger" type="submit">Reject</button></form>
           </td>
         </tr>
       {% else %}
         <tr><td colspan="7" class="muted">No open alerts.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Recently reviewed alerts <span class="count">{{ reviewed|length }}</span></h2>
+    <table class="table">
+      <thead><tr><th>#</th><th>Record</th><th>Message</th><th>Decision</th><th>By</th><th>Reason</th><th>When</th></tr></thead>
+      <tbody>
+      {% for a in reviewed %}
+        <tr>
+          <td>{{ a.ALERT_ID }}</td><td>{{ a.RECORD_KEY }}</td><td class="muted">{{ a.MESSAGE }}</td>
+          <td><span class="status {{ 'status-approved' if a.STATUS == 'APPROVED' else 'status-rejected' }}">
+            {{ 'ACCEPTED' if a.STATUS == 'APPROVED' else 'REJECTED' }}</span></td>
+          <td>{{ a.REVIEWED_BY }}</td><td>{{ a.REVIEW_NOTE or '-' }}</td><td class="muted">{{ a.REVIEWED }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="muted">No alert reviewed yet.</td></tr>
       {% endfor %}
       </tbody>
     </table>
@@ -115,4 +135,4 @@
     {% endcall %}
   </section>
 </div>
-{% endblock %} 
+{% endblock %}

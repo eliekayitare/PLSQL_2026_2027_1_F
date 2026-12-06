@@ -37,8 +37,8 @@ MENU = [
     ("Reports & graphs", "ANALYST,SUPERVISOR,ADMIN,DATA_ENTRY", "reports"),
     ("Prediction",       "ANALYST,SUPERVISOR,ADMIN",            None),
     ("Ask the AI",       "ANALYST,SUPERVISOR,ADMIN,DATA_ENTRY", None),
-    ("History",          "SUPERVISOR,ADMIN",                    None),
-    ("Users",            "ADMIN",                               None),
+    ("History",          "SUPERVISOR,ADMIN",                    "history"),
+    ("Users",            "ADMIN",                               "users"),
 ]
 
 
@@ -165,13 +165,14 @@ def entry():
     segment = request.args.get("segment", "").strip()
     farmer_no = request.args.get("farmer", "").strip()
     district = request.args.get("district", "").strip()
-    crops, districts, my_farmers, pending = [], [], [], []
+    crops, districts, my_farmers, pending, rejected = [], [], [], [], []
     farmer = plots = harvests = None
     try:
         crops = report("pkg_harvest.crop_list")
         districts = report("pkg_harvest.district_list")
         my_farmers = report("pkg_harvest.my_farmers")
         pending = report("pkg_harvest.pending_harvests")
+        rejected = report("pkg_harvest.rejected_harvests")
     except oracledb.DatabaseError as e:
         flash(oracle_message(e), "error")            # not allowed on this page at all
         return redirect(url_for("home"))
@@ -197,7 +198,7 @@ def entry():
 
     shown = int(district) if district else session.get("district")
     return render_template("entry.html", crops=crops, districts=districts, shown=shown,
-                           my_farmers=my_farmers, pending=pending,
+                           my_farmers=my_farmers, pending=pending, rejected=rejected,
                            farmer=farmer, plots=plots, harvests=harvests, fmt=fmt,
                            segment=segment, farmer_no=farmer_no, today=date.today().isoformat())
 
@@ -267,6 +268,7 @@ def review():
             "locked":   report("pkg_review.locked_harvests"),
             "alerts":   report("pkg_review.open_alerts"),
             "refused":  report("pkg_review.refused_attempts"),
+            "reviewed": report("pkg_review.reviewed_alerts"),
         }
     except oracledb.DatabaseError as e:
         flash(oracle_message(e), "error")           # e.g. DATA_ENTRY or ANALYST
@@ -305,11 +307,89 @@ def review_action(harvest_id, action):
 @login_required
 def review_alert(alert_id, decision):
     try:
-        get_db().cursor().callproc("pkg_review.review_alert", [alert_id, decision.upper()])
+        get_db().cursor().callproc("pkg_review.review_alert",
+                                   [alert_id, decision.upper(), request.form.get("note", "")])
         flash(f"Alert {alert_id} {'accepted' if decision.upper() == 'APPROVED' else 'rejected'}.", "info")
     except oracledb.DatabaseError as e:
         flash(oracle_message(e), "error")
     return redirect(url_for("review"))
+
+
+
+# ---------------------------------------------------------------------
+# History (PKG_ADMIN): who did what, with which role, and when
+# ---------------------------------------------------------------------
+@app.route("/history")
+@login_required
+def history():
+    f = {
+        "user":   request.args.get("user") or None,
+        "action": request.args.get("action") or None,
+        "table":  request.args.get("table") or None,
+        "days":   int(request.args.get("days") or 7),
+    }
+    try:
+        rows = report("pkg_admin.history", f["user"], f["action"], f["table"], f["days"])
+        summary = report("pkg_admin.history_summary", f["days"])
+        users = [u["USERNAME"] for u in report("pkg_admin.usernames")]
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")
+        return redirect(url_for("home"))
+    return render_template("history.html", rows=rows, summary=summary, users=users, f=f)
+
+
+# ---------------------------------------------------------------------
+# Users (PKG_ADMIN to read, PKG_SECURITY to change) - ADMIN only
+# ---------------------------------------------------------------------
+@app.route("/users")
+@login_required
+def users():
+    try:
+        accounts = report("pkg_admin.user_list")
+        roles = report("pkg_admin.role_list")
+        districts = report("pkg_harvest.district_list")
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")
+        return redirect(url_for("home"))
+    return render_template("users.html", accounts=accounts, roles=roles, districts=districts)
+
+
+@app.route("/users/create", methods=["POST"])
+@login_required
+def users_create():
+    try:
+        district = request.form.get("district_id")
+        get_db().cursor().callproc("pkg_security.create_user", [
+            request.form["username"], request.form["full_name"], request.form["password"],
+            request.form["role"], int(district) if district else None,
+        ])
+        flash(f"User {request.form['username']} created.", "info")
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")
+    return redirect(url_for("users"))
+
+
+@app.route("/users/<username>/active/<flag>", methods=["POST"])
+@login_required
+def users_active(username, flag):
+    try:
+        get_db().cursor().callproc("pkg_security.set_active", [username, flag.upper()])
+        flash(f"User {username} {'activated' if flag.upper() == 'Y' else 'deactivated'}.", "info")
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")
+    return redirect(url_for("users"))
+
+
+@app.route("/users/<username>/password", methods=["POST"])
+@login_required
+def users_password(username):
+    try:
+        get_db().cursor().callproc("pkg_security.change_password",
+                                   [username, request.form.get("password", "")])
+        flash(f"Password of {username} changed.", "info")
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")
+    return redirect(url_for("users"))
 
 
 if __name__ == "__main__":

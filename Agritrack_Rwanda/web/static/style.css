@@ -118,3 +118,21 @@ h1 { margin-top: 0; }
 .btn-light-border { background: #fff; color: var(--green-dark); border: 1px solid var(--green); }
 .btn-light-border:hover { background: var(--green-light); }
 .count-red { background: var(--red-light); color: var(--red); }
+.status-rejected { background: var(--red-light); color: var(--red); }
+.card-warning { border-left: 4px solid var(--red); }
+
+/* ---------- history & users ---------- */
+.filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-bottom: 18px; }
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); }
+.filters select { padding: 7px; border: 1px solid var(--border); border-radius: 6px; font-size: .95rem; }
+.nowrap { white-space: nowrap; }
+.action { font-size: .72rem; font-weight: 700; padding: 3px 7px; border-radius: 8px; background: #eef1ee; }
+.action-insert { background: var(--green-light); color: var(--green-dark); }
+.action-update { background: #e8f0fb; color: #1d4f91; }
+.action-delete, .action-denied { background: var(--red-light); color: var(--red); }
+.change { font-family: Consolas, monospace; font-size: .78rem; max-width: 460px; }
+.change .old { color: var(--red); text-decoration: line-through; }
+.change .new { color: var(--green-dark); }
+.change .why { font-family: inherit; color: var(--muted); font-style: italic; }
+tr.inactive td { opacity: .6; }
+.history-wrap { overflow-x: auto; }

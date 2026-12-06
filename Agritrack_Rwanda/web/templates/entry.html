@@ -138,6 +138,27 @@
       </div>
     {% endif %}
 
+    {% if rejected %}
+    <div class="card card-warning">
+      <h2>Rejected by a supervisor: please fix</h2>
+      <table class="table">
+        <thead><tr><th>#</th><th>Farmer</th><th>Crop</th><th>Kg</th><th>Supervisor's reason</th><th>By</th></tr></thead>
+        <tbody>
+        {% for r in rejected %}
+          <tr>
+            <td>{{ r.HARVEST_ID }}</td>
+            <td><a href="{{ url_for('entry', segment=r.SEGMENT_ID, farmer=r.FARMER_NO) }}">{{ r.SEGMENT_ID }} / {{ r.FARMER_NO }}</a>
+              <span class="muted">plot {{ r.PLOT_NO }}</span></td>
+            <td>{{ r.CROP_NAME }}</td><td>{{ fmt(r.QTY_KG) }}</td>
+            <td><strong>{{ r.REVIEW_NOTE }}</strong><br><span class="muted">{{ r.MESSAGE }}</span></td>
+            <td class="muted">{{ r.REJECTED_BY }}<br>{{ r.REJECTED_AT }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
     <div class="card">
       <h2>Waiting for a supervisor</h2>
       <table class="table">

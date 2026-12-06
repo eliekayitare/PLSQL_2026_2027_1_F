@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Users - AgriTrack Rwanda{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('home') }}">&larr; Home</a></p>
+<h1>Users</h1>
+<p class="muted">Accounts, their role and district. A deactivated user can no longer log in, and is logged out at the next click.</p>
+
+<section class="card">
+  <h2>Accounts <span class="count">{{ accounts|length }}</span></h2>
+  <table class="table">
+    <thead><tr><th>User</th><th>Role</th><th>District</th><th>Last login</th><th>Status</th><th>New password</th><th></th></tr></thead>
+    <tbody>
+    {% for u in accounts %}
+      <tr class="{{ 'inactive' if u.IS_ACTIVE == 'N' }}">
+        <td><strong>{{ u.USERNAME }}</strong><br><span class="muted">{{ u.FULL_NAME }}</span></td>
+        <td>{{ u.ROLES or '-' }}</td>
+        <td>{{ u.DISTRICT_NAME or '-' }}</td>
+        <td class="muted">{{ u.LAST_LOGIN or 'never' }}</td>
+        <td><span class="status {{ 'status-approved' if u.IS_ACTIVE == 'Y' else 'status-rejected' }}">
+          {{ 'ACTIVE' if u.IS_ACTIVE == 'Y' else 'INACTIVE' }}</span></td>
+        <td>
+          <form method="post" action="{{ url_for('users_password', username=u.USERNAME) }}" class="inline">
+            <input name="password" type="password" placeholder="8+ characters" minlength="8" required size="11">
+            <button class="btn btn-small btn-light-border" type="submit">Set</button>
+          </form>
+        </td>
+        <td>
+          {% if u.USERNAME != session.username %}
+            <form method="post" action="{{ url_for('users_active', username=u.USERNAME, flag='N' if u.IS_ACTIVE == 'Y' else 'Y') }}">
+              {% if u.IS_ACTIVE == 'Y' %}
+                <button class="btn btn-small btn-danger" type="submit">Deactivate</button>
+              {% else %}
+                <button class="btn btn-small" type="submit">Activate</button>
+              {% endif %}
+            </form>
+          {% else %}<span class="muted">you</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>New user</h2>
+  <form method="post" action="{{ url_for('users_create') }}" class="form-grid two">
+    <label>Username <input name="username" required pattern="[a-z0-9_]+" title="small letters, numbers or _"></label>
+    <label>Full name <input name="full_name" required></label>
+    <label>Password <input name="password" type="password" minlength="8" required></label>
+    <label>Role
+      <select name="role" required>
+        {% for r in roles %}<option value="{{ r.ROLE_NAME }}">{{ r.ROLE_NAME }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>District (DATA_ENTRY only)
+      <select name="district_id">
+        <option value="">-</option>
+        {% for d in districts %}<option value="{{ d.DISTRICT_ID }}">{{ d.DISTRICT_NAME }} ({{ d.PROVINCE_NAME }})</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn" type="submit">Create user</button>
+  </form>
+</section>
+{% endblock %}

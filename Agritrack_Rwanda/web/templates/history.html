@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}History - AgriTrack Rwanda{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('home') }}">&larr; Home</a></p>
+<h1>History</h1>
+<p class="muted">Who did what, with which role, and when. Every change, login and refusal is recorded by the database itself.</p>
+
+<form method="get" class="card filters">
+  <label>User
+    <select name="user">
+      <option value="">everyone</option>
+      {% for u in users %}<option {{ 'selected' if f.user == u }}>{{ u }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Action
+    <select name="action">
+      <option value="">all</option>
+      {% for a in ['INSERT','UPDATE','DELETE','LOGIN','LOGOUT','DENIED'] %}
+        <option {{ 'selected' if f.action == a }}>{{ a }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Table
+    <select name="table">
+      <option value="">all</option>
+      {% for t in ['HARVEST','HARVEST_USE','LIVESTOCK','MILK_PRODUCTION','APP_USER'] %}
+        <option {{ 'selected' if f.table == t }}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Period
+    <select name="days">
+      {% for d, label in [(1,'today'),(7,'last 7 days'),(30,'last 30 days'),(365,'last year')] %}
+        <option value="{{ d }}" {{ 'selected' if f.days == d }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="btn" type="submit">Show</button>
+</form>
+
+<section class="card">
+  <h2>Per person</h2>
+  <table class="table">
+    <thead><tr><th>User</th><th>Role</th><th>Changes</th><th>Logins</th><th>Refused</th><th>Last seen</th></tr></thead>
+    <tbody>
+    {% for s in summary %}
+      <tr>
+        <td><a href="{{ url_for('history', user=s.USERNAME, days=f.days) }}">{{ s.USERNAME }}</a></td>
+        <td>{{ s.ROLE_NAME or '-' }}</td><td>{{ s.CHANGES }}</td><td>{{ s.LOGINS }}</td>
+        <td class="{{ 'too-high' if s.REFUSED }}">{{ s.REFUSED }}</td><td class="muted">{{ s.LAST_SEEN }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">Nothing in this period.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Events <span class="count">{{ rows|length }}</span></h2>
+  <table class="table history">
+    <thead><tr><th>When</th><th>Who</th><th>Action</th><th>What</th><th>Before &rarr; after</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="muted nowrap">{{ r.CHANGED }}</td>
+        <td><strong>{{ r.USERNAME }}</strong><br><span class="muted">{{ r.ROLE_NAME or '-' }}</span></td>
+        <td><span class="action action-{{ r.ACTION|lower }}">{{ r.ACTION }}</span></td>
+        <td>{{ r.TABLE_NAME }}<br><span class="muted">{{ r.RECORD_KEY }}</span></td>
+        <td class="change">
+          {% if r.OLD_VALUES %}<div class="old">{{ r.OLD_VALUES }}</div>{% endif %}
+          {% if r.NEW_VALUES %}<div class="new">{{ r.NEW_VALUES }}</div>{% endif %}
+          {% if r.REASON %}<div class="why">{{ r.REASON }}</div>{% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">Nothing matches these filters.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
