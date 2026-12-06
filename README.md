@@ -36,13 +36,13 @@ An inactive account cannot do anything. Every action checks the role in PL/SQL.
 | 0 | `sql/00_setup_as_system.sql` - user, privileges, data directory | SYSTEM @ XEPDB1 | done |
 | 1 | `sql/01_create_tables.sql` - 16 tables, keys, constraints, starting data | FOODSAFE | done |
 | 2 | `sql/02_external_table.sql` - raw CSV as an external table | FOODSAFE | done |
-| 3 | `sql/03_pkg_load.sql` - clean load with BULK COLLECT / FORALL, rejects, load report | FOODSAFE | ready |
-| 4 | `sql/04_pkg_security.sql` - login, active check, role check, custom exceptions | FOODSAFE | to do |
-| 5 | `sql/05_triggers.sql` - grade, alerts, re-inspection, closure review, history | FOODSAFE | to do |
-| 6 | `sql/06_pkg_app.sql` - Option B: one procedure per user action | FOODSAFE | to do |
-| 7 | `sql/07_views.sql` - views for the questions and for the AI | FOODSAFE | to do |
-| 8 | `sql/08_prediction.sql` - two forecasting methods compared, warning alert | FOODSAFE | to do |
-| 9 | `sql/09_ask_ai.sql` / `notebook/` - questions in plain words answered from views | FOODSAFE | to do |
+| 3 | `sql/03_pkg_load.sql` - clean load with BULK COLLECT / FORALL, rejects, load report | FOODSAFE | done |
+| 4 | `sql/04_pkg_security.sql` - login, active check (rule 1), role check (rule 2), custom exception | FOODSAFE | done |
+| 5 | `sql/05_triggers.sql` - grade, alerts, re-inspection, closure review, history | FOODSAFE | done |
+| 6 | `sql/06_pkg_app.sql` - Option B: one procedure per user action | FOODSAFE | done |
+| 7 | `sql/07_views.sql` - views for the questions and for the AI | FOODSAFE | done |
+| 8 | `sql/08_prediction.sql` - two forecasting methods compared, warning alert | FOODSAFE | done |
+| 9 | `sql/09a_ai_user_as_system.sql`, `sql/09_ai_views.sql`, `sql/09b_ai_plsql_setup_as_system.sql`, `sql/09c_pkg_ask_as_ai_reader.sql` - Ask your system: the AI (Ollama, called from PL/SQL) reads only the v_ai_ views as the read-only user AI_READER | SYSTEM, FOODSAFE, AI_READER | ready |
 | 10 | `sql/10_demo_tests.sql` - one test per rule, good and bad cases | FOODSAFE | to do |
 | - | `notebook/analysis.ipynb` - charts, 3 findings | Python | to do |
 | - | `docs/report.pdf` - final report | - | to do |
