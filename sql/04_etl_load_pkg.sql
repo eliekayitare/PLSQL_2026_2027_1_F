@@ -1,14 +1,7 @@
--- =====================================================================
--- 04_etl_load_pkg.sql
--- Project : Vehicle Safety Recall and Complaint Tracker (NHTSA)
--- Purpose : Step 5 - read the raw files through external tables, stage
---           them, then clean and load them in batches of 1000
---           (BULK COLLECT + FORALL ... SAVE EXCEPTIONS).
---           Bad rows are never deleted: they go to REJECTED_ROWS with
---           a rule code and a reason, and a load report is printed.
--- Re-runnable: the external tables are dropped and recreated, and the
---           package uses CREATE OR REPLACE.
--- =====================================================================
+-- Project: Vehicle Safety Recall and Complaint Tracker (NHTSA)
+-- Step 5: read the raw files through external tables, stage them, then clean and load
+-- them in batches of 1000 (BULK COLLECT + FORALL ... SAVE EXCEPTIONS).
+-- Bad rows are never deleted: they go to REJECTED_ROWS with a rule code and a reason.
 SET DEFINE OFF;
 
 -- 1. External tables (re-runnable: drop first if they already exist)
@@ -21,6 +14,8 @@ BEGIN
 END;
 /
 
+-- 1A. Complaints: all 3 files (2015-2026) read as one table
+-- 1B. Recalls: FLAT_RCL_POST_2010.txt
 CREATE TABLE ext_complaints (
   cmplid            VARCHAR2(30),
   odino             VARCHAR2(30),
@@ -228,9 +223,10 @@ REJECT LIMIT UNLIMITED;
 
 -- 2. Package specification
 CREATE OR REPLACE PACKAGE nhtsa_etl_pkg AS
-  -- Rule constants (all numbers in one place, easy to explain and change)
   c_batch_size  CONSTANT PLS_INTEGER := 1000;  -- rows per BULK COLLECT / FORALL batch
   c_min_year    CONSTANT NUMBER      := 1950;  -- rule R2: earliest valid model year
+  c_max_injured CONSTANT NUMBER      := 20;    -- rule R3: more injured than this in one complaint is a typo
+  c_max_deaths  CONSTANT NUMBER      := 10;    -- rule R3: more deaths than this in one complaint is a typo
   c_cmpl_years  CONSTANT NUMBER      := 12;    -- received years in the complaint files (2015-2026)
 
   -- Stage rows from the external tables.
@@ -368,7 +364,7 @@ CREATE OR REPLACE PACKAGE BODY nhtsa_etl_pkg AS
     p_user_id  IN NUMBER,
     p_max_rows IN NUMBER DEFAULT 15000
   ) IS
-    v_per_year  NUMBER := CEIL(p_max_rows / c_cmpl_years);   
+    v_per_year  NUMBER := CEIL(p_max_rows / c_cmpl_years);   -- NULL when p_max_rows is NULL
     v_rcl_limit NUMBER := NVL(p_max_rows, 999999999);
     v_cmpl_cnt  NUMBER;
     v_rcl_cnt   NUMBER;
@@ -376,6 +372,7 @@ CREATE OR REPLACE PACKAGE BODY nhtsa_etl_pkg AS
     nhtsa_rules_pkg.check_user_access(p_user_id, 'DATA_STEWARD,ADMIN');
 
     IF p_max_rows IS NULL THEN
+      -- Full load: every complaint row
       INSERT INTO stg_complaints (
       cmplid, odino, mfr_name, maketxt, modeltxt, yeartxt,
       crash, faildate, fire, injured, deaths, compdesc,
@@ -399,7 +396,7 @@ CREATE OR REPLACE PACKAGE BODY nhtsa_etl_pkg AS
       vehicles_towed_yn, state_of_incident, vehicle_operator
       FROM ext_complaints;
     ELSE
-      
+      -- Sample: the same number of rows from each received year
       INSERT INTO stg_complaints (
       cmplid, odino, mfr_name, maketxt, modeltxt, yeartxt,
       crash, faildate, fire, injured, deaths, compdesc,
@@ -473,10 +470,10 @@ CREATE OR REPLACE PACKAGE BODY nhtsa_etl_pkg AS
     TYPE t_num_tab  IS TABLE OF NUMBER INDEX BY PLS_INTEGER;
 
     v_batch    t_stg_tab;
-    v_valid    t_cmpl_tab;   
-    v_valid_bi t_num_tab;    
-    v_rejected t_rej_tab;    
-    v_proc_ids t_num_tab;    
+    v_valid    t_cmpl_tab;   -- clean rows to insert
+    v_valid_bi t_num_tab;    -- position of each clean row inside v_batch
+    v_rejected t_rej_tab;    -- rows to write to rejected_rows
+    v_proc_ids t_num_tab;    -- staging ids to mark as processed
 
     v_v_idx    PLS_INTEGER;
     v_r_idx    PLS_INTEGER;
@@ -525,6 +522,7 @@ CREATE OR REPLACE PACKAGE BODY nhtsa_etl_pkg AS
         v_proc_ids(i) := v_batch(i).stg_id;
         v_reason := NULL;
         v_rule   := NULL;
+        -- reset the work variables so nothing is carried over from the previous row
         v_cmplid := NULL; v_odino := NULL; v_yr := NULL; v_inj := 0; v_deaths := 0;
         v_fail_dt := NULL; v_recv_dt := NULL;
 
@@ -548,13 +546,16 @@ CREATE OR REPLACE PACKAGE BODY nhtsa_etl_pkg AS
           END;
         END IF;
 
-        -- Rule R3b: injury and death counts cannot be negative
+        -- Rule R3b: injury and death counts cannot be negative, and 99 deaths in one complaint is a typo
         IF v_reason IS NULL THEN
           BEGIN
             v_inj    := NVL(TO_NUMBER(TRIM(v_batch(i).injured)), 0);
             v_deaths := NVL(TO_NUMBER(TRIM(v_batch(i).deaths)), 0);
             IF v_inj < 0 OR v_deaths < 0 THEN
               v_rule := 'R3'; v_reason := 'Negative injury or fatality count';
+            ELSIF v_inj > c_max_injured OR v_deaths > c_max_deaths THEN
+              v_rule := 'R3';
+              v_reason := 'Implausible injury or fatality count: ' || v_inj || ' injured, ' || v_deaths || ' deaths';
             END IF;
           EXCEPTION
             WHEN OTHERS THEN
@@ -575,7 +576,7 @@ CREATE OR REPLACE PACKAGE BODY nhtsa_etl_pkg AS
         END IF;
 
         -- Rule R3a (duplicate CMPLID) is enforced by the primary key: a duplicate
-        -- makes the FORALL below fail for that row, and it is rejected there
+        -- makes the FORALL below fail for that row, and it is rejected there.
 
         IF v_reason IS NOT NULL THEN
           v_r_idx := v_r_idx + 1;
@@ -668,6 +669,7 @@ CREATE OR REPLACE PACKAGE BODY nhtsa_etl_pkg AS
         END;
       END IF;
 
+      -- Bulk insert the rejected rows (nothing is deleted silently)
       IF v_rejected.COUNT > 0 THEN
         FORALL r IN 1 .. v_rejected.COUNT
           INSERT INTO rejected_rows (
@@ -680,6 +682,7 @@ CREATE OR REPLACE PACKAGE BODY nhtsa_etl_pkg AS
         v_rej_cnt := v_rej_cnt + v_rejected.COUNT;
       END IF;
 
+      -- Mark this batch of staging rows as processed
       FORALL m IN 1 .. v_proc_ids.COUNT
         UPDATE stg_complaints SET is_processed = 'Y' WHERE stg_id = v_proc_ids(m);
 
@@ -923,15 +926,15 @@ CREATE OR REPLACE PACKAGE BODY nhtsa_etl_pkg AS
     DBMS_OUTPUT.PUT_LINE('Rejections grouped by rule and reason:');
     FOR r IN (
       SELECT rule_code,
-             CASE WHEN reason LIKE '%model year:%' THEN SUBSTR(reason, 1, INSTR(reason, ':'))
-                  WHEN reason LIKE 'Duplicate%'    THEN SUBSTR(reason, 1, INSTR(reason, ':'))
+             CASE WHEN reason LIKE '%model year:%' OR reason LIKE 'Duplicate%' OR reason LIKE 'Implausible%'
+                  THEN SUBSTR(reason, 1, INSTR(reason, ':'))
                   ELSE reason END AS reason_group,
              COUNT(*) AS cnt
       FROM   rejected_rows
       WHERE  load_id = p_load_id
       GROUP  BY rule_code,
-             CASE WHEN reason LIKE '%model year:%' THEN SUBSTR(reason, 1, INSTR(reason, ':'))
-                  WHEN reason LIKE 'Duplicate%'    THEN SUBSTR(reason, 1, INSTR(reason, ':'))
+             CASE WHEN reason LIKE '%model year:%' OR reason LIKE 'Duplicate%' OR reason LIKE 'Implausible%'
+                  THEN SUBSTR(reason, 1, INSTR(reason, ':'))
                   ELSE reason END
       ORDER  BY cnt DESC
     ) LOOP
