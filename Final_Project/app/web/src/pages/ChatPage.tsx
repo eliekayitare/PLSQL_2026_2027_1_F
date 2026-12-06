@@ -2,21 +2,17 @@
 // views (run read-only in Oracle); the SQL and rows are shown under each data answer.
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Row } from "../api";
+import { useT } from "../i18n";
 import { Button, Card, Table, inputStyle } from "../ui";
 
 type Message =
   | { role: "user"; text: string }
   | { role: "assistant"; text: string; kind: string; sql: string | null; rows: Row[] };
 
-const examples = [
-  "Hi! What can you do?",
-  "Explain the whole system to me",
-  "How many beds are available right now?",
-  "Which 5 wards had the highest occupancy in the last 12 months?",
-  "Which forecast method is more accurate?",
-];
+const examples = ["chat.example1", "chat.example2", "chat.example3", "chat.example4", "chat.example5"] as const;
 
 export default function ChatPage() {
+  const { t, lang } = useT();
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false);
@@ -40,7 +36,7 @@ export default function ChatPage() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question: text, history }),
+        body: JSON.stringify({ question: text, history, language: lang }),
       });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error ?? `HTTP ${response.status}`);
@@ -58,11 +54,10 @@ export default function ChatPage() {
   };
 
   return (
-    <Card title="Ask the system"
-      note="Chat with the HBOPAMS assistant about beds, occupancy, wards, forecasts or how the system works. It reads only approved reporting views and cannot change any data.">
+    <Card title={t("nav.chat")} note={t("chat.note")}>
       <div className="max-h-[60vh] min-h-48 space-y-3 overflow-y-auto rounded-xl border border-line bg-surface-2 p-3">
         {messages.length === 0 && (
-          <p className="text-sm text-muted">Say hi, or try one of the examples below.</p>
+          <p className="text-sm text-muted">{t("chat.empty")}</p>
         )}
         {messages.map((m, i) =>
           m.role === "user" ? (
@@ -75,7 +70,7 @@ export default function ChatPage() {
                 <p className="whitespace-pre-line">{m.text}</p>
                 {m.sql && (
                   <details className="mt-2">
-                    <summary className="cursor-pointer text-xs text-muted">How this answer was found</summary>
+                    <summary className="cursor-pointer text-xs text-muted">{t("chat.how")}</summary>
                     <pre className="mt-2 overflow-x-auto rounded-lg bg-surface-2 p-2 text-xs">{m.sql}</pre>
                     {m.rows.length > 0 && (
                       <div className="mt-2">
@@ -88,7 +83,7 @@ export default function ChatPage() {
             </div>
           ),
         )}
-        {busy && <p className="animate-pulse text-sm text-muted">The assistant is thinking… (it writes a query, runs it read-only in Oracle, then answers)</p>}
+        {busy && <p className="animate-pulse text-sm text-muted">{t("chat.thinking")}</p>}
         <div ref={bottom} />
       </div>
 
@@ -96,11 +91,11 @@ export default function ChatPage() {
 
       <form onSubmit={submit} className="mt-3 flex gap-2">
         <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={500}
-          placeholder="Type a message, e.g. hey, or: which ward will be the fullest next month?" className={inputStyle} />
-        <Button type="submit">{busy ? "…" : "Send"}</Button>
+          placeholder={t("chat.placeholder")} className={inputStyle} />
+        <Button type="submit">{busy ? "…" : t("chat.send")}</Button>
       </form>
       <div className="mt-3 flex flex-wrap gap-2">
-        {examples.map((text) => (
+        {examples.map((key) => t(key)).map((text) => (
           <button key={text} onClick={() => send(text)} disabled={busy}
             className="rounded-full border border-line bg-surface px-3 py-1 text-xs text-ink transition hover:border-accent hover:bg-accent-soft disabled:opacity-50">
             {text}

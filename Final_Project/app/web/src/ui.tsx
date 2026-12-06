@@ -2,6 +2,7 @@
 // (bg-surface, text-muted, ...), so everything follows the light / dark switch.
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { getData, postAction, type Row } from "./api";
+import { useT } from "./i18n";
 
 export function Card({ title, children, note, role, right }: {
   title: string; children: ReactNode; note?: string; role?: string; right?: ReactNode;
@@ -47,12 +48,13 @@ export function StatTile({ label, value, hint, tone }: { label: string; value: R
 }
 
 // "How does this page work?" — a short guide the user can open and close.
-export function HowItWorks({ title = "How this page works", children }: { title?: string; children: ReactNode }) {
+export function HowItWorks({ title, children }: { title?: string; children: ReactNode }) {
+  const { t } = useT();
   return (
     <details className="group fade-in rounded-xl border border-line bg-accent-soft/60 px-4 py-3 text-sm">
       <summary className="cursor-pointer list-none font-medium text-accent-text">
         <span className="mr-1 inline-block transition-transform group-open:rotate-90">▸</span>
-        {title}
+        {title ?? t("ui.howItWorks")}
       </summary>
       <div className="mt-2 space-y-1 text-ink">{children}</div>
     </details>
@@ -63,6 +65,7 @@ export function HowItWorks({ title = "How this page works", children }: { title?
 export type Result = { ok: boolean; text: string } | null;
 
 export function ResultBox({ result, onClose }: { result: Result; onClose?: () => void }) {
+  const { t } = useT();
   if (!result) return null;
   return (
     <div role="status"
@@ -70,30 +73,31 @@ export function ResultBox({ result, onClose }: { result: Result; onClose?: () =>
         result.ok ? "border-ok-line bg-ok-bg text-ok-ink" : "border-bad-line bg-bad-bg text-bad-ink"
       }`}>
       <span className="mr-auto">
-        <strong>{result.ok ? "✓ Done: " : "✕ Refused by Oracle: "}</strong>
+        <strong>{result.ok ? t("ui.done") : t("ui.refused")}</strong>
         {result.text}
         {!result.ok && (
           <span className="mt-1 block text-xs opacity-80">
-            This is Oracle's own message: a PL/SQL rule or trigger stopped the action, so nothing was changed.
+            {t("ui.oracleNote")}
           </span>
         )}
       </span>
       {onClose && (
-        <button onClick={onClose} aria-label="Close message" className="rounded px-1 opacity-70 hover:opacity-100">✕</button>
+        <button onClick={onClose} aria-label={t("ui.closeMessage")} className="rounded px-1 opacity-70 hover:opacity-100">✕</button>
       )}
     </div>
   );
 }
 
 // Runs a POST action and reports the result. onDone reloads the page data.
+// done(id) gives the success text in the chosen language; Oracle's refusal messages are shown as Oracle wrote them.
 export function useAction(onDone: () => void) {
   const [result, setResult] = useState<Result>(null);
   const [busy, setBusy] = useState(false);
-  const run = async (path: string, body: object = {}) => {
+  const run = async (path: string, body: object = {}, done?: (id: number | undefined) => string) => {
     setBusy(true);
     try {
       const answer = await postAction(path, body);
-      setResult({ ok: true, text: answer.message });
+      setResult({ ok: true, text: done ? done(answer.id) : answer.message });
     } catch (error) {
       setResult({ ok: false, text: (error as Error).message });
     }
@@ -160,6 +164,7 @@ export function Empty({ children }: { children: ReactNode }) {
 
 // A simple table: columns = [key, heading]. With search=true a filter box is shown above it.
 export function Table({ rows, columns, search = false }: { rows: Row[]; columns: [string, string][]; search?: boolean }) {
+  const { t } = useT();
   const [filter, setFilter] = useState("");
   const shown = filter.trim() === "" ? rows
     : rows.filter((r) => columns.some(([key]) => format(r[key]).toLowerCase().includes(filter.trim().toLowerCase())));
@@ -167,12 +172,12 @@ export function Table({ rows, columns, search = false }: { rows: Row[]; columns:
     <div>
       {search && rows.length > 0 && (
         <div className="mb-2 flex items-center gap-2">
-          <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search in this table…"
+          <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t("ui.searchTable")}
             className={`${inputStyle} max-w-xs`} />
-          <span className="text-xs text-muted">{shown.length} of {rows.length} rows</span>
+          <span className="text-xs text-muted">{t("ui.rowsShown", { shown: shown.length, total: rows.length })}</span>
         </div>
       )}
-      {shown.length === 0 ? <Empty>Nothing to show.</Empty> : (
+      {shown.length === 0 ? <Empty>{t("ui.nothingToShow")}</Empty> : (
         <div className="overflow-x-auto rounded-lg border border-line">
           <table className="w-full text-left text-sm">
             <thead className="bg-surface-2">
