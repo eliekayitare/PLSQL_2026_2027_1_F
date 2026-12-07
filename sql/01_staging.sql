@@ -4,6 +4,17 @@
 -- =====================================================================
 
 
+-- Reset: drop any existing external and staging tables so the script can be rerun
+BEGIN
+  FOR t IN (SELECT table_name FROM user_tables
+            WHERE table_name LIKE 'EXT\_%' ESCAPE '\'
+               OR table_name LIKE 'STG\_%' ESCAPE '\') LOOP
+    EXECUTE IMMEDIATE 'DROP TABLE ' || t.table_name || ' PURGE';
+  END LOOP;
+END;
+/
+
+
 -- ---------- A. External tables (Oracle reads the CSV files directly) ----------
 -- Settings used by all five:
 --   RECORDS DELIMITED BY 0x'0D0A'  -> lines end with CR+LF (Windows style)
@@ -49,7 +60,7 @@ organization external (
         records delimited by 0x'0D0A' skip 1
         fields terminated by ',' optionally enclosed by '"' missing field values are null
     )
-    location ('studentRegistration.csv')
+    location ('studentInfo.csv')
 ) reject limit unlimited;
 
 -- student registraation file
@@ -61,21 +72,21 @@ organization external (
     type oracle_loader default directory oulad_dir
     access parameters (
         records delimited by 0x'0D0A' skip 1
-        fields terminated by ',' optionally enclosed by '"' missing values are null
+        fields terminated by ',' optionally enclosed by '"' missing field values are null
     )
     location ('studentRegistration.csv')
 ) reject limit unlimited;
 
 
 create table ext_student_assessment (
-    id_assessment VARCHAR2(50), id_student VARCHAR2(50), date_submitted VARCHAR2(50), is_bannked VARCHAR2(50), score VARCHAR2(50)
+    id_assessment VARCHAR2(50), id_student VARCHAR2(50), date_submitted VARCHAR2(50), is_banked VARCHAR2(50), score VARCHAR2(50)
 )
 
 organization external (
     type oracle_loader default directory oulad_dir
     access parameters (
         records delimited by 0x'0D0A' skip 1
-        fields terminated by ',' optionally enclosed by '"' missing field vaalues are null
+        fields terminated by ',' optionally enclosed by '"' missing field values are null
     ) location ('studentAssessment.csv')
 ) reject limit unlimited;
 
@@ -144,7 +155,7 @@ union all select 'stg_student_assessment', count(*), 173912 from stg_student_ass
 
 --  must return 0: no stray carriage returns left at the end of the lines
 
-select count(*) as cr_left from stg_student_assessment where like '%' || CHR(13) || '%';
+select count(*) as cr_left from stg_student_assessment where score like '%' || CHR(13) || '%';
 
 select
   (select count(*) from stg_student_registration where date_unregistration = '?')  as no_unreg_22521,
@@ -152,4 +163,11 @@ select
      where date_registration is null or date_registration in ('?','NA'))            as no_reg_45,
   (select count(*) from stg_student_assessment
      where score is null or score in ('?','NA'))                                     as no_score_173
+from dual;
+
+select
+  (select count(*) from stg_student_info where gender = 'M')               as male_17875,
+  (select count(*) from stg_student_info where gender = 'F')               as female_14718,
+  (select count(*) from stg_student_info where final_result = 'Withdrawn') as withdrawn_10156,
+  (select count(*) from stg_student_assessment where is_banked = '1')      as banked_1909
 from dual;
