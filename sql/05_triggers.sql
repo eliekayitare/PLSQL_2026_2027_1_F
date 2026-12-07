@@ -1,6 +1,5 @@
 -- =====================================================================
--- 05_triggers.sql
--- Purpose : Step 8 and 9 - automatic actions and the audit history
+-- Project : Vehicle Safety Recall and Complaint Tracker (NHTSA)
 --   T1 trg_cmpl_set_severity     auto-fill severity_class (BEFORE, row level)
 --   T2 trg_cmpl_validate_guard   block bad direct DML (BEFORE, row level)  rules R2, R3
 --   T3 trg_cmpl_update_totals    keep model_totals up to date (compound)
@@ -8,11 +7,6 @@
 --   T5 trg_audit_thresholds, trg_audit_alerts, trg_audit_users            history, rule R6
 -- =====================================================================
 
--- ---------------------------------------------------------------------
--- Helper: the application user set by nhtsa_rules_pkg.check_user_access
--- Returns NULL (never an error) when no valid user id is set, so an odd
--- CLIENT_IDENTIFIER can never make a trigger fail
--- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_app_user RETURN NUMBER IS
   v_id VARCHAR2(64) := SYS_CONTEXT('USERENV', 'CLIENT_IDENTIFIER');
 BEGIN
@@ -46,7 +40,8 @@ END trg_cmpl_set_severity;
 /
 
 -- ---------------------------------------------------------------------
--- T2: Guard on direct inserts and updates 
+-- T2: Guard on direct inserts and updates (the ETL package already checks
+--     these rules; this trigger protects the table from any other route)
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE TRIGGER trg_cmpl_validate_guard
 BEFORE INSERT OR UPDATE ON complaints
@@ -71,12 +66,7 @@ END trg_cmpl_validate_guard;
 /
 
 -- ---------------------------------------------------------------------
--- T3: Keep model_totals up to date (compound trigger)
---     Each row only records a small change in memory. After the statement,
---     ONE merge per affected model is applied (not one merge per row),
---     which is much faster for 1000-row batches
---     It fires on every UPDATE, so a change of crash/fire/injured/deaths
---     (which changes severity_class through T1) is also counted
+-- T3: Keep model_totals up to date 
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE TRIGGER trg_cmpl_update_totals
 FOR INSERT OR UPDATE OR DELETE ON complaints
@@ -148,14 +138,7 @@ END trg_cmpl_update_totals;
 /
 
 -- ---------------------------------------------------------------------
--- T4: Threshold alerts and escalation (rule R4) - compound trigger
---     Rows only note which models were touched. After the statement, each
---     touched model is checked once: count its complaints in the threshold
---     period (ending at the model's latest complaint) and create or
---     escalate an alert. Querying COMPLAINTS here is safe because this
---     part runs after the statement, so there is no mutating-table error.
---     Severity: WATCH / WARNING / CRITICAL from the counts; CRITICAL also
---     when the period contains a fire or death complaint.
+-- T4: Threshold alerts and escalation (rule R4)
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE TRIGGER trg_cmpl_threshold_alert
 FOR INSERT ON complaints
@@ -183,11 +166,11 @@ COMPOUND TRIGGER
     v_rank_new     NUMBER;
     v_rank_old     NUMBER;
     v_final_sev    VARCHAR2(10);
+    v_make_id      NUMBER;
   BEGIN
     v_model_id := g_affected_models.FIRST;
     WHILE v_model_id IS NOT NULL LOOP
 
-      -- Threshold: the model's own, otherwise the global default (model_id IS NULL)
       BEGIN
         SELECT * INTO v_thr
         FROM (
@@ -224,8 +207,12 @@ COMPOUND TRIGGER
         END IF;
 
         IF v_new_sev IS NOT NULL THEN
+          SELECT make_id INTO v_make_id FROM models WHERE model_id = v_model_id;
+          IF nhtsa_forecast_pkg.is_above_forecast(v_make_id, TRUNC(v_max_dt, 'MM')) = 1 THEN
+            v_new_sev := CASE v_new_sev WHEN 'WATCH' THEN 'WARNING' ELSE 'CRITICAL' END;
+          END IF;
+
           BEGIN
-            -- An alert for this model is already open: escalate it, never lower it
             SELECT alert_id, severity
             INTO   v_existing_id, v_existing_sev
             FROM   alerts
@@ -233,7 +220,6 @@ COMPOUND TRIGGER
             AND    status IN ('NEW', 'ACKNOWLEDGED')
             AND    ROWNUM = 1;
 
-            -- Rank the severities in PL/SQL (WATCH=1, WARNING=2, CRITICAL=3)
             v_rank_new := CASE v_new_sev      WHEN 'WATCH' THEN 1 WHEN 'WARNING' THEN 2 ELSE 3 END;
             v_rank_old := CASE v_existing_sev WHEN 'WATCH' THEN 1 WHEN 'WARNING' THEN 2 ELSE 3 END;
             IF v_rank_new > v_rank_old THEN
@@ -249,7 +235,6 @@ COMPOUND TRIGGER
             WHERE  alert_id = v_existing_id;
           EXCEPTION
             WHEN NO_DATA_FOUND THEN
-              -- No open alert: create a new one
               INSERT INTO alerts (
                 model_id, threshold_id, severity, status,
                 complaint_count, period_start, period_end
@@ -271,10 +256,7 @@ END trg_cmpl_threshold_alert;
 /
 
 -- ---------------------------------------------------------------------
--- T5: Audit history - who, what, when (Step 9, rule R6)
---     changed_by_user_id is the application user set by
---     nhtsa_rules_pkg.check_user_access. It is NULL when the system itself
---     made the change (for example an alert raised by T4).
+-- T5: Audit history - who, what, when 
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE TRIGGER trg_audit_thresholds
 AFTER INSERT OR UPDATE OR DELETE ON thresholds
@@ -359,7 +341,6 @@ BEGIN
 END trg_audit_users;
 /
 
--- Check that everything compiled (expect VALID and no rows from user_errors)
 SELECT object_name, object_type, status
 FROM   user_objects
 WHERE  object_name IN ('FN_APP_USER', 'TRG_CMPL_SET_SEVERITY', 'TRG_CMPL_VALIDATE_GUARD',
