@@ -1,0 +1,10 @@
+oracledb
+flask
+python-dotenv
+pandas
+scikit-learn
+matplotlib
+requests
+pytest
+jupyter
+pyyaml

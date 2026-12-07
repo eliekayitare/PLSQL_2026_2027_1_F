@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Requests Board — AquaTrack{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h2 class="h4 mb-0">Maintenance Requests Board</h2>
+  <a href="{{ url_for('requests_bp.new_request') }}" class="btn btn-aqua btn-sm">+ Open Request</a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    {% if board.requests %}
+    <div class="table-responsive">
+      <table class="table table-hover table-sm mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th><th>Point</th><th>District</th><th>Description</th>
+            <th>Status</th><th>Technician</th><th>Origin</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in board.requests %}
+          <tr>
+            <td>#{{ req.request_id }}</td>
+            <td><a href="{{ url_for('main.point_detail', point_id=req.point_id) }}">{{ req.source_code }}</a></td>
+            <td>{{ req.district_name }}</td>
+            <td>{{ req.description }}</td>
+            <td><span class="badge {% if req.status == 'CLOSED' %}bg-success{% elif req.status == 'ASSIGNED' %}bg-info text-dark{% else %}bg-danger{% endif %}">{{ req.status }}</span></td>
+            <td>{{ req.technician_name or 'Unassigned' }}</td>
+            <td><span class="badge {% if req.data_origin == 'TEST_DATA' %}badge-origin-test{% else %}badge-origin-app{% endif %}">{{ req.data_origin }}</span></td>
+            <td style="min-width: 320px;">
+              {% if req.status != 'CLOSED' %}
+              <form method="post" class="d-flex gap-1 mb-1">
+                <input type="hidden" name="action" value="assign">
+                <input type="hidden" name="request_id" value="{{ req.request_id }}">
+                <select name="technician_id" class="form-select form-select-sm">
+                  {% for t in board.technicians %}
+                  <option value="{{ t.user_id }}">{{ t.full_name }} ({{ t.district_name }})</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-primary btn-sm">Assign</button>
+              </form>
+              <form method="post" class="d-flex gap-1">
+                <input type="hidden" name="action" value="close">
+                <input type="hidden" name="request_id" value="{{ req.request_id }}">
+                <input type="text" name="closing_note" class="form-control form-control-sm" placeholder="Closing note (min 10 chars)">
+                <button type="submit" class="btn btn-aqua btn-sm">Close</button>
+              </form>
+              {% else %}
+              <small class="text-muted">{{ req.closing_note }}</small>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-muted">No maintenance requests found for your district scope.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

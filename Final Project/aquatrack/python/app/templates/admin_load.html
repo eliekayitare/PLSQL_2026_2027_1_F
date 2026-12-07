@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Load Report &amp; Rejects — AquaTrack{% endblock %}
+{% block content %}
+<h2 class="h4 mb-3">Staging Load Runs &amp; Rejected Rows</h2>
+
+<div class="card mb-4">
+  <div class="card-header card-header-aqua">Load Run Reconciliation (<code>LOAD_RUN</code>)</div>
+  <div class="card-body p-0">
+    {% if report.runs %}
+    <div class="table-responsive">
+      <table class="table table-sm mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Run ID</th><th>Source</th><th>Verified CSV Count</th>
+            <th>Read</th><th>Loaded</th><th>Rejected</th><th>Reconciled?</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in report.runs %}
+          <tr>
+            <td>#{{ r.load_run_id }}</td>
+            <td>{{ r.source_name }}<br><small class="text-muted">SHA-256: <code>{{ r.sha256[:16] }}...</code></small></td>
+            <td>{{ r.verified_row_count }}</td>
+            <td>{{ r.rows_read }}</td>
+            <td>{{ r.rows_loaded }}</td>
+            <td>{{ r.rows_rejected }}</td>
+            <td>
+              {% if r.rows_read == (r.rows_loaded + r.rows_rejected) %}
+              <span class="badge bg-success">PASS</span>
+              {% else %}
+              <span class="badge bg-danger">MISMATCH</span>
+              {% endif %}
+            </td>
+            <td>{{ r.status }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-muted">No load runs recorded yet. Run <code>python/loader/stage.py</code> and <code>pkg_load.run_load</code>.</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header card-header-aqua">Reject Reasons Breakdown</div>
+  <div class="card-body">
+    {% if report.reason_counts %}
+      {% for rc in report.reason_counts %}
+      <a href="{{ url_for('admin.load_report', reason_code=rc.reason_code) }}" class="btn btn-outline-secondary btn-sm me-2 mb-1">
+        {{ rc.reason_code }} <span class="badge bg-dark">{{ rc.cnt }}</span>
+      </a>
+      {% endfor %}
+      {% if reason_filter %}
+      <a href="{{ url_for('admin.load_report') }}" class="btn btn-link btn-sm">Clear Filter</a>
+      {% endif %}
+    {% else %}
+      <p class="text-muted mb-0">No rejected rows logged yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header card-header-aqua">Rejected Rows Archive (<code>REJECTED_ROWS</code>)</div>
+  <div class="card-body p-0">
+    {% if report.rejected_rows %}
+    <div class="table-responsive">
+      <table class="table table-sm mb-0 small">
+        <thead class="table-light">
+          <tr><th>Reject ID</th><th>Run</th><th>CSV Row</th><th>Reason Code</th><th>Reason</th><th>Raw Payload</th></tr>
+        </thead>
+        <tbody>
+          {% for rr in report.rejected_rows %}
+          <tr>
+            <td>#{{ rr.reject_id }}</td>
+            <td>#{{ rr.load_run_id }}</td>
+            <td>{{ rr.staging_row_no }}</td>
+            <td><code>{{ rr.reason_code }}</code></td>
+            <td>{{ rr.reason_text }}</td>
+            <td><code>{{ rr.raw_payload }}</code></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-muted">No rejected rows match the selected filter.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
