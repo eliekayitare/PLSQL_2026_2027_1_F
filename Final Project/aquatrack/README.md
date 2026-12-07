@@ -33,7 +33,7 @@ Final Project/
       app/                        Flask web app (blueprints, templates, static)
       loader/                     WPdx download, SHA-256 verification, staging insert
       ml/                         Baseline & logistic regression risk scoring
-      assistant/                  Ask AquaTrack (intent router, view queries, Ollama, validators)
+      assistant/                  Ask INTITI (conversational router, view queries, Ollama, validators)
     notebooks/                    analysis.ipynb (5 questions, charts, 3 findings)
     tests/
       sql/                        Business rule (BR1-BR11) & reconciliation tests
@@ -102,6 +102,12 @@ cd aquatrack
 ```
 
 Open `http://127.0.0.1:5000` in your browser.
+
+---
+
+## AI Assistance Disclosure
+
+AI coding and conversational-assistant tools were used to support development of AquaTrack (scaffolding, PL/SQL debugging, test generation, documentation drafting, and the read-only Ask INTITI assistant powered by fixed `v_ai_*` view queries and local Ollama phrasing). Every schema object, PL/SQL package, trigger, Python workflow, and test result was reviewed and verified by the student; full session details are recorded in [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md).
 
 ---
 

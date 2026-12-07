@@ -64,3 +64,59 @@ body {
   background-color: #fef3c7;
   color: #92400e;
 }
+
+.btn-outline-aqua {
+  color: #0a4d68;
+  border-color: #0a4d68;
+  background-color: #ffffff;
+}
+
+.btn-outline-aqua:hover {
+  color: #ffffff;
+  background-color: #0a4d68;
+  border-color: #0a4d68;
+}
+
+.chat-thread {
+  height: 430px;
+  overflow-y: auto;
+  background-color: #f8fbfc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.chat-msg-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 88%;
+}
+
+.chat-msg-user {
+  align-self: flex-end;
+}
+
+.chat-msg-assistant {
+  align-self: flex-start;
+}
+
+.chat-bubble {
+  padding: 0.75rem 1rem;
+  border-radius: 0.85rem;
+  line-height: 1.45;
+  word-wrap: break-word;
+}
+
+.chat-bubble-user {
+  background-color: #0a4d68;
+  color: #ffffff;
+  border-bottom-right-radius: 0.2rem;
+}
+
+.chat-bubble-assistant {
+  background-color: #ffffff;
+  color: #1f2937;
+  border: 1px solid #d8ecf3;
+  border-bottom-left-radius: 0.2rem;
+  box-shadow: 0 1px 2px rgba(10, 77, 104, 0.06);
+}

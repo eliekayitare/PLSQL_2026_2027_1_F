@@ -332,6 +332,39 @@ def build_origin_counts_query(_question: str) -> QuerySpec:
     )
 
 
+def build_national_totals_query(question: str) -> QuerySpec:
+    """National status totals or dataset size rollups from v_ai_district_summary."""
+    district = extract_district(question)
+    if district:
+        return build_district_summary_query(question)
+    return QuerySpec(
+        intent="national_totals",
+        view_name="v_ai_district_summary",
+        sql="""
+            SELECT SUM(total_points) AS total_points,
+                   SUM(imported_points) AS imported_points,
+                   SUM(app_submitted_points) AS app_submitted_points,
+                   SUM(test_points) AS test_points,
+                   SUM(functional_count) AS functional_count,
+                   SUM(partial_count) AS partial_count,
+                   SUM(non_functional_count) AS non_functional_count,
+                   SUM(unknown_count) AS unknown_count,
+                   ROUND(
+                       NVL(
+                           SUM(non_functional_count) * 100 /
+                           NULLIF(SUM(functional_count + partial_count + non_functional_count), 0),
+                           0
+                       ),
+                       2
+                   ) AS non_functional_rate_pct,
+                   SUM(open_requests) AS open_requests,
+                   SUM(unresolved_alerts) AS unresolved_alerts
+              FROM aquatrack.v_ai_district_summary
+        """,
+        params={},
+    )
+
+
 INTENT_RULES: list[tuple[re.Pattern[str], Callable[[str], QuerySpec]]] = [
     (
         re.compile(r"\b(origin|origins|imported\s+vs|app[- ]submitted|test_data|wpdx_import|data\s+origin|how\s+many\s+imported)\b", re.I),
@@ -362,6 +395,15 @@ INTENT_RULES: list[tuple[re.Pattern[str], Callable[[str], QuerySpec]]] = [
         build_province_summary_query,
     ),
     (
+        re.compile(
+            r"\b(dataset\s+size|size\s+of\s+(the\s+)?dataset|how\s+many\s+rows|10,?000|8,?000|"
+            r"how\s+many\s+water\s+points\s+are\s+(?:non[- ]functional|functional|partial|working|broken)|"
+            r"total\s+(?:number\s+of\s+)?water\s+points)\b",
+            re.I,
+        ),
+        build_national_totals_query,
+    ),
+    (
         re.compile(r"\b(district|districts|summary|summaries|how\s+many\s+water\s+points|water\s+points?\s+in)\b", re.I),
         build_district_summary_query,
     ),
@@ -372,7 +414,8 @@ _DOMAIN_HINT_RE = re.compile(
     r"\b(water|point|points|pump|borehole|well|spring|tap|tapstand|functional|"
     r"non[- ]functional|broken|failing|failure|repair|request|requests|maintenance|"
     r"alert|alerts|warning|warnings|risk|predict|predicted|prediction|predictions|score|"
-    r"wpdx|imported|app[- ]submitted|test_data|origin|district|districts|province|provinces)\b",
+    r"wpdx|imported|app[- ]submitted|test_data|origin|district|districts|province|provinces|"
+    r"dataset|rows|records)\b",
     re.I,
 )
 

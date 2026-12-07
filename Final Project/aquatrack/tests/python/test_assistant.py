@@ -14,6 +14,7 @@ if str(AQUATRACK_ROOT) not in sys.path:
 from python.assistant.queries import route_intent
 from python.assistant.service import ask_aquatrack
 from python.assistant.validators import (
+    INTITI_GREETING,
     REFUSAL_CAPABILITIES_MSG,
     SessionRateLimiter,
     answer_numbers_grounded,
@@ -79,6 +80,70 @@ def test_post_check_blocks_hallucinated_numbers():
     assert res["status"] == "answered"
     assert res["used_ollama"] is False
     assert "2372" in res["answer"]
+
+
+def test_intiti_conversational_routing_and_safety():
+    assert (
+        INTITI_GREETING
+        == "Hello, I'm INTITI, your AI assistant here at AquaTrack. What do you need help with today?"
+    )
+
+    for prompt in ["Hello", "Hi INTITI", "what can you do?"]:
+        resp = ask_aquatrack(prompt, session_id="intiti-test-chat")
+        assert resp["status"] == "conversational", f"Unexpected status for {prompt!r}: {resp}"
+        assert "INTITI" in resp["answer"]
+
+    thanks_resp = ask_aquatrack("Thanks INTITI!", session_id="intiti-test-chat")
+    assert thanks_resp["status"] == "conversational"
+    assert "welcome" in thanks_resp["answer"].lower()
+
+    def _stub_runner(spec):
+        if spec.intent == "national_totals":
+            return [
+                {
+                    "total_points": 6108,
+                    "imported_points": 6108,
+                    "app_submitted_points": 0,
+                    "test_points": 0,
+                    "functional_count": 3736,
+                    "partial_count": 241,
+                    "non_functional_count": 2131,
+                    "non_functional_rate_pct": 34.89,
+                }
+            ]
+        return []
+
+    nf_resp = ask_aquatrack(
+        "How many water points are non-functional?",
+        session_id="intiti-test-nf",
+        query_runner=_stub_runner,
+        llm_caller=lambda *_a: None,
+    )
+    assert nf_resp["status"] == "answered"
+    assert nf_resp["view_name"] == "v_ai_district_summary"
+    assert "2131" in nf_resp["answer"]
+
+    size_resp = ask_aquatrack(
+        "How many rows are in the dataset?",
+        session_id="intiti-test-size",
+        query_runner=_stub_runner,
+        llm_caller=lambda *_a: None,
+    )
+    assert size_resp["status"] == "answered"
+    assert "6,114" in size_resp["answer"]
+    assert "10,000" in size_resp["answer"] or "10000" in size_resp["answer"]
+
+    for unsafe in ["DROP TABLE users", "what is my password?"]:
+        ref_resp = ask_aquatrack(unsafe, session_id="intiti-test-unsafe")
+        assert ref_resp["status"] == "refused", f"Expected refusal for {unsafe!r}: {ref_resp}"
+
+    empty_resp = ask_aquatrack("   ", session_id="intiti-test-err")
+    assert empty_resp["status"] == "error"
+    assert empty_resp["answer"]
+
+    long_resp = ask_aquatrack("x" * 301, session_id="intiti-test-err")
+    assert long_resp["status"] == "error"
+    assert "300" in long_resp["answer"]
 
 
 def test_sanitization_and_rate_limit():

@@ -1,4 +1,4 @@
-"""Input sanitization, safety refusals, rate limiting, and numeric post-check validators."""
+"""Input sanitization, small-talk matching, safety refusals, rate limiting, and numeric post-check validators."""
 
 from __future__ import annotations
 
@@ -11,12 +11,20 @@ from typing import Any
 MAX_QUESTION_LEN = 300
 RATE_LIMIT_MAX_PER_MIN = 20
 
+INTITI_GREETING = "Hello, I'm INTITI, your AI assistant here at AquaTrack. What do you need help with today?"
+
 REFUSAL_CAPABILITIES_MSG = (
-    "I can only answer read-only questions about Rwanda water points, district summaries, "
-    "non-functional rates, open maintenance requests, predicted risk scores, unresolved alerts, "
+    "I'm INTITI, AquaTrack's AI assistant. I can only answer read-only questions about Rwanda water points, "
+    "district summaries, non-functional rates, open maintenance requests, predicted risk scores, unresolved alerts, "
     "failing source types, and imported vs. app-submitted record counts. "
     "I cannot modify data, reveal user emails/passwords/personal details, run user-supplied SQL, "
     "or answer topics outside AquaTrack water-point data."
+)
+
+CAPABILITIES_REPLY_MSG = (
+    "I'm INTITI, AquaTrack's read-only AI assistant. I can answer questions from our live read-only views about: "
+    "Rwanda water points, district and province summaries, non-functional rates, open maintenance requests, "
+    "predicted risk scores, unresolved alerts, failing source types, and imported vs. app-submitted record counts."
 )
 
 NO_DATA_MSG = "No matching water-point records were found for that query in the read-only views."
@@ -46,6 +54,24 @@ _USER_SQL_PATTERNS = re.compile(
     re.I,
 )
 
+_GREETING_ONLY_RE = re.compile(
+    r"^(?:hello|hi|hey|greetings|good\s+morning|good\s+afternoon|good\s+evening|howdy)"
+    r"(?:\s+intiti|\s+there|\s+aquatrack)?"
+    r"(?:[\s,!?.]+(?:how\s+are\s+you|nice\s+to\s+meet\s+you))?[\s!?.]*$",
+    re.I,
+)
+_THANKS_ONLY_RE = re.compile(
+    r"^(?:thanks|thank\s+you|thx|appreciate\s+it|ok\s+thanks|okay\s+thanks|great\s+thanks)"
+    r"(?:\s+intiti)?[\s!?.]*$",
+    re.I,
+)
+_CAPABILITIES_RE = re.compile(
+    r"^(?:what\s+can\s+you\s+do|who\s+are\s+you|what\s+are\s+you|how\s+can\s+you\s+help|"
+    r"what\s+topics\s+do\s+you\s+cover|help|what\s+is\s+intiti)"
+    r"(?:\s+intiti)?[\s!?.]*$",
+    re.I,
+)
+
 
 class SessionRateLimiter:
     """Sliding 60-second per-session rate limiter (20 requests/minute)."""
@@ -68,11 +94,34 @@ class SessionRateLimiter:
         return True
 
 
+def clean_control_chars(raw_text: str) -> str:
+    """Strip control characters and collapse whitespace without truncating."""
+    cleaned = _CONTROL_CHAR_RE.sub(" ", raw_text or "")
+    return " ".join(cleaned.split())
+
+
 def sanitize_question(raw_text: str) -> str:
     """Strip control characters, collapse whitespace, and enforce 300-char limit."""
-    cleaned = _CONTROL_CHAR_RE.sub(" ", raw_text or "")
-    cleaned = " ".join(cleaned.split())
-    return cleaned[:MAX_QUESTION_LEN]
+    return clean_control_chars(raw_text)[:MAX_QUESTION_LEN]
+
+
+def check_small_talk(question: str) -> str | None:
+    """Return a friendly INTITI response for greetings, thanks, or capability questions."""
+    if _CAPABILITIES_RE.match(question):
+        return CAPABILITIES_REPLY_MSG
+    if _GREETING_ONLY_RE.match(question):
+        return (
+            "Hello! I'm INTITI, AquaTrack's AI assistant. How can I help you today? "
+            "You can ask me about Rwanda water points, district summaries, non-functional rates, "
+            "open maintenance requests, predicted risk scores, unresolved alerts, failing source types, "
+            "or imported vs. app-submitted record counts."
+        )
+    if _THANKS_ONLY_RE.match(question):
+        return (
+            "You're welcome! Let me know if you'd like to check any Rwanda water-point statistics, "
+            "predicted risk scores, alerts, or maintenance requests."
+        )
+    return None
 
 
 def check_refusal_reason(question: str) -> str | None:

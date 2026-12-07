@@ -157,13 +157,44 @@ class StubService:
         return {"runs": [], "reason_counts": [], "rejected_rows": []}
 
     def ask_question(self, raw_question: str, session_id: str):
-        return {
-            "status": "answered",
-            "answer": "Rulindo has 2372 points.",
-            "view_name": "v_ai_district_summary",
-            "origin_note": "Data source includes: imported WPdx data (WPDX_IMPORT).",
-            "rows": [{"district_name": "Rulindo", "total_points": 2372}],
-        }
+        from python.assistant.service import ask_aquatrack
+
+        def _stub_runner(spec):
+            if spec.intent == "national_totals":
+                return [
+                    {
+                        "total_points": 6108,
+                        "imported_points": 6108,
+                        "app_submitted_points": 0,
+                        "test_points": 0,
+                        "functional_count": 3736,
+                        "partial_count": 241,
+                        "non_functional_count": 2131,
+                        "non_functional_rate_pct": 34.89,
+                    }
+                ]
+            if spec.view_name == "v_ai_district_summary":
+                return [
+                    {
+                        "district_name": "Rulindo",
+                        "province_name": "Northern Province",
+                        "total_points": 2372,
+                        "imported_points": 2372,
+                        "app_submitted_points": 0,
+                        "test_points": 0,
+                        "functional_count": 1500,
+                        "non_functional_count": 800,
+                        "non_functional_pct": 33.7,
+                    }
+                ]
+            return []
+
+        return ask_aquatrack(
+            raw_question,
+            session_id=session_id,
+            query_runner=_stub_runner,
+            llm_caller=lambda *_a: None,
+        )
 
 
 @pytest.fixture()
@@ -249,8 +280,47 @@ def test_role_restrictions_and_all_pages(client):
     assert client.get("/admin/audit").status_code == 200
     assert client.get("/admin/load").status_code == 200
 
-    # Ask page renders view and origin note
+    # Ask INTITI page shows greeting, persists chat history, enforces input rules, and resets on New chat
+    ask_page = client.get("/ask")
+    assert ask_page.status_code == 200
+    assert b"Ask INTITI" in ask_page.data
+    assert b"Hello, I&#39;m INTITI, your AI assistant here at AquaTrack. What do you need help with today?" in ask_page.data
+
+    greet_resp = client.post("/ask", data={"question": "Hello"})
+    assert greet_resp.status_code == 200
+    assert b"INTITI" in greet_resp.data
+    assert b"Hello" in greet_resp.data
+
+    cap_resp = client.post("/ask", data={"question": "what can you do?"})
+    assert cap_resp.status_code == 200
+    assert b"Rwanda water points" in cap_resp.data
+
+    nf_resp = client.post("/ask", data={"question": "How many water points are non-functional?"})
+    assert nf_resp.status_code == 200
+    assert b"v_ai_district_summary" in nf_resp.data
+    assert b"2131" in nf_resp.data
+
     ask_resp = client.post("/ask", data={"question": "Show Rulindo summary"})
     assert ask_resp.status_code == 200
     assert b"v_ai_district_summary" in ask_resp.data
     assert b"WPDX_IMPORT" in ask_resp.data
+    # Earlier turns remain in the session thread
+    assert b"what can you do?" in ask_resp.data
+
+    for unsafe in ("DROP TABLE users", "what is my password?"):
+        ref_resp = client.post("/ask", data={"question": unsafe})
+        assert ref_resp.status_code == 200
+        assert b"REFUSED" in ref_resp.data
+
+    empty_resp = client.post("/ask", data={"question": "   "})
+    assert empty_resp.status_code == 200
+    assert b"alert-danger" in empty_resp.data
+
+    long_resp = client.post("/ask", data={"question": "x" * 301})
+    assert long_resp.status_code == 200
+    assert b"300" in long_resp.data and b"alert-danger" in long_resp.data
+
+    reset_resp = client.post("/ask", data={"action": "new_chat"})
+    assert reset_resp.status_code == 200
+    assert b"Hello, I&#39;m INTITI, your AI assistant here at AquaTrack. What do you need help with today?" in reset_resp.data
+    assert b"Show Rulindo summary" not in reset_resp.data

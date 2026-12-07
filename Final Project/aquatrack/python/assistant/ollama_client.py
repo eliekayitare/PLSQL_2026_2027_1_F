@@ -1,4 +1,4 @@
-"""Local Ollama client and grounded fallback formatter for Ask AquaTrack."""
+"""Local Ollama client and grounded fallback formatter for Ask INTITI."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from python.db import load_project_env
 
 
 SYSTEM_PROMPT = (
-    "You are Ask AquaTrack, a read-only data assistant for Rwanda water points. "
+    "You are INTITI, AquaTrack's read-only AI assistant for Rwanda water points. "
     "Always reply in 1 to 2 complete plain-English sentences (never just a bare number) "
     "using ONLY the numbers and facts present in the JSON rows provided. Do not invent, "
     "estimate, round differently, or add any numbers that do not appear in the JSON."
@@ -24,6 +24,11 @@ def call_ollama_with_rows(question: str, view_name: str, rows: list[dict[str, An
     load_project_env()
     base_url = os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/")
     model = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
+    api_key = os.getenv("OLLAMA_API_KEY", "").strip()
+
+    headers: dict[str, str] = {}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
 
     payload = {
         "model": model,
@@ -42,7 +47,7 @@ def call_ollama_with_rows(question: str, view_name: str, rows: list[dict[str, An
         ],
     }
     try:
-        resp = requests.post(f"{base_url}/api/chat", json=payload, timeout=60)
+        resp = requests.post(f"{base_url}/api/chat", json=payload, headers=headers, timeout=60)
         resp.raise_for_status()
         data = resp.json()
         content = (data.get("message") or {}).get("content") or ""

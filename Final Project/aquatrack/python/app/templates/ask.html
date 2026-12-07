@@ -1,63 +1,112 @@
 {% extends "base.html" %}
-{% block title %}Ask AquaTrack — AquaTrack{% endblock %}
+{% block title %}Ask INTITI — AquaTrack{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-lg-9">
-    <div class="card mb-4">
-      <div class="card-header card-header-aqua">Ask AquaTrack (Read-Only Assistant on <code>AI_READER</code>)</div>
-      <div class="card-body">
-        <form method="post" action="{{ url_for('ask.ask') }}">
-          <div class="input-group">
-            <input type="text" name="question" maxlength="300" class="form-control" value="{{ question }}" required
-                   placeholder="Ask about district summaries, non-functional rates, open requests, top risk points, alerts, failing source types, or record origins...">
-            <button type="submit" class="btn btn-aqua">Ask</button>
+    <div class="card shadow-sm">
+      <div class="card-header card-header-aqua d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <span class="fw-bold">Ask INTITI</span>
+          <span class="small ms-1">— INTITI, AquaTrack's AI assistant (Read-Only on <code>AI_READER</code>)</span>
+        </div>
+        <form method="post" action="{{ url_for('ask.ask') }}" class="d-inline">
+          <input type="hidden" name="action" value="new_chat">
+          <button type="submit" class="btn btn-sm btn-outline-aqua">New chat</button>
+        </form>
+      </div>
+
+      <div id="intitiChatThread" class="chat-thread p-3">
+        {% for msg in history %}
+        {% if msg.role == 'user' %}
+        <div class="chat-msg-row chat-msg-user">
+          <div class="chat-sender small text-muted text-end mb-1">You</div>
+          <div class="chat-bubble chat-bubble-user">{{ msg.text }}</div>
+        </div>
+        {% else %}
+        <div class="chat-msg-row chat-msg-assistant">
+          <div class="chat-sender small text-muted mb-1 d-flex align-items-center gap-2 flex-wrap">
+            <span class="fw-semibold text-dark">INTITI</span>
+            {% if msg.status and msg.status != 'conversational' %}
+            <span class="badge bg-secondary-subtle text-dark border">{{ msg.status | upper }}</span>
+            {% endif %}
+            {% if msg.view_name %}
+            <span class="badge bg-info text-dark">View: {{ msg.view_name }}</span>
+            {% endif %}
           </div>
-          <div class="form-text">
-            Max 300 characters. Questions are matched to fixed read-only queries on <code>v_ai_*</code> views; no user text enters SQL.
+          <div class="chat-bubble chat-bubble-assistant">
+            <p class="mb-0">{{ msg.text }}</p>
+            {% if msg.origin_note %}
+            <p class="small text-muted mt-2 mb-0">{{ msg.origin_note }}</p>
+            {% endif %}
+
+            {% if msg.rows %}
+            <div class="table-responsive mt-3">
+              <table class="table table-sm table-bordered mb-0 small bg-white">
+                <thead class="table-light">
+                  <tr>
+                    {% for key in msg.rows[0].keys() %}
+                    <th>{{ key }}</th>
+                    {% endfor %}
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in msg.rows %}
+                  <tr>
+                    {% for val in row.values() %}
+                    <td>{{ val if val is not none else '-' }}</td>
+                    {% endfor %}
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="card-footer bg-white border-top p-3">
+        {% if error_message %}
+        <div class="alert alert-danger py-2 px-3 mb-2 small" role="alert">
+          {{ error_message }}
+        </div>
+        {% endif %}
+        <form method="post" action="{{ url_for('ask.ask') }}" novalidate>
+          <input type="hidden" name="action" value="send">
+          <div class="input-group">
+            <input type="text" id="questionInput" name="question" class="form-control" value="{{ question }}" autofocus
+                   placeholder="Ask INTITI about Rwanda water points, district summaries, alerts, risk scores, or source types...">
+            <button type="submit" class="btn btn-aqua">Send</button>
+          </div>
+          <div class="form-text d-flex justify-content-between align-items-center mt-1">
+            <span>Max 300 characters. Questions use fixed read-only queries on <code>v_ai_*</code> views; no user text enters SQL.</span>
+            <span id="charCount" class="fw-semibold ms-2">{{ question | length }} / 300</span>
           </div>
         </form>
       </div>
     </div>
-
-    {% if result %}
-    <div class="card">
-      <div class="card-header card-header-aqua d-flex justify-content-between align-items-center">
-        <span>Result ({{ result.status | upper }})</span>
-        {% if result.view_name %}
-        <span class="badge bg-info text-dark">View: {{ result.view_name }}</span>
-        {% endif %}
-      </div>
-      <div class="card-body">
-        <p class="lead mb-2">{{ result.answer }}</p>
-        {% if result.origin_note %}
-        <p class="small text-muted mb-3">{{ result.origin_note }}</p>
-        {% endif %}
-
-        {% if result.rows %}
-        <div class="table-responsive">
-          <table class="table table-sm table-bordered mb-0 small">
-            <thead class="table-light">
-              <tr>
-                {% for key in result.rows[0].keys() %}
-                <th>{{ key }}</th>
-                {% endfor %}
-              </tr>
-            </thead>
-            <tbody>
-              {% for row in result.rows %}
-              <tr>
-                {% for val in row.values() %}
-                <td>{{ val if val is not none else '-' }}</td>
-                {% endfor %}
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-        {% endif %}
-      </div>
-    </div>
-    {% endif %}
   </div>
 </div>
+
+<script>
+  (function () {
+    const thread = document.getElementById("intitiChatThread");
+    if (thread) {
+      thread.scrollTop = thread.scrollHeight;
+    }
+    const input = document.getElementById("questionInput");
+    const counter = document.getElementById("charCount");
+    if (input && counter) {
+      const syncCount = () => {
+        const len = input.value.length;
+        counter.textContent = len + " / 300";
+        counter.classList.toggle("text-danger", len > 300);
+      };
+      syncCount();
+      input.addEventListener("input", syncCount);
+    }
+  })();
+</script>
 {% endblock %}
