@@ -20,6 +20,7 @@ from datetime import date
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 
+from ai import ask_gemini, build_facts
 from db import close_db, get_db, oracle_message, report
 
 load_dotenv()
@@ -35,8 +36,8 @@ MENU = [
     ("Data entry",       "DATA_ENTRY,ADMIN",                    "entry"),
     ("Review & alerts",  "SUPERVISOR,ADMIN",                    "review"),
     ("Reports & graphs", "ANALYST,SUPERVISOR,ADMIN,DATA_ENTRY", "reports"),
-    ("Prediction",       "ANALYST,SUPERVISOR,ADMIN",            None),
-    ("Ask the AI",       "ANALYST,SUPERVISOR,ADMIN,DATA_ENTRY", None),
+    ("Prediction",       "ANALYST,SUPERVISOR,ADMIN",            "prediction"),
+    ("Ask the AI",       "ANALYST,SUPERVISOR,ADMIN,DATA_ENTRY", "ask"),
     ("History",          "SUPERVISOR,ADMIN",                    "history"),
     ("Users",            "ADMIN",                               "users"),
 ]
@@ -390,6 +391,93 @@ def users_password(username):
     except oracledb.DatabaseError as e:
         flash(oracle_message(e), "error")
     return redirect(url_for("users"))
+
+
+
+# ---------------------------------------------------------------------
+# Prediction (PKG_FORECAST)
+# ---------------------------------------------------------------------
+@app.route("/prediction")
+@login_required
+def prediction():
+    months = int(request.args.get("months") or 6)
+    est_in = {k: request.args.get(k, "") for k in ("district", "crop", "area")}
+    estimate = None
+    try:
+        milk = report("pkg_forecast.milk_forecast", months)
+        crops = report("pkg_harvest.crop_list")
+        districts = report("pkg_harvest.district_list")
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")
+        return redirect(url_for("home"))
+
+    if all(est_in.values()):
+        try:
+            estimate = report("pkg_forecast.harvest_estimate", int(est_in["district"]),
+                              int(est_in["crop"]), float(est_in["area"]))[0]
+            if not estimate["HARVESTS"]:
+                flash("No checked harvests of this crop yet, so no estimate can be made.", "error")
+                estimate = None
+        except oracledb.DatabaseError as e:
+            flash(oracle_message(e), "error")
+        except ValueError:
+            flash("Type the area as a number of square metres.", "error")
+
+    # the lesson of the milk forecast, in plain words
+    actual = [m for m in milk if m["KIND"] == "ACTUAL"]
+    future = [m for m in milk if m["KIND"] == "FORECAST"]
+    slope, r2 = milk[0]["LITRES_PER_MONTH"], milk[0]["R2"]
+    trust = "a good fit" if r2 >= 0.7 else "a rough guide only" if r2 >= 0.3 else "a weak guide: milk changes a lot from month to month"
+    milk_insight = (
+        f"Milk {'goes up' if slope > 0 else 'goes down'} by about {fmt(abs(slope))} litres per month. "
+        f"Expected in {future[0]['MONTH_LABEL']}: {fmt(future[0]['LITRES'])} litres; "
+        f"in {future[-1]['MONTH_LABEL']}: {fmt(future[-1]['LITRES'])} litres. "
+        f"The straight line explains {r2 * 100:.0f}% of the ups and downs (R\u00b2 = {r2}), so it is {trust}."
+    ) if actual and future else "Not enough milk data for a forecast."
+    return render_template("prediction.html", milk=milk, future=future, months=months,
+                           milk_insight=milk_insight, crops=crops, districts=districts,
+                           est_in=est_in, estimate=estimate, fmt=fmt)
+
+
+
+# ---------------------------------------------------------------------
+# Ask the AI: facts from Oracle -> Gemini -> plain answer -> AI_QUERY_LOG
+# ---------------------------------------------------------------------
+SUGGESTED = [
+    "Which crop do farmers harvest the most?",
+    "Which district produced the most, and how much?",
+    "How much of the harvest is lost, and for which crops?",
+    "Do women farmers sell less of their harvest than men?",
+    "How much milk can we expect in the coming months?",
+    "Ni ikihe gihingwa cyeze cyane?",
+]
+
+
+@app.route("/ask", methods=["GET", "POST"])
+@login_required
+def ask():
+    question = answer = None
+    if request.method == "POST":
+        question = request.form.get("question", "").strip()
+        if not question:
+            flash("Type a question first.", "error")
+        else:
+            try:
+                facts, sources = build_facts(report, session["role"])
+                answer = ask_gemini(question, facts)
+                get_db().cursor().callfunc("pkg_ai.log_question", int,
+                                           [question, answer, ",".join(sources)])
+            except oracledb.DatabaseError as e:
+                flash(oracle_message(e), "error")
+            except Exception as e:          # no key, no internet, wrong model name ...
+                flash(f"The AI could not answer: {e}", "error")
+                answer = None
+    try:
+        history = report("pkg_ai.my_questions")
+    except oracledb.DatabaseError:
+        history = []
+    return render_template("ask.html", question=question, answer=answer,
+                           history=history, suggested=SUGGESTED)
 
 
 if __name__ == "__main__":

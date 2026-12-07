@@ -136,3 +136,28 @@ h1 { margin-top: 0; }
 .change .why { font-family: inherit; color: var(--muted); font-style: italic; }
 tr.inactive td { opacity: .6; }
 .history-wrap { overflow-x: auto; }
+
+/* ---------- prediction ---------- */
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.small-select { padding: 6px; border: 1px solid var(--border); border-radius: 6px; }
+.small { font-size: .82rem; }
+.form-grid.three { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
+.estimate { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 12px; margin: 18px 0 8px; }
+.est-box { background: #f6f8f6; border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; display: flex; flex-direction: column; }
+.est-box.main { background: var(--green-light); border-color: var(--green); }
+.est-label { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+.est-num { font-size: 1.5rem; font-weight: 700; color: var(--green-dark); }
+@media (max-width: 760px) { .form-grid.three, .estimate { grid-template-columns: 1fr; } }
+
+/* ---------- ask the AI ---------- */
+.ask-form { display: flex; gap: 12px; align-items: stretch; }
+.ask-form textarea { flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; resize: vertical; }
+.suggestions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.chip { border: 1px solid var(--border); background: #fff; border-radius: 16px; padding: 5px 12px; font-size: .85rem; cursor: pointer; }
+.chip:hover { border-color: var(--green); background: var(--green-light); }
+.answer { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 16px; }
+.answer-q { font-weight: 600; margin-bottom: 8px; }
+.answer-a { white-space: pre-wrap; background: var(--green-light); border-left: 4px solid var(--green); padding: 12px 14px; border-radius: 4px; margin-bottom: 6px; line-height: 1.5; }
+.past { border-bottom: 1px solid var(--border); padding: 10px 0; }
+.past summary { cursor: pointer; }
+.past .answer-a { margin-top: 8px; }

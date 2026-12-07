@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Prediction - AgriTrack Rwanda{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('home') }}">&larr; Home</a></p>
+<h1>Prediction</h1>
+<p class="muted">Two forecasts made by the database from the survey data.</p>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Milk in the coming months</h2>
+    <form method="get">
+      <select name="months" onchange="this.form.submit()" class="small-select">
+        {% for n in [3, 6, 9, 12] %}<option value="{{ n }}" {{ 'selected' if n == months }}>next {{ n }} months</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+  <p class="insight">{{ milk_insight }}</p>
+  <canvas id="milkForecast" height="110"></canvas>
+  <p class="muted small">How it works: a straight line (linear regression, Oracle's REGR_SLOPE and REGR_INTERCEPT)
+     is drawn through the 12 real months and continued forward. Dashed = forecast.</p>
+
+  <table class="table">
+    <thead><tr><th>Month</th><th>Expected milk (litres)</th><th>Expected sold (litres)</th></tr></thead>
+    <tbody>
+    {% for m in future %}
+      <tr><td>{{ m.MONTH_LABEL }}</td><td>{{ fmt(m.LITRES) }}</td><td>{{ fmt(m.LITRES_SOLD) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>How much will a farmer harvest?</h2>
+  <p class="muted">Choose where, what and how big. The estimate uses the yields of checked harvests
+     (approved or locked) of that crop.</p>
+  <form method="get" class="form-grid three">
+    <input type="hidden" name="months" value="{{ months }}">
+    <label>District
+      <select name="district" required>
+        {% for d in districts %}
+          <option value="{{ d.DISTRICT_ID }}" {{ 'selected' if est_in.district|string == d.DISTRICT_ID|string }}>{{ d.DISTRICT_NAME }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Crop
+      <select name="crop" required>
+        <option value="">Choose a crop</option>
+        {% for c in crops %}
+          <option value="{{ c.CROP_ID }}" {{ 'selected' if est_in.crop|string == c.CROP_ID|string }}>{{ c.CROP_NAME }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Area (m&sup2;) <input name="area" value="{{ est_in.area or 1000 }}" inputmode="decimal" required></label>
+    <button class="btn" type="submit">Estimate</button>
+  </form>
+
+  {% if estimate %}
+    <div class="estimate">
+      <div class="est-box"><span class="est-label">low</span><span class="est-num">{{ fmt(estimate.LOW_KG) }} kg</span></div>
+      <div class="est-box main"><span class="est-label">expected</span><span class="est-num">{{ fmt(estimate.EXPECTED_KG) }} kg</span></div>
+      <div class="est-box"><span class="est-label">high</span><span class="est-num">{{ fmt(estimate.HIGH_KG) }} kg</span></div>
+    </div>
+    <p class="insight">
+      {{ estimate.CROP_NAME }} on {{ fmt(est_in.area|float) }} m&sup2;: about <strong>{{ fmt(estimate.EXPECTED_KG) }} kg</strong>.
+      Half of the farmers harvest between {{ fmt(estimate.LOW_KG) }} and {{ fmt(estimate.HIGH_KG) }} kg on such a plot.
+      Based on {{ fmt(estimate.HARVESTS) }} harvests in {{ estimate.BASED_ON }}
+      (middle yield {{ estimate.MEDIAN_YIELD_T_HA }} t/ha).
+    </p>
+  {% endif %}
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const M = {{ milk | tojson }};
+  const labels = M.map(m => m.MONTH_LABEL);
+  const actual = M.map(m => m.KIND === 'ACTUAL' ? m.LITRES : null);
+  // the forecast line starts at the last real month so the two lines join
+  const lastReal = M.map(m => m.KIND).lastIndexOf('ACTUAL');
+  const forecast = M.map((m, i) => i === lastReal ? m.LITRES : (m.KIND === 'FORECAST' ? m.LITRES : null));
+  new Chart(milkForecast, {
+    type: 'line',
+    data: { labels, datasets: [
+      { label: 'real milk (litres)', data: actual, borderColor: '#2f6b3a', backgroundColor: '#2f6b3a', tension: .3 },
+      { label: 'forecast', data: forecast, borderColor: '#d9822b', backgroundColor: '#d9822b', borderDash: [6, 5], tension: .3 },
+      { label: 'trend line', data: M.map(m => m.TREND), borderColor: '#9aa59c', borderWidth: 1, pointRadius: 0 }
+    ] },
+    options: { scales: { y: { beginAtZero: false, title: { display: true, text: 'litres' } } } }
+  });
+</script>
+{% endblock %}

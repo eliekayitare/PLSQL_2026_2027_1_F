@@ -14,6 +14,9 @@ from flask import g
 
 load_dotenv()
 
+# read CLOB columns (e.g. AI answers) as normal text
+oracledb.defaults.fetch_lobs = False
+
 
 def get_db():
     """The database connection for this request (opened on first use)."""
@@ -41,9 +44,16 @@ def oracle_message(error):
     Turn an Oracle error into the short, clear sentence for the user.
     'ORA-20004: Access denied: ANALYST cannot ...\\nORA-06512: at ...'
       -> 'Access denied: ANALYST cannot ...'
+    A programming error (ORA-06550 + PLS-xxxxx) shows its PLS line,
+    e.g. "component 'DISTRICT_LIST' must be declared".
     """
     text = error.args[0].message if error.args else str(error)
-    first_line = text.splitlines()[0]
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    first_line = lines[0] if lines else str(error)
+    if first_line.startswith("ORA-06550"):
+        pls = next((line for line in lines if line.startswith("PLS-")), None)
+        if pls:
+            return "Database code problem: " + pls.split(": ", 1)[-1]
     if first_line.startswith("ORA-") and ": " in first_line:
         return first_line.split(": ", 1)[1]
     return first_line
