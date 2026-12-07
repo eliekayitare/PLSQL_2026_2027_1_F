@@ -13,7 +13,7 @@
     <span class="badge bg-info text-dark ms-1">Reported: {{ p.reported_status }}</span>
     {% endif %}
   </div>
-  <a href="{{ url_for('requests_bp.new_request') }}" class="btn btn-aqua btn-sm">Open Fault Request</a>
+  <a href="{{ url_for('requests_bp.new_request', point_id=p.point_id) }}" class="btn btn-aqua btn-sm">Open Fault Request</a>
 </div>
 
 <div class="row g-3 mb-4">

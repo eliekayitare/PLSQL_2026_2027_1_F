@@ -44,7 +44,7 @@ class OracleService:
                 p_district_name = cur.var(str, 80)
                 p_full_name = cur.var(str, 120)
                 p_pwd_hash = cur.var(str, 255)
-                p_is_active = cur.var(str, 1)
+                p_is_active = cur.var(str, 10)
                 p_data_origin = cur.var(str, 20)
                 try:
                     cur.callproc(
@@ -67,16 +67,17 @@ class OracleService:
         stored_hash = p_pwd_hash.getvalue() or ""
         if not verify_password(stored_hash, password):
             raise AquaTrackError("Invalid email or password.")
-        if (p_is_active.getvalue() or "N") != "Y":
+        is_active = (p_is_active.getvalue() or "N").strip().upper()
+        if is_active != "Y":
             raise AquaTrackError("Your account is inactive. Contact an administrator.")
 
         return {
             "user_id": int(p_user_id.getvalue()),
-            "role_code": p_role_code.getvalue(),
+            "role_code": (p_role_code.getvalue() or "").strip(),
             "district_id": p_district_id.getvalue(),
-            "district_name": p_district_name.getvalue(),
-            "full_name": p_full_name.getvalue(),
-            "data_origin": p_data_origin.getvalue(),
+            "district_name": (p_district_name.getvalue() or "").strip() or None,
+            "full_name": (p_full_name.getvalue() or "").strip(),
+            "data_origin": (p_data_origin.getvalue() or "").strip(),
         }
 
     def get_dashboard_data(self) -> dict[str, Any]:
@@ -308,17 +309,49 @@ class OracleService:
                     conn.rollback()
                     raise AquaTrackError(map_oracle_error(exc)) from exc
 
-    def list_points_for_request_form(self) -> list[dict[str, Any]]:
+    def list_points_for_request_form(
+        self,
+        district_id: int | None = None,
+        selected_point_id: int | None = None,
+    ) -> list[dict[str, Any]]:
         with get_app_connection() as conn:
             with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    SELECT point_id, source_code, point_name, district_id, district_name, effective_status, data_origin
-                      FROM aquatrack.v_water_points_all
-                     ORDER BY district_name, point_id DESC
-                     FETCH FIRST 200 ROWS ONLY
-                    """
-                )
+                if district_id is not None:
+                    cur.execute(
+                        """
+                        SELECT point_id, source_code, point_name, district_id, district_name, effective_status, data_origin
+                          FROM (
+                              SELECT point_id, source_code, point_name, district_id, district_name, effective_status, data_origin,
+                                     1 AS grp,
+                                     CASE WHEN point_id = :sel_pid THEN 0 WHEN data_origin <> 'WPDX_IMPORT' THEN 1 ELSE 2 END AS prio
+                                FROM aquatrack.v_water_points_all
+                               WHERE district_id = :did OR point_id = :sel_pid
+                               ORDER BY prio, point_id DESC
+                               FETCH FIRST 150 ROWS ONLY
+                          )
+                        UNION ALL
+                        SELECT point_id, source_code, point_name, district_id, district_name, effective_status, data_origin
+                          FROM (
+                              SELECT point_id, source_code, point_name, district_id, district_name, effective_status, data_origin
+                                FROM aquatrack.v_water_points_all
+                               WHERE district_id <> :did AND point_id <> :sel_pid
+                               ORDER BY district_name, point_id DESC
+                               FETCH FIRST 50 ROWS ONLY
+                          )
+                        """,
+                        {"did": district_id, "sel_pid": selected_point_id or -1},
+                    )
+                else:
+                    cur.execute(
+                        """
+                        SELECT point_id, source_code, point_name, district_id, district_name, effective_status, data_origin
+                          FROM aquatrack.v_water_points_all
+                         ORDER BY CASE WHEN point_id = :sel_pid THEN 0 WHEN data_origin <> 'WPDX_IMPORT' THEN 1 ELSE 2 END,
+                                  district_name, point_id DESC
+                         FETCH FIRST 200 ROWS ONLY
+                        """,
+                        {"sel_pid": selected_point_id or -1},
+                    )
                 return _rows_to_dicts(cur)
 
     def open_request(self, user_id: int, point_id: int, description: str) -> int:

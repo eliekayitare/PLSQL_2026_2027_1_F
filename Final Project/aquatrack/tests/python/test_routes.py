@@ -123,7 +123,7 @@ class StubService:
     def set_reported_status(self, *_args):
         raise AquaTrackError(ERROR_MESSAGES[20002])
 
-    def list_points_for_request_form(self):
+    def list_points_for_request_form(self, district_id: int | None = None, selected_point_id: int | None = None):
         return [{"point_id": 101, "source_code": "6GCF8XG5+C94", "point_name": "Rulindo Point", "district_id": 5, "district_name": "Rulindo", "effective_status": "FUNCTIONAL", "data_origin": "WPDX_IMPORT"}]
 
     def open_request(self, _user_id: int, point_id: int, _desc: str):

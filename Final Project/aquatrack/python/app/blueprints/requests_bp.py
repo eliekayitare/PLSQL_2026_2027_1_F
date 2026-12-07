@@ -29,8 +29,12 @@ def new_request() -> Any:
         except AquaTrackError as exc:
             flash(str(exc), "danger")
 
-    points_list = svc().list_points_for_request_form()
-    return render_template("request_new.html", points_list=points_list)
+    selected_point_id = request.args.get("point_id", type=int)
+    points_list = svc().list_points_for_request_form(
+        district_id=user.get("district_id"),
+        selected_point_id=selected_point_id,
+    )
+    return render_template("request_new.html", points_list=points_list, selected_point_id=selected_point_id)
 
 
 @requests_bp.route("/requests", methods=["GET", "POST"])

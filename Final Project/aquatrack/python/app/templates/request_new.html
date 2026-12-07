@@ -17,7 +17,7 @@
             <label for="point_id" class="form-label">Select Water Point</label>
             <select class="form-select" id="point_id" name="point_id" required>
               {% for pt in points_list %}
-              <option value="{{ pt.point_id }}">
+              <option value="{{ pt.point_id }}" {% if selected_point_id and pt.point_id == selected_point_id %}selected{% endif %}>
                 [{{ pt.district_name }}] {{ pt.source_code }} — {{ pt.point_name or '-' }} ({{ pt.effective_status }}, {{ pt.data_origin }})
               </option>
               {% endfor %}
