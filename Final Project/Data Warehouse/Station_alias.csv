@@ -1,0 +1,43 @@
+alias_name,station_id,reason
+BUJUMBURA,1,canonical name
+BUKAVU,2,canonical name
+BUTARE,3,canonical name
+BYUMBA,4,canonical name
+CIBITOKE,5,canonical name
+GATSATA,6,canonical name
+GATUMBA,7,canonical name
+GIFURWE,8,canonical name
+GIHIRAI,9,canonical name
+GIKONGORO,10,canonical name
+GISAKURA,11,canonical name
+GISENYI,12,canonical name
+IPN,13,canonical name
+JABANA,14,canonical name
+KABARONDO,15,canonical name
+KARONGI,16,canonical name
+KIBOGORA,17,canonical name
+KIGALI,18,canonical name
+KIGOMA,19,canonical name
+KISORO,20,canonical name
+MASHYUZA,21,canonical name
+MBARARA,22,canonical name
+MUKAMURA,23,canonical name
+MUKUNGWA,24,canonical name
+MULINDI,25,canonical name
+MWAGA,26,canonical name
+NGOMA,27,canonical name
+NTARUKA,28,canonical name
+NYAGATARE,29,canonical name
+NYANZA,30,canonical name
+RAMBURA,31,canonical name
+RUHENGERI,32,canonical name
+RULINDO,33,canonical name
+RUSIZI I&II,34,canonical name
+RUSOMOFALLS,35,canonical name
+RUTSIRO,36,canonical name
+RWINKWAVU,37,canonical name
+WISUMO,38,canonical name
+RUZIZI I,34,"spelling variant on the source map, merged"
+RUZIZI I&II (line7),34,"spelling variant on the source map, merged"
+RUZIZI II,34,"spelling variant on the source map, merged"
+RUZUZI I & II,34,"spelling variant used in the line list (feature 7), merged"

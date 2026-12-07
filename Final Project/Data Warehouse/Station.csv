@@ -1,0 +1,39 @@
+station_id,station_name,station_type,country,station_status,lon,lat,highest_kv_existing,position_confidence,position_note,current_place_name,source_tag
+1,BUJUMBURA,external node,Burundi,Existing,28.9895,-2.7055,70,low,line 9 end (map clipped at border),,DERIVED from 2004 line geometry
+2,BUKAVU,external node,DR Congo,Existing,28.8585,-2.5248,70,low,line 7 end,,DERIVED from 2004 line geometry
+3,BUTARE,substation,Rwanda,Existing,29.744,-2.5992,30,medium,line 5 start = Huye town location,Huye,DERIVED from 2004 line geometry
+4,BYUMBA,substation,Rwanda,Existing,30.0706,-1.5843,30,high,shared by 2 lines,Gicumbi,DERIVED from 2004 line geometry
+5,CIBITOKE,external node,Burundi,Existing,29.0382,-2.7442,110,low,line 8 end (map clipped at border),,DERIVED from 2004 line geometry
+6,GATSATA,substation,Rwanda,Existing,29.9847,-1.9107,70,medium,far end of line 36,,DERIVED from 2004 line geometry
+7,GATUMBA,substation,Rwanda,Existing,29.6508,-1.9322,30,medium,far end of line 13,,DERIVED from 2004 line geometry
+8,GIFURWE,substation,Rwanda,Existing,29.8483,-1.5775,110,medium,far end of line 31,,DERIVED from 2004 line geometry
+9,GIHIRAI,plant,Rwanda,Existing,29.272,-1.6449,110,medium,far end of line 27,,DERIVED from 2004 line geometry
+10,GIKONGORO,substation,Rwanda,Existing,29.5697,-2.4711,30,medium,far end of line 12,Nyamagabe,DERIVED from 2004 line geometry
+11,GISAKURA,substation,Rwanda,Existing,29.0847,-2.4581,30,low,line 4 end (order assumed),,DERIVED from 2004 line geometry
+12,GISENYI,substation,Rwanda,Existing,29.269,-1.6574,110,high,shared by 2 lines,Rubavu,DERIVED from 2004 line geometry
+13,IPN,substation,Rwanda,Existing,29.6067,-1.6131,30,medium,far end of line 28,,DERIVED from 2004 line geometry
+14,JABANA,substation,Rwanda,Existing,30.0381,-1.8758,110,high,shared by 3 lines,,DERIVED from 2004 line geometry
+15,KABARONDO,substation,Rwanda,Existing,30.5513,-2.0243,70,medium,far end of line 37,,DERIVED from 2004 line geometry
+16,KARONGI,substation,Rwanda,Existing,29.3801,-2.1536,110,high,shared by 5 lines,,DERIVED from 2004 line geometry
+17,KIBOGORA,substation,Rwanda,Existing,29.1308,-2.3253,30,low,line 3 end (order assumed),,DERIVED from 2004 line geometry
+18,KIGALI,substation,Rwanda,Existing/Planned,30.0512,-1.9619,110,high,shared by 3 lines,,DERIVED from 2004 line geometry
+19,KIGOMA,substation,Rwanda,Existing,29.7959,-2.2335,110,high,shared by 4 lines,,DERIVED from 2004 line geometry
+20,KISORO,external node,Uganda,Existing,29.7124,-1.3495,30,medium,far end of line 23,,DERIVED from 2004 line geometry
+21,MASHYUZA,substation,Rwanda,Existing,29.0378,-2.5953,30,low,line 3 start (order assumed),,DERIVED from 2004 line geometry
+22,MBARARA,external node,Uganda,Planned,30.4517,-1.0535,,medium,far end of line 10,,DERIVED from 2004 line geometry
+23,MUKAMURA,substation,Rwanda,Existing,29.4834,-1.6135,30,high,shared by 3 lines,,DERIVED from 2004 line geometry
+24,MUKUNGWA,plant,Rwanda,Existing,29.7054,-1.5258,110,high,shared by 2 lines,,DERIVED from 2004 line geometry
+25,MULINDI,plant,Rwanda,Existing,30.0693,-1.3951,30,medium,far end of line 32,,DERIVED from 2004 line geometry
+26,MWAGA,substation,Rwanda,Existing,29.0332,-2.4165,30,low,line 4 start (order assumed),,DERIVED from 2004 line geometry
+27,NGOMA,substation,Rwanda,Existing,29.2388,-2.2043,30,medium,far end of line 17,,DERIVED from 2004 line geometry
+28,NTARUKA,plant,Rwanda,Existing,29.731,-1.4789,110,medium,far end of line 24,,DERIVED from 2004 line geometry
+29,NYAGATARE,substation,Rwanda,Existing,30.4127,-1.314,30,medium,north end of line 19 (auto pick landed on a junction),,DERIVED from 2004 line geometry
+30,NYANZA,substation,Rwanda,Existing,29.7571,-2.3704,30,high,shared by 2 lines,,DERIVED from 2004 line geometry
+31,RAMBURA,substation,Rwanda,Existing,29.5103,-1.6739,30,medium,far end of line 6,,DERIVED from 2004 line geometry
+32,RUHENGERI,substation,Rwanda,Existing,29.6246,-1.5115,30,high,shared by 4 lines,Musanze,DERIVED from 2004 line geometry
+33,RULINDO,substation,Rwanda,Existing,29.9283,-1.7217,110,high,shared by 3 lines,,DERIVED from 2004 line geometry
+34,RUSIZI I&II,plant,Rwanda,Existing,28.8809,-2.5102,110,medium,far end of line 18,,DERIVED from 2004 line geometry
+35,RUSOMOFALLS,plant,Rwanda,Planned,30.7863,-2.3797,,medium,far end of line 1,,DERIVED from 2004 line geometry
+36,RUTSIRO,substation,Rwanda,Existing,29.3894,-1.96,30,medium,far end of line 2,,DERIVED from 2004 line geometry
+37,RWINKWAVU,substation,Rwanda,Existing,30.6317,-1.9653,70,medium,far end of line 14,,DERIVED from 2004 line geometry
+38,WISUMO,substation,Rwanda,Existing,29.315,-2.2985,30,medium,far end of line 38,,DERIVED from 2004 line geometry

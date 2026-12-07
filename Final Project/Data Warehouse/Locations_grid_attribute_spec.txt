@@ -1,0 +1,56 @@
+LOCATION AND GRID TABLES - ATTRIBUTE SPECIFICATION AND CLEANING REPORT        2026-12-07
+Built by clean_locations_grid.py from the raw files. 7 tables. Names of tables and keys follow entities_draft.txt.
+No measured value was changed. Names were turned into numeric ids; four spelling variants of one station were merged.
+
+1. TABLES (rows) AND ATTRIBUTES  (Oracle type proposed)
+  DISTRICT (30)         key district_id NUMBER(2)
+    district_name VARCHAR2(30) unique | province VARCHAR2(30) | mean_household_size NUMBER(3,1) (Table 60)
+    reg_electricity_share_pct NUMBER(4,1) (Table 75, "Electricity from REG") | boundary_id_adm2 VARCHAR2(40) | source_tag
+  SECTOR (416)          key sector_id NUMBER(3); FK district_id; unique (district_id, sector_name)
+    sector_name VARCHAR2(40) | population NUMBER(8) | area_km2 NUMBER(8,1) | density_per_km2 NUMBER(8) |
+    density_class VARCHAR2(6) urban/peri/rural | rep_lon, rep_lat NUMBER(9,5) (a point inside the sector polygon,
+    not the centre) | boundary_id_adm3 VARCHAR2(40) | source_tag
+  SECTOR_LOAD_RESULT (416)  key sector_id + run_id; FK sector_id     [SIMULATED, one record per model run]
+    households, grid_connection_rate, connected_households, est_peak_load_kw | run_id = 1 (MODEL_RUN comes with the results step)
+  STATION (38)          key station_id NUMBER(2); station_name VARCHAR2(30) unique
+    station_type: plant (6) / substation (27) / external node (5) | country | station_status | lon, lat NUMBER(9,4) |
+    highest_kv_existing NUMBER(3) | position_confidence high/medium/low | position_note | current_place_name | source_tag
+  STATION_ALIAS (42)    key alias_name; FK station_id   (every canonical name plus 4 variants: RUZIZI I, RUZIZI II,
+                        RUZIZI I&II (line7), RUZUZI I & II  ->  RUSIZI I&II)
+  GRID_LINE (38)        key line_id NUMBER(2); FK from_station_id (empty for line 5), to_station_id
+    voltage_kv | line_status Existing/Planned | source_note | project_name | start_lon/lat, end_lon/lat | vertex_count |
+    line_group | note
+  SECTOR_STATION (416)  key sector_id; FK sector_id, station_id, second_station_id
+    km_to_station | km_to_second | nearest_line_km | nearest_line_voltage_kv | nearest_line_name | name_match | basis
+
+2. CHECKS RUN (all passed)
+  - 30 districts, 416 sectors; unique (district, sector) pairs; every sector has exactly one station; all foreign keys resolve
+  - sector population adds up to 13,246,394; modelled peak adds up to 212,934 kW (= 185.16 MW x 1.15, as designed)
+  - the nearest station in the raw sector map equals the model's station for all 416 sectors
+  - the 32 stations that serve sectors are all in Rwanda; no sector is attached to a foreign node
+
+3. THINGS TO KNOW
+  3.1 38 stations = 33 in Rwanda + 5 outside (Bujumbura, Cibitoke in Burundi; Bukavu in DR Congo; Kisoro, Mbarara in Uganda).
+      RUSOMOFALLS (a planned plant) serves no sector yet. Kigali's status reads "Existing/Planned" (it hosts planned 220 kV lines).
+  3.2 Station coordinates are DERIVED from the 2004 line drawings, not surveyed. position_confidence says how sure each one is
+      (high 11, medium 20, low 7). Do not present them as exact.
+  3.3 grid_line start/end are the geometry order as drawn; they do NOT always match from -> to. Use from_station_id and
+      to_station_id for direction. Features 19-22 are four pieces of ONE Kabarondo-Nyagatare 30 kV line (line_group).
+  3.4 Line 5 has no from-station on the source map. Lines 8 and 9 are Burundian lines (to Cibitoke and Bujumbura) kept as rows.
+  3.5 Old place names remain as station names (Ruhengeri, Gisenyi, Gikongoro, Butare, Byumba); current_place_name holds the
+      present name (Musanze, Rubavu, Nyamagabe, Huye, Gicumbi).
+  3.6 sector_station is "nearest station by straight distance", an assumption, not the real feeder layout.
+  3.7 SECTOR.density_class depends on the thresholds 1500 and 500 persons per km2 (assumptions in headroom_model.py).
+  3.8 The 2004 map lacks post-2004 substations (Mont Kigali, Gahanga and others). They are in reg_projects.txt and join STATION
+      in a later step; Kigali's OVER status is largely this gap.
+  3.9 Boundary polygons stay in the geoBoundaries files; the tables only keep the polygon ids (boundary_id_adm2 / adm3).
+
+4. DECIDE
+  a. station_type for RUSOMOFALLS: plant (chosen) or substation.
+  b. Keep external nodes in STATION (chosen, they are line ends) or hold them in a separate table.
+  c. Keep Kigali's status "Existing/Planned" or split into one status plus a note.
+
+5. FILES TO PLACE (Data Warehouse): district.csv, sector.csv, sector_load_result.csv, sector_station.csv, station.csv,
+   station_alias.csv, grid_line.csv, locations_grid_attribute_spec.txt, locations_grid_cleaning_log.txt;
+   clean_locations_grid.py -> Scripts. Superseded sources stay in the Datalake: sector_station_map_raw.txt,
+   grid_nodes_coords_raw.txt, grid_lines_raw.txt, sector_load_estimate.csv, station_headroom.csv (for now).

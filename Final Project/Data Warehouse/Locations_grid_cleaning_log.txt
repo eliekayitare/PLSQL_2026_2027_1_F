@@ -1,0 +1,6 @@
+station "RUZIZI I" merged into "RUSIZI I&II" (same site)
+station "RUZIZI I&II (line7)" merged into "RUSIZI I&II" (same site)
+station "RUZIZI II" merged into "RUSIZI I&II" (same site)
+station name "RUZUZI I & II" (line list only) merged into "RUSIZI I&II"
+station RUSOMOFALLS typed as "plant" (planned hydropower site); the model had not listed it among plants because it is planned
+grid line 5: from-station blank on the source map, left empty
