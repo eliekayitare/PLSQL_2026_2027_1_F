@@ -182,78 +182,43 @@ ORDER BY a.audit_id DESC
 FETCH FIRST 5 ROWS ONLY;
 
 -- ============================================================================
--- STEP 13 (OPTION B): Clean PL/SQL Staff Interface (No Business Rules in UI)
+-- STEP 13 (OPTION B): Clean PL/SQL Staff Interface (Uses PKG_MOMO_GUARD_UI)
+-- Demonstrates ui_process_transaction & ui_inspect_wallet with zero rules in UI
 -- ============================================================================
-CREATE OR REPLACE PACKAGE pkg_momo_guard_ui AS
-    PROCEDURE screen_submit_transfer(
-        p_step_hour     IN NUMBER,
-        p_sender_code   IN VARCHAR2,
-        p_receiver_code IN VARCHAR2,
-        p_amount        IN NUMBER
-    );
-END pkg_momo_guard_ui;
-/
+DECLARE
+    v_sender_id   wallets.wallet_id%TYPE;
+    v_receiver_id wallets.wallet_id%TYPE;
+BEGIN
+    SELECT wallet_id INTO v_sender_id   FROM wallets WHERE status = 'ACTIVE' AND current_balance > 1000 AND ROWNUM = 1;
+    SELECT wallet_id INTO v_receiver_id FROM wallets WHERE status = 'ACTIVE' AND wallet_id <> v_sender_id AND ROWNUM = 1;
 
-CREATE OR REPLACE PACKAGE BODY pkg_momo_guard_ui AS
-    PROCEDURE screen_submit_transfer(
-        p_step_hour     IN NUMBER,
-        p_sender_code   IN VARCHAR2,
-        p_receiver_code IN VARCHAR2,
-        p_amount        IN NUMBER
-    ) IS
-        v_sender_id   wallets.wallet_id%TYPE;
-        v_receiver_id wallets.wallet_id%TYPE;
-        v_txn_id      transactions.txn_id%TYPE;
+    -- 1. Attempt an oversized transfer via Option B UI (blocked cleanly by DB rule)
     BEGIN
-        DBMS_OUTPUT.PUT_LINE('==================================================');
-        DBMS_OUTPUT.PUT_LINE('  MOMO-GUARD STAFF PORTAL | TRANSFER SUBMISSION');
-        DBMS_OUTPUT.PUT_LINE('==================================================');
-
-        SELECT wallet_id INTO v_sender_id   FROM wallets WHERE account_code = p_sender_code;
-        SELECT wallet_id INTO v_receiver_id FROM wallets WHERE account_code = p_receiver_code;
-
-        -- Delegates all validation & rule checks to the backend package:
-        pkg_momo_guard_ops.proc_process_transaction(
-            p_step_hour        => p_step_hour,
+        pkg_momo_guard_ui.ui_process_transaction(
+            p_step_hour        => 500,
             p_txn_type         => 'TRANSFER',
-            p_amount           => p_amount,
+            p_amount           => 999999999,
             p_sender_wallet_id => v_sender_id,
-            p_dest_wallet_id   => v_receiver_id,
-            p_dest_merchant_id => NULL,
-            p_agent_id         => NULL,
-            p_txn_id_out       => v_txn_id
+            p_dest_wallet_id   => v_receiver_id
         );
-
-        DBMS_OUTPUT.PUT_LINE('[SUCCESS] Transfer accepted. Reference TXN_ID: ' || v_txn_id);
     EXCEPTION
         WHEN OTHERS THEN
             DBMS_OUTPUT.PUT_LINE('[BLOCKED BY DATABASE RULE] ' || SQLERRM);
-    END screen_submit_transfer;
-END pkg_momo_guard_ui;
-/
+    END;
 
--- Step 13 Demo Execution Block (Shows clean UI error vs. clean UI success)
-DECLARE
-    v_sender   wallets.account_code%TYPE;
-    v_receiver wallets.account_code%TYPE;
-BEGIN
-    SELECT account_code INTO v_sender   FROM wallets WHERE status = 'ACTIVE' AND current_balance > 1000 AND ROWNUM = 1;
-    SELECT account_code INTO v_receiver FROM wallets WHERE status = 'ACTIVE' AND account_code <> v_sender AND ROWNUM = 1;
-
-    -- 1. Attempt an oversized transfer (blocked cleanly by DB rule)
-    pkg_momo_guard_ui.screen_submit_transfer(
-        p_step_hour     => 500,
-        p_sender_code   => v_sender,
-        p_receiver_code => v_receiver,
-        p_amount        => 999999999
+    -- 2. Submit a valid small transfer via Option B UI (succeeds cleanly)
+    pkg_momo_guard_ui.ui_process_transaction(
+        p_step_hour        => 500,
+        p_txn_type         => 'TRANSFER',
+        p_amount           => 500,
+        p_sender_wallet_id => v_sender_id,
+        p_dest_wallet_id   => v_receiver_id
     );
 
-    -- 2. Submit a valid small transfer (succeeds cleanly)
-    pkg_momo_guard_ui.screen_submit_transfer(
-        p_step_hour     => 500,
-        p_sender_code   => v_sender,
-        p_receiver_code => v_receiver,
-        p_amount        => 500
+    -- 3. Inspect the sender wallet via Option B UI
+    pkg_momo_guard_ui.ui_inspect_wallet(
+        p_staff_user_id => 1,
+        p_wallet_id     => v_sender_id
     );
 END;
 /
@@ -263,24 +228,26 @@ END;
 -- Uses PROC_UPDATE_RULE_THRESHOLD as SYS_ADMIN (guy.admin, user_id = 1)
 -- ============================================================================
 DECLARE
-    v_sender   wallets.account_code%TYPE;
-    v_receiver wallets.account_code%TYPE;
-    v_bal      wallets.current_balance%TYPE;
+    v_sender_id   wallets.wallet_id%TYPE;
+    v_receiver_id wallets.wallet_id%TYPE;
+    v_bal         wallets.current_balance%TYPE;
+    v_small_amt   NUMBER;
+    v_drain_amt   NUMBER;
 BEGIN
     -- Pick two active wallets (ensure sender has >= 250,000 RWF for drain math)
-    SELECT account_code, current_balance
-    INTO   v_sender, v_bal
+    SELECT wallet_id, current_balance
+    INTO   v_sender_id, v_bal
     FROM   wallets
     WHERE  status = 'ACTIVE' AND ROWNUM = 1;
 
     IF v_bal < 250000 THEN
-        UPDATE wallets SET current_balance = 250000 WHERE account_code = v_sender;
+        UPDATE wallets SET current_balance = 250000 WHERE wallet_id = v_sender_id;
         v_bal := 250000;
     END IF;
 
-    SELECT account_code INTO v_receiver
+    SELECT wallet_id INTO v_receiver_id
     FROM   wallets
-    WHERE  status = 'ACTIVE' AND account_code <> v_sender AND ROWNUM = 1;
+    WHERE  status = 'ACTIVE' AND wallet_id <> v_sender_id AND ROWNUM = 1;
 
     -- 1. Tighten DRAIN_90_PCT threshold live from 0.90 (90%) down to 0.70 (70%)
     pkg_momo_guard_ops.proc_update_rule_threshold(
@@ -293,20 +260,24 @@ BEGIN
     );
     DBMS_OUTPUT.PUT_LINE('[RULE UPDATED] DRAIN_90_PCT tightened from 0.90 -> 0.70');
 
-    -- 2. Test 80% drain (would have passed at 90%, now caught/blocked at 70%)
-    pkg_momo_guard_ui.screen_submit_transfer(
-        p_step_hour     => 501,
-        p_sender_code   => v_sender,
-        p_receiver_code => v_receiver,
-        p_amount        => ROUND(v_bal * 0.80, 2)
+    -- 2. Test 20% transfer (below tightened 70% threshold -> passes cleanly)
+    v_small_amt := ROUND(v_bal * 0.20, 2);
+    pkg_momo_guard_ui.ui_process_transaction(
+        p_step_hour        => 501,
+        p_txn_type         => 'TRANSFER',
+        p_amount           => v_small_amt,
+        p_sender_wallet_id => v_sender_id,
+        p_dest_wallet_id   => v_receiver_id
     );
 
-    -- 3. Test 20% transfer (below 70% threshold -> passes cleanly)
-    pkg_momo_guard_ui.screen_submit_transfer(
-        p_step_hour     => 501,
-        p_sender_code   => v_sender,
-        p_receiver_code => v_receiver,
-        p_amount        => ROUND(v_bal * 0.20, 2)
+    -- 3. Test 80% drain of remaining balance (would pass at 90%, now caught at 70%)
+    v_drain_amt := ROUND((v_bal - v_small_amt) * 0.80, 2);
+    pkg_momo_guard_ui.ui_process_transaction(
+        p_step_hour        => 501,
+        p_txn_type         => 'TRANSFER',
+        p_amount           => v_drain_amt,
+        p_sender_wallet_id => v_sender_id,
+        p_dest_wallet_id   => v_receiver_id
     );
 
     -- 4. Restore default 0.90 threshold so baseline remains intact
