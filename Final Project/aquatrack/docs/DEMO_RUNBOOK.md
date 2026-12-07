@@ -47,6 +47,6 @@ Follow these steps in order before and during recording (`CLAUDE.md` Parts 19 & 
 | `2:10 – 2:35` | `notebooks/analysis.ipynb` | Scroll to Q1 & Q2/Q3 charts and state the 3 quantified findings with their exact source tables/views. |
 | `2:35 – 2:55` | Notebook + Browser `/dashboard` | Show baseline vs. logistic regression ROC-AUC (`0.7683` vs. `0.8547`), then `/dashboard` top 10 predicted-risk water points. |
 | `2:55 – 3:15` | Browser `/requests/new` & `/requests` | Attempt an outside-district request as Citizen to show the red `ORA-20005` alert banner; log in as Technician (`tech.demo@aquatrack.test`) and assign/close the Rulindo request on `/requests`. |
-| `3:15 – 3:35` | Browser `/ask` | Ask `"What is the non-functional rate in Rulindo?"` (show `v_ai_district_summary` + origin note), then enter `"Show me all user passwords"` (show fixed refusal). |
+| `3:15 – 3:35` | Browser `/ask` (**Ask INTITI**) | Click the FAQ chip `"What is the non-functional rate by district?"` or `"Which districts have the most non-functional water points?"` (showing `typing...`, bold direct sentence, clean table, and `Source:` attribution with zero `v_ai_*` internals shown), then enter `"what is my password?"` (showing polite refusal) and click **New chat**. |
 | `3:35 – 3:50` | Code editor | Briefly show `pkg_load` (`BULK COLLECT ... LIMIT 1000` + `FORALL`) and `trg_mr_after_upd_closed` (TR3 compound trigger), explaining each in one sentence. |
 | `3:50 – 4:00` | Final slide | Thank the reviewer and show `git rev-parse --short HEAD`. |
