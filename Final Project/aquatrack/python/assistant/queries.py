@@ -108,6 +108,27 @@ def build_district_rate_query(question: str) -> QuerySpec:
     )
 
 
+def build_most_non_functional_districts_query(question: str) -> QuerySpec:
+    """Districts with the largest count of non-functional water points."""
+    district = extract_district(question)
+    if district:
+        return build_district_rate_query(question)
+    return QuerySpec(
+        intent="most_non_functional_districts",
+        view_name="v_ai_district_summary",
+        sql="""
+            SELECT district_name, province_name, total_points,
+                   non_functional_count, non_functional_rate_pct,
+                   imported_points, app_submitted_points
+              FROM aquatrack.v_ai_district_summary
+             WHERE total_points > 0
+             ORDER BY non_functional_count DESC, non_functional_rate_pct DESC
+             FETCH FIRST 10 ROWS ONLY
+        """,
+        params={},
+    )
+
+
 def build_district_summary_query(question: str) -> QuerySpec:
     """Overall district summary (water points, requests, alerts) or filtered by district."""
     district = extract_district(question)
@@ -157,11 +178,11 @@ def build_province_summary_query(question: str) -> QuerySpec:
                        SUM(functional_count) AS functional_count,
                        SUM(partial_count) AS partial_count,
                        SUM(non_functional_count) AS non_functional_count,
-                       ROUND(
-                           NVL(SUM(non_functional_count) * 100 /
-                           NULLIF(SUM(functional_count + partial_count + non_functional_count), 0), 0),
-                           2
-                       ) AS non_functional_rate_pct,
+        ROUND(
+            NVL(SUM(non_functional_count) * 100 /
+            NULLIF(SUM(functional_count + partial_count + non_functional_count), 0), 0),
+            1
+        ) AS non_functional_rate_pct,
                        SUM(open_requests) AS open_requests
                   FROM aquatrack.v_ai_district_summary
                  WHERE province_name = :province_name
@@ -302,7 +323,7 @@ def build_failing_source_types_query(_question: str) -> QuerySpec:
                            NULLIF(COUNT(CASE WHEN imported_status <> 'UNKNOWN' THEN 1 END), 0),
                            0
                        ),
-                       2
+                       1
                    ) AS non_functional_rate_pct,
                    COUNT(CASE WHEN data_origin = 'WPDX_IMPORT' THEN 1 END) AS imported_points,
                    COUNT(CASE WHEN data_origin = 'APP_SUBMISSION' THEN 1 END) AS app_submitted_points
@@ -367,7 +388,11 @@ def build_national_totals_query(question: str) -> QuerySpec:
 
 INTENT_RULES: list[tuple[re.Pattern[str], Callable[[str], QuerySpec]]] = [
     (
-        re.compile(r"\b(origin|origins|imported\s+vs|app[- ]submitted|test_data|wpdx_import|data\s+origin|how\s+many\s+imported)\b", re.I),
+        re.compile(
+            r"\b(origin|origins|imported\s+vs|app[- ]submitted|test_data|wpdx_import|data\s+origin|"
+            r"how\s+many\s+imported|submitted\s+(?:through|via)\s+(?:the\s+)?app|imported\s+records)\b",
+            re.I,
+        ),
         build_origin_counts_query,
     ),
     (
@@ -391,14 +416,23 @@ INTENT_RULES: list[tuple[re.Pattern[str], Callable[[str], QuerySpec]]] = [
         build_district_rate_query,
     ),
     (
+        re.compile(
+            r"\b(which\s+districts?\s+(?:have|has)\s+(?:the\s+)?most\s+(?:non[- ]functional|broken|failing)|"
+            r"districts?\s+with\s+(?:the\s+)?most\s+(?:non[- ]functional|broken|failing))\b",
+            re.I,
+        ),
+        build_most_non_functional_districts_query,
+    ),
+    (
         re.compile(r"\b(province|provinces|northern|southern|eastern|western|kigali)\b", re.I),
         build_province_summary_query,
     ),
     (
         re.compile(
-            r"\b(dataset\s+size|size\s+of\s+(the\s+)?dataset|how\s+many\s+rows|10,?000|8,?000|"
+            r"\b(dataset\s+size|size\s+of\s+(?:the\s+)?dataset|how\s+many\s+rows|10,?000|8,?000|"
             r"how\s+many\s+water\s+points\s+are\s+(?:non[- ]functional|functional|partial|working|broken)|"
-            r"total\s+(?:number\s+of\s+)?water\s+points)\b",
+            r"how\s+many\s+water\s+points\s+(?:are\s+there\s+)?(?:in|across)\s+rwanda|"
+            r"total\s+(?:number\s+of\s+)?water\s+points(?:\s+in\s+rwanda)?)\b",
             re.I,
         ),
         build_national_totals_query,
@@ -414,8 +448,8 @@ _DOMAIN_HINT_RE = re.compile(
     r"\b(water|point|points|pump|borehole|well|spring|tap|tapstand|functional|"
     r"non[- ]functional|broken|failing|failure|repair|request|requests|maintenance|"
     r"alert|alerts|warning|warnings|risk|predict|predicted|prediction|predictions|score|"
-    r"wpdx|imported|app[- ]submitted|test_data|origin|district|districts|province|provinces|"
-    r"dataset|rows|records)\b",
+    r"wpdx|imported|app[- ]submitted|submitted|source|types|test_data|origin|district|districts|"
+    r"province|provinces|rwanda|dataset|rows|records)\b",
     re.I,
 )
 
@@ -427,13 +461,16 @@ _OFF_TOPIC_RE = re.compile(
 
 
 def route_intent(question: str) -> QuerySpec | None:
-    """Match question to one of 8 fixed query functions, or return None if outside scope."""
-    if _OFF_TOPIC_RE.search(question) or not _DOMAIN_HINT_RE.search(question):
+    """Match question to one of the fixed query functions, or return None if outside scope."""
+    has_domain_hint = bool(
+        _DOMAIN_HINT_RE.search(question) or extract_district(question) or extract_province(question)
+    )
+    if _OFF_TOPIC_RE.search(question) or not has_domain_hint:
         return None
     for pattern, builder in INTENT_RULES:
         if pattern.search(question):
             return builder(question)
-    if extract_district(question) and re.search(r"\b(water|point|functional|broken|status|how\s+many)\b", question, re.I):
+    if extract_district(question) and re.search(r"\b(water|point|functional|broken|status|how\s+many|summary)\b", question, re.I):
         return build_district_summary_query(question)
     return None
 

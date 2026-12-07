@@ -2,20 +2,23 @@
 {% block title %}Ask INTITI — AquaTrack{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-lg-9">
-    <div class="card shadow-sm">
-      <div class="card-header card-header-aqua d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div>
-          <span class="fw-bold">Ask INTITI</span>
-          <span class="small ms-1">— INTITI, AquaTrack's AI assistant (Read-Only on <code>AI_READER</code>)</span>
+  <div class="col-12 col-lg-9">
+    <div class="card shadow-sm intiti-card">
+      <div class="card-header card-header-aqua d-flex justify-content-between align-items-center gap-2 py-2 py-sm-3">
+        <div class="d-flex align-items-center gap-2">
+          <span class="chat-avatar" aria-hidden="true">IN</span>
+          <div>
+            <div class="fw-bold lh-sm">Ask INTITI</div>
+            <div class="small text-muted lh-sm">INTITI, AquaTrack's AI assistant</div>
+          </div>
         </div>
-        <form method="post" action="{{ url_for('ask.ask') }}" class="d-inline">
+        <form method="post" action="{{ url_for('ask.ask') }}" class="m-0">
           <input type="hidden" name="action" value="new_chat">
-          <button type="submit" class="btn btn-sm btn-outline-aqua">New chat</button>
+          <button type="submit" class="btn btn-sm btn-outline-aqua fw-semibold">New chat</button>
         </form>
       </div>
 
-      <div id="intitiChatThread" class="chat-thread p-3">
+      <div id="intitiChatThread" class="chat-thread p-3 p-sm-4">
         {% for msg in history %}
         {% if msg.role == 'user' %}
         <div class="chat-msg-row chat-msg-user">
@@ -24,36 +27,36 @@
         </div>
         {% else %}
         <div class="chat-msg-row chat-msg-assistant">
-          <div class="chat-sender small text-muted mb-1 d-flex align-items-center gap-2 flex-wrap">
+          <div class="chat-sender small text-muted mb-1 d-flex align-items-center gap-2">
+            <span class="chat-avatar chat-avatar-sm" aria-hidden="true">IN</span>
             <span class="fw-semibold text-dark">INTITI</span>
-            {% if msg.status and msg.status != 'conversational' %}
-            <span class="badge bg-secondary-subtle text-dark border">{{ msg.status | upper }}</span>
-            {% endif %}
-            {% if msg.view_name %}
-            <span class="badge bg-info text-dark">View: {{ msg.view_name }}</span>
-            {% endif %}
           </div>
           <div class="chat-bubble chat-bubble-assistant">
-            <p class="mb-0">{{ msg.text }}</p>
-            {% if msg.origin_note %}
-            <p class="small text-muted mt-2 mb-0">{{ msg.origin_note }}</p>
+            <p class="mb-0 intiti-lead">{{ (msg.lead or msg.text) | intiti_bold }}</p>
+
+            {% if msg.bullets %}
+            <ul class="intiti-bullets mt-2 mb-0 ps-3">
+              {% for item in msg.bullets %}
+              <li>{{ item | intiti_bold }}</li>
+              {% endfor %}
+            </ul>
             {% endif %}
 
-            {% if msg.rows %}
+            {% if msg.table %}
             <div class="table-responsive mt-3">
-              <table class="table table-sm table-bordered mb-0 small bg-white">
+              <table class="table table-sm table-bordered align-middle mb-0 intiti-table">
                 <thead class="table-light">
                   <tr>
-                    {% for key in msg.rows[0].keys() %}
-                    <th>{{ key }}</th>
+                    {% for header in msg.table.headers %}
+                    <th scope="col">{{ header }}</th>
                     {% endfor %}
                   </tr>
                 </thead>
                 <tbody>
-                  {% for row in msg.rows %}
+                  {% for row in msg.table.rows %}
                   <tr>
-                    {% for val in row.values() %}
-                    <td>{{ val if val is not none else '-' }}</td>
+                    {% for val in row %}
+                    <td>{{ val }}</td>
                     {% endfor %}
                   </tr>
                   {% endfor %}
@@ -61,28 +64,72 @@
               </table>
             </div>
             {% endif %}
+
+            {% if msg.source_note %}
+            <div class="intiti-source mt-2">{{ msg.source_note }}</div>
+            {% endif %}
+
+            {% if msg.show_greeting_chips and faq_chips %}
+            <form method="post" action="{{ url_for('ask.ask') }}" class="intiti-submit-form mt-3">
+              <input type="hidden" name="action" value="send">
+              <div class="faq-greeting-chips" aria-label="Suggested questions">
+                {% for chip in faq_chips %}
+                <button type="submit" name="question" value="{{ chip }}" class="faq-chip">{{ chip }}</button>
+                {% endfor %}
+              </div>
+            </form>
+            {% endif %}
           </div>
         </div>
         {% endif %}
         {% endfor %}
+
+        <div id="pendingUserRow" class="chat-msg-row chat-msg-user d-none">
+          <div class="chat-sender small text-muted text-end mb-1">You</div>
+          <div id="pendingUserText" class="chat-bubble chat-bubble-user"></div>
+        </div>
+
+        <div id="typingIndicator" class="chat-msg-row chat-msg-assistant d-none" aria-live="polite">
+          <div class="chat-sender small text-muted mb-1 d-flex align-items-center gap-2">
+            <span class="chat-avatar chat-avatar-sm" aria-hidden="true">IN</span>
+            <span class="fw-semibold text-dark">INTITI</span>
+          </div>
+          <div class="chat-bubble chat-bubble-assistant typing-bubble">
+            <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="ms-2 text-muted">typing...</span>
+          </div>
+        </div>
       </div>
 
-      <div class="card-footer bg-white border-top p-3">
+      <div class="card-footer bg-white border-top p-2 p-sm-3">
+        {% if faq_chips %}
+        <form method="post" action="{{ url_for('ask.ask') }}" class="intiti-submit-form mb-2">
+          <input type="hidden" name="action" value="send">
+          <div class="chip-row-compact" aria-label="Quick suggestions">
+            {% for chip in faq_chips %}
+            <button type="submit" name="question" value="{{ chip }}" class="faq-chip faq-chip-compact">{{ chip }}</button>
+            {% endfor %}
+          </div>
+        </form>
+        {% endif %}
+
         {% if error_message %}
-        <div class="alert alert-danger py-2 px-3 mb-2 small" role="alert">
+        <div class="alert alert-danger py-2 px-3 mb-2" role="alert">
           {{ error_message }}
         </div>
         {% endif %}
-        <form method="post" action="{{ url_for('ask.ask') }}" novalidate>
+
+        <form id="intitiInputForm" method="post" action="{{ url_for('ask.ask') }}" class="intiti-submit-form" novalidate>
           <input type="hidden" name="action" value="send">
           <div class="input-group">
-            <input type="text" id="questionInput" name="question" class="form-control" value="{{ question }}" autofocus
-                   placeholder="Ask INTITI about Rwanda water points, district summaries, alerts, risk scores, or source types...">
-            <button type="submit" class="btn btn-aqua">Send</button>
+            <input type="text" id="questionInput" name="question" class="form-control chat-input" value="{{ question }}" autofocus
+                   aria-label="Ask INTITI a question"
+                   placeholder="Ask about Rwanda water points, alerts, districts, or risk scores...">
+            <button id="sendBtn" type="submit" class="btn btn-aqua px-3 px-sm-4 fw-semibold" {% if not question.strip() %}disabled{% endif %}>Send</button>
           </div>
           <div class="form-text d-flex justify-content-between align-items-center mt-1">
-            <span>Max 300 characters. Questions use fixed read-only queries on <code>v_ai_*</code> views; no user text enters SQL.</span>
-            <span id="charCount" class="fw-semibold ms-2">{{ question | length }} / 300</span>
+            <span>Read-only AquaTrack water point assistant</span>
+            <span id="charCount" class="fw-semibold ms-2">{{ question | length }}/300</span>
           </div>
         </form>
       </div>
@@ -93,20 +140,55 @@
 <script>
   (function () {
     const thread = document.getElementById("intitiChatThread");
-    if (thread) {
-      thread.scrollTop = thread.scrollHeight;
-    }
+    const scrollToBottom = () => {
+      if (thread) {
+        thread.scrollTop = thread.scrollHeight;
+      }
+    };
+    scrollToBottom();
+
     const input = document.getElementById("questionInput");
+    const sendBtn = document.getElementById("sendBtn");
     const counter = document.getElementById("charCount");
-    if (input && counter) {
-      const syncCount = () => {
-        const len = input.value.length;
-        counter.textContent = len + " / 300";
+
+    const syncInputState = () => {
+      if (!input) return;
+      const len = input.value.length;
+      if (counter) {
+        counter.textContent = len + "/300";
         counter.classList.toggle("text-danger", len > 300);
-      };
-      syncCount();
-      input.addEventListener("input", syncCount);
+      }
+      if (sendBtn) {
+        sendBtn.disabled = input.value.trim().length === 0;
+      }
+    };
+
+    syncInputState();
+    if (input) {
+      input.addEventListener("input", syncInputState);
     }
+
+    const pendingRow = document.getElementById("pendingUserRow");
+    const pendingText = document.getElementById("pendingUserText");
+    const typingRow = document.getElementById("typingIndicator");
+
+    document.querySelectorAll(".intiti-submit-form").forEach((form) => {
+      form.addEventListener("submit", (event) => {
+        const submitter = event.submitter;
+        let msg = "";
+        if (submitter && submitter.name === "question" && submitter.value) {
+          msg = submitter.value;
+        } else if (input) {
+          msg = input.value.trim();
+        }
+        if (msg && pendingRow && pendingText && typingRow) {
+          pendingText.textContent = msg;
+          pendingRow.classList.remove("d-none");
+          typingRow.classList.remove("d-none");
+          scrollToBottom();
+        }
+      });
+    });
   })();
 </script>
 {% endblock %}

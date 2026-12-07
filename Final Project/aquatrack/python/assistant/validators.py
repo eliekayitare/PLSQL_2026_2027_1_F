@@ -13,6 +13,35 @@ RATE_LIMIT_MAX_PER_MIN = 20
 
 INTITI_GREETING = "Hello, I'm INTITI, your AI assistant here at AquaTrack. What do you need help with today?"
 
+FAQ_CHIPS: tuple[str, ...] = (
+    "How many water points are there in Rwanda?",
+    "Which districts have the most non-functional water points?",
+    "What is the non-functional rate by district?",
+    "How many maintenance requests are open?",
+    "Which water points have the highest predicted risk?",
+    "How many unresolved alerts are there?",
+    "Which source types are failing?",
+    "How many records were imported vs submitted through the app?",
+    "What can you help with?",
+)
+
+CAPABILITIES_BULLETS: tuple[str, ...] = (
+    "Rwanda water point totals and district or province summaries",
+    "Districts with the most non-functional water points and failure rates",
+    "Open maintenance requests and average days open",
+    "Water points with the highest predicted failure risk",
+    "Unresolved system alerts across districts",
+    "Failing water source types (boreholes, piped water, wells, springs)",
+    "Imported dataset vs. app-submitted water point record counts",
+)
+
+CAPABILITIES_REPLY_MSG = (
+    "I'm **INTITI**, AquaTrack's read-only AI assistant. I can help you explore:\n"
+    + "\n".join(f"- {item}" for item in CAPABILITIES_BULLETS)
+)
+
+FRIENDLY_QUERY_ERROR_MSG = "Sorry, I couldn't get that information right now. Please try again."
+
 REFUSAL_CAPABILITIES_MSG = (
     "I'm INTITI, AquaTrack's AI assistant. I can only answer read-only questions about Rwanda water points, "
     "district summaries, non-functional rates, open maintenance requests, predicted risk scores, unresolved alerts, "
@@ -21,13 +50,7 @@ REFUSAL_CAPABILITIES_MSG = (
     "or answer topics outside AquaTrack water-point data."
 )
 
-CAPABILITIES_REPLY_MSG = (
-    "I'm INTITI, AquaTrack's read-only AI assistant. I can answer questions from our live read-only views about: "
-    "Rwanda water points, district and province summaries, non-functional rates, open maintenance requests, "
-    "predicted risk scores, unresolved alerts, failing source types, and imported vs. app-submitted record counts."
-)
-
-NO_DATA_MSG = "No matching water-point records were found for that query in the read-only views."
+NO_DATA_MSG = "No matching water-point records were found for that question."
 
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f]")
 _NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_])[-+]?\d+(?:,\d{3})*(?:\.\d+)?%?")
@@ -66,7 +89,8 @@ _THANKS_ONLY_RE = re.compile(
     re.I,
 )
 _CAPABILITIES_RE = re.compile(
-    r"^(?:what\s+can\s+you\s+do|who\s+are\s+you|what\s+are\s+you|how\s+can\s+you\s+help|"
+    r"^(?:what\s+can\s+you\s+(?:do|help(?:\s+me)?\s+with)|what\s+do\s+you\s+help\s+with|"
+    r"who\s+are\s+you|what\s+are\s+you|how\s+can\s+you\s+help|"
     r"what\s+topics\s+do\s+you\s+cover|help|what\s+is\s+intiti)"
     r"(?:\s+intiti)?[\s!?.]*$",
     re.I,
@@ -105,22 +129,27 @@ def sanitize_question(raw_text: str) -> str:
     return clean_control_chars(raw_text)[:MAX_QUESTION_LEN]
 
 
-def check_small_talk(question: str) -> str | None:
-    """Return a friendly INTITI response for greetings, thanks, or capability questions."""
+def check_small_talk(question: str) -> dict[str, Any] | None:
+    """Return structured small-talk response for greetings, thanks, or capability questions."""
     if _CAPABILITIES_RE.match(question):
-        return CAPABILITIES_REPLY_MSG
+        return {
+            "answer": CAPABILITIES_REPLY_MSG,
+            "lead": "I'm **INTITI**, AquaTrack's read-only AI assistant. Here is what I can help you explore:",
+            "bullets": list(CAPABILITIES_BULLETS),
+        }
     if _GREETING_ONLY_RE.match(question):
-        return (
-            "Hello! I'm INTITI, AquaTrack's AI assistant. How can I help you today? "
-            "You can ask me about Rwanda water points, district summaries, non-functional rates, "
-            "open maintenance requests, predicted risk scores, unresolved alerts, failing source types, "
-            "or imported vs. app-submitted record counts."
+        text = (
+            "Hello! I'm **INTITI**, AquaTrack's AI assistant. How can I help you today? "
+            "Tap a suggested question below or ask about Rwanda water points, non-functional rates, "
+            "open requests, predicted risk, or alerts."
         )
+        return {"answer": text, "lead": text, "bullets": []}
     if _THANKS_ONLY_RE.match(question):
-        return (
+        text = (
             "You're welcome! Let me know if you'd like to check any Rwanda water-point statistics, "
             "predicted risk scores, alerts, or maintenance requests."
         )
+        return {"answer": text, "lead": text, "bullets": []}
     return None
 
 
@@ -147,7 +176,10 @@ def _collect_row_numbers(rows: list[dict[str, Any]]) -> set[float]:
             if isinstance(val, bool) or val is None:
                 continue
             if isinstance(val, (int, float)):
-                nums.add(round(float(val), 4))
+                fval = float(val)
+                nums.add(round(fval, 4))
+                if 0.0 <= fval <= 1.0:
+                    nums.add(round(fval * 100.0, 2))
             elif isinstance(val, str):
                 for tok in _NUMBER_RE.findall(val):
                     try:
@@ -166,6 +198,6 @@ def answer_numbers_grounded(answer_text: str, rows: list[dict[str, Any]]) -> boo
             num = round(float(clean_tok), 4)
         except ValueError:
             continue
-        if not any(abs(num - a) <= 0.011 for a in allowed):
+        if not any(abs(num - a) <= 0.06 for a in allowed):
             return False
     return True

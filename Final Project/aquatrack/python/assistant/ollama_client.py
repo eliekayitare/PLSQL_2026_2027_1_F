@@ -8,14 +8,16 @@ from typing import Any
 
 import requests
 
+from python.assistant.formatter import fmt_int
 from python.db import load_project_env
 
 
 SYSTEM_PROMPT = (
     "You are INTITI, AquaTrack's read-only AI assistant for Rwanda water points. "
-    "Always reply in 1 to 2 complete plain-English sentences (never just a bare number) "
-    "using ONLY the numbers and facts present in the JSON rows provided. Do not invent, "
-    "estimate, round differently, or add any numbers that do not appear in the JSON."
+    "Write ONE short, clear direct-answer sentence using ONLY numbers from the JSON rows. "
+    "Put the single most important number or figure in **bold** (e.g., '**12 water points** are non-functional in Gasabo.'). "
+    "Use thousands commas for large numbers (e.g., 6,108) and one decimal place for percentages (e.g., 34.9%). "
+    "NEVER mention SQL, view names (v_ai_*), database column names, JSON, or technical terms."
 )
 
 
@@ -30,6 +32,7 @@ def call_ollama_with_rows(question: str, view_name: str, rows: list[dict[str, An
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
+    topic = view_name.replace("v_ai_", "").replace("_", " ")
     payload = {
         "model": model,
         "stream": False,
@@ -39,8 +42,8 @@ def call_ollama_with_rows(question: str, view_name: str, rows: list[dict[str, An
             {
                 "role": "user",
                 "content": (
-                    f"Source view: {view_name}\n"
-                    f"JSON rows:\n{json.dumps(rows, ensure_ascii=True)}\n\n"
+                    f"Topic: {topic}\n"
+                    f"Data rows:\n{json.dumps(rows[:10], ensure_ascii=True)}\n\n"
                     f"Question: {question}"
                 ),
             },
@@ -57,10 +60,6 @@ def call_ollama_with_rows(question: str, view_name: str, rows: list[dict[str, An
 
 
 def format_rows_fallback(view_name: str, rows: list[dict[str, Any]]) -> str:
-    """Deterministic fallback summary built strictly from returned row values."""
-    preview = []
-    for row in rows[:3]:
-        parts = [f"{k}={v}" for k, v in row.items() if v is not None]
-        preview.append(", ".join(parts))
-    more = f" (showing top 3 of {len(rows)} rows)" if len(rows) > 3 else ""
-    return f"Returned {len(rows)} row(s) from {view_name}{more}: " + " | ".join(preview)
+    """Clean human-readable fallback summary without raw database internals."""
+    _ = view_name
+    return f"Found **{fmt_int(len(rows))} matching water-point records**. Source: AquaTrack water point records."
