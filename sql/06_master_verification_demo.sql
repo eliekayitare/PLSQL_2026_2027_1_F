@@ -151,6 +151,34 @@ FROM   etl_error_log
 FETCH FIRST 3 ROWS ONLY;
 
 -- ============================================================================
+-- STEP 7B DEMO HELPER: Inactive Staff Account Blocked Inside PL/SQL
+-- (Highlight this BEGIN...END;/ block and click Run Script during Step 7)
+-- ============================================================================
+BEGIN
+    pkg_momo_guard_ops.proc_toggle_staff_status(
+        p_admin_id       => 1,
+        p_target_user_id => 2,
+        p_new_status     => 'INACTIVE',
+        p_justification  => 'Suspend officer account for inactive-user security check'
+    );
+
+    BEGIN
+        pkg_momo_guard_ops.proc_review_alert_and_wallet(2, 1, 'CONFIRMED_FRAUD', 'FROZEN', 'Inactive user test');
+    EXCEPTION
+        WHEN OTHERS THEN
+            DBMS_OUTPUT.PUT_LINE('[INACTIVE USER BLOCKED] ' || SQLERRM);
+    END;
+
+    pkg_momo_guard_ops.proc_toggle_staff_status(
+        p_admin_id       => 1,
+        p_target_user_id => 2,
+        p_new_status     => 'ACTIVE',
+        p_justification  => 'Re-activate officer account after inactive-user check'
+    );
+END;
+/
+
+-- ============================================================================
 -- STEP 8 DEMO HELPER: List All Active MoMo-Guard Triggers & Firing Events
 -- (Place cursor inside this SELECT and press Ctrl+Enter during Step 8)
 -- ============================================================================
@@ -180,6 +208,12 @@ JOIN   staff_users u ON u.user_id = a.performed_by
 JOIN   roles       r ON r.role_id = u.role_id
 ORDER BY a.audit_id DESC
 FETCH FIRST 5 ROWS ONLY;
+
+-- ============================================================================
+-- STEP 11 DEMO HELPER: Saved Predictions Used by TRG_FORECAST_SPIKE_ALERT
+-- (Place cursor inside this SELECT and press Ctrl+Enter during Step 11)
+-- ============================================================================
+SELECT * FROM fraud_forecasts FETCH FIRST 5 ROWS ONLY;
 
 -- ============================================================================
 -- STEP 13 (OPTION B): Clean PL/SQL Staff Interface (Uses PKG_MOMO_GUARD_UI)
