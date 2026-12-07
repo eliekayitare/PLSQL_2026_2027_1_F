@@ -1,0 +1,96 @@
+-- ==========================================================
+-- this script is the script to clean our original dataset
+-- Author: JURU Jean Lionel | ID: 20251SEN182
+-- ==========================================================
+
+ALTER SESSION SET NLS_NUMERIC_CHARACTERS = '.,';
+
+CREATE TABLE LG_LOAN_CLEAN AS
+SELECT
+    ROW_NUMBER() OVER (ORDER BY ROWID) AS SOURCE_ROW_ID,
+
+    /* Loan characteristics */
+    TO_NUMBER(NULLIF(TRIM(LOAN_AMNT), '')) AS LOAN_AMNT,
+    TO_NUMBER(REGEXP_SUBSTR(TERM, '[0-9]+')) AS TERM_MONTHS,
+    TO_NUMBER(NULLIF(TRIM(INT_RATE), '')) AS INT_RATE,
+    TO_NUMBER(NULLIF(TRIM(INSTALLMENT), '')) AS INSTALLMENT,
+
+    GRADE,
+    SUB_GRADE,
+
+    /* Employment */
+    EMP_LENGTH AS EMP_LENGTH_CATEGORY,
+
+    CASE
+        WHEN LOWER(TRIM(EMP_LENGTH)) = '< 1 year' THEN 0.5
+        WHEN LOWER(TRIM(EMP_LENGTH)) = '10+ years' THEN 10
+        WHEN LOWER(TRIM(EMP_LENGTH)) IN ('n/a', 'na') THEN NULL
+        ELSE TO_NUMBER(REGEXP_SUBSTR(EMP_LENGTH, '[0-9]+'))
+    END AS EMP_LENGTH_YEARS,
+
+    HOME_OWNERSHIP,
+    TO_NUMBER(NULLIF(TRIM(ANNUAL_INC), '')) AS ANNUAL_INC,
+    VERIFICATION_STATUS,
+
+    /* Loan dates and outcome */
+    TO_DATE(NULLIF(TRIM(ISSUE_D), ''),
+            'MON-YYYY',
+            'NLS_DATE_LANGUAGE=American') AS ISSUE_DATE,
+
+    LOAN_STATUS,
+    PURPOSE,
+
+    /* Debt and credit history */
+    TO_NUMBER(NULLIF(TRIM(DTI), '')) AS DTI,
+    TO_NUMBER(NULLIF(TRIM(DELINQ_2YRS), '')) AS DELINQ_2YRS,
+
+    TO_DATE(NULLIF(TRIM(EARLIEST_CR_LINE), ''),
+            'MON-YYYY',
+            'NLS_DATE_LANGUAGE=American') AS EARLIEST_CR_LINE,
+
+    TO_NUMBER(NULLIF(TRIM(INQ_LAST_6MTHS), '')) AS INQ_LAST_6MTHS,
+    TO_NUMBER(NULLIF(TRIM(OPEN_ACC), '')) AS OPEN_ACC,
+    TO_NUMBER(NULLIF(TRIM(REVOL_BAL), '')) AS REVOL_BAL,
+    TO_NUMBER(NULLIF(TRIM(REVOL_UTIL), '')) AS REVOL_UTIL,
+    TO_NUMBER(NULLIF(TRIM(TOTAL_ACC), '')) AS TOTAL_ACC,
+
+    /* Repayment and outstanding exposure */
+    TO_NUMBER(NULLIF(TRIM(OUT_PRNCP), '')) AS OUT_PRNCP,
+    TO_NUMBER(NULLIF(TRIM(TOTAL_PYMNT), '')) AS TOTAL_PYMNT,
+    TO_NUMBER(NULLIF(TRIM(TOTAL_REC_PRNCP), '')) AS TOTAL_REC_PRNCP,
+    TO_NUMBER(NULLIF(TRIM(TOTAL_REC_INT), '')) AS TOTAL_REC_INT,
+    TO_NUMBER(NULLIF(TRIM(RECOVERIES), '')) AS RECOVERIES,
+
+    TO_NUMBER(NULLIF(TRIM(COLLECTION_RECOVERY_FEE), ''))
+        AS COLLECTION_RECOVERY_FEE,
+
+    TO_DATE(NULLIF(TRIM(LAST_PYMNT_D), ''),
+            'MON-YYYY',
+            'NLS_DATE_LANGUAGE=American') AS LAST_PYMNT_DATE,
+
+    TO_DATE(NULLIF(TRIM(NEXT_PYMNT_D), ''),
+            'MON-YYYY',
+            'NLS_DATE_LANGUAGE=American') AS NEXT_PYMNT_DATE,
+
+    TO_NUMBER(NULLIF(TRIM(TOTAL_REV_HI_LIM), ''))
+        AS TOTAL_REV_HI_LIM,
+
+    /* Special circumstances */
+    HARDSHIP_FLAG,
+    DEBT_SETTLEMENT_FLAG,
+
+    /* Initial data quality indicators */
+    CASE
+        WHEN TO_NUMBER(NULLIF(TRIM(DTI), '')) < 0
+          OR TO_NUMBER(NULLIF(TRIM(DTI), '')) > 100
+        THEN 'REVIEW'
+        ELSE 'OK'
+    END AS DTI_QUALITY_FLAG,
+
+    CASE
+        WHEN TO_NUMBER(NULLIF(TRIM(ANNUAL_INC), '')) <= 0
+        THEN 'REVIEW'
+        ELSE 'OK'
+    END AS INCOME_QUALITY_FLAG
+
+FROM LG_LOAN_RAW;
