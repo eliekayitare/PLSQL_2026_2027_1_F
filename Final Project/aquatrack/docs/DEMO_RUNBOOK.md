@@ -11,10 +11,10 @@ Follow these steps in order before and during recording (`CLAUDE.md` Parts 19 & 
    git status
    ```
 2. In **Oracle SQL Developer**, run `sql/00_users_grants.sql` as `FREEPDB1_DBA` (`F5`), then run `sql/01_tables.sql` through `sql/10_ai_views.sql` in exact order as `AQUATRACK` (`F5` on each).
-3. Stage and load the genuine WPdx Rwanda CSV:
+3. Stage and load the genuine WPdx Rwanda CSV (from `Final Project\`):
    ```powershell
-   .\.venv\Scripts\Activate.ps1
-   python aquatrack\python\loader\stage.py
+   cd "C:\Users\manzi\PLSQL_2026_2027_1_F\Final Project"
+   .\.venv\Scripts\python.exe aquatrack\python\loader\stage.py
    ```
    Note the printed `load_run_id` (e.g., `1`), then in SQL Developer run:
    ```sql
@@ -22,12 +22,12 @@ Follow these steps in order before and during recording (`CLAUDE.md` Parts 19 & 
    ```
 4. Train & store ML risk scores (`PREDICTION` + TR4 `PREDICTED_RISK` alerts):
    ```powershell
-   python aquatrack\python\ml\train_and_score.py
+   .\.venv\Scripts\python.exe aquatrack\python\ml\train_and_score.py
    ```
-5. Execute the notebook cells in `aquatrack/notebooks/analysis.ipynb`.
+5. Execute the notebook cells in `Final Project/aquatrack/notebooks/analysis.ipynb`.
 6. Start Ollama (`ollama serve` / verify `llama3.2:3b` is pulled) and launch the Flask app:
    ```powershell
-   cd aquatrack
+   cd "C:\Users\manzi\PLSQL_2026_2027_1_F\Final Project\aquatrack"
    ..\.venv\Scripts\python.exe -m flask --app python.app run
    ```
    Open `http://127.0.0.1:5000`.

@@ -32,9 +32,6 @@
 | Live notebook execution (`notebooks/analysis.ipynb`) | Executed via `jupyter nbconvert --execute --inplace` in `oracle_live` mode (`6,108` loaded points, `6,114` staged) | **PASS** | 2026-12-07 |
 | Live business rules & triggers (`AQUATRACK_APP`) | Tested `BR1`–`BR9` (`ORA-20001`..`ORA-20007`) and `TR1`, `TR2`, `TR3`, `TR5` live against Oracle inside rolled-back transaction | **PASS** | 2026-12-07 |
 | Live Flask route verification (`OracleService`) | Verified `/login` (3 demo accounts) plus all 9 authenticated routes render `200 OK` against live Oracle views | **PASS** | 2026-12-07 |
+| SQL Developer suite (`run_all_aquatrack_tests.sql`) | Executed all 12 `AQUATRACK` scripts (`F5` in SQL Developer): `BR1`–`BR11` (`ORA-20001`..`ORA-20008`, `ORA-20014`), reconciliation (`rows_read = rows_loaded + rows_rejected`), uniqueness, and triggers `TR1`, `TR2`, `TR3`, `TR5`, `TR6`, `TR7` all printed `PASS` | **PASS** | 2026-12-07 |
+| `test_ai_reader_permissions.sql` | Added `IF USER <> 'AI_READER'` (`ORA-20998`) guard; executed PL/SQL block as `AI_READER` via `oracledb`: `SELECT` (`30` rows) passed, `INSERT` blocked (`ORA-00942`) | **PASS** | 2026-12-07 |
 | `pytest` unit & route suite | `.\.venv\Scripts\python.exe -m pytest aquatrack\tests\python -v` -> `11 passed` | **PASS** | 2026-12-07 |
-
-## Remaining SQL Developer Direct-DML Verification (`AQUATRACK`)
-
-- Run `aquatrack/tests/sql/run_all_aquatrack_tests.sql` in Oracle SQL Developer (`F5` as `AQUATRACK`) to record direct-table tests `BR1`–`BR11` (specifically direct DML locks `BR10`/`TR6` `ORA-20008` and `BR11`/`TR7` `ORA-20014`) and `test_reconciliation_and_triggers.sql`.
-- Run `aquatrack/tests/sql/test_ai_reader_permissions.sql` in SQL Developer as `AI_READER` (equivalent live check already passed via `oracledb`).

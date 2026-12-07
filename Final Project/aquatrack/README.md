@@ -20,37 +20,39 @@ Key principles:
 ## Repository Structure
 
 ```text
-aquatrack/
-  README.md
-  CLAUDE.md                     Project build specification
-  .gitignore
-  .env.example
-  requirements.txt
-  data/raw/                     Downloaded WPdx Rwanda CSV + CHECKSUMS.txt
-  sql/                          00_users_grants.sql through 10_ai_views.sql
-  python/
-    app/                        Flask web app (blueprints, templates, static)
-    loader/                     WPdx download, SHA-256 verification, staging insert
-    ml/                         Baseline & logistic regression risk scoring
-    assistant/                  Ask AquaTrack (intent router, view queries, Ollama, validators)
-  notebooks/                    analysis.ipynb (5 questions, charts, 3 findings)
-  tests/
-    sql/                        Business rule (BR1-BR11) & reconciliation tests
-    python/                     pytest route and security tests
-    ai_eval/                    Answerable & refusal evaluation sets
-  docs/                         ER diagram, data dictionary, decisions, explanations, logs, report
-  screenshots/                  Verification screenshots
+Final Project/
+  aquatrack/
+    README.md
+    CLAUDE.md                     Project build specification
+    .gitignore
+    .env.example
+    requirements.txt
+    data/raw/                     Downloaded WPdx Rwanda CSV + CHECKSUMS.txt
+    sql/                          00_users_grants.sql through 10_ai_views.sql
+    python/
+      app/                        Flask web app (blueprints, templates, static)
+      loader/                     WPdx download, SHA-256 verification, staging insert
+      ml/                         Baseline & logistic regression risk scoring
+      assistant/                  Ask AquaTrack (intent router, view queries, Ollama, validators)
+    notebooks/                    analysis.ipynb (5 questions, charts, 3 findings)
+    tests/
+      sql/                        Business rule (BR1-BR11) & reconciliation tests
+      python/                     pytest route and security tests
+      ai_eval/                    Answerable & refusal evaluation sets
+    docs/                         ER diagram, data dictionary, decisions, explanations, logs, report
+    screenshots/                  Verification screenshots
 ```
 
 ---
 
 ## Environment Setup (Windows PowerShell)
 
-1. Confirm you are on the work branch:
+1. Confirm you are on the work branch and enter `Final Project`:
    ```powershell
    cd C:\Users\manzi\PLSQL_2026_2027_1_F
    git checkout 20251SEN186_Munyurangabo_Manzi_Sonny_Final_Project
    git branch --show-current
+   cd "Final Project"
    ```
 
 2. Create and activate the virtual environment, install dependencies, and prepare `.env` (using `py -3.11` if installed, or Oracle's bundled CPython `C:\app\manzi\product\26ai\dbhomeFree\python\bin\python.exe`):
@@ -82,7 +84,7 @@ Run each script in `sql/` top-to-bottom using **Run Script (F5)**:
 
 ## Running Loader, ML Scoring, Tests, and Web App
 
-From `C:\Users\manzi\PLSQL_2026_2027_1_F` with `.venv` active:
+From `C:\Users\manzi\PLSQL_2026_2027_1_F\Final Project` with `.venv` active:
 
 ```powershell
 # 1. Stage genuine WPdx Rwanda CSV into STG_WPDX_RAW (batches of 1,000)
@@ -94,7 +96,7 @@ From `C:\Users\manzi\PLSQL_2026_2027_1_F` with `.venv` active:
 # 3. Run Python unit & route tests
 .\.venv\Scripts\python.exe -m pytest aquatrack\tests\python -v
 
-# 4. Run Flask web application (from aquatrack/)
+# 4. Run Flask web application (from Final Project/aquatrack/)
 cd aquatrack
 ..\.venv\Scripts\python.exe -m flask --app python.app run
 ```

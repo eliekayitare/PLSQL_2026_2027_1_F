@@ -1,1 +1,0 @@
-"""AquaTrack Python package."""
