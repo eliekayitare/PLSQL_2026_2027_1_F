@@ -33,5 +33,5 @@
 | Live business rules & triggers (`AQUATRACK_APP`) | Tested `BR1`–`BR9` (`ORA-20001`..`ORA-20007`) and `TR1`, `TR2`, `TR3`, `TR5` live against Oracle inside rolled-back transaction | **PASS** | 2026-12-07 |
 | Live Flask route verification (`OracleService`) | Verified `/login` (3 demo accounts) plus all 9 authenticated routes render `200 OK` against live Oracle views | **PASS** | 2026-12-07 |
 | SQL Developer suite (`run_all_aquatrack_tests.sql`) | Executed all 12 `AQUATRACK` scripts (`F5` in SQL Developer): `BR1`–`BR11` (`ORA-20001`..`ORA-20008`, `ORA-20014`), reconciliation (`rows_read = rows_loaded + rows_rejected`), uniqueness, and triggers `TR1`, `TR2`, `TR3`, `TR5`, `TR6`, `TR7` all printed `PASS` | **PASS** | 2026-12-07 |
-| `test_ai_reader_permissions.sql` | Added `IF USER <> 'AI_READER'` (`ORA-20998`) guard; executed PL/SQL block as `AI_READER` via `oracledb`: `SELECT` (`30` rows) passed, `INSERT` blocked (`ORA-00942`) | **PASS** | 2026-12-07 |
+| `test_ai_reader_permissions.sql` | Added `IF USER <> 'AI_READER'` (`ORA-20998`) guard; executed in SQL Developer (`F5` as `AI_READER`) and via `oracledb`: `SELECT` (`30` rows) passed, `INSERT` blocked (`ORA-00942`) | **PASS** | 2026-12-07 |
 | `pytest` unit & route suite | `.\.venv\Scripts\python.exe -m pytest aquatrack\tests\python -v` -> `11 passed` | **PASS** | 2026-12-07 |
