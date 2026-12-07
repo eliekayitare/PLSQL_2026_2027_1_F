@@ -1,3 +1,6 @@
 ﻿data/*.csv
+*.csv
+row_logs/
 desktop.ini
 __pycache__/
+.ipynb_checkpoints/
