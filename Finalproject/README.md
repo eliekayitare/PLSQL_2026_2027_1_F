@@ -8,6 +8,7 @@ Branch: 29700_Nyakare_Shania_finalproject
 
 Course: Database Development with PL/SQL (INSY 8311)
 
+
 ## Overview
 
 This repository contains the database scripts for the Driving School Management System (DSMS) capstone project. It manages learner enrollments, tuition installments, vehicle compliance, practical driving lessons, mock exams, and road-test eligibility gates in Oracle PL/SQL. It also loads 122,400 real public records from the UK Driver and Vehicle Standards Agency (DVSA) via bulk ETL to calibrate a candidate pass-probability model, and exposes PII-masked analytical views through a read-only `AI_READER` role and a pure PL/SQL natural-language query assistant (`pkg_dsms_ai_assistant`).
