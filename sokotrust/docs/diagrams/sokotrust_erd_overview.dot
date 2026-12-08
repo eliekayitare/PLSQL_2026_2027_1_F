@@ -1,0 +1,81 @@
+digraph Overview {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.3, ranksep=0.7, label="SokoTrust - entity overview", labelloc=t, fontsize=18];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#999999"];
+  edge [color="#777777", arrowhead=crow, arrowtail=tee, dir=both];
+  subgraph cluster_0 { label="Access control"; style=rounded; color="#bbbbbb";
+    roles [label="ROLES", fillcolor="#e8f1fc"];
+    users [label="USERS", fillcolor="#e8f1fc"];
+    user_roles [label="USER_ROLES", fillcolor="#e8f1fc"];
+  }
+  subgraph cluster_1 { label="Sellers & licences (Rule 1)"; style=rounded; color="#bbbbbb";
+    sellers [label="SELLERS", fillcolor="#fdeee6"];
+    seller_licences [label="SELLER_LICENCES", fillcolor="#fdeee6"];
+    districts [label="DISTRICTS", fillcolor="#fdeee6"];
+    region_map [label="REGION_MAP", fillcolor="#fdeee6"];
+  }
+  subgraph cluster_2 { label="Commerce (Rules 6, 7)"; style=rounded; color="#bbbbbb";
+    customers [label="CUSTOMERS", fillcolor="#e0f6f1"];
+    products [label="PRODUCTS", fillcolor="#e0f6f1"];
+    orders [label="ORDERS", fillcolor="#e0f6f1"];
+    order_items [label="ORDER_ITEMS", fillcolor="#e0f6f1"];
+    payments [label="PAYMENTS", fillcolor="#e0f6f1"];
+    refunds [label="REFUNDS", fillcolor="#e0f6f1"];
+  }
+  subgraph cluster_3 { label="Complaints & reviews (Rules 2-5)"; style=rounded; color="#bbbbbb";
+    complaints [label="COMPLAINTS", fillcolor="#fdf3dc"];
+    reviews [label="REVIEWS", fillcolor="#fdf3dc"];
+    suspicious_review_flags [label="SUSPICIOUS_REVIEW_FLAGS", fillcolor="#fdf3dc"];
+  }
+  subgraph cluster_4 { label="Compliance (Rule 8)"; style=rounded; color="#bbbbbb";
+    violation_types [label="VIOLATION_TYPES", fillcolor="#fce9f1"];
+    violations [label="VIOLATIONS", fillcolor="#fce9f1"];
+    compliance_alerts [label="COMPLIANCE_ALERTS", fillcolor="#fce9f1"];
+    compliance_decisions [label="COMPLIANCE_DECISIONS", fillcolor="#fce9f1"];
+    trust_scores [label="TRUST_SCORES", fillcolor="#fce9f1"];
+  }
+  subgraph cluster_5 { label="Audit, evidence, prediction"; style=rounded; color="#bbbbbb";
+    audit_logs [label="AUDIT_LOGS", fillcolor="#efecfc"];
+    evidence_records [label="EVIDENCE_RECORDS", fillcolor="#efecfc"];
+    prediction_runs [label="PREDICTION_RUNS", fillcolor="#efecfc"];
+    predictions [label="PREDICTIONS", fillcolor="#efecfc"];
+    system_config [label="SYSTEM_CONFIG", fillcolor="#efecfc"];
+  }
+  districts -> region_map;
+  users -> user_roles;
+  roles -> user_roles;
+  users -> sellers;
+  districts -> sellers;
+  sellers -> seller_licences;
+  users -> seller_licences;
+  sellers -> products;
+  users -> customers;
+  districts -> customers;
+  customers -> orders;
+  orders -> order_items;
+  products -> order_items;
+  sellers -> order_items;
+  orders -> payments;
+  orders -> refunds;
+  customers -> refunds;
+  users -> refunds;
+  orders -> complaints;
+  customers -> complaints;
+  sellers -> complaints;
+  orders -> reviews;
+  customers -> reviews;
+  sellers -> reviews;
+  sellers -> suspicious_review_flags;
+  sellers -> violations;
+  violation_types -> violations;
+  users -> violations;
+  sellers -> compliance_alerts;
+  users -> compliance_alerts;
+  sellers -> compliance_decisions;
+  compliance_alerts -> compliance_decisions;
+  violations -> compliance_decisions;
+  users -> compliance_decisions;
+  sellers -> trust_scores;
+  sellers -> evidence_records;
+  users -> evidence_records;
+  prediction_runs -> predictions;
+}

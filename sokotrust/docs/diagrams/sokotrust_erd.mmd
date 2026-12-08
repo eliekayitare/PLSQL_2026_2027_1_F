@@ -1,0 +1,340 @@
+erDiagram
+    DISTRICTS ||--o{ REGION_MAP : "district_id"
+    USERS ||--o{ USER_ROLES : "user_id"
+    ROLES ||--o{ USER_ROLES : "role_id"
+    USERS ||--o{ USER_ROLES : "assigned_by"
+    USERS ||--o{ SELLERS : "user_id"
+    DISTRICTS ||--o{ SELLERS : "district_id"
+    SELLERS ||--o{ SELLER_LICENCES : "seller_id"
+    USERS ||--o{ SELLER_LICENCES : "verified_by"
+    SELLERS ||--o{ PRODUCTS : "seller_id"
+    USERS ||--o{ CUSTOMERS : "user_id"
+    DISTRICTS ||--o{ CUSTOMERS : "district_id"
+    CUSTOMERS ||--o{ ORDERS : "customer_id"
+    ORDERS ||--o{ ORDER_ITEMS : "order_id"
+    PRODUCTS ||--o{ ORDER_ITEMS : "product_id"
+    SELLERS ||--o{ ORDER_ITEMS : "seller_id"
+    ORDERS ||--o{ PAYMENTS : "order_id"
+    ORDERS ||--o{ REFUNDS : "order_id"
+    CUSTOMERS ||--o{ REFUNDS : "customer_id"
+    USERS ||--o{ REFUNDS : "decided_by"
+    ORDERS ||--o{ COMPLAINTS : "order_id"
+    CUSTOMERS ||--o{ COMPLAINTS : "customer_id"
+    SELLERS ||--o{ COMPLAINTS : "seller_id"
+    ORDERS ||--o{ REVIEWS : "order_id"
+    CUSTOMERS ||--o{ REVIEWS : "customer_id"
+    SELLERS ||--o{ REVIEWS : "seller_id"
+    SELLERS ||--o{ SUSPICIOUS_REVIEW_FLAGS : "seller_id"
+    SELLERS ||--o{ VIOLATIONS : "seller_id"
+    VIOLATION_TYPES ||--o{ VIOLATIONS : "violation_type"
+    USERS ||--o{ VIOLATIONS : "recorded_by"
+    SELLERS ||--o{ COMPLIANCE_ALERTS : "seller_id"
+    USERS ||--o{ COMPLIANCE_ALERTS : "resolved_by"
+    SELLERS ||--o{ COMPLIANCE_DECISIONS : "seller_id"
+    COMPLIANCE_ALERTS ||--o{ COMPLIANCE_DECISIONS : "alert_id"
+    VIOLATIONS ||--o{ COMPLIANCE_DECISIONS : "violation_id"
+    USERS ||--o{ COMPLIANCE_DECISIONS : "decided_by"
+    SELLERS ||--o{ TRUST_SCORES : "seller_id"
+    SELLERS ||--o{ EVIDENCE_RECORDS : "seller_id"
+    USERS ||--o{ EVIDENCE_RECORDS : "recorded_by"
+    PREDICTION_RUNS ||--o{ PREDICTIONS : "run_id"
+    ROLES {
+        number role_id PK
+        varchar2 role_code
+        varchar2 role_name
+        varchar2 description
+    }
+    DISTRICTS {
+        number district_id PK
+        varchar2 district_name
+        varchar2 province
+    }
+    REGION_MAP {
+        varchar2 source_state PK
+        number district_id FK
+    }
+    SYSTEM_CONFIG {
+        varchar2 config_key PK
+        number config_value
+        varchar2 description
+        number min_value
+        number max_value
+        number updated_by
+        date updated_at
+    }
+    VIOLATION_TYPES {
+        varchar2 violation_type PK
+        varchar2 description
+        varchar2 severity
+        varchar2 legal_basis
+    }
+    USERS {
+        number user_id PK
+        varchar2 username
+        varchar2 password_salt
+        varchar2 password_hash
+        varchar2 full_name
+        varchar2 email
+        varchar2 phone
+        varchar2 account_status
+        number failed_logins
+        date created_at
+        date last_login_at
+    }
+    USER_ROLES {
+        number user_id PK
+        number role_id PK
+        number assigned_by FK
+        date assigned_at
+    }
+    SELLERS {
+        number seller_id PK
+        varchar2 source_seller_id
+        number user_id FK
+        varchar2 business_name
+        varchar2 rdb_reg_number
+        number district_id FK
+        varchar2 seller_status
+        varchar2 status_reason
+        number current_trust_score
+        char is_test_data
+        date created_at
+        date status_changed_at
+    }
+    SELLER_LICENCES {
+        number licence_id PK
+        number seller_id FK
+        varchar2 licence_number
+        varchar2 rdb_reg_number
+        date issue_date
+        date expiry_date
+        varchar2 licence_status
+        date submitted_at
+        number verified_by FK
+        date decision_at
+        varchar2 decision_note
+        char is_simulated
+    }
+    PRODUCTS {
+        number product_id PK
+        number seller_id FK
+        varchar2 source_product_id
+        varchar2 product_name
+        varchar2 category_name
+        number unit_price_rwf
+        number stock_qty
+        char is_visible
+        varchar2 hidden_reason
+        date created_at
+    }
+    CUSTOMERS {
+        number customer_id PK
+        varchar2 source_customer_id
+        varchar2 source_unique_id
+        number user_id FK
+        varchar2 full_name
+        number district_id FK
+        varchar2 zip_prefix
+        date created_at
+    }
+    ORDERS {
+        number order_id PK
+        varchar2 source_order_id
+        number customer_id FK
+        varchar2 order_status
+        date purchase_ts
+        date approved_ts
+        date shipped_ts
+        date delivered_ts
+        date cancelled_ts
+        date estimated_delivery_date
+        number order_total_rwf
+        char is_late
+        number late_days
+        char is_imported
+    }
+    ORDER_ITEMS {
+        number order_id PK
+        number item_seq PK
+        number product_id FK
+        number seller_id FK
+        number quantity
+        number unit_price_rwf
+        number freight_rwf
+        date shipping_limit_date
+    }
+    PAYMENTS {
+        number payment_id PK
+        number order_id FK
+        number payment_seq
+        varchar2 payment_method
+        varchar2 source_payment_type
+        number amount_rwf
+        number installments
+        varchar2 payment_status
+        varchar2 momo_reference
+        date paid_at
+    }
+    REFUNDS {
+        number refund_id PK
+        number order_id FK
+        number customer_id FK
+        varchar2 reason
+        number amount_rwf
+        varchar2 refund_status
+        date requested_at
+        number decided_by FK
+        date decided_at
+    }
+    COMPLAINTS {
+        number complaint_id PK
+        number order_id FK
+        number customer_id FK
+        number seller_id FK
+        varchar2 complaint_text
+        varchar2 complaint_source
+        varchar2 source_review_id
+        date filed_at
+        date ack_deadline
+        date response_deadline
+        date acknowledged_at
+        date responded_at
+        varchar2 response_text
+        varchar2 complaint_status
+        char ack_alert_raised
+        char resp_violation_raised
+        char handling_simulated
+    }
+    REVIEWS {
+        number review_id PK
+        varchar2 source_review_id
+        number order_id FK
+        number customer_id FK
+        number seller_id FK
+        number review_score
+        varchar2 review_title
+        varchar2 review_comment
+        date review_date
+        char is_suspicious
+    }
+    SUSPICIOUS_REVIEW_FLAGS {
+        number flag_id PK
+        number seller_id FK
+        date review_day
+        number five_star_count
+        number threshold_used
+        date flagged_at
+    }
+    VIOLATIONS {
+        number violation_id PK
+        number seller_id FK
+        varchar2 violation_type FK
+        varchar2 related_table
+        number related_id
+        date violation_date
+        varchar2 description
+        varchar2 violation_status
+        number recorded_by FK
+        date recorded_at
+    }
+    COMPLIANCE_ALERTS {
+        number alert_id PK
+        number seller_id FK
+        varchar2 alert_type
+        varchar2 related_table
+        number related_id
+        varchar2 message
+        varchar2 severity
+        varchar2 alert_status
+        date raised_at
+        number resolved_by FK
+        date resolved_at
+        varchar2 resolution_note
+    }
+    COMPLIANCE_DECISIONS {
+        number decision_id PK
+        number seller_id FK
+        varchar2 decision_type
+        number alert_id FK
+        number violation_id FK
+        number decided_by FK
+        date decided_at
+        varchar2 reason
+    }
+    TRUST_SCORES {
+        number score_id PK
+        number seller_id FK
+        number score_value
+        number delivered_orders
+        number late_orders
+        number late_rate_smoothed
+        number late_penalty
+        number complaints_total
+        number ack_missed
+        number resp_missed
+        number complaint_penalty
+        number suspicious_days
+        number review_penalty
+        number active_violations
+        number violation_penalty
+        varchar2 trigger_event
+        date calculated_at
+    }
+    AUDIT_LOGS {
+        number audit_id PK
+        number app_user_id
+        varchar2 db_user
+        varchar2 action
+        varchar2 table_name
+        varchar2 record_id
+        varchar2 old_value
+        varchar2 new_value
+        varchar2 compliance_decision
+        timestamp action_ts
+        varchar2 outcome
+    }
+    EVIDENCE_RECORDS {
+        number evidence_id PK
+        number seller_id FK
+        varchar2 evidence_type
+        varchar2 related_table
+        number related_id
+        varchar2 summary
+        varchar2 seller_status_at_time
+        number trust_score_at_time
+        number recorded_by FK
+        date recorded_at
+    }
+    PREDICTION_RUNS {
+        number run_id PK
+        date run_at
+        date first_month
+        date last_month
+        number months_used
+        number test_months
+        number ma_window
+        varchar2 best_method
+    }
+    PREDICTIONS {
+        number prediction_id PK
+        number run_id FK
+        varchar2 method
+        date target_month
+        varchar2 prediction_kind
+        number predicted_value
+        number actual_value
+        number abs_error
+        number mae
+        varchar2 model_params
+        char is_best
+    }
+    TEST_RESULTS {
+        number test_run_id PK
+        varchar2 test_id PK
+        varchar2 test_area
+        varchar2 description
+        varchar2 expected_result
+        varchar2 actual_result
+        varchar2 status
+        timestamp executed_at
+    }

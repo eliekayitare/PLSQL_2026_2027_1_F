@@ -1,0 +1,6 @@
+streamlit>=1.40
+oracledb>=2.0
+pandas>=2.0
+plotly>=5.20
+anthropic>=0.40
+pytest>=8.0

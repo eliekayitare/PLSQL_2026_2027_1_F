@@ -1,0 +1,159 @@
+SQL> PROMPT Staging row counts before import:
+Staging row counts before import:
+SQL> SELECT 'stg_customers' tbl, COUNT(*) n FROM stg_customers UNION ALL
+  2  SELECT 'stg_sellers', COUNT(*) FROM stg_sellers UNION ALL
+  3  SELECT 'stg_products', COUNT(*) FROM stg_products UNION ALL
+  4  SELECT 'stg_orders', COUNT(*) FROM stg_orders UNION ALL
+  5  SELECT 'stg_order_items', COUNT(*) FROM stg_order_items UNION ALL
+  6  SELECT 'stg_payments', COUNT(*) FROM stg_payments UNION ALL
+  7  SELECT 'stg_reviews', COUNT(*) FROM stg_reviews UNION ALL
+  8  SELECT 'stg_category_translation', COUNT(*) FROM stg_category_translation;
+
+TBL                               N
+------------------------ ----------
+stg_customers                99441
+stg_sellers                   3095
+stg_products                 32951
+stg_orders                   99441
+stg_order_items             112650
+stg_payments                103886
+stg_reviews                 100000
+stg_category_translation         71
+
+8 rows selected. 
+
+Elapsed: 00:00:00.040
+SQL> 
+SQL> DECLARE
+  2    v_batch NUMBER;
+  3  BEGIN
+  4    v_batch := import_pkg.run_full_import;
+  5    DBMS_OUTPUT.PUT_LINE('Import batch ' || v_batch || ' finished.');
+  6    report_pkg.print_import_report(v_batch);
+  7  END;
+  8  /
+Import batch 1 finished.
+SOKOTRUST IMPORT REPORT - batch 1
+Entity              Processed   Imported   Rejected   Seconds  Status
+------------------------------------------------------------------------
+CUSTOMERS               99441      99441          0      3.85  SUCCESS
+SELLERS                  3095       3095          0      0.25  SUCCESS
+TEST_LICENCES            3095       3095          0      1.43  SUCCESS
+PRODUCTS                32951      32951          0      9.83  SUCCESS
+ORDERS                  99441      98164       1277     26.10  PARTIAL
+ORDER_ITEMS            112650     111833        817     29.54  PARTIAL
+PAYMENTS               103886     102527       1359     17.10  PARTIAL
+REVIEWS                100000      90802       9198     21.27  PARTIAL
+COMPLAINTS              11407      10745        662      8.39  PARTIAL
+POST_PROCESSING          1063       1063          0      5.37  SUCCESS
+------------------------------------------------------------------------
+TOTAL (data)           565966     552653      13313    123.13
+
+Rejection reasons:
+  COMPLAINTS      PARENT_ORDER_REJECTED          525
+  COMPLAINTS      DUPLICATE                      137
+  ORDERS          NO_ITEMS                       775
+  ORDERS          RULE6_PAYMENT_MISMATCH         303  e.g. Paid 100.14 BRL vs order total 92.57 BRL
+  ORDERS          INVALID_SEQUENCE               189
+  ORDERS          MISSING_VALUE                    9
+  ORDERS          NO_PAYMENT                       1
+  ORDER_ITEMS     PARENT_ORDER_REJECTED          817
+  PAYMENTS        PARENT_ORDER_REJECTED         1353
+  PAYMENTS        ZERO_AMOUNT                      6
+  REVIEWS         RULE4_BEFORE_DELIVERY         4786
+  REVIEWS         RULE4_NOT_DELIVERED           2174
+  REVIEWS         PARENT_ORDER_REJECTED         1244
+  REVIEWS         DUPLICATE                      827
+  REVIEWS         RULE4_ONCE_PER_ORDER           167
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:02:03.343
+SQL> 
+SQL> PROMPT Running the complaint forecast on the imported history...
+Running the complaint forecast on the imported history...
+SQL> DECLARE
+  2    v_run NUMBER;
+  3  BEGIN
+  4    v_run := prediction_pkg.run_forecast;
+  5    COMMIT;
+  6    DBMS_OUTPUT.PUT_LINE('Forecast run ' || v_run);
+  7  END;
+  8  /
+Forecast run 1
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.130
+SQL> EXEC report_pkg.print_findings;
+=== Q1 Top 5 sellers by active violations ===
+  Olist Seller CC419E: 43 violations (response missed 43, fake reviews 0), status SUSPENDED, score 45.05
+  Olist Seller 88460E: 13 violations (response missed 13, fake reviews 0), status SUSPENDED, score 46.53
+  Olist Seller 855668: 12 violations (response missed 12, fake reviews 0), status SUSPENDED, score 47.46
+  Olist Seller 3C7C4A: 11 violations (response missed 11, fake reviews 0), status SUSPENDED, score 48.73
+  Olist Seller 522620: 9 violations (response missed 9, fake reviews 0), status SUSPENDED, score 49.37
+  type RESPONSE_DEADLINE_MISSED: 321 (164 sellers)
+=== Q2 Complaint timeliness ===
+  IMPORTED_REVIEW (simulated handling=Y): 10745 complaints, avg ack 42.5 h, avg response 8.4 d, missed ack 733 (6.82%), missed response 321 (2.99%)
+=== Q3 Suspicious review patterns ===
+  5 sellers flagged on 9 seller-days; max 24 five-star reviews in one day
+=== Q4 Late deliveries ===
+  6516 of 95981 delivered orders late (6.79%)
+  worst: Gakenke 21.52% of 395
+  worst: Gicumbi 17.53% of 713
+  worst: Nyamagabe 15.27% of 334
+  best : Nyabihu 2.8% of 143
+  best : Ruhango 2.89% of 242
+  best : Huye 4.06% of 4896
+=== Q5 Late vs on-time ===
+  ON TIME: 89465 orders, complaint rate 7.44%, avg review 4.28, 1-2 star 9.44%
+  LATE: 6516 orders, complaint rate 43.74%, avg review 3.7, 1-2 star 19.94%
+  correlation(days late, review score) = -.0578 over 90802 reviewed orders
+=== Q6 Latest forecast ===
+  LINEAR_REGRESSION -> 2018-09: 981.74 complaints (MAE 353.52)
+  MOVING_AVERAGE -> 2018-09: 628.67 complaints (MAE 316.61)  <-- better method
+
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:01.109
+SQL> 
+SQL> PROMPT Core table counts after import:
+Core table counts after import:
+SQL> SELECT 'customers' tbl, COUNT(*) n FROM customers UNION ALL
+  2  SELECT 'sellers', COUNT(*) FROM sellers UNION ALL
+  3  SELECT 'seller_licences', COUNT(*) FROM seller_licences UNION ALL
+  4  SELECT 'products', COUNT(*) FROM products UNION ALL
+  5  SELECT 'orders', COUNT(*) FROM orders UNION ALL
+  6  SELECT 'order_items', COUNT(*) FROM order_items UNION ALL
+  7  SELECT 'payments', COUNT(*) FROM payments UNION ALL
+  8  SELECT 'reviews', COUNT(*) FROM reviews UNION ALL
+  9  SELECT 'complaints', COUNT(*) FROM complaints UNION ALL
+ 10  SELECT 'violations', COUNT(*) FROM violations UNION ALL
+ 11  SELECT 'compliance_alerts', COUNT(*) FROM compliance_alerts UNION ALL
+ 12  SELECT 'trust_scores', COUNT(*) FROM trust_scores;
+
+TBL                        N
+----------------- ----------
+customers             99443
+sellers                3097
+seller_licences        3097
+products              34451
+orders                98164
+order_items          111833
+payments             102527
+reviews               90802
+complaints            10745
+violations              321
+compliance_alerts       1051
+
+TBL                        N
+----------------- ----------
+trust_scores           3099
+
+12 rows selected. 
+
+Elapsed: 00:00:00.113
+SQL> SPOOL OFF
