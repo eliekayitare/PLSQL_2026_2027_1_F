@@ -1,0 +1,2 @@
+run_id,run_date,activity_list,activity_count,scripts,notes
+1,2026-12-06,activities_all_1000.csv (A001-A1000),1000,headroom_model.py; zoning_model.py,First complete run on all 1000 activities. Grid is the 2004 map only (no post-2004 substations).

@@ -1,0 +1,594 @@
+====================================================================================================
+DATA WAREHOUSE CATALOGUE
+Project: Outage prevention advisor (Rwanda)    Version 1 | written 2026-12-08 | stage: data cleaning, SEALED with the gaps in section 8
+Describes the Data Warehouse folder only. The Datalake folder has its own catalogue (data_lake_catalogue.txt); an overall catalogue will follow.
+====================================================================================================
+
+1. PURPOSE AND HOW TO READ THIS
+----------------------------------------------------------------------------------------------------
+The Data Warehouse holds the cleaned, structured tables made from the Datalake. Each table is one CSV
+    file with a header line, one 'thing' per row, and keys that link tables together, ready to be loaded
+    into an Oracle database. Nothing has been loaded into any database yet: the SQL stage starts after
+    this stage is sealed.
+Words used: TABLE = one CSV file. KEY (primary key) = the column(s) that identify a row. FOREIGN KEY = a
+    column that holds the key of a row in another table (written 'column > table'). Empty cell = unknown
+    or not applicable (never the word 'unknown'). The column source_tag, where present, says how
+    reliable the row is: SOURCE (real dataset), DERIVED (computed from real data), SIMULATED (made by AI
+    or by a rule, NOT official).
+
+2. WHAT IS IN THE FOLDER
+----------------------------------------------------------------------------------------------------
+  23 tables (5,011 rows in all), grouped as follows:
+   ACTIVITIES (what uses power): activity (1,000), activity_category (6), activity_subcategory (318), activity_scale (4), zoning_group (12)
+   LOCATIONS AND GRID (where, and which station serves it): district (30), sector (416), station (38), station_alias (42), grid_line (38), sector_station (416)
+   ZONING (what is allowed where) - ALL SIMULATED: zone (13), zone_rule (156), sector_zoning (416), sector_zone (1,530)
+   MODEL RESULTS (how much power is left): sector_load_result (416), model_run (1), model_parameter (22), station_load_result (32)
+   REG PROJECTS (real capacities and later works): reg_project (38), project_line (17), project_capacity (23), project_output (27)
+  Beside the tables (recommended sub-folder Docs): the attribute specifications (5), the cleaning logs (3), entities_draft.txt (the design) and this catalogue.
+  reg_page_checks_2026-12-08.txt is evidence and stays in the Datalake. Scripts (recommended Scripts folder): clean_activities.py, clean_locations_grid.py, clean_zoning.py,
+  clean_results.py, clean_reg_projects.py (each rebuilds its tables from the Datalake files) and check_warehouse.py (checks all keys). Draft SQL is held aside (held_for_sql_stage) and is NOT part of the warehouse.
+
+3. HOW THE TABLES CONNECT
+----------------------------------------------------------------------------------------------------
+  Two questions the finished tool must answer, and the path each one follows:
+   Zoning gate : activity > zoning_group > zone_rule < zone < sector_zone < sector
+   Power gate  : activity.peak_kw compared with sector > sector_station > station > station_load_result.headroom_kw
+  Every link (a > b means 'a holds the key of b'):
+  activity: category_code > activity_category; subcategory_id > activity_subcategory; scale_code >
+    activity_scale; zoning_group_code > zoning_group
+  activity_subcategory: category_code > activity_category
+  sector: district_id > district
+  sector_load_result: sector_id > sector; run_id > model_run
+  sector_station: sector_id > sector; station_id > station; second_station_id > station
+  station_alias: station_id > station
+  grid_line: from_station_id > station; to_station_id > station
+  zone_rule: zone_code > zone; zoning_group_code > zoning_group
+  sector_zoning: sector_id > sector; dominant_zone_code > zone
+  sector_zone: sector_id > sector; zone_code > zone
+  model_parameter: run_id > model_run
+  station_load_result: run_id > model_run; station_id > station; largest_fitting_activity_id > activity
+  project_line: project_id > reg_project
+  project_capacity: project_id > reg_project; station_id > station
+  project_output: project_id > reg_project
+  Not yet linked (text only): REG project places (from_place, to_place, site_place) to stations; only Gifurwe and Rulindo are linked. See section 8.
+
+4. TABLE ENTRIES
+----------------------------------------------------------------------------------------------------
+
+### ACTIVITIES (what uses power)
+
+TABLE: activity.csv   (1,000 rows, 14 columns)
+  Purpose   : The 1000 electricity-consuming activities and how much power each draws. The 'what-if'
+      list used to test a station's spare capacity.
+  Origin    : SIMULATED-AI (typical equipment ratings, not measured Rwandan data); zoning group by
+      SIMULATED-RULES
+  Built from: activities_power_simulated.csv (A001-A100), activities_vs_consumption.txt (A101-A1000),
+      merged as activities_all_1000.csv; zoning group from zoning_model.py
+  Script    : clean_activities.py
+  Key       : activity_id
+  Links     : category_code > activity_category; subcategory_id > activity_subcategory; scale_code >
+      activity_scale; zoning_group_code > zoning_group
+  Columns   :
+        activity_id - Unique activity code, A001 to A1000.
+        activity_name - Name of the activity.
+        category_code - Category: RES residential, COM commercial, IND industrial, AGR agricultural, INS
+        institutional, PUB public.
+        subcategory_id - Number of the subcategory (see activity_subcategory).
+        scale_code - Size class: S small, M medium, L large, XL very large.
+        min_kw - Lowest expected power draw, kilowatts.
+        typical_kw - Usual power draw, kilowatts.
+        peak_kw - Highest expected power draw, kilowatts. This is the figure compared with a station's
+        spare capacity.
+        phase - Electricity supply type: single or three phase.
+        hours_per_day - Hours per day the activity runs (1 to 24).
+        load_profile - When during the day the load occurs (free text, 17 values).
+        zoning_group_code - Which of the 12 zoning groups the activity belongs to.
+        notes - Main equipment that uses the power.
+        source_tag - How reliable the record is: SIMULATED (made by AI or by a rule), SOURCE (taken from
+        a real dataset) or DERIVED (computed from other data).
+  Cautions  : The first 100 activities include 8 above 1,500 kW (cement plant 18,000 kW); the other 900
+      stop at 1,500 kW. 168 activities are 'Continuous' with fewer than 24 hours. Group assignment is by
+      keyword rules and may be debatable for a few rows (a data centre is utility_transport).
+
+TABLE: activity_category.csv   (6 rows, 2 columns)
+  Purpose   : The six activity categories.
+  Origin    : DERIVED (from the activities list)
+  Built from: activities_all_1000.csv
+  Script    : clean_activities.py
+  Key       : category_code
+  Columns   :
+        category_code - Category: RES residential, COM commercial, IND industrial, AGR agricultural, INS
+        institutional, PUB public.
+        category_name - Full category name.
+
+TABLE: activity_subcategory.csv   (318 rows, 3 columns)
+  Purpose   : The 318 category + subcategory pairs found in the activities list.
+  Origin    : DERIVED (free text from the AI-written list; only 'Personal service' and 'Food service'
+      were made plural)
+  Built from: activities_all_1000.csv
+  Script    : clean_activities.py
+  Key       : subcategory_id
+  Links     : category_code > activity_category
+  Columns   :
+        subcategory_id - Number of the subcategory (see activity_subcategory).
+        category_code - Category: RES residential, COM commercial, IND industrial, AGR agricultural, INS
+        institutional, PUB public.
+        subcategory_name - Subcategory name (free text from the activities list).
+  Cautions  : Near-duplicates such as 'Livestock' and 'Livestock farming' were left as they are; merging
+      them changes meaning.
+
+TABLE: activity_scale.csv   (4 rows, 5 columns)
+  Purpose   : The four size classes with the real range of peak kW seen in each.
+  Origin    : DERIVED
+  Built from: activities_all_1000.csv
+  Script    : clean_activities.py
+  Key       : scale_code
+  Columns   :
+        scale_code - Size class: S small, M medium, L large, XL very large.
+        scale_name - Small, Medium, Large or Very large.
+        observed_min_peak_kw - Smallest peak_kw among activities of this size.
+        observed_max_peak_kw - Largest peak_kw among activities of this size.
+        activity_count - Number of activities of this size.
+  Cautions  : The ranges overlap; the scale label is not a precise kW band.
+
+TABLE: zoning_group.csv   (12 rows, 3 columns)
+  Purpose   : The 12 groups of activities that share the same zoning rule (home, shop, factory and so
+      on).
+  Origin    : SIMULATED (defined in zoning_model.py)
+  Built from: zoning_model.py
+  Script    : clean_activities.py
+  Key       : zoning_group_code
+  Columns   :
+        zoning_group_code - Which of the 12 zoning groups the activity belongs to.
+        description - Plain description of the zoning group.
+        source_tag - How reliable the record is: SIMULATED (made by AI or by a rule), SOURCE (taken from
+        a real dataset) or DERIVED (computed from other data).
+
+### LOCATIONS AND GRID (where, and which station serves it)
+
+TABLE: district.csv   (30 rows, 7 columns)
+  Purpose   : The 30 districts with two census facts used by the power model.
+  Origin    : SOURCE (NISR PHC5 2022 Tables 60 and 75; geoBoundaries ADM2)
+  Built from: district_sector_census.txt = census_raw_extract.txt, main.xlsx
+      (PHC5-2022_Main_Indicators.xlsx), geoBoundaries ADM2 file
+  Script    : clean_locations_grid.py
+  Key       : district_id
+  Columns   :
+        district_id - Number of the district (1-30, alphabetical).
+        district_name - District name.
+        province - Province name.
+        mean_household_size - Average people per household in the district (census Table 60).
+        reg_electricity_share_pct - Percent of households whose lighting source is REG grid electricity
+        (census Table 75).
+        boundary_id_adm2 - Id of the district outline in the geoBoundaries ADM2 file.
+        source_tag - How reliable the record is: SIMULATED (made by AI or by a rule), SOURCE (taken from
+        a real dataset) or DERIVED (computed from other data).
+
+TABLE: sector.csv   (416 rows, 11 columns)
+  Purpose   : The 416 sectors: the main unit of the project.
+  Origin    : SOURCE (population, area, boundary id) and DERIVED (density, class)
+  Built from: sector_load_estimate.csv, sector_station_map_raw.txt, geoBoundaries ADM3 file, census file
+  Script    : clean_locations_grid.py
+  Key       : sector_id
+  Links     : district_id > district
+  Columns   :
+        sector_id - Number of the sector (1-416, ordered by district then sector name).
+        district_id - Number of the district (1-30, alphabetical).
+        sector_name - Sector name (not unique on its own: unique together with district).
+        population - Residents (census 2022).
+        area_km2 - Area in square kilometres, measured from the boundary polygon.
+        density_per_km2 - People per square kilometre.
+        density_class - urban (1,500 or more per km2), peri (500 to 1,499) or rural (below 500).
+        Thresholds are model assumptions.
+        rep_lon - Longitude of a point inside the sector (not the centre).
+        rep_lat - Latitude of that point.
+        boundary_id_adm3 - Id of the sector outline in the geoBoundaries ADM3 file.
+        source_tag - SOURCE for population, area and boundary; DERIVED for density and class.
+  Cautions  : Sector names repeat across districts: always use sector_id.
+
+TABLE: station.csv   (38 rows, 12 columns)
+  Purpose   : The 38 grid nodes of the 2004 map: power plants, substations and five places outside
+      Rwanda.
+  Origin    : DERIVED (coordinates from the 2004 line drawings) and SOURCE (names)
+  Built from: grid_nodes_raw.txt, grid_nodes_coords_raw.txt = grid_nodes_coordinates.txt,
+      grid_lines_raw.txt
+  Script    : clean_locations_grid.py
+  Key       : station_id
+  Columns   :
+        station_id - Number of the station (grid node), 1-38 alphabetical.
+        station_name - Station name as on the 2004 map (spelling variants merged; old place names kept).
+        station_type - plant (generation site), substation, or external node (outside Rwanda).
+        country - Country of the station.
+        station_status - Existing or Planned (Existing/Planned for Kigali).
+        lon - Longitude (derived from line drawings, not surveyed).
+        lat - Latitude.
+        highest_kv_existing - Highest voltage of an existing line at the station.
+        position_confidence - How sure the coordinates are: high, medium or low.
+        position_note - How the coordinates were obtained.
+        current_place_name - Present name of a place that the map calls by an old name (for example
+        Musanze for Ruhengeri).
+        source_tag - How reliable the record is: SIMULATED (made by AI or by a rule), SOURCE (taken from
+        a real dataset) or DERIVED (computed from other data).
+  Cautions  : Coordinates are not surveyed. The 2004 map lacks later substations (Mont Kigali, Gahanga
+      and others). 32 stations serve sectors; RUSOMOFALLS (planned) and 5 external nodes do not.
+
+TABLE: station_alias.csv   (42 rows, 3 columns)
+  Purpose   : Every spelling or old name found for a station, pointing to the one station record (4
+      Ruzizi variants merged).
+  Origin    : DERIVED
+  Built from: grid_nodes_coords_raw.txt, grid_lines_raw.txt
+  Script    : clean_locations_grid.py
+  Key       : alias_name
+  Links     : station_id > station
+  Columns   :
+        alias_name - A name or spelling found on the source files.
+        station_id - The station the name points to.
+        reason - Why this name points to the station.
+  Cautions  : Use this table to match names from the REG project pages to stations.
+
+TABLE: grid_line.csv   (38 rows, 14 columns)
+  Purpose   : The 38 transmission-line features of the 2004 map with their two end stations.
+  Origin    : SOURCE (IBRD map archive 2004; two planned 220 kV lines)
+  Built from: grid_lines_raw.txt, grid.geojson
+  Script    : clean_locations_grid.py
+  Key       : line_id
+  Links     : from_station_id > station; to_station_id > station
+  Columns   :
+        line_id - Feature number of the line in the 2004 map file (1-38).
+        from_station_id - Station at one end (empty for line 5, not named on the map).
+        to_station_id - Station at the other end.
+        voltage_kv - Line voltage, kilovolts (30, 70, 110 or 220).
+        line_status - Existing or Planned.
+        source_note - Map source and date.
+        project_name - Project name written on the 2004 map file (mostly empty).
+        start_lon - Longitude of the drawn start (geometry order, not necessarily the from-station).
+        start_lat - Latitude of the drawn start.
+        end_lon - Longitude of the drawn end.
+        end_lat - Latitude of the drawn end.
+        vertex_count - Number of points that draw the line.
+        line_group - Name that groups pieces or records of one line.
+        note - Remark (for example from-station not named on the map).
+  Cautions  : Drawn start and end do not always match from and to: use the station ids for direction.
+      Features 19-22 are four pieces of one 30 kV line. Line 5 has no from-station.
+
+TABLE: sector_station.csv   (416 rows, 10 columns)
+  Purpose   : Which station serves each sector (nearest by straight distance) with distances.
+  Origin    : DERIVED
+  Built from: sector_station_map_raw.txt, sector_load_estimate.csv
+  Script    : clean_locations_grid.py
+  Key       : sector_id
+  Links     : sector_id > sector; station_id > station; second_station_id > station
+  Columns   :
+        sector_id - Number of the sector (1-416, ordered by district then sector name).
+        station_id - Number of the station (grid node), 1-38 alphabetical.
+        km_to_station - Straight-line distance to the serving station, km.
+        second_station_id - Second-nearest station.
+        km_to_second - Distance to the second-nearest station, km.
+        nearest_line_km - Distance to the closest drawn line, km.
+        nearest_line_voltage_kv - Voltage of that line.
+        nearest_line_name - Name of that line.
+        name_match - How the census sector name matched the boundary file (exact or other).
+        basis - How the station was chosen: nearest by straight distance.
+  Cautions  : Nearest by distance is an assumption, not the real feeder layout.
+
+### ZONING (what is allowed where) - ALL SIMULATED
+
+TABLE: zone.csv   (13 rows, 4 columns)
+  Purpose   : The 13 land-use zone types.
+  Origin    : SIMULATED (patterned on the Kigali zoning structure)
+  Built from: zone_rules.csv
+  Script    : clean_zoning.py
+  Key       : zone_code
+  Columns   :
+        zone_code - Zone code: R1-R4 residential, C1A/C1B/C3 commercial, I1/I2 industrial, PF public
+        facilities, PA public administration, AG agriculture, ENV park or reserve.
+        zone_name - Zone name.
+        zone_family - residential, commercial, industrial, public, agricultural or environmental.
+        source_tag - How reliable the record is: SIMULATED (made by AI or by a rule), SOURCE (taken from
+        a real dataset) or DERIVED (computed from other data).
+
+TABLE: zone_rule.csv   (156 rows, 7 columns)
+  Purpose   : For each zone and activity group: permitted, conditional or prohibited, with the
+      condition.
+  Origin    : SIMULATED; 9 rules follow a secondary report of the NLA regulations (tagged
+      REPORTED_SECONDARY)
+  Built from: zone_rules.csv
+  Script    : clean_zoning.py
+  Key       : rule_id (unique on zone_code + zoning_group_code)
+  Links     : zone_code > zone; zoning_group_code > zoning_group
+  Columns   :
+        rule_id - Number of the rule (1-156).
+        zone_code - Zone code: R1-R4 residential, C1A/C1B/C3 commercial, I1/I2 industrial, PF public
+        facilities, PA public administration, AG agriculture, ENV park or reserve.
+        zoning_group_code - Which of the 12 zoning groups the activity belongs to.
+        rule_status - Permitted, Conditional or Prohibited.
+        condition_text - Condition or note that goes with the rule.
+        evidence_level - SIMULATED, or REPORTED_SECONDARY (follows a secondary report of the NLA
+        regulations, unverified).
+        source_note - Map source and date.
+  Cautions  : Not official zoning. 8 'Permitted' rules carry a note (for example 'upper floors').
+
+TABLE: sector_zoning.csv   (416 rows, 5 columns)
+  Purpose   : Why each sector's zones were assumed, and how firm that is.
+  Origin    : SIMULATED
+  Built from: sector_zoning_simulated.csv
+  Script    : clean_zoning.py
+  Key       : sector_id
+  Links     : sector_id > sector; dominant_zone_code > zone
+  Columns   :
+        sector_id - Number of the sector (1-416, ordered by district then sector name).
+        dominant_zone_code - The main zone assumed for the sector.
+        basis - Why the zones were assumed (density class, name seeds).
+        confidence - low or medium (how firm the zone assumption is).
+        source_tag - How reliable the record is: SIMULATED (made by AI or by a rule), SOURCE (taken from
+        a real dataset) or DERIVED (computed from other data).
+  Cautions  : 390 of 416 sectors have confidence low.
+
+TABLE: sector_zone.csv   (1,530 rows, 3 columns)
+  Purpose   : Which zones are assumed present in each sector (1,530 pairs).
+  Origin    : SIMULATED
+  Built from: sector_zoning_simulated.csv
+  Script    : clean_zoning.py
+  Key       : sector_id + zone_code
+  Links     : sector_id > sector; zone_code > zone
+  Columns   :
+        sector_id - Number of the sector (1-416, ordered by district then sector name).
+        zone_code - Zone code: R1-R4 residential, C1A/C1B/C3 commercial, I1/I2 industrial, PF public
+        facilities, PA public administration, AG agriculture, ENV park or reserve.
+        is_dominant - Y if this is the sector's main zone.
+  Cautions  : 'Permitted' later means permitted in at least one zone assumed present, not on a given
+      plot.
+
+### MODEL RESULTS (how much power is left)
+
+TABLE: sector_load_result.csv   (416 rows, 7 columns)
+  Purpose   : Modelled households, connections and peak demand per sector for each model run.
+  Origin    : SIMULATED (headroom_model.py)
+  Built from: sector_load_estimate.csv
+  Script    : clean_locations_grid.py
+  Key       : sector_id + run_id
+  Links     : sector_id > sector; run_id > model_run
+  Columns   :
+        sector_id - Number of the sector (1-416, ordered by district then sector name).
+        run_id - Number of the model run that produced the figure (1 = rerun of 2026-12-06).
+        households - Estimated households (population divided by district mean household size).
+        grid_connection_rate - Estimated share of households on the grid (0 to 0.98).
+        connected_households - Households times connection rate.
+        est_peak_load_kw - Modelled peak demand of the sector, kW.
+        source_tag - How reliable the record is: SIMULATED (made by AI or by a rule), SOURCE (taken from
+        a real dataset) or DERIVED (computed from other data).
+  Cautions  : Scales with the unverified national peak (185.16 MW). Households use district-average
+      household size.
+
+TABLE: model_run.csv   (1 rows, 6 columns)
+  Purpose   : One row per run of the power model.
+  Origin    : DERIVED
+  Built from: headroom_model.py, zoning_model.py
+  Script    : clean_results.py
+  Key       : run_id
+  Columns   :
+        run_id - Number of the model run that produced the figure (1 = rerun of 2026-12-06).
+        run_date - Date of the run.
+        activity_list - Activity list the run used.
+        activity_count - Number of activities of this size.
+        scripts - Scripts that produced the run.
+        notes - Main equipment that uses the power.
+  Cautions  : Only run 1 exists.
+
+TABLE: model_parameter.csv   (22 rows, 6 columns)
+  Purpose   : Every assumption of the power model as data, per run.
+  Origin    : SIMULATED (assumptions)
+  Built from: headroom_model.py (PARAMS block)
+  Script    : clean_results.py
+  Key       : run_id + parameter_name
+  Links     : run_id > model_run
+  Columns   :
+        run_id - Number of the model run that produced the figure (1 = rerun of 2026-12-06).
+        parameter_name - Name of the assumption.
+        parameter_value - Value of the assumption.
+        unit - Unit of the value.
+        reason_or_source - Why the value was chosen or where it came from.
+        status - assumption, or UNVERIFIED (national peak).
+  Cautions  : national_peak_mw (185.16) is UNVERIFIED and everything scales with it.
+
+TABLE: station_load_result.csv   (32 rows, 15 columns)
+  Purpose   : The power answer per station: modelled load, spare capacity, status and what fits.
+  Origin    : SIMULATED (headroom_model.py)
+  Built from: station_headroom.csv
+  Script    : clean_results.py
+  Key       : run_id + station_id
+  Links     : run_id > model_run; station_id > station; largest_fitting_activity_id > activity
+  Columns   :
+        run_id - Number of the model run that produced the figure (1 = rerun of 2026-12-06).
+        station_id - Number of the station (grid node), 1-38 alphabetical.
+        sectors_served - Sectors whose nearest station is this one.
+        population_served - People in those sectors.
+        est_peak_load_kw - Sum of the modelled peak demand of the sectors it serves, kW.
+        est_rated_kw - Estimated capacity of the station (model, not a REG figure).
+        usable_kw - 80% of the estimated capacity.
+        headroom_kw - Usable capacity minus modelled load; negative means overloaded.
+        loading_pct - Modelled load as a percent of estimated capacity.
+        status - OVER (negative headroom), RED (loading above 80%), AMBER (above 55%) or GREEN.
+        safe_single_load_kw - Half the headroom: the biggest single new customer the model accepts.
+        activities_fit_count - How many of the 1000 activities have a peak_kw at or below
+        safe_single_load_kw.
+        largest_fitting_activity_id - The biggest activity that fits (empty if none).
+        median_sector_km - Typical distance from the station to its sectors, km.
+        source_tag - How reliable the record is: SIMULATED (made by AI or by a rule), SOURCE (taken from
+        a real dataset) or DERIVED (computed from other data).
+  Cautions  : Read it as a ranking, not exact kW (only 10 of 32 stations kept the same status across 5
+      test variants). 9 stations are OVER, partly because the 2004 map lacks later substations.
+      est_rated_kw is the model's estimate, not REG's figure.
+
+### REG PROJECTS (real capacities and later works)
+
+TABLE: reg_project.csv   (38 rows, 13 columns)
+  Purpose   : The 38 REG projects: name, funder, dates, status and scope.
+  Origin    : SOURCE (reg.rw project pages, extracted by AI)
+  Built from: reg_projects.txt
+  Script    : clean_reg_projects.py
+  Key       : project_id
+  Columns   :
+        project_id - Project code on the REG pages, P001 to P038.
+        project_name - Project name as on the REG page.
+        project_type - transmission_line, generation_plant, network_works or access_programme.
+        category_raw - Category as written on the REG page.
+        donor_funder_raw - Funder(s) as written (several can share a cell).
+        effectiveness_date - Project start date.
+        closure_date - Planned or actual end date.
+        status_raw - Status as on the page: Completed, Ongoing or Planned.
+        status_flag - Filled when the closure date has passed but the status is not Completed.
+        scope_summary - One-sentence scope from the page.
+        geographic_coverage - Place text from the page (empty where the page held a slogan).
+        source_file - HTML page the project came from.
+        source_tag - How reliable the record is: SIMULATED (made by AI or by a rule), SOURCE (taken from
+        a real dataset) or DERIVED (computed from other data).
+  Cautions  : 10 projects have a closure date in the past but status Ongoing or Planned (flagged).
+      Funder and category cells can hold several values.
+
+TABLE: project_line.csv   (17 rows, 8 columns)
+  Purpose   : Length and voltage of the 17 projects that build a line (including P028 and P029).
+  Origin    : SOURCE (AI-extracted)
+  Built from: reg_projects.txt
+  Script    : clean_reg_projects.py
+  Key       : project_id
+  Links     : project_id > reg_project
+  Columns   :
+        project_id - Project code on the REG pages, P001 to P038.
+        voltage_kv_text - Voltage as written (for example 220/110).
+        voltage_kv_max - Highest voltage as a number.
+        length_km - Line length, km.
+        from_place - Start place as written (text, not yet a station).
+        to_place - End place as written.
+        line_group - Name that ties the three records of one 27 km line together.
+        note - Remark (for example same line as another project).
+  Cautions  : P003, P008 and P029 are the same 27 km Jabana-Mont Kigali-Gahanga line (line_group).
+      Places are text, not yet stations.
+
+TABLE: project_capacity.csv   (23 rows, 11 columns)
+  Purpose   : Capacity values of plants and substations, one row per value, with what each means.
+  Origin    : SOURCE (AI-extracted; meanings from scope text and the page check of 2026-12-08)
+  Built from: reg_projects.txt, reg_page_checks_2026-12-08.txt
+  Script    : clean_reg_projects.py
+  Key       : capacity_id
+  Links     : project_id > reg_project; station_id > station
+  Columns   :
+        capacity_id - Number of the capacity row.
+        project_id - Project code on the REG pages, P001 to P038.
+        value - Capacity number.
+        unit - MW or MVA.
+        capacity_role - What the value is: plant_total, planned_total, per_unit, share_rwanda,
+        current_output, design_capacity, planned_scale_up, old_equipment, new_equipment,
+        substation_capacity, net_output, first_stage, project_capacity or unknown.
+        unit_count - Number of identical units (turbines) where the page states it.
+        site_place - Site the capacity belongs to, as written.
+        station_id - Station in the station table, filled only when the site is already a station
+        (Gifurwe, Rulindo).
+        meaning_as_stated - What the value means, in the page's wording.
+        evidence - Where the meaning comes from: scope or page check 2026-12-08.
+        needs_page_check - Y when the meaning is still unknown.
+  Cautions  : One value (P030, 4.5 MVA) still has no known meaning. Two rows (Gifurwe, Rulindo) link to
+      existing stations; the others are sites the 2004 map lacks.
+
+TABLE: project_output.csv   (27 rows, 6 columns)
+  Purpose   : Connections, households and kilometres of lines built by the access programmes.
+  Origin    : SOURCE (AI-extracted; page check of 2026-12-08)
+  Built from: reg_projects.txt, reg_page_checks_2026-12-08.txt
+  Script    : clean_reg_projects.py
+  Key       : output_id
+  Links     : project_id > reg_project
+  Columns   :
+        output_id - Number of the output row.
+        project_id - Project code on the REG pages, P001 to P038.
+        output_type - What is counted or measured (new_connections, grid_extension_mv_km and so on).
+        value - The number.
+        unit - Unit of the value.
+        evidence - Where the meaning comes from: scope or page check 2026-12-08.
+
+5. CHECKS RUN ON THE TABLES (check_warehouse.py, 2026-12-08)
+----------------------------------------------------------------------------------------------------
+  Result: ALL CHECKS PASSED. In detail: 23 tables present; every primary key unique and filled; all 28 foreign key links resolve (empty values are allowed only where
+  the fact is unknown: line 5 has no from-station, 9 stations have no fitting activity, 21 capacity rows are not at a known station); one rule for every zone and group (156);
+  exactly one dominant zone and one serving station per sector; min <= typical <= peak kW for all 1000 activities; the modelled sector load adds up to 212,934 kW
+  (185.16 MW x 1.15); sectors_served per station equals the sector_station count. Run it again after loading the database, on an export of the tables.
+
+6. WHAT WAS CHANGED FROM THE DATALAKE FILES (no measured value was changed)
+----------------------------------------------------------------------------------------------------
+  - Activities: the two activity files were merged; the zoning group was added to the row; repeated text
+    became lookups; 'Personal service' and 'Food service' became plural (7 rows).
+  - Stations: four spelling variants of the Ruzizi site were merged into RUSIZI I&II (station_alias
+    keeps all names); names became numbers.
+  - Zoning: the packed zone lists (for example R4;C1A;PF;PA) were split into rows; rules were numbered.
+  - Results: station names became ids; the largest fitting activity became an activity id; columns that
+    belong to station were dropped from the result table.
+  - REG projects: split into project, line, capacity and output tables; multi-value cells split into one
+    row each; the word 'unknown' became an empty cell; 4 damaged names repaired and 6 website slogans in
+    the place column emptied (cleaning logs list each one).
+
+7. DECISIONS TAKEN (defaults; change them before the SQL stage if you disagree)
+----------------------------------------------------------------------------------------------------
+  - Numbers (district_id, sector_id, station_id) identify rows; names are ordinary columns.
+  - One station table holds plants, substations and the five outside nodes (station_type tells them
+    apart).
+  - RUSOMOFALLS (planned, serves no sector) is typed as a plant.
+  - Kigali's status stays 'Existing/Planned'.
+  - The zoning answer per sector and group (4,992 rows) is a VIEW to be made in the SQL stage, not a
+    table. The old sector_group_verdicts.csv stays in the Datalake and the draft view SQL is held aside.
+  - The 9 zone rules that follow a secondary report keep the tag REPORTED_SECONDARY; all other rules are
+    SIMULATED.
+  - 'Permitted with a note' stays a Permitted rule with condition_text, not a fourth status.
+  - Model results are kept per run (run_id), so a new run does not overwrite the old one.
+  - load_profile and subcategory text stay as written (no merging of near-equal values).
+  - The model's RUSIZI I&II position (about 100 m from the station table) is left; the station table is
+    the master.
+
+8. KNOWN GAPS AND CAUTIONS (the stage is sealed with these open)
+----------------------------------------------------------------------------------------------------
+  - ALL zoning is simulated. Real zoning (NLA, Kigali master plan) was not available. Sector-level
+    answers only; no plot-level answers.
+  - The national peak (185.16 MW, RURA Q4 2022) came from a search snippet and is unverified; every load
+    and capacity result scales with it.
+  - The grid is the 2004 map. Later substations and lines are in REG projects but not yet in station or
+    grid_line (Mont Kigali, Gahanga, Gasogi, Kilinda, Bugarama, Musha, Rwabusoro, Birembo, Gikondo and
+    others). Kigali is shown OVER partly for this reason. Updating the grid comes after this stage.
+  - Station coordinates are derived from drawings, not surveyed (high 11, medium 20, low 7).
+  - Station capacity (est_rated_kw) is a model estimate, not a REG figure; results are a ranking, not
+    exact kW.
+  - Activities are AI-simulated typical loads. The first 100 reach 18,000 kW; the other 900 stop at
+    1,500 kW; 168 'Continuous' activities run fewer than 24 hours.
+  - One REG value is open: P030 Kigali Ring II 4.5 MVA (project_capacity row with needs_page_check = Y).
+    P011/P012 (62 km) and P009/P014 (119 km) share lengths; both scopes state them.
+  - Protected areas (WDPA, https://data.humdata.org/dataset/unep_wdpca_rwa) are not yet collected; the
+    ENV zone is a density-and-area guess (7 sectors).
+  - Boundary polygons stay in the geoBoundaries files in the Datalake; the tables keep only the boundary
+    ids. Check the geoBoundaries licence and attribution before publishing.
+
+9. FOLDER CHECK (2026-12-08)
+----------------------------------------------------------------------------------------------------
+  Place in Data Warehouse: the 23 CSV tables listed in section 2, each once (no table appears in two sub-folders).
+  REMOVE from Data Warehouse (superseded; keep only in the Datalake as sources): activities_all_1000.csv, activity_zoning_groups.csv, station_headroom.csv.
+  These stay in the Datalake only: zone_rules.csv, sector_zoning_simulated.csv, sector_group_verdicts.csv, sector_load_estimate.csv, reg_projects.txt, reg_page_checks_2026-12-08.txt and the raw grid and census files.
+
+10. ABBREVIATIONS
+----------------------------------------------------------------------------------------------------
+  REG                            Rwanda Energy Group (electricity utility)
+  EUCL                           Energy Utility Corporation Limited (REG's distribution company)
+  RURA                           Rwanda Utilities Regulatory Authority
+  NLA                            National Land Authority
+  NISR                           National Institute of Statistics of Rwanda
+  PHC5                           5th Population and Housing Census, 2022
+  ADM2 / ADM3                    geoBoundaries levels: districts / sectors
+  WDPA                           World Database on Protected Areas
+  IBRD                           World Bank (map archive source of the 2004 grid)
+  kW / MW                        kilowatt / megawatt (1 MW = 1,000 kW)
+  MVA                            megavolt-ampere (transformer size, close to MW)
+  kV                             kilovolt (line voltage)
+  MV / LV                        medium / low voltage lines
+  HPP                            hydropower plant
+  KSEZ                           Kigali Special Economic Zone
+  OVER / RED / AMBER / GREEN     station status: negative headroom / loading above 80% / above 55% / 55% or below
+  PK / FK                        primary key / foreign key
+  R1-R4, C1A, C1B, C3, I1, I2, PF, PA, AG, ENV zone codes (see zone table)
+  PF1-PF5                        public facility classes in the Kigali zoning (PF1/PF2 allowed in residential zones, as reported)
+
+====================================================================================================

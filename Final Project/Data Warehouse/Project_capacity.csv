@@ -1,0 +1,24 @@
+capacity_id,project_id,value,unit,capacity_role,unit_count,site_place,station_id,meaning_as_stated,evidence,needs_page_check
+1,P018,15,MW,plant_total,,Gishoma,,15 MW peat plant,scope,N
+2,P019,80,MW,planned_total,,South Akanyaru,,80 MW peat plant under development,scope,N
+3,P024,3,MW,current_output,,Kibuye,,around 3 MW generated now,scope,N
+4,P024,3.6,MW,design_capacity,,Kibuye,,design capacity,scope,N
+5,P024,25,MW,planned_scale_up,,Kibuye,,planned scale-up,scope,N
+6,P025,10,MVA,old_equipment,,Mont Kigali substation,,transformer that was replaced,scope,N
+7,P025,20,MVA,new_equipment,,Mont Kigali substation,,new transformer,scope,N
+8,P029,40,MVA,substation_capacity,,Mont Kigali substation,,110/30/15 kV substation,scope,N
+9,P029,20,MVA,substation_capacity,,Gahanga substation,,110/15 kV substation,scope,N
+10,P030,4.5,MVA,unknown,,"Gikondo, Jabana, Birembo substations",,NOT STATED: scope says capacitor banks at these three; the page check returned no line for 4.5 MVA; per substation or total unknown,scope,Y
+11,P031,26,MW,plant_total,,KivuWatt,,nominal gross capacity,scope,N
+12,P032,43.5,MW,plant_total,,Nyabarongo II,,project capacity,scope,N
+13,P032,8.5,MW,per_unit,2,Nyabarongo II,,each of 2 Kaplan turbines at the dam toe,page check 2026-12-08,N
+14,P034,80,MW,planned_total,,Rusumo Falls,,"planned generation, shared equally by three countries",scope,N
+15,P034,30,MW,per_unit,3,Rusumo Falls,,each of 3 Kaplan turbines,page check 2026-12-08,N
+16,P035,145,MW,project_capacity,,Ruzizi III,,capacity in the project description,scope,N
+17,P035,147,MW,planned_total,,Ruzizi III,,planned generation shared by three states (page also says 145 MW elsewhere),page check 2026-12-08,N
+18,P035,47,MW,share_rwanda,,Ruzizi III,,Rwanda's share,page check 2026-12-08,N
+19,P035,50,MW,per_unit,3,Ruzizi III,,each of 3 Francis units,page check 2026-12-08,N
+20,P037,10,MVA,substation_capacity,,Gifurwe substation,8,Gifurwe substation rehabilitated and upgraded to 10 MVA,page check 2026-12-08,N
+21,P037,20,MVA,substation_capacity,,Rulindo substation,33,"new Rulindo substation, 20 MVA",page check 2026-12-08,N
+22,P038,56,MW,net_output,,Shema Power Lake Kivu,,net output under the 25-year power purchase agreement,scope,N
+23,P038,14,MW,first_stage,,Shema Power Lake Kivu,,"first barge, 15 months after financial close",page check 2026-12-08,N

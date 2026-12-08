@@ -1,0 +1,54 @@
+REG PROJECT TABLES - ATTRIBUTE SPECIFICATION AND CLEANING REPORT        2026-12-08
+Built by clean_reg_projects.py from reg_projects.txt (38 projects, AI-extracted from the REG web pages).
+Rule: no number invented or calculated. A value gets a meaning only if the project's own scope text or the page check states it; otherwise it
+says NOT STATED and is flagged needs_page_check = Y.
+
+1. TABLES (rows)
+  REG_PROJECT (38)         key project_id VARCHAR2(4)
+    project_name | project_type (transmission_line 15, generation_plant 8, network_works 6, access_programme 9) | category_raw |
+    donor_funder_raw (several funders can share one cell) | effectiveness_date, closure_date DATE | status_raw (Completed 28, Ongoing 9, Planned 1) |
+    status_flag (10 projects: closure date passed but status not Completed, as of 2026-12-08) | scope_summary | geographic_coverage
+    (empty where the source held a website slogan) | source_file | source_tag
+  PROJECT_LINE (17)        key project_id; FK -> REG_PROJECT. P001-P015 plus P028 (1.5 km overhead line) and P029 (Kigali Ring I)
+    voltage_kv_text (for example 220/110) | voltage_kv_max NUMBER | length_km NUMBER | from_place, to_place (text, not yet linked to STATION) |
+    line_group (JABANA-GAHANGA-110 for P003, P008 and P029: one 27 km line recorded by three projects) | note
+  PROJECT_CAPACITY (23)    key capacity_id; FK project_id; FK station_id (empty unless the site is already a STATION)
+    value NUMBER | unit MW or MVA | capacity_role (plant_total, planned_total, per_unit, share_rwanda, current_output, design_capacity,
+    planned_scale_up, old_equipment, new_equipment, substation_capacity, net_output, first_stage, project_capacity, unknown) |
+    unit_count (number of turbines where stated: P032 2, P034 3, P035 3) | site_place | meaning_as_stated | evidence (scope / page check
+    2026-12-08) | needs_page_check Y/N. One row per value; the old cells such as "145/147/47/50" are split.
+  PROJECT_OUTPUT (27)      key output_id; FK project_id
+    output_type (households_connected, new_connections, people_with_access, grid_extension_mv_km, grid_extension_lv_km,
+    single_to_three_phase_upgrade_km, headrace_tunnel_km, schools_connected ...) | value | unit | evidence. Counts and km of the access programmes.
+
+2. WHAT WAS SETTLED
+  From the scope text: P025 (10 MVA old, 20 MVA new transformer, Mont Kigali), P029 (40 MVA Mont Kigali, 20 MVA Gahanga), P024 (3 MW now, 3.6 design,
+  25 planned), the plant capacities of P018, P019, P031, P032, P034, P035, P038.
+  From the page check (reg_page_checks_2026-12-08.txt):
+  - P037: 10 MVA = Gifurwe substation upgrade, 20 MVA = new Rulindo substation. NOT a copy error (this corrects my earlier suspicion). Both
+    substations already exist in STATION, so these two rows carry station_id (GIFURWE, RULINDO).
+  - P032: 8.5 MW = each of 2 Kaplan turbines. P034: 30 MW = each of 3 Kaplan turbines (80 MW is the planned total). P035: 147 MW planned total for
+    three states, 47 MW = Rwanda's share, 50 MW = each of 3 Francis units, 2.28 km = headrace tunnel (not a line). P038: 14 MW = first barge.
+  - P020: 2,737 = connections added by reliability strengthening. P022: 301 km = single- to three-phase upgrades. P033: 18,761 = new connections.
+    P036: 72,000 = households (324,000 people).
+
+3. STILL OPEN (1 value; flagged needs_page_check = Y)
+  P030 Kigali Ring II, 4.5 MVA: the scope only says capacitor banks at Gikondo, Jabana and Birembo. The page-check search returned no line for 4.5.
+  It is unknown whether 4.5 MVA is per substation or the total. Left unexplained.
+  Optional, not requested: P011 and P012 both 62 km (P012 names four places); P009 and P014 both 119 km (both scopes state it).
+  P035 caveat: the page gives 145 MW in one sentence and 147 MW in another; both are kept as stated.
+
+4. OTHER FINDINGS
+  4.1 Fixes in text only: 4 names or places repaired where the file name proves the original, 6 slogans emptied (see the log). No damaged character
+      remains in the tables.
+  4.2 Typos from the pages are kept (Kigom, constists, Hydropwer, Strenghening, "ScaIe-Up").
+  4.3 category_raw and donor_funder_raw keep the pages' own mixed values (for example "Low Voltage , Medium Voltage"); split them if you need
+      to filter by them.
+  4.4 No link to STATION or SECTOR yet: the places are text. The line and plant names show stations that the 2004 map lacks (Mont Kigali, Gahanga,
+      Gasogi, Kilinda, Bugarama, Musha, Rwabusoro, Birembo, Gikondo and others). Adding them is a "grid update" step; the capacities in
+      PROJECT_CAPACITY can then replace the model's estimate for them. Not done in the cleaning stage.
+  4.5 The extraction AI's first reply re-printed reg_projects.txt (two tiny text differences: P001 full stop, P025 "a10MVA" spacing). Its second reply, the targeted
+      page check, is kept as reg_page_checks_2026-12-08.txt and put in the Datalake as evidence.
+
+5. FILES TO PLACE (Data Warehouse): reg_project.csv, project_line.csv, project_capacity.csv, project_output.csv, reg_projects_attribute_spec.txt,
+   reg_projects_cleaning_log.txt; clean_reg_projects.py -> Scripts. reg_projects.txt and reg_page_checks_2026-12-08.txt stay in the Datalake.

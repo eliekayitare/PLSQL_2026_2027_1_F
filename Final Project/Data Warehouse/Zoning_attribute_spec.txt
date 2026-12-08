@@ -1,0 +1,46 @@
+ZONING TABLES - ATTRIBUTE SPECIFICATION AND CLEANING REPORT        2026-12-07
+Built by clean_zoning.py from zone_rules.csv and sector_zoning_simulated.csv. ZONING_GROUP was delivered earlier with the activity tables.
+Nothing in the rules or the zone assignments was changed: only split into rows, numbered and tagged.
+ALL ZONING HERE IS SIMULATED. Real zoning (NLA, Kigali master plan) was not available. See section 3.
+
+1. TABLES (rows)
+  ZONE (13)             key zone_code VARCHAR2(3)
+    zone_name VARCHAR2(60) | zone_family VARCHAR2(15) residential 4, commercial 3, industrial 2, public 2, agricultural 1, environmental 1 |
+    source_tag
+  ZONE_RULE (156)       key rule_id NUMBER(3); unique (zone_code, zoning_group_code) = 13 zones x 12 groups
+    zone_code FK -> ZONE | zoning_group_code FK -> ZONING_GROUP | rule_status VARCHAR2(11) Permitted 37 / Conditional 45 / Prohibited 74 |
+    condition_text VARCHAR2(120) NULL | evidence_level VARCHAR2(20) | source_note VARCHAR2(200)
+  SECTOR_ZONING (416)   key sector_id; FK sector_id -> SECTOR
+    dominant_zone_code FK -> ZONE | basis VARCHAR2(300) (why the zones were assumed: density class, name seeds) |
+    confidence low (390) / medium (26) | source_tag
+  SECTOR_ZONE (1,530)   key sector_id + zone_code; FK sector_id, zone_code | is_dominant Y/N (exactly one Y per sector)
+  V_SECTOR_GROUP_VERDICT (view, 4,992 rows)  see view_sector_group_verdict.sql
+
+2. CHECKS RUN (all passed)
+  - every foreign key resolves; 416 sectors each have 3-5 zones and exactly one dominant zone; every zone x group pair has one rule
+  - the view logic (best rule over the zones present) reproduces all 4,992 rows of the earlier sector_group_verdicts.csv: 0 differences
+    (status and the list of zones). The Oracle SQL itself has not been run (no Oracle here).
+
+3. THINGS TO KNOW
+  3.1 evidence_level: 9 rules are tagged REPORTED_SECONDARY. They follow a news-style report of the NLA regulations (schools, health and
+      research allowed in residential zones; PF3-PF5 need assessment; I1 bans factories with pollution index above 20%). That report was
+      read through a web summary, not the regulation itself, so treat them as unverified. The other 147 rules are SIMULATED.
+  3.2 Every sector's zones are assumed from its population density class plus a few name-based seeds (central business areas, Gikondo,
+      Bumbogo, industrial-park towns). 390 of 416 sectors have confidence "low". The answer "Permitted" means permitted in at least one
+      zone assumed present, not on a given plot.
+  3.3 Prohibited rules have no condition text (74); 8 Permitted rules carry a note (for example "upper floors", "non-nuisance only").
+      That means "permitted with a note", not a conditional permit.
+  3.4 basis is a text of several reasons joined by semicolons (for example "rule: urban density; seed: central business area").
+      It can become a coded list later if you need to filter on it.
+  3.5 ENV (park, reserve or wetland buffer) is assumed from very low density plus a large area (7 sectors). It does not use the real
+      protected-area boundaries; PROTECTED_AREA (WDPA file) can replace it later.
+  3.6 No road, wetland, slope or plot data exist; the zoning gate can only answer at sector level.
+
+4. DECIDE
+  a. Verdict as a VIEW (chosen) or a stored table.
+  b. Keep the 9 REPORTED_SECONDARY tags, or call every rule SIMULATED until the regulation text is obtained.
+  c. Whether "Permitted with a note" (8 rules) should be a fourth status.
+
+5. FILES TO PLACE (Data Warehouse): zone.csv, zone_rule.csv, sector_zoning.csv, sector_zone.csv, view_sector_group_verdict.sql,
+   zoning_attribute_spec.txt; clean_zoning.py -> Scripts. Sources stay in the Datalake: zone_rules.csv, sector_zoning_simulated.csv,
+   sector_group_verdicts.csv.

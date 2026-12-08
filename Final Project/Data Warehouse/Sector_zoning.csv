@@ -1,0 +1,417 @@
+sector_id,dominant_zone_code,basis,confidence,source_tag
+1,AG,rule: rural density,low,SIMULATED
+2,AG,rule: rural density,low,SIMULATED
+3,AG,rule: rural density,low,SIMULATED
+4,R2,rule: peri density,low,SIMULATED
+5,AG,rule: rural density,low,SIMULATED
+6,AG,rule: rural density,low,SIMULATED
+7,R2,rule: peri density,low,SIMULATED
+8,AG,rule: rural density,low,SIMULATED
+9,R2,rule: peri density,low,SIMULATED
+10,R2,"rule: peri density; rule: densest sector in district assumed to host district offices; rule: industrial-park district, town sector assumed to hold the industrial zone",low,SIMULATED
+11,R2,rule: peri density,low,SIMULATED
+12,AG,rule: rural density,low,SIMULATED
+13,R2,rule: peri density,low,SIMULATED
+14,AG,rule: rural density,low,SIMULATED
+15,R2,rule: peri density,low,SIMULATED
+16,R2,rule: peri density,low,SIMULATED
+17,R2,rule: peri density,low,SIMULATED
+18,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+19,R2,rule: peri density,low,SIMULATED
+20,R2,rule: peri density,low,SIMULATED
+21,AG,rule: rural density,low,SIMULATED
+22,AG,rule: rural density,low,SIMULATED
+23,R2,rule: peri density,low,SIMULATED
+24,R2,rule: peri density,low,SIMULATED
+25,AG,rule: rural density,low,SIMULATED
+26,AG,rule: rural density,low,SIMULATED
+27,R2,rule: peri density,low,SIMULATED
+28,R2,rule: peri density,low,SIMULATED
+29,R2,rule: peri density,low,SIMULATED
+30,AG,rule: rural density,low,SIMULATED
+31,AG,rule: rural density,low,SIMULATED
+32,AG,rule: rural density,low,SIMULATED
+33,R2,rule: peri density,low,SIMULATED
+34,AG,rule: rural density,low,SIMULATED
+35,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+36,R2,rule: peri density,low,SIMULATED
+37,R2,rule: peri density,low,SIMULATED
+38,R2,rule: peri density,low,SIMULATED
+39,R2,rule: peri density,low,SIMULATED
+40,R2,rule: peri density,low,SIMULATED
+41,R2,rule: peri density,low,SIMULATED
+42,AG,rule: rural density,low,SIMULATED
+43,AG,rule: rural density,low,SIMULATED
+44,R2,rule: peri density,low,SIMULATED
+45,AG,rule: rural density,low,SIMULATED
+46,AG,rule: rural density,low,SIMULATED
+47,AG,rule: rural density,low,SIMULATED
+48,R2,rule: peri density,low,SIMULATED
+49,AG,rule: rural density,low,SIMULATED
+50,R2,rule: peri density,low,SIMULATED
+51,AG,rule: rural density,low,SIMULATED
+52,R4,rule: urban density; seed: planned light industrial zone (Kigali master plan coverage),low,SIMULATED
+53,R4,rule: urban density,medium,SIMULATED
+54,R2,rule: peri density,medium,SIMULATED
+55,R4,rule: urban density; rule: densest sector in district assumed to host district offices,medium,SIMULATED
+56,R4,rule: urban density,medium,SIMULATED
+57,R2,rule: peri density,medium,SIMULATED
+58,C3,rule: urban density; seed: central business area (name-based assumption),low,SIMULATED
+59,C3,rule: urban density; seed: central business area (name-based assumption),low,SIMULATED
+60,R4,rule: urban density,medium,SIMULATED
+61,R4,rule: urban density,medium,SIMULATED
+62,R4,rule: urban density,medium,SIMULATED
+63,R2,rule: peri density,medium,SIMULATED
+64,C3,rule: urban density; seed: central business area (name-based assumption),low,SIMULATED
+65,R2,rule: peri density,medium,SIMULATED
+66,R2,rule: peri density,medium,SIMULATED
+67,R2,rule: peri density,low,SIMULATED
+68,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+69,R2,rule: peri density,low,SIMULATED
+70,AG,rule: rural density,low,SIMULATED
+71,AG,rule: rural density,low,SIMULATED
+72,R2,rule: peri density,low,SIMULATED
+73,R2,rule: peri density,low,SIMULATED
+74,R2,rule: peri density,low,SIMULATED
+75,R2,rule: peri density,low,SIMULATED
+76,R2,rule: peri density,low,SIMULATED
+77,AG,rule: rural density,low,SIMULATED
+78,R2,rule: peri density,low,SIMULATED
+79,R2,rule: peri density,low,SIMULATED
+80,ENV,rule: very low density + large area (park or reserve likely),low,SIMULATED
+81,AG,rule: rural density,low,SIMULATED
+82,AG,rule: rural density,low,SIMULATED
+83,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+84,R2,rule: peri density,low,SIMULATED
+85,AG,rule: rural density,low,SIMULATED
+86,R2,rule: peri density,low,SIMULATED
+87,AG,rule: rural density,low,SIMULATED
+88,R2,rule: peri density,low,SIMULATED
+89,R2,rule: peri density,low,SIMULATED
+90,AG,rule: rural density,low,SIMULATED
+91,AG,rule: rural density,low,SIMULATED
+92,AG,rule: rural density,low,SIMULATED
+93,R2,rule: peri density,low,SIMULATED
+94,R2,rule: peri density,low,SIMULATED
+95,R2,rule: peri density,low,SIMULATED
+96,R2,rule: peri density,low,SIMULATED
+97,AG,rule: rural density,low,SIMULATED
+98,R2,rule: peri density,low,SIMULATED
+99,AG,rule: rural density,low,SIMULATED
+100,R2,rule: peri density,low,SIMULATED
+101,R2,rule: peri density,low,SIMULATED
+102,R2,rule: peri density,low,SIMULATED
+103,R2,rule: peri density,low,SIMULATED
+104,R2,rule: peri density,low,SIMULATED
+105,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+106,AG,rule: rural density,low,SIMULATED
+107,R2,rule: peri density,low,SIMULATED
+108,R2,rule: peri density,low,SIMULATED
+109,R2,rule: peri density,low,SIMULATED
+110,R2,rule: peri density,low,SIMULATED
+111,R2,rule: peri density,low,SIMULATED
+112,AG,rule: rural density,low,SIMULATED
+113,R2,rule: peri density,low,SIMULATED
+114,R2,rule: peri density,low,SIMULATED
+115,R2,rule: peri density,low,SIMULATED
+116,R2,rule: peri density,low,SIMULATED
+117,AG,rule: rural density,low,SIMULATED
+118,AG,rule: rural density,low,SIMULATED
+119,R2,rule: peri density,low,SIMULATED
+120,R2,rule: peri density,low,SIMULATED
+121,R2,rule: peri density,low,SIMULATED
+122,R2,rule: peri density,low,SIMULATED
+123,R3,"rule: urban density; rule: densest sector in district assumed to host district offices; rule: industrial-park district, town sector assumed to hold the industrial zone",low,SIMULATED
+124,AG,rule: rural density,low,SIMULATED
+125,R2,rule: peri density,low,SIMULATED
+126,AG,rule: rural density,low,SIMULATED
+127,R2,rule: peri density,low,SIMULATED
+128,R3,rule: urban density,low,SIMULATED
+129,R2,rule: peri density,low,SIMULATED
+130,R2,rule: peri density,low,SIMULATED
+131,AG,rule: rural density,low,SIMULATED
+132,R2,rule: peri density,low,SIMULATED
+133,R2,rule: peri density,low,SIMULATED
+134,R2,rule: peri density,low,SIMULATED
+135,R2,rule: peri density,low,SIMULATED
+136,R2,rule: peri density,low,SIMULATED
+137,R2,rule: peri density,low,SIMULATED
+138,R2,rule: peri density,low,SIMULATED
+139,R2,rule: peri density,low,SIMULATED
+140,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+141,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+142,AG,rule: rural density,low,SIMULATED
+143,R2,rule: peri density,low,SIMULATED
+144,AG,rule: rural density,low,SIMULATED
+145,R2,rule: peri density,low,SIMULATED
+146,AG,rule: rural density,low,SIMULATED
+147,AG,rule: rural density,low,SIMULATED
+148,AG,rule: rural density,low,SIMULATED
+149,R2,rule: peri density,low,SIMULATED
+150,AG,rule: rural density,low,SIMULATED
+151,AG,rule: rural density,low,SIMULATED
+152,R2,rule: peri density,low,SIMULATED
+153,AG,rule: rural density,low,SIMULATED
+154,AG,rule: rural density,low,SIMULATED
+155,AG,rule: rural density,low,SIMULATED
+156,R2,rule: peri density,low,SIMULATED
+157,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+158,AG,rule: rural density,low,SIMULATED
+159,ENV,rule: very low density + large area (park or reserve likely),low,SIMULATED
+160,ENV,rule: very low density + large area (park or reserve likely),low,SIMULATED
+161,ENV,rule: very low density + large area (park or reserve likely),low,SIMULATED
+162,R2,rule: peri density,low,SIMULATED
+163,R2,rule: peri density,low,SIMULATED
+164,R2,rule: peri density,low,SIMULATED
+165,AG,rule: rural density,low,SIMULATED
+166,R4,rule: urban density,medium,SIMULATED
+167,R4,rule: urban density,medium,SIMULATED
+168,R4,rule: urban density; seed: known industrial park area (name-based assumption),low,SIMULATED
+169,R4,rule: urban density,medium,SIMULATED
+170,R4,rule: urban density,medium,SIMULATED
+171,C3,rule: urban density; seed: central business area (name-based assumption),low,SIMULATED
+172,R4,rule: urban density; rule: densest sector in district assumed to host district offices,medium,SIMULATED
+173,R2,rule: peri density,medium,SIMULATED
+174,R4,rule: urban density,medium,SIMULATED
+175,R4,rule: urban density,medium,SIMULATED
+176,AG,rule: rural density,low,SIMULATED
+177,AG,rule: rural density,low,SIMULATED
+178,AG,rule: rural density,low,SIMULATED
+179,R2,rule: peri density,low,SIMULATED
+180,R2,rule: peri density,low,SIMULATED
+181,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+182,AG,rule: rural density,low,SIMULATED
+183,AG,rule: rural density,low,SIMULATED
+184,AG,rule: rural density,low,SIMULATED
+185,AG,rule: rural density,low,SIMULATED
+186,AG,rule: rural density,low,SIMULATED
+187,AG,rule: rural density,low,SIMULATED
+188,R2,rule: peri density,low,SIMULATED
+189,AG,rule: rural density,low,SIMULATED
+190,AG,rule: rural density,low,SIMULATED
+191,AG,rule: rural density,low,SIMULATED
+192,AG,rule: rural density,low,SIMULATED
+193,AG,rule: rural density,low,SIMULATED
+194,AG,rule: rural density,low,SIMULATED
+195,R3,"rule: urban density; rule: densest sector in district assumed to host district offices; rule: industrial-park district, town sector assumed to hold the industrial zone",low,SIMULATED
+196,AG,rule: rural density,low,SIMULATED
+197,AG,rule: rural density,low,SIMULATED
+198,AG,rule: rural density,low,SIMULATED
+199,R2,rule: peri density,low,SIMULATED
+200,R2,rule: peri density,low,SIMULATED
+201,R3,rule: urban density,low,SIMULATED
+202,R2,rule: peri density,low,SIMULATED
+203,AG,rule: rural density,low,SIMULATED
+204,R2,rule: peri density,low,SIMULATED
+205,R2,rule: peri density,low,SIMULATED
+206,AG,rule: rural density,low,SIMULATED
+207,R3,"rule: urban density; rule: densest sector in district assumed to host district offices; rule: industrial-park district, town sector assumed to hold the industrial zone",low,SIMULATED
+208,R2,rule: peri density,low,SIMULATED
+209,R2,rule: peri density,low,SIMULATED
+210,R2,rule: peri density,low,SIMULATED
+211,R2,rule: peri density,low,SIMULATED
+212,R2,rule: peri density,low,SIMULATED
+213,R2,rule: peri density,low,SIMULATED
+214,AG,rule: rural density,low,SIMULATED
+215,AG,rule: rural density,low,SIMULATED
+216,AG,rule: rural density,low,SIMULATED
+217,AG,rule: rural density,low,SIMULATED
+218,AG,rule: rural density,low,SIMULATED
+219,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+220,AG,rule: rural density,low,SIMULATED
+221,R2,rule: peri density,low,SIMULATED
+222,AG,rule: rural density,low,SIMULATED
+223,R2,rule: peri density,low,SIMULATED
+224,AG,rule: rural density,low,SIMULATED
+225,AG,rule: rural density,low,SIMULATED
+226,R2,rule: peri density,low,SIMULATED
+227,R2,rule: peri density,low,SIMULATED
+228,AG,rule: rural density,low,SIMULATED
+229,R2,rule: peri density,low,SIMULATED
+230,R2,rule: peri density,low,SIMULATED
+231,R2,rule: peri density,low,SIMULATED
+232,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+233,R2,rule: peri density,low,SIMULATED
+234,R2,rule: peri density,low,SIMULATED
+235,R2,rule: peri density,low,SIMULATED
+236,AG,rule: rural density,low,SIMULATED
+237,R2,rule: peri density,low,SIMULATED
+238,AG,rule: rural density,low,SIMULATED
+239,R2,rule: peri density,low,SIMULATED
+240,AG,rule: rural density,low,SIMULATED
+241,R2,rule: peri density,low,SIMULATED
+242,R2,rule: peri density,low,SIMULATED
+243,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+244,R2,rule: peri density,low,SIMULATED
+245,AG,rule: rural density,low,SIMULATED
+246,R2,rule: peri density,low,SIMULATED
+247,R2,rule: peri density,low,SIMULATED
+248,R2,rule: peri density,low,SIMULATED
+249,AG,rule: rural density,low,SIMULATED
+250,AG,rule: rural density,low,SIMULATED
+251,R2,rule: peri density,low,SIMULATED
+252,R2,rule: peri density,low,SIMULATED
+253,R2,rule: peri density,low,SIMULATED
+254,R2,rule: peri density,low,SIMULATED
+255,R2,rule: peri density,low,SIMULATED
+256,AG,rule: rural density,low,SIMULATED
+257,AG,rule: rural density,low,SIMULATED
+258,AG,rule: rural density,low,SIMULATED
+259,AG,rule: rural density,low,SIMULATED
+260,R2,rule: peri density,low,SIMULATED
+261,AG,rule: rural density,low,SIMULATED
+262,AG,rule: rural density,low,SIMULATED
+263,AG,"rule: rural density; rule: densest sector in district assumed to host district offices; rule: industrial-park district, town sector assumed to hold the industrial zone",low,SIMULATED
+264,R2,rule: peri density,low,SIMULATED
+265,AG,rule: rural density,low,SIMULATED
+266,AG,rule: rural density,low,SIMULATED
+267,R2,rule: peri density,low,SIMULATED
+268,AG,rule: rural density,low,SIMULATED
+269,AG,rule: rural density,low,SIMULATED
+270,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+271,AG,rule: rural density,low,SIMULATED
+272,AG,rule: rural density,low,SIMULATED
+273,AG,rule: rural density,low,SIMULATED
+274,AG,rule: rural density,low,SIMULATED
+275,AG,rule: rural density,low,SIMULATED
+276,AG,rule: rural density,low,SIMULATED
+277,AG,rule: rural density,low,SIMULATED
+278,AG,rule: rural density,low,SIMULATED
+279,AG,rule: rural density,low,SIMULATED
+280,AG,rule: rural density,low,SIMULATED
+281,AG,rule: rural density,low,SIMULATED
+282,AG,rule: rural density,low,SIMULATED
+283,R2,rule: peri density,low,SIMULATED
+284,AG,rule: rural density,low,SIMULATED
+285,AG,rule: rural density,low,SIMULATED
+286,R2,rule: peri density,low,SIMULATED
+287,AG,rule: rural density,low,SIMULATED
+288,R2,rule: peri density,low,SIMULATED
+289,R2,rule: peri density,low,SIMULATED
+290,R2,rule: peri density,low,SIMULATED
+291,AG,rule: rural density,low,SIMULATED
+292,R2,rule: peri density,low,SIMULATED
+293,R2,rule: peri density,low,SIMULATED
+294,R2,rule: peri density,low,SIMULATED
+295,AG,rule: rural density,low,SIMULATED
+296,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+297,AG,rule: rural density,low,SIMULATED
+298,AG,rule: rural density,low,SIMULATED
+299,R2,rule: peri density,low,SIMULATED
+300,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+301,R2,rule: peri density,low,SIMULATED
+302,AG,rule: rural density,low,SIMULATED
+303,AG,rule: rural density,low,SIMULATED
+304,R2,rule: peri density,low,SIMULATED
+305,R2,rule: peri density,low,SIMULATED
+306,R2,rule: peri density,low,SIMULATED
+307,R2,rule: peri density,low,SIMULATED
+308,AG,rule: rural density,low,SIMULATED
+309,AG,rule: rural density,low,SIMULATED
+310,R4,rule: urban density; rule: densest sector in district assumed to host district offices,medium,SIMULATED
+311,R2,rule: peri density,medium,SIMULATED
+312,C3,rule: urban density; seed: central business area (name-based assumption),low,SIMULATED
+313,R4,rule: urban density,medium,SIMULATED
+314,R2,rule: peri density,medium,SIMULATED
+315,C3,rule: urban density; seed: central business area (name-based assumption),low,SIMULATED
+316,R4,rule: urban density,medium,SIMULATED
+317,R4,rule: urban density,medium,SIMULATED
+318,C3,rule: urban density; seed: central business area (name-based assumption),low,SIMULATED
+319,R4,rule: urban density,medium,SIMULATED
+320,AG,rule: rural density,low,SIMULATED
+321,AG,rule: rural density,low,SIMULATED
+322,AG,rule: rural density,low,SIMULATED
+323,AG,rule: rural density,low,SIMULATED
+324,AG,rule: rural density,low,SIMULATED
+325,AG,rule: rural density,low,SIMULATED
+326,AG,rule: rural density,low,SIMULATED
+327,AG,rule: rural density,low,SIMULATED
+328,R2,rule: peri density,low,SIMULATED
+329,ENV,rule: very low density + large area (park or reserve likely),low,SIMULATED
+330,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+331,AG,rule: rural density,low,SIMULATED
+332,AG,rule: rural density,low,SIMULATED
+333,AG,rule: rural density,low,SIMULATED
+334,R2,rule: peri density,low,SIMULATED
+335,R2,rule: peri density,low,SIMULATED
+336,R2,rule: peri density,low,SIMULATED
+337,R3,"rule: urban density; rule: densest sector in district assumed to host district offices; rule: industrial-park district, town sector assumed to hold the industrial zone",low,SIMULATED
+338,R2,rule: peri density,low,SIMULATED
+339,R2,rule: peri density,low,SIMULATED
+340,R2,rule: peri density,low,SIMULATED
+341,R3,rule: urban density,low,SIMULATED
+342,R3,rule: urban density,low,SIMULATED
+343,R2,rule: peri density,low,SIMULATED
+344,R3,rule: urban density,low,SIMULATED
+345,R3,rule: urban density,low,SIMULATED
+346,R2,rule: peri density,low,SIMULATED
+347,R2,rule: peri density,low,SIMULATED
+348,AG,rule: rural density,low,SIMULATED
+349,R2,rule: peri density,low,SIMULATED
+350,AG,rule: rural density,low,SIMULATED
+351,R2,rule: peri density,low,SIMULATED
+352,AG,rule: rural density,low,SIMULATED
+353,R2,rule: peri density,low,SIMULATED
+354,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+355,R2,rule: peri density,low,SIMULATED
+356,AG,rule: rural density,low,SIMULATED
+357,R2,rule: peri density,low,SIMULATED
+358,AG,rule: rural density,low,SIMULATED
+359,AG,rule: rural density,low,SIMULATED
+360,R2,rule: peri density,low,SIMULATED
+361,R2,rule: peri density,low,SIMULATED
+362,R2,rule: peri density,low,SIMULATED
+363,R2,rule: peri density,low,SIMULATED
+364,AG,rule: rural density,low,SIMULATED
+365,R2,rule: peri density,low,SIMULATED
+366,AG,rule: rural density,low,SIMULATED
+367,R2,rule: peri density,low,SIMULATED
+368,R2,rule: peri density,low,SIMULATED
+369,AG,rule: rural density,low,SIMULATED
+370,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+371,R2,rule: peri density,low,SIMULATED
+372,R3,rule: urban density,low,SIMULATED
+373,ENV,rule: very low density + large area (park or reserve likely),low,SIMULATED
+374,ENV,rule: very low density + large area (park or reserve likely),low,SIMULATED
+375,R2,rule: peri density,low,SIMULATED
+376,R2,rule: peri density,low,SIMULATED
+377,R3,rule: urban density,low,SIMULATED
+378,R2,rule: peri density,low,SIMULATED
+379,R2,rule: peri density,low,SIMULATED
+380,R3,"rule: urban density; rule: densest sector in district assumed to host district offices; rule: industrial-park district, town sector assumed to hold the industrial zone",low,SIMULATED
+381,R3,rule: urban density,low,SIMULATED
+382,R2,rule: peri density,low,SIMULATED
+383,R2,rule: peri density,low,SIMULATED
+384,R3,rule: urban density,low,SIMULATED
+385,R2,rule: peri density,low,SIMULATED
+386,R2,rule: peri density,low,SIMULATED
+387,R2,rule: peri density,low,SIMULATED
+388,R2,rule: peri density,low,SIMULATED
+389,R2,rule: peri density,low,SIMULATED
+390,R2,rule: peri density,low,SIMULATED
+391,R2,rule: peri density,low,SIMULATED
+392,R2,rule: peri density,low,SIMULATED
+393,R2,rule: peri density; rule: densest sector in district assumed to host district offices,low,SIMULATED
+394,R2,rule: peri density,low,SIMULATED
+395,AG,rule: rural density,low,SIMULATED
+396,R2,rule: peri density,low,SIMULATED
+397,R2,rule: peri density,low,SIMULATED
+398,R2,rule: peri density,low,SIMULATED
+399,R2,rule: peri density,low,SIMULATED
+400,AG,rule: rural density,low,SIMULATED
+401,R2,rule: peri density,low,SIMULATED
+402,R2,rule: peri density,low,SIMULATED
+403,R2,rule: peri density,low,SIMULATED
+404,R2,rule: peri density,low,SIMULATED
+405,R2,rule: peri density,low,SIMULATED
+406,AG,rule: rural density,low,SIMULATED
+407,R2,"rule: peri density; rule: densest sector in district assumed to host district offices; rule: industrial-park district, town sector assumed to hold the industrial zone",low,SIMULATED
+408,R2,rule: peri density,low,SIMULATED
+409,AG,rule: rural density,low,SIMULATED
+410,R2,rule: peri density,low,SIMULATED
+411,R2,rule: peri density,low,SIMULATED
+412,R2,rule: peri density,low,SIMULATED
+413,R2,rule: peri density,low,SIMULATED
+414,R2,rule: peri density,low,SIMULATED
+415,AG,rule: rural density,low,SIMULATED
+416,R2,rule: peri density,low,SIMULATED

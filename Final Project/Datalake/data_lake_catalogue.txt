@@ -1,29 +1,30 @@
 ====================================================================================================
 DATA LAKE CATALOGUE
 Electricity Outage Prevention Advisor (Rwanda)
-Version 3 | written 2026-12-04, updated 2026-12-06 (models rerun on 1000 activities, collection sealed) | project stage: DATA COLLECTION
+Version 3 | written 2026-12-04, updated 2026-12-06 (models rerun on 1000 activities, collection sealed)
+NOTE 2026-12-08: the cleaned, structured tables made from these files are catalogued separately in data_warehouse_catalogue.txt. This catalogue still describes the raw files only. | project stage: DATA COLLECTION
 (no cleaning done yet, no database tables created yet - raw and structured files are kept side by side on purpose)
 ====================================================================================================
- 
- 
+
+
 1. PURPOSE OF THIS DOCUMENT
 ----------------------------------------------------------------------------------------------------
 This catalogue explains every file in the project data lake: what it holds, where it came from, how it
 was made, what each column means, and which files were built from which. A reviewer who did not build
 the project should be able to follow the process from this document alone.
- 
+
 The project goal: a preventative, advisory tool. A user gives a location (district and sector) and an
 activity (or just an amount of power). The tool answers YES, NO or YES UNDER A CONDITION, using two checks:
    - ZONING CHECK: is this kind of activity allowed in that place?
    - POWER CHECK : can the electricity station serving that place carry the extra load?
 If the answer is NO, it should suggest a better location. The final system will be built on Oracle
 (PL/SQL). This stage only collects and documents the data.
- 
- 
+
+
 2. HOW TO READ THIS CATALOGUE
 ----------------------------------------------------------------------------------------------------
 Each file entry uses these fields:
- 
+
   Folder status : IN FOLDER      = visible in the developer's folder screenshot (2026-12-04)
                   NOT IN FOLDER  = delivered in the chat, but not yet saved in the folder
                   NOT SEEN       = exists according to the developer, but the reviewer (Claude) never
@@ -38,18 +39,18 @@ Each file entry uses these fields:
                   USER NOTE       = text supplied by the developer, source not verified
   Derived from  : the files this one was built from (the lineage)
   Feeds         : the files that were built from this one
- 
+
 Unit conventions used everywhere:
   - power in kW (kilowatts) unless a column says MW or MVA
   - coordinates are lon (longitude, east-west) then lat (latitude, north-south), degrees, EPSG:4326
     (the standard GPS system). Rwanda has negative latitudes because it lies just south of the equator.
   - the word "unknown" means "not stated in the source", never a guess
   - population and household figures are from the 2022 census (August 2022)
- 
- 
+
+
 3. DATA FLOW (WHICH FILE WAS BUILT FROM WHICH)
 ----------------------------------------------------------------------------------------------------
- 
+
   REAL SOURCES (collected)                       WORKING FILES                       MODEL OUTPUTS
   ------------------------                       -------------                       -------------
   Transmission network shapefile (2004)  --->  grid_lines_raw.txt
@@ -69,17 +70,17 @@ Unit conventions used everywhere:
                           census + sector map + grid + activities ---> sector_load_estimate.csv
                                                                       station_headroom.csv
                                                                       (made by headroom_model.py)
- 
+
   Sector density (from sector_load_estimate.csv) + activities --->  sector_zoning_simulated.csv
                                                                     zone_rules.csv
                                                                     activity_zoning_groups.csv
                                                                     sector_group_verdicts.csv
                                                                     (made by zoning_model.py)
- 
+
   The two model branches (POWER and ZONING) meet only at the end: both are keyed by DISTRICT + SECTOR
   (zoning) and STATION (power), and each sector row names its station.
- 
- 
+
+
 4. THE THREE DATA DOMAINS (matches the developer's Dataset folder)
 ----------------------------------------------------------------------------------------------------
   Domain 1  Electric Activities and power usage  : what activities exist and how much power they draw
@@ -87,17 +88,17 @@ Unit conventions used everywhere:
   Domain 3  Land Use and Zoning Regulations      : what is allowed where
   Support   Population and geography             : census and boundaries, needed to link the three
             (not yet a folder of its own: consider adding a fourth folder for it)
- 
- 
+
+
 ====================================================================================================
 5. FILE ENTRIES
 ====================================================================================================
- 
- 
+
+
 --------------------------------------------------------------------------------------------------
 DOMAIN 1 - ELECTRIC ACTIVITIES AND POWER USAGE
 --------------------------------------------------------------------------------------------------
- 
+
 FILE: activities_power_simulated.csv
   Folder status : IN FOLDER
   Origin        : SIMULATED-AI (written by Claude; based on typical equipment ratings, NOT measured
@@ -126,8 +127,8 @@ FILE: activities_power_simulated.csv
                    Morning and evening peak, Seasonal daytime and similar labels.
     notes          2-5 words naming the main equipment.
   Cautions      : values are estimates. Rule: min_kw <= typical_kw <= peak_kw.
- 
- 
+
+
 FILE: activities_vs_consumption.txt
   Folder status : IN FOLDER - VERIFIED by Claude on 2026-12-05 (the file was attached to the chat)
   Origin        : SIMULATED-AI (another AI model, run by the developer with the batch prompt Claude wrote;
@@ -159,12 +160,12 @@ FILE: activities_vs_consumption.txt
        No record is missing; they only need splitting.
     3. The name "University Campus" (A418) repeats a name already used in the first 100 (A085, "University campus").
     4. No header line, so the columns are known only by position.
- 
- 
+
+
 --------------------------------------------------------------------------------------------------
 DOMAIN 2 - REG POWER INFRASTRUCTURE AND CAPACITY
 --------------------------------------------------------------------------------------------------
- 
+
 SOURCE (not a file in the screenshot): Rwanda Electricity Transmission Network shapefile
   Folder status : NOT IN THE SCREENSHOT (the developer's Dataset folder holds the bundle and a .zip)
   Origin        : COLLECTED (published map layer; its own metadata says: IBRD map archive #33686, Nov 2004,
@@ -186,8 +187,8 @@ SOURCE (not a file in the screenshot): Rwanda Electricity Transmission Network s
   Derived files : grid_lines_raw.txt, grid_nodes_raw.txt, grid_nodes_coords_raw.txt.
   (The viewer exported the same data as a GeoJSON text file; it is the file the models read as the
   "grid" input. It is not in the screenshot either.)
- 
- 
+
+
 FILE: grid_lines_raw.txt
   Folder status : IN FOLDER
   Origin        : EXTRACTED (from the shapefile via GeoJSON; values copied as written, not cleaned)
@@ -209,8 +210,8 @@ FILE: grid_lines_raw.txt
   Cautions      : the stored first/last point does NOT always match from -> to (for example feature 1);
                   features 19-22 are four pieces of one 30 kV line, all labelled KABARONDO -> NYAGATARE;
                   feature 5 has a blank from_nm.
- 
- 
+
+
 FILE: grid_nodes_raw.txt
   Folder status : IN FOLDER
   Origin        : EXTRACTED
@@ -221,8 +222,8 @@ FILE: grid_nodes_raw.txt
                   (spelling variants such as RUZIZI I&II and RUSIZI I&II are NOT merged), with the line
                   numbers that mention it.
   Columns       : name as written | list of feature numbers.
- 
- 
+
+
 FILE: grid_nodes_coordinates.txt  (same content as grid_nodes_coords_raw.txt; see section 6)
 FILE: grid_nodes_coords_raw.txt
   Folder status : IN FOLDER (two copies with different names)
@@ -243,8 +244,8 @@ FILE: grid_nodes_coords_raw.txt
     (extra)     For foreign nodes, the country.
   Cautions      : positions are derived, not surveyed. "Plant" nodes (Ntaruka, Mukungwa, Ruzizi, Mulindi,
                   Gihirai) are generation sites.
- 
- 
+
+
 FILE: reg_projects.txt
   Folder status : IN FOLDER - VERIFIED by Claude on 2026-12-05 (the file was attached to the chat)
   Origin        : EXTRACTED by another AI from the 38 saved REG project web pages (HTML files in the
@@ -297,12 +298,23 @@ FILE: reg_projects.txt
     5. Typos copied from the source pages (for example "Kigom" in P012, "constists" in P003).
     6. geographic_coverage for several rows is a website slogan ("Powering Rwanda's future through
        innovation and reliable service delivery") instead of a place.
- 
- 
+
+
+FILE: reg_page_checks_2026-12-08.txt
+  Folder status : NEW on 2026-12-08 - delivered in the chat; save it in the Datalake
+  Origin        : EXTRACTED by another AI from 10 of the REG project HTML pages (P020, P022, P032-P038), using a short check prompt
+                  written by Claude after the first extraction left capacity values unexplained
+  Derived from  : the REG project HTML pages
+  Feeds         : project_capacity and project_output in the Data Warehouse (through clean_reg_projects.py)
+  Format / size : text, 29 lines in the form project_id|number|label|exact sentence from the page, then DONE|lines=29
+  Faults found  : the third field says NOT STATED on every line (the AI misapplied the rule); the sentence field carries the meaning.
+                  The Kigali Ring II page (P030) returned no line, so the 4.5 MVA value is still unexplained.
+
+
 --------------------------------------------------------------------------------------------------
 SUPPORT DATA - POPULATION AND GEOGRAPHY
 --------------------------------------------------------------------------------------------------
- 
+
 SOURCE (not in the screenshot): NISR census workbooks and documents
   Folder status : NOT IN THE SCREENSHOT
   Origin        : COLLECTED from the National Institute of Statistics of Rwanda (NISR), Fifth Population
@@ -313,8 +325,8 @@ SOURCE (not in the screenshot): NISR census workbooks and documents
                   text style tables)
   Note          : sector level is the lowest level the census published. Households and electricity
                   tables stop at district level.
- 
- 
+
+
 FILE: district_sector_census.txt  (same content as census_raw_extract.txt; see section 6)
 FILE: census_raw_extract.txt
   Folder status : IN FOLDER (renamed to district_sector_census.txt)
@@ -346,8 +358,8 @@ FILE: census_raw_extract.txt
   Cautions      : totals and group rows (Rwanda, province, district) are mixed with sector rows; the
                   capitalisation "Southern province" vs "Southern Province" is inconsistent; hierarchy is
                   shown only by leading spaces.
- 
- 
+
+
 SOURCE (not delivered to the developer): geoBoundaries sector and district boundaries
   Folder status : DELIVERED in the chat on 2026-12-05 as geoBoundaries-RWA-ADM3_simplified.geojson (sectors,
                   about 1.1 MB) and geoBoundaries-RWA-ADM2_simplified.geojson (districts, about 0.3 MB);
@@ -360,8 +372,8 @@ SOURCE (not delivered to the developer): geoBoundaries sector and district bound
                   density, and the district of each sector (by testing which district polygon holds it).
   Note          : the open licence and attribution terms of geoBoundaries should be checked and recorded
                   before the data is shared or published.
- 
- 
+
+
 FILE: sector_station_map_raw.txt  (same content as sector_station_map.txt; see section 6)
   Folder status : IN FOLDER (two copies)
   Origin        : COMPUTED
@@ -384,8 +396,8 @@ FILE: sector_station_map_raw.txt  (same content as sector_station_map.txt; see s
   Cautions      : "nearest" is straight-line distance, not the real feeder path. This file was made
                   BEFORE the Ruzizi alias nodes were merged, so a few Rusizi-area sectors may name a
                   different station here than in sector_load_estimate.csv.
- 
- 
+
+
 FILE: station_catchment_raw.txt  (same content as station_catchment.txt; see section 6)
   Folder status : IN FOLDER (two copies)
   Origin        : COMPUTED
@@ -395,12 +407,12 @@ FILE: station_catchment_raw.txt  (same content as station_catchment.txt; see sec
   Columns       : node (station) | sectors (how many sectors have it as nearest station) |
                   population (their total census population) | share_of_national_pop (percent of the
                   13,246,394 national total).
- 
- 
+
+
 --------------------------------------------------------------------------------------------------
 POWER MODEL OUTPUTS (combine domains 1 and 2 plus the census)
 --------------------------------------------------------------------------------------------------
- 
+
 FILE: sector_load_estimate.csv
   Folder status : NOT IN FOLDER (delivered in chat; not in the screenshot)
   Origin        : COMPUTED (estimate)
@@ -427,8 +439,8 @@ FILE: sector_load_estimate.csv
     km_to_station                Straight-line distance to it, km.
     station_status               GREEN, AMBER, RED or OVER (see station_headroom.csv).
     station_headroom_kw          The station's headroom in kW (negative = overloaded).
- 
- 
+
+
 FILE: station_headroom.csv
   Folder status : IN FOLDER
   Origin        : COMPUTED (estimate; most numbers depend on assumptions, see section 8)
@@ -460,25 +472,25 @@ FILE: station_headroom.csv
     position_confidence       high / medium / low, copied from the node position confidence.
   Cautions      : only 10 of 32 stations kept the same status when the two softest assumptions were
                   varied; read it as a ranking, not as exact kW.
- 
- 
+
+
 --------------------------------------------------------------------------------------------------
 DOMAIN 3 - LAND USE AND ZONING (all SIMULATED so far)
 --------------------------------------------------------------------------------------------------
- 
+
 SOURCE (not obtained): official zoning
   The National Land Authority (NLA) portal (geodata.rw) needs a sign-in and offers no sign-up; the Kigali
   zoning regulations PDF (2020 edition, second edition 2026) has not been collected. All zoning files
   below are therefore simulated by rules.
- 
+
   Real facts that the simulation uses (from public news coverage of the zoning regulations):
     - public facilities of type PF1 and PF2 (education, research, health) are permitted in all
       residential zones; PF3-PF5 are conditional;
     - factories with a pollution index above 20% are not permitted in the light-industrial zone I1;
     - commercial zone C1 is divided into C1A (urban) and C1B (rural);
     - Kigali Master Plan 2050: light industrial zone planned at Bumbogo.
- 
- 
+
+
 FILE: sector_zoning_simulated.csv
   Folder status : NOT IN FOLDER
   Origin        : SIMULATED-RULES
@@ -505,8 +517,8 @@ FILE: sector_zoning_simulated.csv
                   not where. Industrial zones are the weakest part (only 9 sectors allow heavy industry,
                   chosen by rule). The protected-area rule (very low density and area above 100 km2)
                   found 7 sectors.
- 
- 
+
+
 FILE: zone_rules.csv
   Folder status : NOT IN FOLDER
   Origin        : SIMULATED-RULES (with the real facts listed above)
@@ -532,8 +544,8 @@ FILE: zone_rules.csv
     institutional_core   schools, universities, health centres and hospitals
     institutional_other  churches or mosques, stadiums, government offices
     utility_transport    water plants, telecom towers, street lighting, airports, railways, pumping stations
- 
- 
+
+
 FILE: activity_zoning_groups.csv
   Folder status : NOT IN FOLDER
   Origin        : SIMULATED-RULES (keyword rules applied to the activities list)
@@ -547,8 +559,8 @@ FILE: activity_zoning_groups.csv
                   utility_transport). Group sizes: industry_light 196, commercial_small 152, utility_transport
                   138, home 104, agriculture 90, commercial_large 80, institutional_core 70, industry_heavy 60,
                   agro_processing 55, institutional_other 34, extraction 15, home_business 6.
- 
- 
+
+
 FILE: sector_group_verdicts.csv
   Folder status : NOT IN FOLDER
   Origin        : SIMULATED-RULES
@@ -563,8 +575,8 @@ FILE: sector_group_verdicts.csv
     condition          The condition text of those zones.
   Cautions      : "Permitted" means permitted somewhere in the sector, in the zone named. A specific plot
                   must still be checked.
- 
- 
+
+
 FILE: activities_all_1000.csv
   Folder status : NEW on 2026-12-06 - delivered in the chat; save it in the Dataset folder
   Origin        : MERGED by script from activities_power_simulated.csv (A001-A100) and
@@ -575,12 +587,12 @@ FILE: activities_all_1000.csv
   Format / size : CSV with header, 1000 rows, same 12 columns as activities_power_simulated.csv
   Only mechanical repairs made in the merge: trailing backslashes removed, the four glued record pairs
   split (A300/A301, A400/A401, A500/A501, A600/A601), and the unquoted comma in A079 re-joined.
- 
- 
+
+
 --------------------------------------------------------------------------------------------------
 CODE
 --------------------------------------------------------------------------------------------------
- 
+
 FILE: headroom_model.py
   Folder status : NOT IN FOLDER
   Origin        : CODE (Python)
@@ -591,7 +603,7 @@ FILE: headroom_model.py
   Notes         : all assumptions are in one block called PARAMS at the top (national peak 185.16 MW from the
                   RURA statistics report, diversity factor, density thresholds, line ratings, planning
                   reserve, usable fraction, etc.). Change them and rerun to get new results.
- 
+
 FILE: zoning_model.py
   Folder status : NOT IN FOLDER
   Origin        : CODE (Python)
@@ -601,12 +613,12 @@ FILE: zoning_model.py
                   sector_group_verdicts.csv
   Notes         : zone rules, group keywords and the named seed sectors (central business areas, Gikondo,
                   Bumbogo, industrial-park towns) are all editable at the top of the file.
- 
- 
+
+
 --------------------------------------------------------------------------------------------------
 NEW MATERIAL SUPPLIED IN CHAT (not yet files in the lake)
 --------------------------------------------------------------------------------------------------
- 
+
 ITEM: Protected areas sample (World Database on Protected Areas style table)
   Folder status : NOT IN FOLDER (a pasted sample, truncated)
   Origin        : COLLECTED (from a protected-area database export) - the full file has not been seen
@@ -638,7 +650,7 @@ ITEM: Protected areas sample (World Database on Protected Areas style table)
   Cautions      : feature 324499 is truncated, its name is cut off, and its longitude range is identical to
                   Volcans, so it looks like a cut or duplicated geometry - do not use it as is. Rwanda should
                   also have Nyungwe and Gishwati-Mukura national parks; the sample does not show them.
- 
+
 ITEM: Kigali Special Economic Zone (KSEZ) location note
   Folder status : NOT IN FOLDER (text note from the developer)
   Origin        : USER NOTE - the original source was not named and Claude has not verified it
@@ -647,8 +659,8 @@ ITEM: Kigali Special Economic Zone (KSEZ) location note
   Use           : would let zoning_model.py seed industrial zones in these two sectors (Bumbogo is already
                   seeded light industrial from the Kigali master plan coverage; Ndera is not yet).
                   Verify against an official source first.
- 
- 
+
+
 ====================================================================================================
 6. RENAMED OR DUPLICATE FILES (as seen in the screenshot)
 ====================================================================================================
@@ -662,8 +674,8 @@ ITEM: Kigali Special Economic Zone (KSEZ) location note
   The "_raw" and plain names look identical (same size, same time) but Claude has not compared them
   byte by byte. Keep one copy as the canonical file and delete or archive the other, so the database
   stage does not load the same data twice.
- 
- 
+
+
 ====================================================================================================
 7. FILES NOT IN THE FOLDER SCREENSHOT (possible gaps)
 ====================================================================================================
@@ -671,7 +683,7 @@ ITEM: Kigali Special Economic Zone (KSEZ) location note
        sector_load_estimate.csv, headroom_model.py,
        sector_zoning_simulated.csv, zone_rules.csv, activity_zoning_groups.csv,
        sector_group_verdicts.csv, zoning_model.py
- 
+
   B. Real sources you hold elsewhere (the Dataset folder or Downloads) that should be listed in the lake:
        - the transmission network shapefile bundle and its .zip
        - the GeoJSON export of the 38 lines (the exact text the models read)
@@ -679,9 +691,9 @@ ITEM: Kigali Special Economic Zone (KSEZ) location note
        - PHC5-2022_Main_Indicators.xlsx and Housing_and_Households_Characteristics_Thematic_Report.xlsx
        - RPHC_2012_Tables_Housing.xls (older 2012 census; label its year if it is ever used)
        - rphc2022_booklet_final.pdf and the other census PDFs (for example the RPHC4 housing report)
- 
+
   C. Sector and district boundary files: now delivered (2026-12-05). Save both in the Dataset folder.
- 
+
   D. Referenced but never collected:
        - the RURA Electricity Statistics Report (the source of the 185.16 MW national peak used to
          calibrate the model; that number was read from a search snippet and is hard-coded in
@@ -693,10 +705,10 @@ ITEM: Kigali Special Economic Zone (KSEZ) location note
        - the two prompts Claude wrote (the 1000-activity batch prompt and the REG page extraction prompt):
          they are part of the process and should be saved as documentation, with the name of the AI
          model that was run on them
- 
+
   E. Not data: the screenshots (map viewer, spreadsheet views) can be kept as evidence but are not data.
- 
- 
+
+
 ====================================================================================================
 8. KNOWN ISSUES FOR THE CLEANING STAGE
 ====================================================================================================
@@ -726,8 +738,8 @@ ITEM: Kigali Special Economic Zone (KSEZ) location note
      Jabana - Mont Kigali - Gahanga line, Rulindo - Gabiro - Musha and the 220 kV lines).
   14. Possible empty-or-different results between sector_station_map_raw.txt and sector_load_estimate.csv
      for a few sectors near the Ruzizi plants (the node aliases were merged only in the second one).
- 
- 
+
+
 ====================================================================================================
 9. KEYS AND UNITS FOR THE DATABASE STAGE (notes only, no design yet)
 ====================================================================================================
@@ -743,8 +755,8 @@ ITEM: Kigali Special Economic Zone (KSEZ) location note
   has a zoning verdict per activity group (zoning side). An activity row links to zoning through its
   zoning_group, and to power through its peak_kw.
   Units: kW and kV; MW and MVA appear in REG project pages; coordinates in degrees (lon, lat).
- 
- 
+
+
 ====================================================================================================
 10. GLOSSARY OF ABBREVIATIONS
 ====================================================================================================
@@ -785,4 +797,3 @@ ITEM: Kigali Special Economic Zone (KSEZ) location note
 ====================================================================================================
 END OF CATALOGUE
 ====================================================================================================
- 

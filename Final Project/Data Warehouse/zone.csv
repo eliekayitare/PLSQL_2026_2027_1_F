@@ -1,0 +1,14 @@
+zone_code,zone_name,zone_family,source_tag
+AG,Agriculture / rural,agricultural,SIMULATED
+C1A,"Mixed-use commercial, urban (C1A)",commercial,SIMULATED
+C1B,"Mixed-use commercial, rural / peri-urban (C1B)",commercial,SIMULATED
+C3,City commercial (CBD),commercial,SIMULATED
+ENV,"Park, reserve or wetland buffer",environmental,SIMULATED
+I1,Light industrial,industrial,SIMULATED
+I2,General industrial,industrial,SIMULATED
+PA,Public administration,public,SIMULATED
+PF,Public facilities,public,SIMULATED
+R1,Low-density residential / rural settlement,residential,SIMULATED
+R2,Medium-low density residential,residential,SIMULATED
+R3,Medium-density residential,residential,SIMULATED
+R4,High-density residential,residential,SIMULATED

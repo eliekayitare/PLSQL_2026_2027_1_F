@@ -1,0 +1,28 @@
+output_id,project_id,output_type,value,unit,evidence
+1,P016,households_connected,148000,households,scope
+2,P020,grid_extension_mv_km,216,km,scope
+3,P020,grid_extension_lv_km,398,km,scope
+4,P020,new_connections,14150,connections,scope
+5,P020,reliability_upgrade_connections,2737,connections,page check 2026-12-08
+6,P020,reliability_upgrade_mv_km,8.4,km,scope
+7,P020,reliability_upgrade_lv_km,41,km,scope
+8,P021,grid_extension_mv_km,129,km,scope
+9,P021,grid_extension_lv_km,213,km,scope
+10,P021,new_connections,8119,connections,scope
+11,P022,single_to_three_phase_upgrade_km,301,km,page check 2026-12-08
+12,P023,grid_extension_mv_km,194,km,scope
+13,P023,grid_extension_lv_km,489,km,scope
+14,P023,distribution_transformers,133,units,scope
+15,P023,new_connections,16848,connections,scope
+16,P033,grid_extension_mv_km,221.4,km,scope
+17,P033,grid_extension_lv_km,393.15,km,scope
+18,P033,new_connections,18761,connections,page check 2026-12-08
+19,P035,headrace_tunnel_km,2.28,km,page check 2026-12-08
+20,P036,households_connected,72000,households ('about'),page check 2026-12-08
+21,P036,people_with_access,324000,people,page check 2026-12-08
+22,P037,households_connected,25438,households,scope
+23,P037,schools_connected,179,schools,scope
+24,P037,health_centres_connected,29,centres,scope
+25,P037,admin_offices_connected,25,offices,scope
+26,P037,grid_extension_mv_km,464,km,scope
+27,P037,grid_extension_lv_km,710,km,scope

@@ -1,0 +1,23 @@
+run_id,parameter_name,parameter_value,unit,reason_or_source,status
+1,national_peak_mw,185.16,MW,"RURA system peak, Q4 2022 (verify against the RURA statistics report)",UNVERIFIED (from a search snippet of the RURA report)
+1,diversity_factor,1.15,ratio,ASSUMPTION: sum of station peaks vs coincident national peak,assumption
+1,urban_density_min,1500,persons per km2,ASSUMPTION,assumption
+1,periurban_density_min,500,persons per km2,ASSUMPTION (national average density is about 503),assumption
+1,conn_factor_urban,1.5,relative,ASSUMPTION,assumption
+1,conn_factor_peri,1.0,relative,ASSUMPTION,assumption
+1,conn_factor_rural,0.6,relative,ASSUMPTION,assumption
+1,demand_factor_urban,1.0,relative,ASSUMPTION,assumption
+1,demand_factor_peri,0.6,relative,ASSUMPTION,assumption
+1,demand_factor_rural,0.35,relative,ASSUMPTION,assumption
+1,nonres_factor_urban,1.5,ratio to household load,ASSUMPTION,assumption
+1,nonres_factor_peri,0.8,ratio to household load,ASSUMPTION,assumption
+1,nonres_factor_rural,0.3,ratio to household load,ASSUMPTION,assumption
+1,max_connection,0.98,share,,assumption
+1,line_rating_mw_30,10,MW per line,ASSUMPTION: transfer capability per line by voltage class,assumption
+1,line_rating_mw_70,35,MW per line,ASSUMPTION: transfer capability per line by voltage class,assumption
+1,line_rating_mw_110,80,MW per line,ASSUMPTION: transfer capability per line by voltage class,assumption
+1,line_rating_mw_220,250,MW per line,ASSUMPTION: transfer capability per line by voltage class,assumption
+1,planning_reserve,1.5,ratio,ASSUMPTION: rated capacity = reserve x load (about 65% loading at peak),assumption
+1,topology_weight,0.4,share,"ASSUMPTION: 0 = capacity follows demand only, 1 = follows the 2004 line map only",assumption
+1,usable_fraction,0.8,share,safety margin: only 80% of rated capacity is counted as usable,assumption
+1,single_customer_share,0.5,share,one new customer may take at most half of the station headroom,assumption
