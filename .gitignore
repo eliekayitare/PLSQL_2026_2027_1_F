@@ -4,3 +4,5 @@ data/*.xlsx
 __pycache__/
 .ipynb_checkpoints/
 .env
+
+python/db_config.py
