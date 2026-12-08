@@ -31,7 +31,7 @@ def bar(df, x, y, title, horizontal=False, height=340, text=None):
     else:
         fig = px.bar(df, x=x, y=y, title=title, text=text, color_discrete_sequence=[SERIES[0]])
     fig.update_traces(marker_line_width=0)
-    st.plotly_chart(_style(fig, height), use_container_width=True)
+    st.plotly_chart(_style(fig, height), width="stretch")
 
 
 def grouped_bar(df, x, y, color, title, height=340):
@@ -39,7 +39,7 @@ def grouped_bar(df, x, y, color, title, height=340):
         st.info(f"{title}: no data in the database yet.")
         return
     fig = px.bar(df, x=x, y=y, color=color, barmode="group", title=title, color_discrete_sequence=SERIES)
-    st.plotly_chart(_style(fig, height), use_container_width=True)
+    st.plotly_chart(_style(fig, height), width="stretch")
 
 
 def line(df, x, y, title, color=None, height=340, dash_col=None):
@@ -50,7 +50,7 @@ def line(df, x, y, title, color=None, height=340, dash_col=None):
                   line_dash=dash_col)
     fig.update_traces(line_width=2, marker_size=8)
     fig.update_layout(hovermode="x unified")
-    st.plotly_chart(_style(fig, height), use_container_width=True)
+    st.plotly_chart(_style(fig, height), width="stretch")
 
 
 def sequential_bar(df, x, y, title, height=340):
@@ -61,7 +61,7 @@ def sequential_bar(df, x, y, title, height=340):
     fig = px.bar(df, x=y, y=x, orientation="h", color=y, title=title, color_continuous_scale=SEQ_BLUE)
     fig.update_yaxes(autorange="reversed")
     fig.update_layout(coloraxis_showscale=False)
-    st.plotly_chart(_style(fig, height), use_container_width=True)
+    st.plotly_chart(_style(fig, height), width="stretch")
 
 
 def _fmt(v):

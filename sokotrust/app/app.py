@@ -31,7 +31,7 @@ def table(df, height=None, **kw):
     if df is None or df.empty:
         st.caption("No records.")
     else:
-        st.dataframe(df, use_container_width=True, hide_index=True, height=height, **kw)
+         st.dataframe(df, width="stretch", hide_index=True, height=height or "auto", **kw)
 
 
 def districts():
