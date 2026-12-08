@@ -232,6 +232,8 @@ CREATE TABLE hist_gov_driving_tests (
     CONSTRAINT chk_hist_pass CHECK (tests_passed <= tests_conducted)
 );
 
+SELECT COUNT(*) AS total_tables_created FROM user_tables; 
+
 -- 15. PASS_PREDICTIONS: Stored model evaluations & student road-test pass predictions
 CREATE TABLE pass_predictions (
     prediction_id       NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
