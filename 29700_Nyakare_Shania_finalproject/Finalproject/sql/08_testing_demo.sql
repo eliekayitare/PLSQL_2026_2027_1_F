@@ -2,12 +2,25 @@
 -- File: 08_testing_demo.sql
 -- Project: Driving School Management System (DSMS) - INSY 8311 Final Project
 -- Student: Shania Nyakare (ID: 29700)
--- Purpose: End-to-end verification of triggers, business gates, remedial
---          hour automation, DVSA-calibrated pass prediction, and AI queries
+-- Purpose: Re-runnable end-to-end verification of triggers, business gates,
+--          remedial hour automation, DVSA-calibrated pass prediction & AI queries
 -- Run as: DSMS_DEV connected to XEPDB1
 -- ============================================================================
 SET DEFINE OFF;
 SET SERVEROUTPUT ON SIZE UNLIMITED;
+
+-- Clean prior demo run records so F5 can be executed repeatedly
+BEGIN
+    DELETE FROM road_tests WHERE enrollment_id = 3;
+    DELETE FROM mock_tests WHERE enrollment_id IN (3, 5);
+    DELETE FROM lessons WHERE enrollment_id = 3 AND lesson_date = TRUNC(SYSDATE) + 1;
+    DELETE FROM payments WHERE receipt_ref LIKE 'RCP-DEMO-%' OR receipt_ref = 'RCP-2026-0099';
+    DELETE FROM alerts WHERE alert_type IN ('VEHICLE_DEADLINE', 'REMEDIAL_HOURS', 'HIGH_RISK_CANDIDATE');
+    UPDATE enrollments SET completed_hours = 18.0, required_hours = 20.0, amount_paid = 200000, tuition_balance = 50000 WHERE enrollment_id = 3;
+    UPDATE enrollments SET required_hours = 20.0 WHERE enrollment_id = 5;
+    COMMIT;
+END;
+/
 
 BEGIN
     DBMS_OUTPUT.PUT_LINE('==================== TEST 1: VEHICLE & SCHEDULE GATES ====================');
@@ -90,7 +103,7 @@ BEGIN
     END;
 
     -- 4B. Clear remaining 50,000 RWF balance & pass mock test, then book road test
-    pkg_dsms_operations.record_tuition_payment(3, 50000, 'MOBILE_MONEY', 'RCP-2026-0099', 2);
+    pkg_dsms_operations.record_tuition_payment(3, 50000, 'MOBILE_MONEY', 'RCP-DEMO-' || SUBSTR(RAWTOHEX(SYS_GUID()), 1, 8), 2);
     pkg_dsms_operations.record_mock_test(3, 1, 82.0, 'Passed mock exam after completing 20 hours');
     pkg_dsms_operations.book_road_test(3, 1, 1, TRUNC(SYSDATE) + 7);
 END;
