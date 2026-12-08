@@ -156,36 +156,52 @@ COMPOUND TRIGGER
 
 END trg_lessons_compound;
 /
-
--- 4. Mock Test Trigger: 2 Failed Mock Tests -> +4 Remedial Hours & Alert
+-- 4. Mock Test Compound Trigger: 2 Failed Mock Tests -> +4 Remedial Hours & Alert
 CREATE OR REPLACE TRIGGER trg_mock_test_remedial
-AFTER INSERT ON mock_tests
-FOR EACH ROW
-DECLARE
-    v_fail_count NUMBER;
-BEGIN
-    IF :NEW.result = 'FAIL' THEN
-        SELECT COUNT(*)
-        INTO v_fail_count
-        FROM mock_tests
-        WHERE enrollment_id = :NEW.enrollment_id
-          AND result = 'FAIL';
+FOR INSERT ON mock_tests
+COMPOUND TRIGGER
 
-        IF v_fail_count = 2 THEN
-            UPDATE enrollments
-            SET required_hours = required_hours + 4
-            WHERE enrollment_id = :NEW.enrollment_id;
+    TYPE t_enr_tab IS TABLE OF NUMBER INDEX BY PLS_INTEGER;
+    g_failed_enrollments t_enr_tab;
+    g_idx                PLS_INTEGER := 0;
 
-            INSERT INTO alerts (alert_type, severity, reference_id, message)
-            VALUES (
-                'REMEDIAL_HOURS',
-                'WARNING',
-                :NEW.enrollment_id,
-                'Enrollment #' || :NEW.enrollment_id || ' failed 2 mock tests. Required practice hours automatically increased by +4 hours.'
-            );
+    AFTER EACH ROW IS
+    BEGIN
+        IF :NEW.result = 'FAIL' THEN
+            g_idx := g_idx + 1;
+            g_failed_enrollments(g_idx) := :NEW.enrollment_id;
         END IF;
-    END IF;
-END;
+    END AFTER EACH ROW;
+
+    AFTER STATEMENT IS
+        v_fail_count NUMBER;
+    BEGIN
+        FOR i IN 1 .. g_failed_enrollments.COUNT LOOP
+            SELECT COUNT(*)
+            INTO v_fail_count
+            FROM mock_tests
+            WHERE enrollment_id = g_failed_enrollments(i)
+              AND result = 'FAIL';
+
+            IF v_fail_count = 2 THEN
+                UPDATE enrollments
+                SET required_hours = required_hours + 4
+                WHERE enrollment_id = g_failed_enrollments(i);
+
+                INSERT INTO alerts (alert_type, severity, reference_id, message)
+                VALUES (
+                    'REMEDIAL_HOURS',
+                    'WARNING',
+                    g_failed_enrollments(i),
+                    'Enrollment #' || g_failed_enrollments(i) || ' failed 2 mock tests. Required practice hours automatically increased by +4 hours.'
+                );
+            END IF;
+        END LOOP;
+        g_failed_enrollments.DELETE;
+        g_idx := 0;
+    END AFTER STATEMENT;
+
+END trg_mock_test_remedial;
 /
 
 -- 5. Road Test Eligibility Gate Trigger
