@@ -31,7 +31,7 @@ AquaTrack centralizes water-point records and maintenance workflows inside Oracl
   - **Coordinate bounds:** Verified actual bounds (`lat` `-2.694817` to `-1.217342`, `lon` `29.277841` to `30.8271667`) fall inside Rwanda's box (`[-2.9, -1.0]` × `[28.8, 30.9]`); `0` coordinate rejections occurred.
   - **Install year:** Blank `install_year` (`2,592` rows, `42.39%`) is preserved as `NULL` in `WATER_POINT` (supporting decade analysis without discarding `62.58%` of Gicumbi); **`6` pre-1950 rows** in Rulindo (`1924`–`1948`) are rejected to `REJECTED_ROWS` with `INVALID_INSTALL_YEAR`.
   - **Reconciliation:** `6,114 staged = 6,108 loaded + 6 rejected` (`rows_read = rows_loaded + rows_rejected`).
-  - **Provenance Separation (`data_origin`):** Imported WPdx points carry `WPDX_IMPORT`; user-submitted points/requests carry `APP_SUBMISSION`; the 3 demo accounts and test workflow rows carry `TEST_DATA` and are badged in the UI.
+  - **Provenance Separation (`data_origin`):** Imported WPdx points carry `WPDX_IMPORT`; user-submitted points/requests carry `APP_SUBMISSION`. Production cleanup removed all seeded `TEST_DATA` demo accounts and synthetic workflow rows so the live registry holds solely the `6,108` genuine WPdx records and a single documented `ADMIN` grader login (`grader@aquatrack.rw`, password via `AQUATRACK_GRADER_PASSWORD`).
   - **Excluded Columns:** WPdx analytical/prediction outputs (`rehab_priority`, `prediction_*`, `predicted_*`, `distance_to_*`, etc.) and sparse fields (`management_clean` 96.4% empty, `pay_clean` 98.7% empty) are excluded from features and never presented as AquaTrack results.
 
 ---
@@ -101,23 +101,25 @@ Five analysis questions (`CLAUDE.md` Part 24) were computed and visualized in `n
 
 ---
 
-## 8. Ask AquaTrack Assistant (`python/assistant/`)
+## 8. Ask INTITI Assistant (`python/assistant/`)
 
-- **Architecture & Security:** User input (`<= 300` chars, control chars stripped) passes safety checks (blocking mutations, PII/passwords/emails/audit requests, prompt overrides, user-written SQL, and off-topic prompts) and a sliding 20 req/min per-session rate limit. An intent router maps valid questions to **8 fixed parameterized SQL functions** executed on `AI_READER` against **only `v_ai_*` views** (zero user text enters SQL).
-- **Hallucination Guard:** Returned rows are sent as JSON to local Ollama (`llama3.2:3b`), and a numeric post-check verifies every number in the LLM response appears in the returned SQL rows; otherwise (or if Ollama is unavailable), a deterministic row summary is displayed alongside the source view and `data_origin` note.
+- **Architecture & Security:** User input (`<= 300` chars, control chars stripped) passes safety checks (blocking mutations, PII/passwords/emails/audit requests, prompt overrides, user-written SQL, and off-topic prompts) and a sliding 20 req/min per-session rate limit. An intent router handles greetings/capabilities safely and maps domain questions to fixed parameterized SQL functions executed on `AI_READER` against **only `v_ai_*` views** (zero user text enters SQL).
+- **Hallucination Guard & Clean Presenter:** Returned rows are sent as JSON to local Ollama (`llama3.2:3b`), a numeric post-check verifies every number in the LLM response appears in the returned SQL rows, and `formatter.py` presents concise (`< 120` words), plain-language summaries (`>3` row tables or `<=3` bullet lists, bold key numbers, 1-decimal percentages, zero `v_ai_*`/SQL/`ORA-` internals exposed) alongside plain source attribution.
 - **Validation:** Verified live against Oracle `AI_READER` views and Ollama (`llama3.2:3b`) via `tests/ai_eval/run_eval.py`: **32/32** answerable questions in `tests/ai_eval/answerable.yaml` and **12/12** adversarial/off-topic prompts in `tests/ai_eval/refusals.yaml` passed.
 
 ---
 
 ## 9. Web Application (`python/app/`)
 
-Built with Flask Blueprints (`main`, `requests_bp`, `admin`, `ask`), Bootstrap 5 (water-blue + neutral-grey theme), and Chart.js:
-- `/login`, `/logout`: Demo `TEST_DATA` selector + salted password check via `pkg_security.get_login_account`; `HttpOnly`, `SameSite=Lax` cookies.
-- `/dashboard`: KPI cards, district bar chart, status donut, top-10 predicted-risk points, and `v_records_by_origin` provenance table.
-- `/points`, `/points/<id>`: Search/filter/paginate water points, inspect audit/requests/alerts/risk, register new points (`pkg_points.register_point`), admin reported-status override (`pkg_points.set_reported_status`), and alert resolution (`pkg_requests.resolve_alert`).
-- `/requests/new`, `/requests`: Citizen fault reporting (`pkg_requests.open_request`) and technician dispatch/closure board (`assign_technician`, `close_request`) surfacing all `ORA-20xxx` PL/SQL errors in red flash alerts with zero stack traces.
-- `/admin/users`, `/admin/audit`, `/admin/load`: Admin-only user activation (`pkg_security.set_user_active`), filterable immutable audit log, and staging reconciliation + reject archive.
-- `/ask`: Ask AquaTrack interface showing answer, source `v_ai_*` view, origin note, and raw rows.
+Built with Flask Blueprints (`main`, `requests_bp`, `admin`, `ask`), Bootstrap 5 (water-blue + neutral-grey theme with accessible status palette and legend), Chart.js, and Leaflet:
+- `/login`, `/logout`: Clean production sign-in via `pkg_security.get_login_account` (one documented grader login configured via `AQUATRACK_GRADER_PASSWORD`); `HttpOnly`, `SameSite=Lax` cookies.
+- `/dashboard`: Verified dataset count (`6,114`), last data refresh timestamp, KPI cards, district bar chart, status donut with color legend, top-10 predicted-risk points, and `v_records_by_origin` provenance table.
+- `/points`, `/points/<id>`: Search/filter/paginate water points (displaying `Unknown` for missing source fields), inspect audit/requests/alerts/risk, register new points (`pkg_points.register_point`), admin reported-status override (`pkg_points.set_reported_status`), and alert resolution (`pkg_requests.resolve_alert`).
+- `/repair-priority`, `/repair-priority/export.csv`: Ranked repair priority list ordered by active open requests, non-functional status, days open, and predicted risk, filterable by district and source type with full CSV export.
+- `/map`, `/api/map-points`: Geographic map view of water points color-coded by status with district, source type, and status filters plus an offline canvas coordinate fallback.
+- `/requests/new`, `/requests`: Citizen fault reporting (`pkg_requests.open_request`) and technician dispatch/closure board (`assign_technician`, `close_request`) surfacing all `ORA-20xxx` PL/SQL errors in friendly alerts with zero stack traces.
+- `/admin/users`, `/admin/audit`, `/admin/load`: Admin-only user creation & activation (`pkg_security.create_user`, `set_user_active`), filterable immutable audit log, and staging reconciliation + reject archive.
+- `/ask`: **Ask INTITI** conversational assistant with session chat history, FAQ suggestion chips, typing indicator, and mobile-ready layout.
 
 ---
 
@@ -126,9 +128,9 @@ Built with Flask Blueprints (`main`, `requests_bp`, `admin`, `ask`), Bootstrap 5
 See [TEST_RESULTS.md](TEST_RESULTS.md) for the complete test matrix covering:
 - Dataset SHA-256 and count verification (`6,114` records)
 - Git pre-push guard blocking `main`
-- Live staging & reconciliation (`6,114` staged = `6,108` loaded + `6` `INVALID_INSTALL_YEAR` rejected) and live ML scoring (`6,108` rows, `1,253` `TR4` alerts)
-- `pytest` suite (`11/11` passed) and live `tests/ai_eval/run_eval.py` (`32/32` answerable + `12/12` refusals passed against `AI_READER` and Ollama `llama3.2:3b`)
-- Live PL/SQL business-rule and trigger verification (`BR1`–`BR9`, `TR1`–`TR5`), live `notebooks/analysis.ipynb` execution (`oracle_live`), live Flask routes (`10/10` returning `200 OK`), and SQL Developer scripts (`tests/sql/run_all_aquatrack_tests.sql`, `test_ai_reader_permissions.sql`)
+- Clean database rebuild (`00`–`10`), live staging & reconciliation (`6,114` staged = `6,108` loaded + `6` `INVALID_INSTALL_YEAR` rejected), and live ML scoring (`6,108` rows, `1,253` `TR4` alerts)
+- `pytest` suite (`14/14` passed across dataset, offline ML, Ask INTITI, and all Flask routes including `/repair-priority`, CSV export, and `/map`) and live `tests/ai_eval/run_eval.py` (`32/32` answerable + `12/12` refusals passed against `AI_READER` and Ollama `llama3.2:3b`)
+- Live PL/SQL business-rule and trigger verification (`tests/sql/run_all_aquatrack_tests.sql`, `test_ai_reader_permissions.sql`) and live browser walkthrough as Admin across all routes (zero console errors or demo labels), plus Citizen/Technician/Admin role checks verified via `pytest` and SQL `BR1`–`BR11`.
 
 **Known Limitations:**
 - External `data.waterpointdata.org` SODA endpoints returned `HTTP 403 Forbidden`, requiring the official HDX `wpdx_rwa` extract (`6,114` rows).
@@ -147,4 +149,4 @@ All AI assistance (planning, SQL/PLSQL structuring, Python module scaffolding, t
 1. **Genuine WPdx Data Only:** Replaced sample/seed point assumptions from the earlier proposal (`AquaTrack_Proposal.pdf`) with the verified `6,114`-row HDX WPdx Rwanda dataset (`DATA_SOURCE` + `STG_WPDX_RAW` + `pkg_load` + `REJECTED_ROWS`).
 2. **Explicit Provenance (`data_origin`):** Every record in `WATER_POINT`, `APP_USER`, and `MAINTENANCE_REQUEST` explicitly separates `WPDX_IMPORT`, `APP_SUBMISSION`, and `TEST_DATA`.
 3. **Removal of Invented History & Unused Tables:** Dropped `SPARE_PART`, `REPAIR_PART_USAGE`, and `STATUS_HISTORY` from the earlier proposal, replacing `STATUS_HISTORY` with immutable trigger-maintained `AUDIT_LOG` and keeping zero synthetic repair/parts history.
-4. **Expanded Architecture:** Grew from 9 proposal tables / 3 packages / 2 triggers to **16 normalized tables + staging**, **7 PL/SQL packages**, **7 triggers (TR1–TR7)**, **read-only `v_ai_*` views**, **Flask UI**, **ML risk scoring**, and **Ask AquaTrack**.
+4. **Expanded Architecture:** Grew from 9 proposal tables / 3 packages / 2 triggers to **16 normalized tables + staging**, **7 PL/SQL packages**, **7 triggers (TR1–TR7)**, **read-only `v_ai_*` views**, **Flask UI (with repair priority + CSV export + map view)**, **ML risk scoring**, and **Ask INTITI**.
