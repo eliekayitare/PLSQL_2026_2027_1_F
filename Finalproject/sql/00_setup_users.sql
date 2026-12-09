@@ -49,3 +49,11 @@ SELECT username, account_status, default_tablespace
 FROM dba_users
 WHERE username IN ('DSMS_DEV', 'AI_READER')
 ORDER BY username;
+
+SELECT table_name, num_rows
+FROM user_tables
+ORDER BY table_name;
+
+SELECT COUNT(*) AS dvsa_rows,
+       ROUND(SUM(tests_passed) / NULLIF(SUM(tests_conducted), 0) * 100, 2) AS overall_pass_pct
+FROM hist_gov_driving_tests;

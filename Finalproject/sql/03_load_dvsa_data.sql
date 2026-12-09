@@ -124,3 +124,8 @@ END;
 -- Verify row counts & inspect quarantined rows
 SELECT COUNT(*) AS hist_clean_rows FROM hist_gov_driving_tests;
 SELECT reject_id, rejection_reason, raw_payload FROM rejected_rows ORDER BY reject_id;
+
+SELECT enrollment_id, student_name, completed_hours, required_hours,
+       completion_pct, predicted_pass_prob, risk_level
+FROM vw_student_progress_summary
+ORDER BY enrollment_id;

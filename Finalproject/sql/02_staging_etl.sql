@@ -225,3 +225,12 @@ SELECT object_name, object_type, status
 FROM user_objects
 WHERE object_name IN ('STG_GOV_DRIVING_RAW', 'REJECTED_ROWS', 'PKG_ETL')
 ORDER BY object_name, object_type;
+
+SELECT object_name, object_type, status
+FROM user_objects
+WHERE object_type IN ('TRIGGER', 'PACKAGE', 'PACKAGE BODY')
+ORDER BY object_type, object_name;
+
+SELECT alert_id, enrollment_id, alert_type, severity, message
+FROM alerts
+FETCH FIRST 8 ROWS ONLY;

@@ -206,3 +206,10 @@ UNION ALL SELECT 'VEHICLES', COUNT(*) FROM vehicles
 UNION ALL SELECT 'LESSONS', COUNT(*) FROM lessons
 UNION ALL SELECT 'MOCK_TESTS', COUNT(*) FROM mock_tests
 UNION ALL SELECT 'ROAD_TESTS', COUNT(*) FROM road_tests;
+
+SELECT plate_number, make_model, status, days_to_insurance_expiry, compliance_state
+FROM vw_fleet_compliance_status;
+
+SELECT age_group, gender, total_tests_conducted, total_tests_passed, weighted_pass_rate_pct
+FROM vw_dvsa_pass_rates_by_age_gender
+ORDER BY weighted_pass_rate_pct DESC;

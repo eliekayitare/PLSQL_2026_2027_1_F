@@ -249,3 +249,12 @@ CREATE TABLE pass_predictions (
 -- Verify all 15 tables created cleanly
 SELECT COUNT(*) AS total_tables_created FROM user_tables;
 SELECT table_name FROM user_tables ORDER BY table_name;
+
+
+SELECT table_name, num_rows
+FROM user_tables
+ORDER BY table_name;
+
+SELECT COUNT(*) AS dvsa_rows,
+       ROUND(SUM(tests_passed) / NULLIF(SUM(tests_conducted), 0) * 100, 2) AS overall_pass_pct
+FROM hist_gov_driving_tests;
