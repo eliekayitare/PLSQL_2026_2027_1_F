@@ -5,20 +5,24 @@
   <div>
     <h2 class="h4 mb-1">Rwanda Water Point Overview</h2>
     <p class="small text-muted mb-0">
-      Verified WPdx Rwanda dataset ({{ "{:,}".format(data.verified_row_count or 6114) }} genuine source rows; about 8,000 target)
-      {% if data.last_refresh %}
-      · Last data refresh: <strong>{{ data.last_refresh }}</strong>
+      {% if data.verified_row_count %}
+      Verified WPdx Rwanda dataset: <strong>{{ "{:,}".format(data.verified_row_count) }}</strong> genuine records (about 8,000 target)
+      {% else %}
+      Verified dataset not yet loaded
       {% endif %}
+      · Last data refresh: <strong>{{ data.last_refresh or 'Not refreshed yet' }}</strong>
     </p>
   </div>
-  <div class="small">
+  <div class="d-flex align-items-center gap-2 flex-wrap small">
     {% for row in data.origin_counts %}
       {% if row.table_name == 'WATER_POINT' %}
-      <span class="badge {% if row.data_origin == 'WPDX_IMPORT' %}badge-origin-import{% else %}badge-origin-app{% endif %} me-1">
+      <span class="badge {% if row.data_origin == 'WPDX_IMPORT' %}badge-origin-import{% else %}badge-origin-app{% endif %}">
         {{ 'WPdx Dataset' if row.data_origin == 'WPDX_IMPORT' else 'App Submissions' }}: {{ "{:,}".format(row.record_count) }}
       </span>
       {% endif %}
     {% endfor %}
+    <a href="{{ url_for('main.repair_priority') }}" class="btn btn-outline-aqua btn-sm">Repair Priority</a>
+    <a href="{{ url_for('main.map_view') }}" class="btn btn-outline-aqua btn-sm">Map View</a>
   </div>
 </div>
 

@@ -20,6 +20,8 @@
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.dashboard' %}active fw-semibold{% endif %}" href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
         <li class="nav-item"><a class="nav-link {% if request.endpoint in ['main.points', 'main.point_detail'] %}active fw-semibold{% endif %}" href="{{ url_for('main.points') }}">Water Points</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.repair_priority' %}active fw-semibold{% endif %}" href="{{ url_for('main.repair_priority') }}">Repair Priority</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'main.map_view' %}active fw-semibold{% endif %}" href="{{ url_for('main.map_view') }}">Map View</a></li>
         <li class="nav-item"><a class="nav-link {% if request.endpoint == 'requests_bp.new_request' %}active fw-semibold{% endif %}" href="{{ url_for('requests_bp.new_request') }}">Report Fault</a></li>
         <li class="nav-item"><a class="nav-link {% if request.endpoint == 'requests_bp.requests_board' %}active fw-semibold{% endif %}" href="{{ url_for('requests_bp.requests_board') }}">Maintenance</a></li>
         <li class="nav-item"><a class="nav-link {% if request.endpoint == 'ask.ask' %}active fw-semibold{% endif %}" href="{{ url_for('ask.ask') }}">Ask INTITI</a></li>
@@ -80,6 +82,12 @@
       }
       btn.textContent = "Working...";
     }
+  });
+  window.addEventListener("pageshow", function () {
+    document.querySelectorAll('button[type="submit"][data-original-text]').forEach(function (btn) {
+      btn.disabled = false;
+      btn.textContent = btn.dataset.originalText;
+    });
   });
 </script>
 {% block scripts %}{% endblock %}

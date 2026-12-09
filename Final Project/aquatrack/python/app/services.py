@@ -121,10 +121,29 @@ class OracleService:
                 )
                 origin_counts = _rows_to_dicts(cur)
 
+                cur.execute(
+                    """
+                    SELECT verified_row_count, finished_at, download_date
+                      FROM aquatrack.v_app_load_runs
+                     WHERE status = 'COMPLETED'
+                     ORDER BY load_run_id DESC
+                     FETCH FIRST 1 ROW ONLY
+                    """
+                )
+                refresh_rows = _rows_to_dicts(cur)
+
         known = summary["known_count"] or 0
         nf_rate = round((summary["nf_count"] or 0) * 100.0 / known, 2) if known else 0.0
+        verified_row_count = int(refresh_rows[0]["verified_row_count"]) if refresh_rows else 0
+        last_refresh = None
+        if refresh_rows and refresh_rows[0].get("finished_at") is not None:
+            fin = refresh_rows[0]["finished_at"]
+            last_refresh = fin.strftime("%Y-%m-%d %H:%M") if hasattr(fin, "strftime") else str(fin)
+
         return {
             "total_points": summary["total_points"] or 0,
+            "verified_row_count": verified_row_count,
+            "last_refresh": last_refresh,
             "non_functional_rate_pct": nf_rate,
             "open_requests": open_requests,
             "unresolved_alerts": unresolved_alerts,
@@ -203,6 +222,140 @@ class OracleService:
 
         total_pages = max((total + per_page - 1) // per_page, 1)
         return {"rows": rows, "total": total, "page": page, "total_pages": total_pages}
+
+    def get_repair_priority(
+        self,
+        district: str = "",
+        source_type: str = "",
+        page: int = 1,
+        per_page: int = 50,
+        paginate: bool = True,
+    ) -> dict[str, Any]:
+        """Rank water points by open maintenance requests, non-functional status, and risk score."""
+        clauses: list[str] = ["1 = 1"]
+        params: dict[str, Any] = {}
+        if district.strip():
+            clauses.append("wp.district_name = :district")
+            params["district"] = district.strip()
+        if source_type.strip():
+            clauses.append("wp.source_type_code = :source_type")
+            params["source_type"] = source_type.strip()
+
+        where_sql = " AND ".join(clauses)
+        order_sql = """
+            CASE WHEN req.request_id IS NOT NULL THEN 1 ELSE 0 END DESC,
+            CASE wp.effective_status
+                 WHEN 'NON_FUNCTIONAL' THEN 3
+                 WHEN 'PARTIAL' THEN 2
+                 WHEN 'UNKNOWN' THEN 1
+                 ELSE 0
+            END DESC,
+            NVL(req.days_open, 0) DESC,
+            NVL(pr.risk_score, 0) DESC,
+            wp.point_id ASC
+        """
+
+        with get_app_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    f"""
+                    SELECT COUNT(*) AS total_cnt,
+                           COUNT(CASE WHEN req.request_id IS NOT NULL THEN 1 END) AS open_req_cnt,
+                           COUNT(CASE WHEN wp.effective_status = 'NON_FUNCTIONAL' THEN 1 END) AS nf_cnt
+                      FROM aquatrack.v_water_points_all wp
+                      LEFT JOIN aquatrack.v_ai_open_requests req ON req.point_id = wp.point_id
+                     WHERE {where_sql}
+                    """,
+                    params,
+                )
+                cnt_row = cur.fetchone()
+                total = int(cnt_row[0])
+                open_req_cnt = int(cnt_row[1])
+                nf_cnt = int(cnt_row[2])
+
+                select_sql = f"""
+                    SELECT wp.point_id, wp.source_code, wp.point_name, wp.district_name,
+                           wp.province_name, wp.source_type_code, wp.source_type_label,
+                           wp.effective_status, wp.install_year, wp.latitude, wp.longitude,
+                           wp.data_origin, req.request_id, req.status AS open_request_status,
+                           req.days_open, pr.risk_score
+                      FROM aquatrack.v_water_points_all wp
+                      LEFT JOIN aquatrack.v_ai_open_requests req ON req.point_id = wp.point_id
+                      LEFT JOIN aquatrack.v_ai_predictions pr ON pr.point_id = wp.point_id
+                     WHERE {where_sql}
+                     ORDER BY {order_sql}
+                """
+                if paginate:
+                    offset = max(page - 1, 0) * per_page
+                    paged_params = {**params, "offset_rows": offset, "limit_rows": per_page}
+                    cur.execute(
+                        select_sql + "\nOFFSET :offset_rows ROWS FETCH NEXT :limit_rows ROWS ONLY",
+                        paged_params,
+                    )
+                else:
+                    cur.execute(select_sql, params)
+                rows = _rows_to_dicts(cur)
+
+        for r in rows:
+            if r.get("risk_score") is not None:
+                r["risk_score"] = float(r["risk_score"])
+            if r.get("days_open") is not None:
+                r["days_open"] = float(r["days_open"])
+            if r.get("latitude") is not None:
+                r["latitude"] = float(r["latitude"])
+            if r.get("longitude") is not None:
+                r["longitude"] = float(r["longitude"])
+
+        total_pages = max((total + per_page - 1) // per_page, 1) if paginate else 1
+        return {
+            "rows": rows,
+            "total": total,
+            "open_request_points": open_req_cnt,
+            "non_functional_points": nf_cnt,
+            "page": page,
+            "per_page": per_page,
+            "total_pages": total_pages,
+        }
+
+    def get_map_points(
+        self,
+        district: str = "",
+        source_type: str = "",
+        status: str = "",
+    ) -> list[dict[str, Any]]:
+        """Return water point coordinates and status metadata for map visualization."""
+        clauses: list[str] = ["latitude IS NOT NULL", "longitude IS NOT NULL"]
+        params: dict[str, Any] = {}
+        if district.strip():
+            clauses.append("district_name = :district")
+            params["district"] = district.strip()
+        if source_type.strip():
+            clauses.append("source_type_code = :source_type")
+            params["source_type"] = source_type.strip()
+        if status.strip():
+            clauses.append("effective_status = :status")
+            params["status"] = status.strip()
+
+        where_sql = " AND ".join(clauses)
+        with get_app_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    f"""
+                    SELECT point_id, source_code, point_name, district_name, province_name,
+                           source_type_label, effective_status, install_year,
+                           latitude, longitude, data_origin
+                      FROM aquatrack.v_water_points_all
+                     WHERE {where_sql}
+                     ORDER BY point_id
+                    """,
+                    params,
+                )
+                rows = _rows_to_dicts(cur)
+
+        for r in rows:
+            r["latitude"] = float(r["latitude"])
+            r["longitude"] = float(r["longitude"])
+        return rows
 
     def get_point_detail(self, point_id: int) -> dict[str, Any] | None:
         with get_app_connection() as conn:

@@ -94,7 +94,6 @@ def _rich_stub_runner(spec):
                 "total_points": 6108,
                 "imported_points": 6108,
                 "app_submitted_points": 0,
-                "test_points": 0,
                 "functional_count": 3736,
                 "partial_count": 241,
                 "non_functional_count": 2131,

@@ -69,7 +69,7 @@ class StubService:
                     "imported_status": "FUNCTIONAL",
                     "reported_status": None,
                     "effective_status": "FUNCTIONAL",
-                    "install_year": 2010,
+                    "install_year": None,
                     "data_origin": "WPDX_IMPORT",
                 }
             ],
@@ -77,6 +77,54 @@ class StubService:
             "page": 1,
             "total_pages": 1,
         }
+
+    def get_repair_priority(self, district: str = "", source_type: str = "", page: int = 1, per_page: int = 50, paginate: bool = True):
+        rows = [
+            {
+                "point_id": 205,
+                "source_code": "RW-NF-001",
+                "point_name": "Kibungo Tap",
+                "district_name": district or "Ruhango",
+                "province_name": "Southern",
+                "source_type_code": source_type or "BOREHOLE",
+                "source_type_label": "Borehole/Tubewell",
+                "effective_status": "NON_FUNCTIONAL",
+                "install_year": None,
+                "latitude": -2.18,
+                "longitude": 29.78,
+                "data_origin": "WPDX_IMPORT",
+                "request_id": 12,
+                "open_request_status": "OPEN",
+                "days_open": 4.5,
+                "risk_score": 0.912,
+            }
+        ]
+        return {
+            "rows": rows,
+            "total": len(rows),
+            "open_request_points": 1,
+            "non_functional_points": 1,
+            "page": page,
+            "per_page": per_page,
+            "total_pages": 1,
+        }
+
+    def get_map_points(self, district: str = "", source_type: str = "", status: str = ""):
+        return [
+            {
+                "point_id": 205,
+                "source_code": "RW-NF-001",
+                "point_name": "Kibungo Tap",
+                "district_name": district or "Ruhango",
+                "province_name": "Southern",
+                "source_type_label": "Borehole/Tubewell",
+                "effective_status": status or "NON_FUNCTIONAL",
+                "install_year": None,
+                "latitude": -2.18,
+                "longitude": 29.78,
+                "data_origin": "WPDX_IMPORT",
+            }
+        ]
 
     def get_point_detail(self, point_id: int):
         if point_id == 999999:
@@ -168,7 +216,6 @@ class StubService:
                         "total_points": 6108,
                         "imported_points": 6108,
                         "app_submitted_points": 0,
-                        "test_points": 0,
                         "functional_count": 3736,
                         "partial_count": 241,
                         "non_functional_count": 2131,
@@ -283,7 +330,21 @@ def test_all_ora_20xxx_errors_mapped_cleanly():
 
 
 def test_unauthenticated_redirects_to_login(client):
-    for path in ["/dashboard", "/points", "/points/101", "/requests/new", "/requests", "/admin/users", "/admin/audit", "/admin/load", "/ask"]:
+    for path in [
+        "/dashboard",
+        "/points",
+        "/points/101",
+        "/repair-priority",
+        "/repair-priority/export.csv",
+        "/map",
+        "/api/map-points",
+        "/requests/new",
+        "/requests",
+        "/admin/users",
+        "/admin/audit",
+        "/admin/load",
+        "/ask",
+    ]:
         resp = client.get(path)
         assert resp.status_code == 302
         assert "/login" in resp.headers["Location"]
@@ -308,8 +369,42 @@ def test_login_errors_and_success(client):
 
 def test_role_restrictions_and_all_pages(client):
     _login(client, "citizen@aquatrack.rw")
-    assert client.get("/dashboard").status_code == 200
-    assert client.get("/points").status_code == 200
+    dash = client.get("/dashboard")
+    assert dash.status_code == 200
+    assert b"6,114" in dash.data
+    assert b"Last data refresh:" in dash.data
+    assert b"Status Legend:" in dash.data
+    assert b"TEST_DATA" not in dash.data
+
+    pts = client.get("/points")
+    assert pts.status_code == 200
+    assert b"Unknown" in pts.data
+    assert b"TEST_DATA" not in pts.data
+
+    prio = client.get("/repair-priority?district=Ruhango&source_type=BOREHOLE")
+    assert prio.status_code == 200
+    assert b"Repair Priority List" in prio.data
+    assert b"RW-NF-001" in prio.data
+    assert b"Unknown" in prio.data
+
+    csv_resp = client.get("/repair-priority/export.csv?district=Ruhango&source_type=BOREHOLE")
+    assert csv_resp.status_code == 200
+    assert "text/csv" in csv_resp.content_type
+    assert b"Priority Rank" in csv_resp.data
+    assert b"RW-NF-001" in csv_resp.data
+    assert b"Unknown" in csv_resp.data
+
+    map_page = client.get("/map")
+    assert map_page.status_code == 200
+    assert b"Rwanda Water Points Map" in map_page.data
+    assert b"Status Legend:" in map_page.data
+
+    map_api = client.get("/api/map-points?district=Ruhango")
+    assert map_api.status_code == 200
+    payload = map_api.get_json()
+    assert payload["total"] == 1
+    assert payload["points"][0]["source_code"] == "RW-NF-001"
+
     assert client.get("/points/101").status_code == 200
     assert client.get("/points/999999").status_code == 404
     assert client.get("/requests/new").status_code == 200
@@ -334,9 +429,16 @@ def test_role_restrictions_and_all_pages(client):
     )
     assert b"The coordinates are outside Rwanda." in bad_coord.data
 
-    # Admin accesses all admin routes
+    # Admin accesses all admin routes and creates account
     _login(client, "grader@aquatrack.rw")
     assert client.get("/admin/users").status_code == 200
+    create_resp = client.post(
+        "/admin/users",
+        data={"action": "create", "full_name": "Field Citizen", "email": "field@aquatrack.rw", "password": "StrongPass123", "role_code": "CITIZEN", "district_id": "5"},
+        follow_redirects=True,
+    )
+    assert create_resp.status_code == 200
+    assert b"Created account #11" in create_resp.data
     assert client.get("/admin/audit").status_code == 200
     assert client.get("/admin/load").status_code == 200
 
