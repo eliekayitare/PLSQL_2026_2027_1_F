@@ -2,7 +2,6 @@
 
 ## Entity-Relationship Diagram
 
-![DSMS Entity-Relationship Diagram](er_diagram.png)
 
 ```mermaid
 erDiagram
