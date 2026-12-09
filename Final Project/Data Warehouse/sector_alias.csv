@@ -1,0 +1,336 @@
+alias_id,sector_id,alias_text,alias_key,alias_kind,confidence,source_tag
+1,2,Juru trading centre,jurutradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+2,4,Mareba trading centre,marebatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+3,5,Mayange Millennium Village,mayangemillenniumvillage,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+4,8,Ngeruka trading centre,ngerukatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+5,9,Ntarama Genocide Memorial,ntaramagenocidememorial,LANDMARK,HIGH,AI_SUGGESTED unverified
+6,10,Nyamata Genocide Memorial,nyamatagenocidememorial,LANDMARK,HIGH,AI_SUGGESTED unverified
+7,12,Bugesera International Airport,bugeserainternationalairport,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+8,13,Ruhuha trading centre,ruhuhatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+9,14,Lake Rweru,lakerweru,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+10,16,Bushenya Health Post,bushenyahealthpost,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+11,17,Butaro Cancer Centre,butarocancercentre,LANDMARK,HIGH,AI_SUGGESTED unverified
+12,17,Butaro Hospital,butarohospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+13,17,UGHE,ughe,LANDMARK,HIGH,AI_SUGGESTED unverified
+14,17,University of Global Health Equity,universityofglobalhealthequity,LANDMARK,HIGH,AI_SUGGESTED unverified
+15,18,Cyanika Border Post,cyanikaborderpost,LANDMARK,HIGH,AI_SUGGESTED unverified
+16,21,Rwasa Health Post,rwasahealthpost,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+17,29,Rugendabari,rugendabari,SPELLING,MEDIUM,AI_SUGGESTED unverified
+18,33,Busengo trading centre,busengotradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+19,36,Kabaya,kabaya,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+20,36,Rusagara,rusagara,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+21,38,Janja trading centre,janjatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+22,48,Nemba trading centre,nembatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+23,49,Ruli Hospital,rulihospital,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+24,49,Ruli trading centre,rulitradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+25,51,Rushashi town,rushashitown,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+26,53,Gatsata trading centre,gatsatatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+27,55,Gisozi Genocide Memorial,gisozigenocidememorial,LANDMARK,HIGH,AI_SUGGESTED unverified
+28,58,Kacyiru Government Offices,kacyirugovernmentoffices,LANDMARK,HIGH,AI_SUGGESTED unverified
+29,58,Office of the President,officeofthepresident,LANDMARK,HIGH,AI_SUGGESTED unverified
+30,59,KCC,kcc,LANDMARK,HIGH,AI_SUGGESTED unverified
+31,59,Kigali Convention Centre,kigaliconventioncentre,LANDMARK,HIGH,AI_SUGGESTED unverified
+32,60,Kimironko Market,kimironkomarket,LANDMARK,HIGH,AI_SUGGESTED unverified
+33,61,Nyarutarama,nyarutarama,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+34,64,Amahoro Stadium,amahorostadium,LANDMARK,HIGH,AI_SUGGESTED unverified
+35,64,BK Arena,bkarena,LANDMARK,HIGH,AI_SUGGESTED unverified
+36,64,Nyarutarama Golf Course,nyarutaramagolfcourse,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+37,64,Stade Amahoro,stadeamahoro,LANDMARK,HIGH,AI_SUGGESTED unverified
+38,65,Intare Conference Arena,intareconferencearena,LANDMARK,HIGH,AI_SUGGESTED unverified
+39,65,Kigali Innovation City,kigaliinnovationcity,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+40,67,Gasange trading centre,gasangetradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+41,68,Gatsibo Market,gatsibomarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+42,68,Gisiza Market,gisizamarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+43,69,Gitoki Health Centre,gitokihealthcentre,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+44,70,Kabarore Market,kabaroremarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+45,70,Marimba Market,marimbamarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+46,72,Kiramuruzi Market,kiramuruzimarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+47,72,Kiramuruzi trading centre,kiramuruzitradingcentre,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+48,73,Kiziguro District Hospital,kizigurodistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+49,73,Ndatemwa Market,ndatemwamarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+50,74,Muhura trading centre,muhuratradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+51,75,Lake Muhazi,lakemuhazi,LANDMARK,LOW,AI_SUGGESTED unverified
+52,76,Mugera Market,mugeramarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+53,76,Ngarama District Hospital,ngaramadistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+54,77,Nyagihanga Health Centre,nyagihangahealthcentre,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+55,78,Karufuri Market,karufurimarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+56,79,Gikoma Market,gikomamarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+57,80,Akagera National Park entrance,akageranationalparkentrance,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+58,83,Byumba District Hospital,byumbadistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+59,83,Byumba Hospital,byumbahospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+60,83,Byumba Level Two Teaching Hospital,byumbaleveltwoteachinghospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+61,83,Byumba town,byumbatown,NICKNAME,HIGH,AI_SUGGESTED unverified
+62,83,Byumba town centre,byumbatowncentre,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+63,95,Rubaya trading centre,rubayatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+64,96,Rukomo trading centre,rukomotradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+65,98,Rutare trading centre,rutaretradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+66,102,Gikonko trading centre,gikonkotradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+67,103,Gishubi trading centre,gishubitradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+68,104,Kansi trading centre,kansitradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+69,105,Kibirizi trading centre,kibirizitradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+70,106,Kigembe trading centre,kigembetradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+71,107,Mamba trading centre,mambatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+72,108,Muganza trading centre,muganzatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+73,109,Mugombwa Camp,mugombwacamp,LANDMARK,HIGH,AI_SUGGESTED unverified
+74,109,Mugombwa Refugee Camp,mugombwarefugeecamp,LANDMARK,HIGH,AI_SUGGESTED unverified
+75,112,Ndora trading centre,ndoratradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+76,113,Nyanza town,nyanzatown,NEIGHBOURHOOD,LOW,AI_SUGGESTED unverified
+77,114,Save Catholic Mission,savecatholicmission,LANDMARK,HIGH,AI_SUGGESTED unverified
+78,114,Save Mission,savemission,LANDMARK,HIGH,AI_SUGGESTED unverified
+79,116,Butare,butare,OLD_NAME,HIGH,AI_SUGGESTED unverified
+80,116,Butare town,butaretown,NICKNAME,HIGH,AI_SUGGESTED unverified
+81,116,Huye town,huyetown,NICKNAME,HIGH,AI_SUGGESTED unverified
+82,116,National University of Rwanda,nationaluniversityofrwanda,OLD_NAME,HIGH,AI_SUGGESTED unverified
+83,116,University of Rwanda Huye Campus,universityofrwandahuyecampus,LANDMARK,HIGH,AI_SUGGESTED unverified
+84,116,UR Huye Campus,urhuyecampus,LANDMARK,HIGH,AI_SUGGESTED unverified
+85,118,Kigoma trading centre,kigomatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+86,119,Kinazi trading centre,kinazitradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+87,120,Maraba coffee,marabacoffee,NICKNAME,MEDIUM,AI_SUGGESTED unverified
+88,120,Maraba Coffee Washing Station,marabacoffeewashingstation,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+89,123,Ngoma trading centre,ngomatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+90,127,Simbi Lake,simbilake,LANDMARK,HIGH,AI_SUGGESTED unverified
+91,128,Tumba Campus,tumbacampus,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+92,129,Ruyenzi,ruyenzi,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+93,129,Ruyenzi trading centre,ruyenzitradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+94,130,Karama trading centre,karamatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+95,133,Mugina trading centre,muginatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+96,134,Musambira trading centre,musambiratradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+97,137,Nyarubaka trading centre,nyarubakatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+98,138,Rugarika trading centre,rugarikatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+99,139,Rukoma trading centre,rukomatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+100,140,Runda trading centre,rundatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+101,141,Home Saint Jean,homesaintjean,LANDMARK,HIGH,AI_SUGGESTED unverified
+102,141,Kibuye,kibuye,OLD_NAME,HIGH,AI_SUGGESTED unverified
+103,141,Kibuye Genocide Memorial,kibuyegenocidememorial,LANDMARK,HIGH,AI_SUGGESTED unverified
+104,141,Kibuye Stadium,kibuyestadium,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+105,141,Kibuye town,kibuyetown,NICKNAME,HIGH,AI_SUGGESTED unverified
+106,141,Lake Kivu waterfront,lakekivuwaterfront,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+107,149,Rubengera town,rubengeratown,NICKNAME,MEDIUM,AI_SUGGESTED unverified
+108,149,Rubengera trading centre,rubengeratradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+109,154,Gahini Anglican Church,gahinianglicanchurch,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+110,154,Gahini Hospital,gahinihospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+111,154,Gahini Mission,gahinimission,LANDMARK,HIGH,AI_SUGGESTED unverified
+112,156,Kabarondo Health Centre,kabarondohealthcentre,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+113,156,Kabarondo trading centre,kabarondotradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+114,157,Mukarange trading centre,mukarangetradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+115,161,Akagera National Park,akageranationalpark,LANDMARK,LOW,AI_SUGGESTED unverified
+116,162,Nyamirama trading centre,nyamiramatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+117,163,Rukara trading centre,rukaratradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+118,165,Rwinkwavu District Hospital,rwinkwavudistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+119,165,Rwinkwavu Hospital,rwinkwavuhospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+120,166,Gahanga Cricket Stadium,gahangacricketstadium,LANDMARK,HIGH,AI_SUGGESTED unverified
+121,166,Kigali Cricket Ground,kigalicricketground,LANDMARK,HIGH,AI_SUGGESTED unverified
+122,167,Gatenga trading centre,gatengatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+123,168,Expo Grounds,expogrounds,LANDMARK,HIGH,AI_SUGGESTED unverified
+124,168,Gikondo Expo Ground,gikondoexpoground,LANDMARK,HIGH,AI_SUGGESTED unverified
+125,168,Gikondo Industrial Area,gikondoindustrialarea,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+126,168,Kigali Convention Centre,kigaliconventioncentre,LANDMARK,LOW,AI_SUGGESTED unverified
+127,170,Kanombe Airport,kanombeairport,LANDMARK,HIGH,AI_SUGGESTED unverified
+128,170,Kanombe Military Hospital,kanombemilitaryhospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+129,170,Kigali International Airport,kigaliinternationalairport,LANDMARK,HIGH,AI_SUGGESTED unverified
+130,171,Kicukiro Centre,kicukirocentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+131,173,Masaka Hospital,masakahospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+132,173,Masaka Industrial Zone,masakaindustrialzone,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+133,174,Sonatubes,sonatubes,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+134,174,Sonatubes Junction,sonatubesjunction,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+135,175,Kanombe Airport,kanombeairport,LANDMARK,LOW,AI_SUGGESTED unverified
+136,175,Kigali International Airport,kigaliinternationalairport,LANDMARK,LOW,AI_SUGGESTED unverified
+137,180,Kirehe District Hospital,kirehedistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+138,180,Kirehe town,kirehetown,NICKNAME,HIGH,AI_SUGGESTED unverified
+139,181,Mahama Camp,mahamacamp,LANDMARK,HIGH,AI_SUGGESTED unverified
+140,181,Mahama Refugee Camp,mahamarefugeecamp,LANDMARK,HIGH,AI_SUGGESTED unverified
+141,185,Nasho Irrigation Scheme,nashoirrigationscheme,LANDMARK,HIGH,AI_SUGGESTED unverified
+142,185,Nasho Lake,nasholake,LANDMARK,HIGH,AI_SUGGESTED unverified
+143,192,Gitarama,gitarama,OLD_NAME,HIGH,AI_SUGGESTED unverified
+144,192,Gitarama town,gitaramatown,OLD_NAME,HIGH,AI_SUGGESTED unverified
+145,192,Muhanga taxi park,muhangataxipark,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+146,192,Muhanga town,muhangatown,NICKNAME,HIGH,AI_SUGGESTED unverified
+147,195,Muhanga town centre,muhangatowncentre,NEIGHBOURHOOD,LOW,AI_SUGGESTED unverified
+148,195,Nyamabuye town,nyamabuyetown,NICKNAME,MEDIUM,AI_SUGGESTED unverified
+149,199,Shyogwe Anglican Cathedral,shyogweanglicancathedral,LANDMARK,HIGH,AI_SUGGESTED unverified
+150,199,Shyogwe Cathedral,shyogwecathedral,LANDMARK,HIGH,AI_SUGGESTED unverified
+151,200,Busogo Campus,busogocampus,LANDMARK,HIGH,AI_SUGGESTED unverified
+152,200,INES-Ruhengeri,inesruhengeri,LANDMARK,HIGH,AI_SUGGESTED unverified
+153,206,Kinigi Park Headquarters,kinigiparkheadquarters,LANDMARK,HIGH,AI_SUGGESTED unverified
+154,206,Kinigi tourism centre,kinigitourismcentre,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+155,206,Volcanoes National Park Headquarters,volcanoesnationalparkheadquarters,LANDMARK,HIGH,AI_SUGGESTED unverified
+156,207,Musanze town,musanzetown,NICKNAME,HIGH,AI_SUGGESTED unverified
+157,207,Musanze town centre,musanzetowncentre,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+158,207,Ruhengeri,ruhengeri,OLD_NAME,HIGH,AI_SUGGESTED unverified
+159,207,Ruhengeri Hospital,ruhengerihospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+160,207,Ruhengeri taxi park,ruhengeritaxipark,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+161,207,Ruhengeri town,ruhengeritown,OLD_NAME,HIGH,AI_SUGGESTED unverified
+162,209,Musanze bus park,musanzebuspark,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+163,209,Musanze market,musanzemarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+164,209,Musanze taxi park,musanzetaxipark,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+165,209,Musanze town,musanzetown,NICKNAME,HIGH,AI_SUGGESTED unverified
+166,209,Ruhengeri,ruhengeri,OLD_NAME,LOW,AI_SUGGESTED unverified
+167,209,Ruhengeri market,ruhengerimarket,OLD_NAME,LOW,AI_SUGGESTED unverified
+168,209,Ruhengeri town,ruhengeritown,OLD_NAME,LOW,AI_SUGGESTED unverified
+169,211,Nyange Genocide Memorial,nyangegenocidememorial,LANDMARK,HIGH,AI_SUGGESTED unverified
+170,214,Shingiro trading centre,shingirotradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+171,219,Kibungo Catholic Cathedral,kibungocatholiccathedral,LANDMARK,HIGH,AI_SUGGESTED unverified
+172,219,Kibungo Hospital,kibungohospital,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+173,219,Kibungo market,kibungomarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+174,219,Kibungo town,kibungotown,NICKNAME,HIGH,AI_SUGGESTED unverified
+175,219,Ngoma District Hospital,ngomadistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+176,220,Mugesera Genocide Memorial,mugeseragenocidememorial,LANDMARK,HIGH,AI_SUGGESTED unverified
+177,220,Mugesera Memorial Site,mugeseramemorialsite,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+178,224,Rukira trading centre,rukiratradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+179,225,Rukumberi Genocide Memorial,rukumberigenocidememorial,LANDMARK,HIGH,AI_SUGGESTED unverified
+180,227,Sake trading centre,saketradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+181,228,Zaza Catholic Mission,zazacatholicmission,LANDMARK,HIGH,AI_SUGGESTED unverified
+182,228,Zaza Mission,zazamission,LANDMARK,HIGH,AI_SUGGESTED unverified
+183,232,Kabaya District Hospital,kabayadistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+184,232,Kabaya Hospital,kabayahospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+185,232,Kabaya town,kabayatown,NICKNAME,HIGH,AI_SUGGESTED unverified
+186,237,Muhororo Hospital,muhororohospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+187,239,Ngororero District Hospital,ngororerodistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+188,239,Ngororero market,ngororeromarket,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+189,239,Ngororero town,ngororerotown,NICKNAME,HIGH,AI_SUGGESTED unverified
+190,240,Nyange trading centre,nyangetradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+191,242,Bigogwe trading centre,bigogwetradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+192,243,Jenda trading centre,jendatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+193,246,Karago trading centre,karagotradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+194,248,Mukamira military camp,mukamiramilitarycamp,LANDMARK,HIGH,AI_SUGGESTED unverified
+195,248,Mukamira town,mukamiratown,NICKNAME,HIGH,AI_SUGGESTED unverified
+196,248,Mukamira trading centre,mukamiratradingcentre,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+197,250,Rambura trading centre,ramburatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+198,253,Shyira Anglican Hospital,shyiraanglicanhospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+199,253,Shyira Hospital,shyirahospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+200,254,Gatunda trading centre,gatundatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+201,256,Karangazi trading centre,karangazitradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+202,259,Matimba trading centre,matimbatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+203,263,Nyagatare bus park,nyagatarebuspark,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+204,263,Nyagatare District Hospital,nyagataredistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+205,263,Nyagatare market,nyagataremarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+206,263,Nyagatare Stadium,nyagatarestadium,LANDMARK,HIGH,AI_SUGGESTED unverified
+207,263,Nyagatare town,nyagataretown,NICKNAME,HIGH,AI_SUGGESTED unverified
+208,264,Rukomo trading centre,rukomotradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+209,266,Rwimiyaga trading centre,rwimiyagatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+210,267,Tabagwe trading centre,tabagwetradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+211,270,Gasaka trading centre,gasakatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+212,270,Nyamagabe District Hospital,nyamagabedistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+213,270,Nyamagabe market,nyamagabemarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+214,270,Nyamagabe town,nyamagabetown,NICKNAME,HIGH,AI_SUGGESTED unverified
+215,272,Kaduha Hospital,kaduhahospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+216,272,Kaduha trading centre,kaduhatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+217,276,Kitabi College,kitabicollege,LANDMARK,HIGH,AI_SUGGESTED unverified
+218,276,Kitabi College of Conservation and Environmental Management,kitabicollegeofconservationandenvironmentalmanagement,LANDMARK,HIGH,AI_SUGGESTED unverified
+219,280,Musebeya trading centre,musebeyatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+220,281,Mushubi trading centre,mushubitradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+221,285,Bushekeri trading centre,bushekeritradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+222,286,Bushenge Hospital,bushengehospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+223,286,Bushenge market,bushengemarket,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+224,286,Bushenge town,bushengetown,NICKNAME,HIGH,AI_SUGGESTED unverified
+225,288,Gihombo trading centre,gihombotradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+226,289,Kagano trading centre,kaganotradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+227,290,Kanjongo trading centre,kanjongotradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+228,292,Karengera trading centre,karengeratradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+229,293,Kirimbi trading centre,kirimbitradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+230,299,Shangi trading centre,shangitradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+231,300,Nyanza District Hospital,nyanzadistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+232,300,Nyanza King's Palace,nyanzakingspalace,LANDMARK,HIGH,AI_SUGGESTED unverified
+233,300,Nyanza Royal Palace,nyanzaroyalpalace,LANDMARK,HIGH,AI_SUGGESTED unverified
+234,300,Nyanza town,nyanzatown,NICKNAME,HIGH,AI_SUGGESTED unverified
+235,300,Rukari,rukari,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+236,300,Rukari King's Palace,rukarikingspalace,LANDMARK,HIGH,AI_SUGGESTED unverified
+237,312,Central Business District,centralbusinessdistrict,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+238,312,City Centre,citycentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+239,312,Kigali CBD,kigalicbd,NICKNAME,HIGH,AI_SUGGESTED unverified
+240,312,Kigali City Centre,kigalicitycentre,NICKNAME,HIGH,AI_SUGGESTED unverified
+241,312,Kigali Heights,kigaliheights,LANDMARK,LOW,AI_SUGGESTED unverified
+242,313,Kimisagara Market,kimisagaramarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+243,313,Kimisagara Taxi Park,kimisagarataxipark,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+244,315,Central University Hospital of Kigali,centraluniversityhospitalofkigali,LANDMARK,HIGH,AI_SUGGESTED unverified
+245,315,CHUK,chuk,LANDMARK,HIGH,AI_SUGGESTED unverified
+246,315,Muhima Hospital,muhimahospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+247,315,University Teaching Hospital of Kigali,universityteachinghospitalofkigali,LANDMARK,HIGH,AI_SUGGESTED unverified
+248,317,Biryogo,biryogo,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+249,317,Green Corner,greencorner,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+250,317,Mumena,mumena,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+251,317,Nyamirambo Market,nyamirambomarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+252,317,Nyamirambo Stadium,nyamirambostadium,LANDMARK,HIGH,AI_SUGGESTED unverified
+253,317,Nyamirambo town,nyamirambotown,NICKNAME,HIGH,AI_SUGGESTED unverified
+254,317,Stade Mumena,stademumena,LANDMARK,HIGH,AI_SUGGESTED unverified
+255,318,Kigali old town,kigalioldtown,OLD_NAME,LOW,AI_SUGGESTED unverified
+256,319,Rwezamenyo Market,rwezamenyomarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+257,319,Rwezamenyo taxi park,rwezamenyotaxipark,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+258,322,Kibeho Apparition Site,kibehoapparitionsite,LANDMARK,HIGH,AI_SUGGESTED unverified
+259,322,Kibeho Basilica,kibehobasilica,LANDMARK,LOW,AI_SUGGESTED unverified
+260,322,Kibeho Holy Land,kibehoholyland,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+261,322,Kibeho Marian Shrine,kibehomarianshrine,LANDMARK,HIGH,AI_SUGGESTED unverified
+262,322,Kibeho pilgrimage site,kibehopilgrimagesite,LANDMARK,HIGH,AI_SUGGESTED unverified
+263,322,Kibeho Sanctuary,kibehosanctuary,LANDMARK,HIGH,AI_SUGGESTED unverified
+264,322,Kibeho town,kibehotown,NICKNAME,HIGH,AI_SUGGESTED unverified
+265,328,Ngoma trading centre,ngomatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+266,329,Nyabimata trading centre,nyabimatatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+267,331,Ruheru trading centre,ruherutradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+268,332,Ruramba trading centre,rurambatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+269,333,Rusenge trading centre,rusengetradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+270,337,Gisenyi Airport,gisenyiairport,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+271,337,Gisenyi Beach,gisenyibeach,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+272,337,Gisenyi Public Beach,gisenyipublicbeach,LANDMARK,HIGH,AI_SUGGESTED unverified
+273,337,Gisenyi town,gisenyitown,NICKNAME,HIGH,AI_SUGGESTED unverified
+274,337,Goma border,gomaborder,LANDMARK,LOW,AI_SUGGESTED unverified
+275,337,Grande Barrière,grandebarriere,LANDMARK,HIGH,AI_SUGGESTED unverified
+276,337,La Corniche,lacorniche,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+277,337,Petite Barrière,petitebarriere,LANDMARK,HIGH,AI_SUGGESTED unverified
+278,344,Gisenyi,gisenyi,OLD_NAME,LOW,AI_SUGGESTED unverified
+279,344,Gisenyi town,gisenyitown,OLD_NAME,LOW,AI_SUGGESTED unverified
+280,344,Rubavu District Hospital,rubavudistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+281,344,Rubavu market,rubavumarket,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+282,344,Rubavu Stadium,rubavustadium,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+283,344,Rubavu town,rubavutown,NICKNAME,HIGH,AI_SUGGESTED unverified
+284,344,Umuganda Stadium,umugandastadium,LANDMARK,HIGH,AI_SUGGESTED unverified
+285,345,Rugerero Genocide Memorial,rugererogenocidememorial,LANDMARK,HIGH,AI_SUGGESTED unverified
+286,345,Rugerero Memorial Site,rugereromemorialsite,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+287,347,Byimana Catholic Parish,byimanacatholicparish,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+288,347,Byimana School of Sciences,byimanaschoolofsciences,LANDMARK,HIGH,AI_SUGGESTED unverified
+289,349,Kinazi trading centre,kinazitradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+290,354,Ruhango District Hospital,ruhangodistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+291,354,Ruhango market,ruhangomarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+292,354,Ruhango taxi park,ruhangotaxipark,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+293,354,Ruhango town,ruhangotown,NICKNAME,HIGH,AI_SUGGESTED unverified
+294,355,Base trading centre,basetradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+295,357,Bushoki trading centre,bushokitradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+296,361,Kinihira trading centre,kinihiratradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+297,362,Kisaro trading centre,kisarotradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+298,363,Masoro trading centre,masorotradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+299,366,Ngoma trading centre,ngomatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+300,370,Shyorongi trading centre,shyorongitradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+301,371,Tumba trading centre,tumbatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+302,372,Bugarama market,bugaramamarket,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+303,372,Bugarama Sugar Estate,bugaramasugarestate,LANDMARK,HIGH,AI_SUGGESTED unverified
+304,372,Bugarama Sugar Factory,bugaramasugarfactory,LANDMARK,HIGH,AI_SUGGESTED unverified
+305,372,Bugarama town,bugaramatown,NICKNAME,HIGH,AI_SUGGESTED unverified
+306,377,Cyangugu,cyangugu,OLD_NAME,HIGH,AI_SUGGESTED unverified
+307,377,Cyangugu town,cyangugutown,OLD_NAME,HIGH,AI_SUGGESTED unverified
+308,377,Gihundwe Hospital,gihundwehospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+309,377,Rusizi District Hospital,rusizidistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+310,380,Cyangugu,cyangugu,OLD_NAME,LOW,AI_SUGGESTED unverified
+311,380,Cyangugu town,cyangugutown,OLD_NAME,LOW,AI_SUGGESTED unverified
+312,380,Kamembe Airport,kamembeairport,LANDMARK,HIGH,AI_SUGGESTED unverified
+313,380,Kamembe market,kamembemarket,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+314,380,Kamembe town,kamembetown,NICKNAME,HIGH,AI_SUGGESTED unverified
+315,380,Rusizi International Airport,rusiziinternationalairport,LANDMARK,HIGH,AI_SUGGESTED unverified
+316,384,Nkombo Island,nkomboisland,LANDMARK,HIGH,AI_SUGGESTED unverified
+317,390,Lake Kivu,lakekivu,LANDMARK,LOW,AI_SUGGESTED unverified
+318,391,Kibuye-Rubengera road junction,kibuyerubengeraroadjunction,LANDMARK,LOW,AI_SUGGESTED unverified
+319,393,Kivumu trading centre,kivumutradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+320,396,Murunda Hospital,murundahospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+321,398,Mushonyi trading centre,mushonyitradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+322,401,Ruhango trading centre,ruhangotradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+323,402,Rusebeya trading centre,rusebeyatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+324,407,Rwamagana bus park,rwamaganabuspark,LANDMARK,HIGH,AI_SUGGESTED unverified
+325,407,Rwamagana District Hospital,rwamaganadistricthospital,LANDMARK,HIGH,AI_SUGGESTED unverified
+326,407,Rwamagana market,rwamaganamarket,NEIGHBOURHOOD,HIGH,AI_SUGGESTED unverified
+327,407,Rwamagana Stadium,rwamaganastadium,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+328,407,Rwamagana taxi park,rwamaganataxipark,LANDMARK,MEDIUM,AI_SUGGESTED unverified
+329,407,Rwamagana town,rwamaganatown,NICKNAME,HIGH,AI_SUGGESTED unverified
+330,408,Lake Muhazi,lakemuhazi,LANDMARK,HIGH,AI_SUGGESTED unverified
+331,408,Muhazi lakeside,muhazilakeside,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+332,411,Musha trading centre,mushatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+333,412,Muyumbu trading centre,muyumbutradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+334,415,Nzige trading centre,nzigetradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
+335,416,Rubona trading centre,rubonatradingcentre,NEIGHBOURHOOD,MEDIUM,AI_SUGGESTED unverified
