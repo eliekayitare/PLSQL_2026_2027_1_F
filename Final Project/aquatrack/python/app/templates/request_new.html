@@ -1,36 +1,40 @@
 {% extends "base.html" %}
-{% block title %}Open Maintenance Request — AquaTrack{% endblock %}
+{% block title %}Report a Water Point Fault — AquaTrack Rwanda{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
   <div class="col-md-8">
     <div class="card">
-      <div class="card-header card-header-aqua">Open Maintenance Request (<code>pkg_requests.open_request</code>)</div>
+      <div class="card-header card-header-aqua">Report a Water Point Fault</div>
       <div class="card-body">
         <p class="small text-muted">
-          Business rules enforced in Oracle PL/SQL: only <code>CITIZEN</code> or <code>ADMIN</code> can open requests,
-          citizens are restricted to their assigned district (<strong>{{ session['user']['district_name'] or 'All (Admin)' }}</strong>),
-          and each water point may have at most one open/assigned request at a time.
+          Submit a maintenance request for a broken or failing water point.
+          {% if session['user']['district_name'] %}
+          Your account may submit requests within <strong>{{ session['user']['district_name'] }}</strong> district.
+          {% endif %}
+          Only one open request is allowed per water point at a time.
         </p>
         {% if points_list %}
         <form method="post" action="{{ url_for('requests_bp.new_request') }}">
           <div class="mb-3">
-            <label for="point_id" class="form-label">Select Water Point</label>
+            <label for="point_id" class="form-label">Water Point</label>
             <select class="form-select" id="point_id" name="point_id" required>
               {% for pt in points_list %}
               <option value="{{ pt.point_id }}" {% if selected_point_id and pt.point_id == selected_point_id %}selected{% endif %}>
-                [{{ pt.district_name }}] {{ pt.source_code }} — {{ pt.point_name or '-' }} ({{ pt.effective_status }}, {{ pt.data_origin }})
+                [{{ pt.district_name }}] {{ pt.source_code }} — {{ pt.point_name or 'Unknown' }} ({{ pt.effective_status }})
               </option>
               {% endfor %}
             </select>
           </div>
           <div class="mb-3">
             <label for="description" class="form-label">Fault Description</label>
-            <textarea class="form-control" id="description" name="description" rows="3" required minlength="3" placeholder="Describe the fault (e.g., Broken handpump handle, no water flow)"></textarea>
+            <textarea class="form-control" id="description" name="description" rows="3" required minlength="3" placeholder="Describe the observed water point fault"></textarea>
           </div>
-          <button type="submit" class="btn btn-aqua">Submit Request</button>
+          <button type="submit" class="btn btn-aqua">Submit Fault Report</button>
         </form>
         {% else %}
-        <p class="text-muted mb-0">No water points available yet. Load the WPdx dataset or register a point first.</p>
+        <div class="alert alert-light border mb-0">
+          No water points are loaded in the system yet. Import the WPdx dataset or register a water point first.
+        </div>
         {% endif %}
       </div>
     </div>

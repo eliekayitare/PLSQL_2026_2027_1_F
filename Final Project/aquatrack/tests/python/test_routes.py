@@ -20,39 +20,28 @@ from python.db import ERROR_MESSAGES, map_oracle_error
 class StubService:
     """In-memory stub simulating OracleService and PL/SQL business rule errors."""
 
-    def list_demo_accounts(self):
-        return [
-            {
-                "user_id": 1,
-                "full_name": "Demo Citizen (Rulindo)",
-                "role_code": "CITIZEN",
-                "district_name": "Rulindo",
-                "email": "citizen.demo@aquatrack.test",
-                "is_active": "Y",
-                "data_origin": "TEST_DATA",
-            }
-        ]
-
     def authenticate_user(self, email: str, password: str):
-        if email == "inactive@aquatrack.test":
+        if email == "inactive@aquatrack.rw":
             raise AquaTrackError(ERROR_MESSAGES[20001])
         if password != "ValidPass123":
             raise AquaTrackError("Invalid email or password.")
-        role = "ADMIN" if "admin" in email else ("TECHNICIAN" if "tech" in email else "CITIZEN")
+        role = "ADMIN" if "admin" in email or "grader" in email else ("TECHNICIAN" if "tech" in email else "CITIZEN")
         return {
             "user_id": 10 if role == "ADMIN" else (2 if role == "TECHNICIAN" else 1),
             "role_code": role,
             "district_id": None if role == "ADMIN" else 5,
             "district_name": None if role == "ADMIN" else "Rulindo",
-            "full_name": f"Test {role}",
-            "data_origin": "TEST_DATA",
+            "full_name": f"AquaTrack {role.title()}",
+            "data_origin": "APP_SUBMISSION",
         }
 
     def get_dashboard_data(self):
         return {
             "total_points": 6108,
+            "verified_row_count": 6114,
+            "last_refresh": "2026-12-09 10:00",
             "non_functional_rate_pct": 34.94,
-            "open_requests": 1,
+            "open_requests": 0,
             "unresolved_alerts": 1253,
             "status_counts": {"FUNCTIONAL": 3731, "PARTIAL": 241, "NON_FUNCTIONAL": 2136, "UNKNOWN": 0},
             "top_districts": [{"district_name": "Rulindo", "total_points": 2372, "non_functional_count": 900, "non_functional_rate_pct": 37.94}],
@@ -145,7 +134,20 @@ class StubService:
         return None
 
     def list_users(self):
-        return self.list_demo_accounts()
+        return [
+            {
+                "user_id": 1,
+                "full_name": "AquaTrack Grader",
+                "role_code": "ADMIN",
+                "district_name": None,
+                "email": "grader@aquatrack.rw",
+                "is_active": "Y",
+                "data_origin": "APP_SUBMISSION",
+            }
+        ]
+
+    def create_user(self, **_kwargs):
+        return 11
 
     def set_user_active(self, *_args):
         return None
@@ -288,21 +290,24 @@ def test_unauthenticated_redirects_to_login(client):
 
 
 def test_login_errors_and_success(client):
-    assert client.get("/login").status_code == 200
-    bad = client.post("/login", data={"email": "citizen.demo@aquatrack.test", "password": "wrong"})
+    login_page = client.get("/login")
+    assert login_page.status_code == 200
+    assert b"TEST_DATA" not in login_page.data
+    assert b"Demo Citizen" not in login_page.data
+    bad = client.post("/login", data={"email": "citizen@aquatrack.rw", "password": "wrong"})
     assert bad.status_code == 401
     assert b"Invalid email or password." in bad.data
 
-    inactive = client.post("/login", data={"email": "inactive@aquatrack.test", "password": "ValidPass123"})
+    inactive = client.post("/login", data={"email": "inactive@aquatrack.rw", "password": "ValidPass123"})
     assert inactive.status_code == 401
     assert b"Your account is inactive." in inactive.data
 
-    ok = _login(client, "citizen.demo@aquatrack.test")
+    ok = _login(client, "citizen@aquatrack.rw")
     assert ok.status_code == 302
 
 
 def test_role_restrictions_and_all_pages(client):
-    _login(client, "citizen.demo@aquatrack.test")
+    _login(client, "citizen@aquatrack.rw")
     assert client.get("/dashboard").status_code == 200
     assert client.get("/points").status_code == 200
     assert client.get("/points/101").status_code == 200
@@ -330,7 +335,7 @@ def test_role_restrictions_and_all_pages(client):
     assert b"The coordinates are outside Rwanda." in bad_coord.data
 
     # Admin accesses all admin routes
-    _login(client, "admin.demo@aquatrack.test")
+    _login(client, "grader@aquatrack.rw")
     assert client.get("/admin/users").status_code == 200
     assert client.get("/admin/audit").status_code == 200
     assert client.get("/admin/load").status_code == 200
@@ -389,7 +394,7 @@ def test_intiti_faq_chips_tables_empty_failed_query_and_mobile_layout(client):
     from pathlib import Path
     from python.assistant.validators import FAQ_CHIPS, FRIENDLY_QUERY_ERROR_MSG
 
-    _login(client, "citizen.demo@aquatrack.test")
+    _login(client, "citizen@aquatrack.rw")
 
     # Click every FAQ chip cleanly
     for chip in FAQ_CHIPS:
@@ -417,7 +422,7 @@ def test_intiti_faq_chips_tables_empty_failed_query_and_mobile_layout(client):
 
     empty_app = create_app(service=EmptyAskService(), test_config={"TESTING": True})
     empty_client = empty_app.test_client()
-    _login(empty_client, "citizen.demo@aquatrack.test")
+    _login(empty_client, "citizen@aquatrack.rw")
     empty_data_resp = empty_client.post("/ask", data={"question": "How many maintenance requests are open?"})
     assert empty_data_resp.status_code == 200
     assert b"no open maintenance requests" in empty_data_resp.data
@@ -431,7 +436,7 @@ def test_intiti_faq_chips_tables_empty_failed_query_and_mobile_layout(client):
 
     fail_app = create_app(service=FailingAskService(), test_config={"TESTING": True})
     fail_client = fail_app.test_client()
-    _login(fail_client, "citizen.demo@aquatrack.test")
+    _login(fail_client, "citizen@aquatrack.rw")
     fail_resp = fail_client.post("/ask", data={"question": "How many water points are non-functional?"})
     assert fail_resp.status_code == 200
     assert FRIENDLY_QUERY_ERROR_MSG.encode("utf-8") in fail_resp.data or b"couldn&#39;t get that information right now" in fail_resp.data

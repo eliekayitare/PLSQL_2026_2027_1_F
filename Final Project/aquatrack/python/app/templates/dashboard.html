@@ -1,13 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Dashboard — AquaTrack{% endblock %}
+{% block title %}Dashboard — AquaTrack Rwanda{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-  <h2 class="h4 mb-0">Rwanda Water Point Overview</h2>
-  <div class="small text-muted">
+  <div>
+    <h2 class="h4 mb-1">Rwanda Water Point Overview</h2>
+    <p class="small text-muted mb-0">
+      Verified WPdx Rwanda dataset ({{ "{:,}".format(data.verified_row_count or 6114) }} genuine source rows; about 8,000 target)
+      {% if data.last_refresh %}
+      · Last data refresh: <strong>{{ data.last_refresh }}</strong>
+      {% endif %}
+    </p>
+  </div>
+  <div class="small">
     {% for row in data.origin_counts %}
       {% if row.table_name == 'WATER_POINT' %}
-      <span class="badge {% if row.data_origin == 'WPDX_IMPORT' %}badge-origin-import{% elif row.data_origin == 'APP_SUBMISSION' %}badge-origin-app{% else %}badge-origin-test{% endif %} me-1">
-        {{ row.data_origin }}: {{ row.record_count }}
+      <span class="badge {% if row.data_origin == 'WPDX_IMPORT' %}badge-origin-import{% else %}badge-origin-app{% endif %} me-1">
+        {{ 'WPdx Dataset' if row.data_origin == 'WPDX_IMPORT' else 'App Submissions' }}: {{ "{:,}".format(row.record_count) }}
       </span>
       {% endif %}
     {% endfor %}
@@ -18,15 +26,15 @@
   <div class="col-6 col-md-3">
     <div class="card kpi-card h-100">
       <div class="card-body">
-        <div class="text-muted small">Total Water Points</div>
-        <div class="kpi-value">{{ data.total_points }}</div>
+        <div class="text-muted small">Active Water Points</div>
+        <div class="kpi-value">{{ "{:,}".format(data.total_points) }}</div>
       </div>
     </div>
   </div>
   <div class="col-6 col-md-3">
     <div class="card kpi-card h-100">
       <div class="card-body">
-        <div class="text-muted small">Imported Non-Functional Rate</div>
+        <div class="text-muted small">Non-Functional Rate</div>
         <div class="kpi-value">{{ data.non_functional_rate_pct }}%</div>
       </div>
     </div>
@@ -35,7 +43,7 @@
     <div class="card kpi-card h-100">
       <div class="card-body">
         <div class="text-muted small">Open / Assigned Requests</div>
-        <div class="kpi-value">{{ data.open_requests }}</div>
+        <div class="kpi-value">{{ "{:,}".format(data.open_requests) }}</div>
       </div>
     </div>
   </div>
@@ -43,10 +51,18 @@
     <div class="card kpi-card h-100">
       <div class="card-body">
         <div class="text-muted small">Unresolved Alerts</div>
-        <div class="kpi-value">{{ data.unresolved_alerts }}</div>
+        <div class="kpi-value">{{ "{:,}".format(data.unresolved_alerts) }}</div>
       </div>
     </div>
   </div>
+</div>
+
+<div class="status-legend mb-3" aria-label="Status color legend">
+  <span class="legend-label">Status Legend:</span>
+  <span class="badge badge-status-functional">Functional ({{ "{:,}".format(data.status_counts.FUNCTIONAL) }})</span>
+  <span class="badge badge-status-partial">Needs Repair ({{ "{:,}".format(data.status_counts.PARTIAL) }})</span>
+  <span class="badge badge-status-nonfunctional">Non-Functional ({{ "{:,}".format(data.status_counts.NON_FUNCTIONAL) }})</span>
+  <span class="badge badge-status-unknown">Unknown ({{ "{:,}".format(data.status_counts.UNKNOWN) }})</span>
 </div>
 
 <div class="row g-3 mb-4">
@@ -57,7 +73,7 @@
         {% if data.top_districts %}
         <canvas id="districtChart" height="140"></canvas>
         {% else %}
-        <p class="text-muted mb-0">No district summary data available yet.</p>
+        <p class="text-muted mb-0">No district summary records are loaded yet.</p>
         {% endif %}
       </div>
     </div>
@@ -80,13 +96,13 @@
       <table class="table table-hover table-sm mb-0 align-middle">
         <thead class="table-light">
           <tr>
-            <th>WPdx / Code</th>
+            <th>WPdx Code</th>
             <th>District</th>
             <th>Source Type</th>
             <th>Install Year</th>
             <th>Model</th>
             <th>Risk Score</th>
-            <th>Origin</th>
+            <th>Source</th>
           </tr>
         </thead>
         <tbody>
@@ -94,40 +110,42 @@
           <tr>
             <td><a href="{{ url_for('main.point_detail', point_id=pt.point_id) }}">{{ pt.source_code }}</a></td>
             <td>{{ pt.district_name }}</td>
-            <td>{{ pt.water_source_type }}</td>
-            <td>{{ pt.install_year or 'Missing' }}</td>
+            <td>{{ pt.water_source_type or 'Unknown' }}</td>
+            <td>{{ pt.install_year or 'Unknown' }}</td>
             <td><code>{{ pt.model_name }}</code></td>
-            <td><span class="badge {% if pt.risk_score >= 0.70 %}bg-danger{% else %}bg-secondary{% endif %}">{{ "%.4f"|format(pt.risk_score) }}</span></td>
-            <td><span class="badge badge-origin-import">{{ pt.data_origin }}</span></td>
+            <td><span class="badge {% if pt.risk_score >= 0.70 %}badge-status-nonfunctional{% else %}badge-status-unknown{% endif %}">{{ "%.4f"|format(pt.risk_score) }}</span></td>
+            <td><span class="badge {% if pt.data_origin == 'WPDX_IMPORT' %}badge-origin-import{% else %}badge-origin-app{% endif %}">{{ 'WPdx Dataset' if pt.data_origin == 'WPDX_IMPORT' else 'App Submission' }}</span></td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
     {% else %}
-    <div class="p-3 text-muted">No model predictions stored yet. Run <code>python/ml/train_and_score.py</code> after loading data.</div>
+    <div class="p-3 text-muted">No risk predictions have been stored yet.</div>
     {% endif %}
   </div>
 </div>
 
 <div class="card">
-  <div class="card-header card-header-aqua">Record Provenance Breakdown (<code>v_records_by_origin</code>)</div>
+  <div class="card-header card-header-aqua">Data Source Breakdown</div>
   <div class="card-body p-0">
     {% if data.origin_counts %}
-    <table class="table table-sm mb-0">
-      <thead class="table-light">
-        <tr><th>Table</th><th>Data Origin</th><th>Records</th></tr>
-      </thead>
-      <tbody>
-        {% for item in data.origin_counts %}
-        <tr>
-          <td><code>{{ item.table_name }}</code></td>
-          <td><span class="badge {% if item.data_origin == 'WPDX_IMPORT' %}badge-origin-import{% elif item.data_origin == 'APP_SUBMISSION' %}badge-origin-app{% else %}badge-origin-test{% endif %}">{{ item.data_origin }}</span></td>
-          <td>{{ item.record_count }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="table table-sm mb-0">
+        <thead class="table-light">
+          <tr><th>Table</th><th>Data Source</th><th>Records</th></tr>
+        </thead>
+        <tbody>
+          {% for item in data.origin_counts %}
+          <tr>
+            <td><code>{{ item.table_name }}</code></td>
+            <td><span class="badge {% if item.data_origin == 'WPDX_IMPORT' %}badge-origin-import{% else %}badge-origin-app{% endif %}">{{ 'WPdx Dataset' if item.data_origin == 'WPDX_IMPORT' else 'App Submission' }}</span></td>
+            <td>{{ "{:,}".format(item.record_count) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
     {% else %}
     <div class="p-3 text-muted">No records loaded yet.</div>
     {% endif %}
@@ -138,14 +156,14 @@
 {% block scripts %}
 <script>
 const districts = {{ data.top_districts | tojson }};
-if (districts.length && document.getElementById('districtChart')) {
-  new Chart(document.getElementById('districtChart'), {
-    type: 'bar',
+if (typeof Chart !== "undefined" && districts.length && document.getElementById("districtChart")) {
+  new Chart(document.getElementById("districtChart"), {
+    type: "bar",
     data: {
       labels: districts.map(d => d.district_name),
       datasets: [
-        { label: 'Total Points', data: districts.map(d => d.total_points), backgroundColor: '#088395' },
-        { label: 'Non-Functional', data: districts.map(d => d.non_functional_count), backgroundColor: '#0a4d68' }
+        { label: "Total Points", data: districts.map(d => d.total_points), backgroundColor: "#088395" },
+        { label: "Non-Functional", data: districts.map(d => d.non_functional_count), backgroundColor: "#dc2626" }
       ]
     },
     options: { responsive: true, scales: { y: { beginAtZero: true } } }
@@ -153,14 +171,14 @@ if (districts.length && document.getElementById('districtChart')) {
 }
 
 const st = {{ data.status_counts | tojson }};
-if (document.getElementById('statusDonut')) {
-  new Chart(document.getElementById('statusDonut'), {
-    type: 'doughnut',
+if (typeof Chart !== "undefined" && document.getElementById("statusDonut")) {
+  new Chart(document.getElementById("statusDonut"), {
+    type: "doughnut",
     data: {
-      labels: ['Functional', 'Partial', 'Non-Functional', 'Unknown'],
+      labels: ["Functional", "Functional, needs repair", "Non-Functional", "Unknown"],
       datasets: [{
         data: [st.FUNCTIONAL, st.PARTIAL, st.NON_FUNCTIONAL, st.UNKNOWN],
-        backgroundColor: ['#088395', '#57b8c9', '#0a4d68', '#adb5bd']
+        backgroundColor: ["#157347", "#b45309", "#dc2626", "#475569"]
       }]
     },
     options: { responsive: true }

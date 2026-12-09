@@ -1,14 +1,63 @@
 {% extends "base.html" %}
-{% block title %}Manage Users — AquaTrack{% endblock %}
+{% block title %}User Accounts — AquaTrack Rwanda{% endblock %}
 {% block content %}
-<h2 class="h4 mb-3">User Accounts (<code>pkg_security.set_user_active</code>)</h2>
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h2 class="h4 mb-0">User Accounts</h2>
+  <button class="btn btn-aqua btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#createUserCard">
+    + Add User Account
+  </button>
+</div>
+
+<div class="collapse mb-4" id="createUserCard">
+  <div class="card">
+    <div class="card-header card-header-aqua">Create New Account</div>
+    <div class="card-body">
+      <form method="post" action="{{ url_for('admin.users') }}" class="row g-3">
+        <input type="hidden" name="action" value="create">
+        <div class="col-md-4">
+          <label for="newFullName" class="form-label small">Full Name</label>
+          <input type="text" id="newFullName" name="full_name" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-md-4">
+          <label for="newEmail" class="form-label small">Email Address</label>
+          <input type="email" id="newEmail" name="email" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-md-4">
+          <label for="newPassword" class="form-label small">Password (min 8 chars)</label>
+          <input type="password" id="newPassword" name="password" class="form-control form-control-sm" required minlength="8">
+        </div>
+        <div class="col-md-4">
+          <label for="newRole" class="form-label small">Role</label>
+          <select id="newRole" name="role_code" class="form-select form-select-sm" required>
+            <option value="CITIZEN">CITIZEN (district scoped)</option>
+            <option value="TECHNICIAN">TECHNICIAN (district scoped)</option>
+            <option value="ADMIN">ADMIN (all districts)</option>
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label for="newDistrict" class="form-label small">Assigned District (optional for Admin)</label>
+          <select id="newDistrict" name="district_id" class="form-select form-select-sm">
+            <option value="">All Districts (Admin only)</option>
+            {% for d in districts %}
+            <option value="{{ d.district_id }}">{{ d.district_name }} ({{ d.province_name }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+          <button type="submit" class="btn btn-aqua btn-sm w-100">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <div class="card">
   <div class="card-body p-0">
     {% if users_list %}
     <div class="table-responsive">
-      <table class="table table-sm mb-0 align-middle">
+      <table class="table table-sm table-hover mb-0 align-middle">
         <thead class="table-light">
-          <tr><th>ID</th><th>Name</th><th>Role</th><th>District</th><th>Email</th><th>Origin</th><th>Active</th><th>Action</th></tr>
+          <tr><th>ID</th><th>Name</th><th>Role</th><th>District</th><th>Email</th><th>Status</th><th>Action</th></tr>
         </thead>
         <tbody>
           {% for u in users_list %}
@@ -18,10 +67,14 @@
             <td><span class="badge bg-secondary">{{ u.role_code }}</span></td>
             <td>{{ u.district_name or 'All Districts' }}</td>
             <td><code>{{ u.email }}</code></td>
-            <td><span class="badge {% if u.data_origin == 'TEST_DATA' %}badge-origin-test{% else %}badge-origin-app{% endif %}">{{ u.data_origin }}</span></td>
-            <td>{{ u.is_active }}</td>
+            <td>
+              <span class="badge {% if u.is_active == 'Y' %}badge-status-functional{% else %}badge-status-unknown{% endif %}">
+                {{ 'Active' if u.is_active == 'Y' else 'Inactive' }}
+              </span>
+            </td>
             <td>
               <form method="post" class="m-0">
+                <input type="hidden" name="action" value="toggle">
                 <input type="hidden" name="user_id" value="{{ u.user_id }}">
                 <input type="hidden" name="is_active" value="{{ 'N' if u.is_active == 'Y' else 'Y' }}">
                 <button type="submit" class="btn btn-sm {% if u.is_active == 'Y' %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
@@ -35,7 +88,7 @@
       </table>
     </div>
     {% else %}
-    <div class="p-4 text-center text-muted">No user accounts found.</div>
+    <div class="p-4 text-center text-muted">No user accounts are configured yet.</div>
     {% endif %}
   </div>
 </div>

@@ -1,8 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Water Points — AquaTrack{% endblock %}
+{% block title %}Water Points — AquaTrack Rwanda{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-  <h2 class="h4 mb-0">Water Points ({{ result.total }})</h2>
+  <div>
+    <h2 class="h4 mb-1">Water Points ({{ "{:,}".format(result.total) }})</h2>
+    <p class="small text-muted mb-0">Verified WPdx Rwanda records and field submissions.</p>
+  </div>
   <button class="btn btn-aqua btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#registerCard">
     + Register Water Point
   </button>
@@ -10,43 +13,45 @@
 
 <div class="collapse mb-4" id="registerCard">
   <div class="card">
-    <div class="card-header card-header-aqua">Register New Water Point (<code>pkg_points.register_point</code>)</div>
+    <div class="card-header card-header-aqua">Register New Water Point</div>
     <div class="card-body">
       <form method="post" action="{{ url_for('main.points') }}" class="row g-3">
         <div class="col-md-4">
-          <label class="form-label">Point Name</label>
-          <input type="text" name="point_name" class="form-control" required placeholder="e.g. Base Camp Spring">
+          <label for="regName" class="form-label small">Water Point Name</label>
+          <input type="text" id="regName" name="point_name" class="form-control form-control-sm" required placeholder="Enter water point name">
         </div>
         <div class="col-md-4">
-          <label class="form-label">District</label>
-          <select name="district_id" class="form-select" required>
+          <label for="regDistrict" class="form-label small">District</label>
+          <select id="regDistrict" name="district_id" class="form-select form-select-sm" required>
+            <option value="">Select district...</option>
             {% for d in options.districts %}
             <option value="{{ d.district_id }}">{{ d.district_name }} ({{ d.province_name }})</option>
             {% endfor %}
           </select>
         </div>
         <div class="col-md-4">
-          <label class="form-label">Source Type</label>
-          <select name="type_id" class="form-select" required>
+          <label for="regType" class="form-label small">Source Type</label>
+          <select id="regType" name="type_id" class="form-select form-select-sm" required>
+            <option value="">Select source type...</option>
             {% for t in options.source_types %}
             <option value="{{ t.type_id }}">{{ t.label }}</option>
             {% endfor %}
           </select>
         </div>
         <div class="col-md-4">
-          <label class="form-label">Install Year (1950–2026)</label>
-          <input type="number" name="install_year" class="form-control" required value="2020">
+          <label for="regYear" class="form-label small">Install Year (1950–2026)</label>
+          <input type="number" id="regYear" name="install_year" min="1950" max="2026" class="form-control form-control-sm" required placeholder="YYYY">
         </div>
         <div class="col-md-4">
-          <label class="form-label">Latitude (-2.9 to -1.0)</label>
-          <input type="number" step="0.000001" name="latitude" class="form-control" required value="-1.750000">
+          <label for="regLat" class="form-label small">Latitude (-2.9 to -1.0)</label>
+          <input type="number" id="regLat" step="0.000001" min="-2.9" max="-1.0" name="latitude" class="form-control form-control-sm" required placeholder="Latitude inside Rwanda">
         </div>
         <div class="col-md-4">
-          <label class="form-label">Longitude (28.8 to 30.9)</label>
-          <input type="number" step="0.000001" name="longitude" class="form-control" required value="30.000000">
+          <label for="regLon" class="form-label small">Longitude (28.8 to 30.9)</label>
+          <input type="number" id="regLon" step="0.000001" min="28.8" max="30.9" name="longitude" class="form-control form-control-sm" required placeholder="Longitude inside Rwanda">
         </div>
         <div class="col-12">
-          <button type="submit" class="btn btn-aqua">Submit Water Point</button>
+          <button type="submit" class="btn btn-aqua btn-sm">Submit Water Point</button>
         </div>
       </form>
     </div>
@@ -55,11 +60,11 @@
 
 <form method="get" action="{{ url_for('main.points') }}" class="card card-body mb-3">
   <div class="row g-2 align-items-end">
-    <div class="col-md-3">
-      <label class="form-label small">Search Code / Name</label>
-      <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="WPdx ID or name">
+    <div class="col-12 col-md-3">
+      <label class="form-label small">Search Code or Name</label>
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="WPdx ID or point name">
     </div>
-    <div class="col-md-2">
+    <div class="col-6 col-md-2">
       <label class="form-label small">District</label>
       <select name="district" class="form-select form-select-sm">
         <option value="">All Districts</option>
@@ -68,7 +73,7 @@
         {% endfor %}
       </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-6 col-md-2">
       <label class="form-label small">Source Type</label>
       <select name="source_type" class="form-select form-select-sm">
         <option value="">All Types</option>
@@ -77,29 +82,36 @@
         {% endfor %}
       </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-6 col-md-2">
       <label class="form-label small">Status</label>
       <select name="status" class="form-select form-select-sm">
         <option value="">All Statuses</option>
         {% for s in options.statuses %}
-        <option value="{{ s.code }}" {% if filters.status == s.code %}selected{% endif %}>{{ s.code }}</option>
+        <option value="{{ s.code }}" {% if filters.status == s.code %}selected{% endif %}>{{ s.label }}</option>
         {% endfor %}
       </select>
     </div>
-    <div class="col-md-2">
-      <label class="form-label small">Data Origin</label>
+    <div class="col-6 col-md-2">
+      <label class="form-label small">Data Source</label>
       <select name="origin" class="form-select form-select-sm">
-        <option value="">All Origins</option>
-        <option value="WPDX_IMPORT" {% if filters.origin == 'WPDX_IMPORT' %}selected{% endif %}>WPDX_IMPORT</option>
-        <option value="APP_SUBMISSION" {% if filters.origin == 'APP_SUBMISSION' %}selected{% endif %}>APP_SUBMISSION</option>
-        <option value="TEST_DATA" {% if filters.origin == 'TEST_DATA' %}selected{% endif %}>TEST_DATA</option>
+        <option value="">All Sources</option>
+        <option value="WPDX_IMPORT" {% if filters.origin == 'WPDX_IMPORT' %}selected{% endif %}>WPdx Dataset</option>
+        <option value="APP_SUBMISSION" {% if filters.origin == 'APP_SUBMISSION' %}selected{% endif %}>App Submission</option>
       </select>
     </div>
-    <div class="col-md-1">
+    <div class="col-12 col-md-1 d-flex gap-1">
       <button type="submit" class="btn btn-aqua btn-sm w-100">Filter</button>
     </div>
   </div>
 </form>
+
+<div class="status-legend mb-3" aria-label="Status color legend">
+  <span class="legend-label">Status Legend:</span>
+  <span class="badge badge-status-functional">Functional</span>
+  <span class="badge badge-status-partial">Functional, needs repair</span>
+  <span class="badge badge-status-nonfunctional">Non-Functional</span>
+  <span class="badge badge-status-unknown">Unknown</span>
+</div>
 
 <div class="card">
   <div class="card-body p-0">
@@ -108,27 +120,38 @@
       <table class="table table-hover table-sm mb-0 align-middle">
         <thead class="table-light">
           <tr>
-            <th>Code</th><th>Name</th><th>District</th><th>Source Type</th>
-            <th>Install Year</th><th>Status</th><th>Origin</th>
+            <th>Code</th><th>Water Point</th><th>District</th><th>Source Type</th>
+            <th>Install Year</th><th>Status</th><th>Source</th>
           </tr>
         </thead>
         <tbody>
           {% for row in result.rows %}
           <tr>
             <td><a href="{{ url_for('main.point_detail', point_id=row.point_id) }}">{{ row.source_code }}</a></td>
-            <td>{{ row.point_name or '-' }}</td>
+            <td>{{ row.point_name or 'Unknown' }}</td>
             <td>{{ row.district_name }}</td>
-            <td>{{ row.source_type_label }}</td>
-            <td>{{ row.install_year or 'Missing' }}</td>
-            <td><span class="badge {% if row.effective_status == 'NON_FUNCTIONAL' %}bg-danger{% elif row.effective_status == 'PARTIAL' %}bg-warning text-dark{% else %}bg-success{% endif %}">{{ row.effective_status }}</span></td>
-            <td><span class="badge {% if row.data_origin == 'WPDX_IMPORT' %}badge-origin-import{% elif row.data_origin == 'APP_SUBMISSION' %}badge-origin-app{% else %}badge-origin-test{% endif %}">{{ row.data_origin }}</span></td>
+            <td>{{ row.source_type_label or 'Unknown' }}</td>
+            <td>{{ row.install_year or 'Unknown' }}</td>
+            <td>
+              <span class="badge {% if row.effective_status == 'FUNCTIONAL' %}badge-status-functional{% elif row.effective_status == 'PARTIAL' %}badge-status-partial{% elif row.effective_status == 'NON_FUNCTIONAL' %}badge-status-nonfunctional{% else %}badge-status-unknown{% endif %}">
+                {{ row.effective_status }}
+              </span>
+            </td>
+            <td>
+              <span class="badge {% if row.data_origin == 'WPDX_IMPORT' %}badge-origin-import{% else %}badge-origin-app{% endif %}">
+                {{ 'WPdx Dataset' if row.data_origin == 'WPDX_IMPORT' else 'App Submission' }}
+              </span>
+            </td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
     {% else %}
-    <div class="p-4 text-center text-muted">No water points match the selected filters.</div>
+    <div class="p-4 text-center text-muted">
+      No water points match your filter criteria.
+      <div class="mt-2"><a href="{{ url_for('main.points') }}" class="btn btn-outline-secondary btn-sm">Clear Filters</a></div>
+    </div>
     {% endif %}
   </div>
 </div>

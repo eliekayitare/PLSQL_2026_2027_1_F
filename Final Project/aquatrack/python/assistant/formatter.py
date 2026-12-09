@@ -42,7 +42,6 @@ _EMPTY_SUGGESTIONS: dict[str, tuple[str, str]] = {
 _ORIGIN_LABELS = {
     "WPDX_IMPORT": "Imported WPdx dataset",
     "APP_SUBMISSION": "App-submitted reports",
-    "TEST_DATA": "Demo/test records",
 }
 
 _STATUS_LABELS = {

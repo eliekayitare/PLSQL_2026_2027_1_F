@@ -33,11 +33,6 @@ _DATASET_SIZE_RE = re.compile(
 )
 
 
-def infer_origin_note(rows: list[dict[str, Any]]) -> str:
-    """Summarize source attribution in plain user-facing wording."""
-    return build_source_line("district_summary", rows)
-
-
 def log_interaction(session_id: str, question: str, status: str, detail: str) -> None:
     """Append question outcome without secrets to assistant_audit.log."""
     LOG_DIR.mkdir(parents=True, exist_ok=True)

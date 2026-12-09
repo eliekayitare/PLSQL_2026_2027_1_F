@@ -8,7 +8,6 @@ from typing import Any
 
 import requests
 
-from python.assistant.formatter import fmt_int
 from python.db import load_project_env
 
 
@@ -57,9 +56,3 @@ def call_ollama_with_rows(question: str, view_name: str, rows: list[dict[str, An
         return content.strip() or None
     except requests.RequestException:
         return None
-
-
-def format_rows_fallback(view_name: str, rows: list[dict[str, Any]]) -> str:
-    """Clean human-readable fallback summary without raw database internals."""
-    _ = view_name
-    return f"Found **{fmt_int(len(rows))} matching water-point records**. Source: AquaTrack water point records."

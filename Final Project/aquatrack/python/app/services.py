@@ -6,7 +6,7 @@ from typing import Any
 
 import oracledb
 
-from python.app.auth import verify_password
+from python.app.auth import hash_password, verify_password
 from python.assistant.service import ask_aquatrack
 from python.db import get_app_connection, map_oracle_error
 
@@ -22,18 +22,6 @@ def _rows_to_dicts(cur: oracledb.Cursor) -> list[dict[str, Any]]:
 
 class OracleService:
     """Encapsulates all view reads and PL/SQL package calls via AQUATRACK_APP."""
-
-    def list_demo_accounts(self) -> list[dict[str, Any]]:
-        with get_app_connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    SELECT user_id, full_name, role_code, district_name, email, is_active, data_origin
-                      FROM aquatrack.v_app_demo_accounts
-                     ORDER BY CASE role_code WHEN 'CITIZEN' THEN 1 WHEN 'TECHNICIAN' THEN 2 ELSE 3 END
-                    """
-                )
-                return _rows_to_dicts(cur)
 
     def authenticate_user(self, email: str, password: str) -> dict[str, Any]:
         with get_app_connection() as conn:
@@ -432,6 +420,45 @@ class OracleService:
             with conn.cursor() as cur:
                 cur.execute("SELECT * FROM aquatrack.v_app_users ORDER BY user_id")
                 return _rows_to_dicts(cur)
+
+    def create_user(
+        self,
+        admin_id: int,
+        role_code: str,
+        district_id: int | None,
+        full_name: str,
+        email: str,
+        plain_password: str,
+    ) -> int:
+        if len(plain_password or "") < 8:
+            raise AquaTrackError("Password must be at least 8 characters.")
+        if not (full_name or "").strip() or not (email or "").strip():
+            raise AquaTrackError("Full name and email address are required.")
+        pwd_hash = hash_password(plain_password)
+        with get_app_connection() as conn:
+            with conn.cursor() as cur:
+                p_out = cur.var(int)
+                try:
+                    cur.callproc(
+                        "aquatrack.pkg_security.create_user",
+                        [
+                            admin_id,
+                            role_code.strip().upper(),
+                            district_id,
+                            full_name.strip(),
+                            email.strip().lower(),
+                            pwd_hash,
+                            "APP_SUBMISSION",
+                            p_out,
+                        ],
+                    )
+                    conn.commit()
+                    return int(p_out.getvalue())
+                except oracledb.DatabaseError as exc:
+                    conn.rollback()
+                    if "ORA-00001" in str(exc):
+                        raise AquaTrackError("An account with that email address already exists.") from exc
+                    raise AquaTrackError(map_oracle_error(exc)) from exc
 
     def set_user_active(self, admin_id: int, target_user_id: int, is_active: str) -> None:
         with get_app_connection() as conn:

@@ -32,3 +32,10 @@ All work performed strictly on branch `20251SEN186_Munyurangabo_Manzi_Sonny_Fina
 - **`sql/02_seed_lookups.sql`**: Removed all 3 `TEST_DATA` demo accounts (`Demo Citizen (Rulindo)`, `Demo Technician (Rulindo)`, `Demo Administrator`), `&demo_*_password` prompts, and `hash_demo_password`; replaced with single documented `ADMIN` grader account (`grader@aquatrack.rw`, password via `&grader_password` / `AQUATRACK_GRADER_PASSWORD`).
 - **`sql/07_reports.sql`**: Removed unused `v_app_demo_accounts` view and its `GRANT SELECT`.
 - **`tests/sql/test_br01..test_br11.sql`, `test_reconciliation_and_triggers.sql`, `test_ai_reader_permissions.sql`**: Removed dependencies on deleted `*.demo@aquatrack.test` emails and `'TEST_DATA'` tags; tests now create and roll back transient users cleanly inside their `SAVEPOINT` via `pkg_security.create_user`.
+- **`.env.example`**: Removed default database credentials and replaced `DEMO_*` entries with `AQUATRACK_GRADER_EMAIL` and `AQUATRACK_GRADER_PASSWORD`.
+- **`python/ml/train_and_score.py`**: Removed unused `is_hxl_row` import.
+- **`python/assistant/ollama_client.py`**: Removed unused `format_rows_fallback` function and `fmt_int` import.
+- **`python/assistant/service.py`**: Removed unused `infer_origin_note` function.
+- **`python/assistant/formatter.py` & `queries.py`**: Removed `TEST_DATA` / `"Demo/test records"` labels and intent keywords.
+- **`python/app/services.py` & `blueprints/main.py` & `templates/login.html` & `templates/base.html`**: Removed `list_demo_accounts()`, the login demo dropdown selector, `TEST_DATA` badges, `"Rulindo"` test badge styling, and pre-filled dummy form defaults; added `create_user()` on `/admin/users`.
+- **`python/app/static/css/aquatrack.css`**: Removed unused `.badge-origin-test` rule and consolidated repeated chat/font styles.

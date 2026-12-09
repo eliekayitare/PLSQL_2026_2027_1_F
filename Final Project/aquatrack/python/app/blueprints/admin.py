@@ -18,17 +18,36 @@ admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 def users() -> Any:
     user = session["user"]
     if request.method == "POST":
+        action = (request.form.get("action") or "toggle").strip().lower()
         try:
-            target_id = int(request.form.get("user_id") or 0)
-            new_flag = request.form.get("is_active", "Y")
-            svc().set_user_active(user["user_id"], target_id, new_flag)
-            flash(f"Updated account #{target_id} status to {new_flag}.", "success")
+            if action == "create":
+                role_code = (request.form.get("role_code") or "CITIZEN").strip().upper()
+                raw_dist = (request.form.get("district_id") or "").strip()
+                district_id = int(raw_dist) if raw_dist else None
+                full_name = request.form.get("full_name") or ""
+                email = request.form.get("email") or ""
+                plain_password = request.form.get("password") or ""
+                new_uid = svc().create_user(
+                    admin_id=user["user_id"],
+                    role_code=role_code,
+                    district_id=district_id,
+                    full_name=full_name,
+                    email=email,
+                    plain_password=plain_password,
+                )
+                flash(f"Created account #{new_uid} ({role_code}).", "success")
+            else:
+                target_id = int(request.form.get("user_id") or 0)
+                new_flag = request.form.get("is_active", "Y")
+                svc().set_user_active(user["user_id"], target_id, new_flag)
+                flash(f"Updated account #{target_id} status to {new_flag}.", "success")
         except (ValueError, AquaTrackError) as exc:
             flash(str(exc), "danger")
         return redirect(url_for("admin.users"))
 
     users_list = svc().list_users()
-    return render_template("admin_users.html", users_list=users_list)
+    options = svc().list_filter_options()
+    return render_template("admin_users.html", users_list=users_list, districts=options.get("districts", []))
 
 
 @admin_bp.route("/audit")

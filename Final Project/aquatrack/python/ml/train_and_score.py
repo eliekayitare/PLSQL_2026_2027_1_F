@@ -25,7 +25,7 @@ if str(AQUATRACK_ROOT) not in sys.path:
     sys.path.insert(0, str(AQUATRACK_ROOT))
 
 from python.db import get_app_connection
-from python.loader.verify_dataset import CSV_FILE, is_hxl_row
+from python.loader.verify_dataset import CSV_FILE
 
 METRICS_OUT = AQUATRACK_ROOT / "docs" / "ml_metrics.json"
 RISK_THRESHOLD = 0.70

@@ -1,24 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Audit Log — AquaTrack{% endblock %}
+{% block title %}Audit Log — AquaTrack Rwanda{% endblock %}
 {% block content %}
-<h2 class="h4 mb-3">Immutable Audit Log (<code>AUDIT_LOG</code>)</h2>
+<div class="mb-3">
+  <h2 class="h4 mb-1">System Audit Log</h2>
+  <p class="small text-muted mb-0">Read-only change history recorded automatically for water points, maintenance requests, and user accounts.</p>
+</div>
 <form method="get" class="card card-body mb-3">
   <div class="row g-2 align-items-end">
     <div class="col-md-4">
-      <label class="form-label small">Table</label>
+      <label class="form-label small">Record Type</label>
       <select name="table_name" class="form-select form-select-sm">
-        <option value="">All Tables</option>
-        <option value="WATER_POINT" {% if table_name == 'WATER_POINT' %}selected{% endif %}>WATER_POINT</option>
-        <option value="MAINTENANCE_REQUEST" {% if table_name == 'MAINTENANCE_REQUEST' %}selected{% endif %}>MAINTENANCE_REQUEST</option>
-        <option value="APP_USER" {% if table_name == 'APP_USER' %}selected{% endif %}>APP_USER</option>
+        <option value="">All Records</option>
+        <option value="WATER_POINT" {% if table_name == 'WATER_POINT' %}selected{% endif %}>Water Points</option>
+        <option value="MAINTENANCE_REQUEST" {% if table_name == 'MAINTENANCE_REQUEST' %}selected{% endif %}>Maintenance Requests</option>
+        <option value="APP_USER" {% if table_name == 'APP_USER' %}selected{% endif %}>User Accounts</option>
       </select>
     </div>
     <div class="col-md-5">
       <label class="form-label small">User Name</label>
-      <input type="text" name="app_user" value="{{ app_user }}" class="form-control form-control-sm" placeholder="Filter by user">
+      <input type="text" name="app_user" value="{{ app_user }}" class="form-control form-control-sm" placeholder="Filter by user name">
     </div>
-    <div class="col-md-3">
-      <button type="submit" class="btn btn-aqua btn-sm w-100">Filter Audit Log</button>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-aqua btn-sm flex-grow-1">Apply Filter</button>
+      {% if table_name or app_user %}
+      <a href="{{ url_for('admin.audit') }}" class="btn btn-outline-secondary btn-sm">Clear</a>
+      {% endif %}
     </div>
   </div>
 </form>
@@ -27,9 +33,9 @@
   <div class="card-body p-0">
     {% if rows %}
     <div class="table-responsive">
-      <table class="table table-sm mb-0 small">
+      <table class="table table-sm mb-0 small align-middle">
         <thead class="table-light">
-          <tr><th>ID</th><th>Table</th><th>Record ID</th><th>Action</th><th>Old Value</th><th>New Value</th><th>App User</th><th>DB User</th><th>Changed At</th></tr>
+          <tr><th>ID</th><th>Table</th><th>Record ID</th><th>Action</th><th>Previous Value</th><th>New Value</th><th>User</th><th>Database Session</th><th>Timestamp</th></tr>
         </thead>
         <tbody>
           {% for r in rows %}
@@ -38,9 +44,9 @@
             <td><code>{{ r.table_name }}</code></td>
             <td>{{ r.record_id }}</td>
             <td>{{ r.action }}</td>
-            <td><code>{{ r.old_value or '-' }}</code></td>
-            <td><code>{{ r.new_value or '-' }}</code></td>
-            <td>{{ r.app_user_name or 'Batch/System' }}</td>
+            <td><code>{{ r.old_value or 'None' }}</code></td>
+            <td><code>{{ r.new_value or 'None' }}</code></td>
+            <td>{{ r.app_user_name or 'Batch Import' }}</td>
             <td>{{ r.db_user }}</td>
             <td>{{ r.changed_at }}</td>
           </tr>
@@ -49,7 +55,7 @@
       </table>
     </div>
     {% else %}
-    <div class="p-4 text-center text-muted">No audit log records match the filter.</div>
+    <div class="p-4 text-center text-muted">No audit entries match your current filter.</div>
     {% endif %}
   </div>
 </div>

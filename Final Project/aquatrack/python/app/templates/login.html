@@ -1,35 +1,28 @@
 {% extends "base.html" %}
-{% block title %}Sign In — AquaTrack{% endblock %}
+{% block title %}Sign In — AquaTrack Rwanda{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
+<div class="row justify-content-center py-3">
   <div class="col-md-6 col-lg-5">
     <div class="card">
-      <div class="card-header card-header-aqua">Sign In to AquaTrack</div>
+      <div class="card-header card-header-aqua">Sign In to AquaTrack Rwanda</div>
       <div class="card-body">
+        <p class="small text-muted mb-3">
+          Access Rwanda water-point records, maintenance requests, risk prioritization, and the Ask INTITI assistant.
+        </p>
         <form method="post" action="{{ url_for('main.login') }}">
-          {% if demo_accounts %}
           <div class="mb-3">
-            <label for="demoSelect" class="form-label">Demo Accounts (labeled <code>TEST_DATA</code>)</label>
-            <select class="form-select" id="demoSelect" onchange="if(this.value) document.getElementById('email').value=this.value;">
-              <option value="">-- Select a demo account or type email below --</option>
-              {% for acc in demo_accounts %}
-              <option value="{{ acc.email }}">
-                {{ acc.role_code }} — {{ acc.full_name }} ({{ acc.email }}) [{{ acc.data_origin }}]
-              </option>
-              {% endfor %}
-            </select>
-          </div>
-          {% endif %}
-          <div class="mb-3">
-            <label for="email" class="form-label">Account Email</label>
-            <input type="email" class="form-control" id="email" name="email" required placeholder="citizen.demo@aquatrack.test">
+            <label for="email" class="form-label">Email Address</label>
+            <input type="email" class="form-control" id="email" name="email" required autocomplete="username" placeholder="Enter your email address">
           </div>
           <div class="mb-3">
             <label for="password" class="form-label">Password</label>
-            <input type="password" class="form-control" id="password" name="password" required>
+            <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password" placeholder="Enter your password">
           </div>
           <button type="submit" class="btn btn-aqua w-100">Sign In</button>
         </form>
+        <p class="small text-muted mt-3 mb-0">
+          Graders: use the account documented in <code>README.md</code> with the password configured in <code>AQUATRACK_GRADER_PASSWORD</code>.
+        </p>
       </div>
     </div>
   </div>

@@ -23,33 +23,28 @@ def index() -> Any:
 
 @main_bp.route("/login", methods=["GET", "POST"])
 def login() -> Any:
-    try:
-        demo_accounts = svc().list_demo_accounts()
-    except Exception:
-        demo_accounts = []
-
     if request.method == "POST":
         email = (request.form.get("email") or "").strip()
         password = request.form.get("password") or ""
         if not email or not password:
-            flash("Please select an account or enter your email and password.", "danger")
-            return render_template("login.html", demo_accounts=demo_accounts), 400
+            flash("Please enter your email address and password.", "danger")
+            return render_template("login.html"), 400
         try:
             user = svc().authenticate_user(email=email, password=password)
         except AquaTrackError as exc:
             flash(str(exc), "danger")
-            return render_template("login.html", demo_accounts=demo_accounts), 401
+            return render_template("login.html"), 401
         except Exception:
-            flash("Unable to verify credentials right now. Check database connectivity.", "danger")
-            return render_template("login.html", demo_accounts=demo_accounts), 500
+            flash("Unable to verify credentials right now. Please check database connectivity.", "danger")
+            return render_template("login.html"), 500
 
         session.clear()
         session["user"] = user
         session["sid"] = secrets.token_hex(8)
-        flash(f"Signed in as {user['full_name']} ({user['role_code']}).", "success")
+        flash(f"Signed in as {user['full_name']}.", "success")
         return redirect(url_for("main.dashboard"))
 
-    return render_template("login.html", demo_accounts=demo_accounts)
+    return render_template("login.html")
 
 
 @main_bp.route("/logout", methods=["POST"])
@@ -100,7 +95,7 @@ def points() -> Any:
                 latitude=latitude,
                 longitude=longitude,
             )
-            flash(f"Water point #{new_id} registered (data_origin=APP_SUBMISSION).", "success")
+            flash(f"Water point #{new_id} registered.", "success")
             return redirect(url_for("main.point_detail", point_id=new_id))
         except ValueError:
             flash("Please provide numeric coordinates and a valid install year.", "danger")

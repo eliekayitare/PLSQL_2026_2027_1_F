@@ -336,7 +336,7 @@ def build_failing_source_types_query(_question: str) -> QuerySpec:
 
 
 def build_origin_counts_query(_question: str) -> QuerySpec:
-    """Imported vs app-submitted vs test water-point record counts from v_ai_point_status."""
+    """Imported vs app-submitted water-point record counts from v_ai_point_status."""
     return QuerySpec(
         intent="origin_counts",
         view_name="v_ai_point_status",
@@ -365,7 +365,6 @@ def build_national_totals_query(question: str) -> QuerySpec:
             SELECT SUM(total_points) AS total_points,
                    SUM(imported_points) AS imported_points,
                    SUM(app_submitted_points) AS app_submitted_points,
-                   SUM(test_points) AS test_points,
                    SUM(functional_count) AS functional_count,
                    SUM(partial_count) AS partial_count,
                    SUM(non_functional_count) AS non_functional_count,
@@ -389,7 +388,7 @@ def build_national_totals_query(question: str) -> QuerySpec:
 INTENT_RULES: list[tuple[re.Pattern[str], Callable[[str], QuerySpec]]] = [
     (
         re.compile(
-            r"\b(origin|origins|imported\s+vs|app[- ]submitted|test_data|wpdx_import|data\s+origin|"
+            r"\b(origin|origins|imported\s+vs|app[- ]submitted|wpdx_import|data\s+origin|"
             r"how\s+many\s+imported|submitted\s+(?:through|via)\s+(?:the\s+)?app|imported\s+records)\b",
             re.I,
         ),
@@ -448,7 +447,7 @@ _DOMAIN_HINT_RE = re.compile(
     r"\b(water|point|points|pump|borehole|well|spring|tap|tapstand|functional|"
     r"non[- ]functional|broken|failing|failure|repair|request|requests|maintenance|"
     r"alert|alerts|warning|warnings|risk|predict|predicted|prediction|predictions|score|"
-    r"wpdx|imported|app[- ]submitted|submitted|source|types|test_data|origin|district|districts|"
+    r"wpdx|imported|app[- ]submitted|submitted|source|types|origin|district|districts|"
     r"province|provinces|rwanda|dataset|rows|records)\b",
     re.I,
 )

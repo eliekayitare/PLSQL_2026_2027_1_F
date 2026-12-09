@@ -1,18 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Load Report &amp; Rejects — AquaTrack{% endblock %}
+{% block title %}Data Import Report — AquaTrack Rwanda{% endblock %}
 {% block content %}
-<h2 class="h4 mb-3">Staging Load Runs &amp; Rejected Rows</h2>
+<div class="mb-3">
+  <h2 class="h4 mb-1">WPdx Data Import &amp; Rejected Rows</h2>
+  <p class="small text-muted mb-0">Reconciliation of verified WPdx Rwanda CSV batches loaded into AquaTrack.</p>
+</div>
 
 <div class="card mb-4">
-  <div class="card-header card-header-aqua">Load Run Reconciliation (<code>LOAD_RUN</code>)</div>
+  <div class="card-header card-header-aqua">Import Run Reconciliation</div>
   <div class="card-body p-0">
     {% if report.runs %}
     <div class="table-responsive">
       <table class="table table-sm mb-0 align-middle">
         <thead class="table-light">
           <tr>
-            <th>Run ID</th><th>Source</th><th>Verified CSV Count</th>
-            <th>Read</th><th>Loaded</th><th>Rejected</th><th>Reconciled?</th><th>Status</th>
+            <th>Run ID</th><th>Dataset Source</th><th>Verified CSV Rows</th>
+            <th>Read</th><th>Loaded</th><th>Rejected</th><th>Reconciliation</th><th>Status</th><th>Completed</th>
           </tr>
         </thead>
         <tbody>
@@ -26,25 +29,26 @@
             <td>{{ r.rows_rejected }}</td>
             <td>
               {% if r.rows_read == (r.rows_loaded + r.rows_rejected) %}
-              <span class="badge bg-success">PASS</span>
+              <span class="badge badge-status-functional">Balanced</span>
               {% else %}
-              <span class="badge bg-danger">MISMATCH</span>
+              <span class="badge badge-status-nonfunctional">Mismatch</span>
               {% endif %}
             </td>
             <td>{{ r.status }}</td>
+            <td>{{ r.finished_at or 'In progress' }}</td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
     {% else %}
-    <div class="p-4 text-center text-muted">No load runs recorded yet. Run <code>python/loader/stage.py</code> and <code>pkg_load.run_load</code>.</div>
+    <div class="p-4 text-center text-muted">No dataset import runs have been recorded yet.</div>
     {% endif %}
   </div>
 </div>
 
 <div class="card mb-4">
-  <div class="card-header card-header-aqua">Reject Reasons Breakdown</div>
+  <div class="card-header card-header-aqua">Rejection Reasons</div>
   <div class="card-body">
     {% if report.reason_counts %}
       {% for rc in report.reason_counts %}
@@ -56,19 +60,19 @@
       <a href="{{ url_for('admin.load_report') }}" class="btn btn-link btn-sm">Clear Filter</a>
       {% endif %}
     {% else %}
-      <p class="text-muted mb-0">No rejected rows logged yet.</p>
+      <p class="text-muted mb-0">No rows were rejected during import.</p>
     {% endif %}
   </div>
 </div>
 
 <div class="card">
-  <div class="card-header card-header-aqua">Rejected Rows Archive (<code>REJECTED_ROWS</code>)</div>
+  <div class="card-header card-header-aqua">Archived Rejected Rows</div>
   <div class="card-body p-0">
     {% if report.rejected_rows %}
     <div class="table-responsive">
-      <table class="table table-sm mb-0 small">
+      <table class="table table-sm mb-0 small align-middle">
         <thead class="table-light">
-          <tr><th>Reject ID</th><th>Run</th><th>CSV Row</th><th>Reason Code</th><th>Reason</th><th>Raw Payload</th></tr>
+          <tr><th>Reject ID</th><th>Run</th><th>CSV Row</th><th>Reason Code</th><th>Details</th><th>Raw Source Values</th></tr>
         </thead>
         <tbody>
           {% for rr in report.rejected_rows %}
