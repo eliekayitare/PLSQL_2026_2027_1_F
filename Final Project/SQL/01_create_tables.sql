@@ -306,6 +306,23 @@ CREATE TABLE zone_rule (
   CONSTRAINT ck_zone_rule_status CHECK (rule_status IN ('Permitted','Conditional','Prohibited'))
 );
 
+CREATE TABLE sector_alias (
+  alias_id NUMBER(10) NOT NULL,
+  sector_id NUMBER(10) NOT NULL,
+  alias_text VARCHAR2(80 CHAR) NOT NULL,
+  alias_key VARCHAR2(80 CHAR) NOT NULL,
+  alias_kind VARCHAR2(15 CHAR) NOT NULL,
+  confidence VARCHAR2(6 CHAR) NOT NULL,
+  source_tag VARCHAR2(60 CHAR) NOT NULL,
+  CONSTRAINT pk_sector_alias PRIMARY KEY (alias_id),
+  CONSTRAINT fk_sector_alias_sector FOREIGN KEY (sector_id) REFERENCES sector (sector_id),
+  CONSTRAINT uq_sector_alias UNIQUE (sector_id, alias_key),
+  CONSTRAINT ck_sector_alias_kind CHECK (alias_kind IN ('OLD_NAME','NICKNAME','SPELLING','NEIGHBOURHOOD','LANDMARK')),
+  CONSTRAINT ck_sector_alias_conf CHECK (confidence IN ('HIGH','MEDIUM','LOW'))
+);
+
+CREATE INDEX ix_sector_alias_key ON sector_alias (alias_key);
+
 -- Descriptions (visible in SQL Developer under each table and column)
 COMMENT ON TABLE activity_category IS 'The six activity categories. Origin: DERIVED (from the activities list).';
 COMMENT ON COLUMN activity_category.category_code IS 'Category: RES residential, COM commercial, IND industrial, AGR agricultural, INS institutional, PUB public.';
@@ -505,3 +522,7 @@ COMMENT ON COLUMN zone_rule.rule_status IS 'Permitted, Conditional or Prohibited
 COMMENT ON COLUMN zone_rule.condition_text IS 'Condition or note that goes with the rule.';
 COMMENT ON COLUMN zone_rule.evidence_level IS 'SIMULATED, or REPORTED_SECONDARY (follows a secondary report of the NLA regulations, unverified).';
 COMMENT ON COLUMN zone_rule.source_note IS 'Map source and date.';
+COMMENT ON TABLE sector_alias IS 'Other names for a sector (old names, nicknames, spellings, neighbourhoods, landmarks) so a place search works without the official name. Several sectors may share one alias_key, and the resolver then asks the user which one.';
+COMMENT ON COLUMN sector_alias.alias_key IS 'alias_text lower-cased, accents and non-letters removed. This is the value searches are matched against.';
+COMMENT ON COLUMN sector_alias.source_tag IS 'AI_SUGGESTED unverified until a person has checked the row.';
+
