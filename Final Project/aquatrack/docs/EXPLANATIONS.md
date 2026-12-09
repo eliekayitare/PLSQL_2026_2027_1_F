@@ -21,9 +21,9 @@ Plain-English walkthroughs for every SQL file and Python module (`CLAUDE.md` Par
   **Answer:** `uq_assignment_active_req` indexes `CASE WHEN is_active = 'Y' THEN request_id END` — Oracle unique indexes ignore `NULL`, so multiple historical rows with `is_active = 'N'` are allowed while at most one `is_active = 'Y'` row can exist per `request_id`.
 
 ### `sql/02_seed_lookups.sql`
-- **What it does:** Populates the 5 Rwanda provinces (with Kinyarwanda `alt_name` mappings), all 30 districts, 8 WPdx-aligned water source types, 4 functionality statuses, 3 roles, the verified `DATA_SOURCE` record (`6,114` rows, SHA-256), and 3 `TEST_DATA` demo user accounts.
-- **Key decision:** Hashes the 3 demo passwords on the fly using `SYS_GUID()` per-user salt and Oracle's built-in `STANDARD_HASH(..., 'SHA256')` from SQL Developer substitution prompts (`&demo_*_password`), avoiding both hard-coded passwords in Git and requiring `DBMS_CRYPTO` grants.
-- **Main risk:** If `02_seed_lookups.sql` is re-run after requests or points already reference those districts or demo users, the `DELETE` cleanup at the top will hit FK constraint errors unless `01_tables.sql` was run fresh first.
+- **What it does:** Populates the 5 Rwanda provinces (with Kinyarwanda `alt_name` mappings), all 30 districts, 8 WPdx-aligned water source types, 4 functionality statuses, 3 roles, the verified `DATA_SOURCE` record (`6,114` rows, SHA-256), and the single documented grader `ADMIN` account (`grader@aquatrack.rw`).
+- **Key decision:** Hashes the grader password on the fly using `SYS_GUID()` per-user salt and Oracle's built-in `STANDARD_HASH(..., 'SHA256')` from the `&grader_password` prompt (supplied via `AQUATRACK_GRADER_PASSWORD`), removing all seeded demo `TEST_DATA` accounts and avoiding hard-coded passwords in Git.
+- **Main risk:** If `02_seed_lookups.sql` is re-run after requests or points already reference users or districts, the `DELETE` cleanup at the top will hit FK constraint errors unless `01_tables.sql` was run fresh first.
 - **Sample defense question:** *Why did you seed all 30 Rwanda districts when `wpdx_enhanced.csv` only contains 23?*  
   **Answer:** Seeding the full national list ensures any citizen or new water point registered anywhere in Rwanda (e.g., Musanze, Rubavu, Muhanga) works cleanly without schema changes.
 
@@ -122,16 +122,16 @@ Plain-English walkthroughs for every SQL file and Python module (`CLAUDE.md` Par
 - **Sample defense question:** *Why did you exclude `rehab_priority` and `predicted_status_0y` from `wpdx_enhanced.csv`?*  
   **Answer:** `CLAUDE.md` Part 3.1 and Part 10 strictly forbid using WPdx's own analysis/prediction outputs as features or results; AquaTrack trains its own model from structural and geographic features alone.
 
-### `python/assistant/` (`validators.py`, `queries.py`, `ollama_client.py`, `service.py`)
-- **What it does:** Sanitizes questions (`<= 300` chars), enforces a 20 req/min rate limit, refuses mutations/PII/prompt injections/user SQL/off-topic prompts, routes valid questions to 8 fixed parameterized queries on `AI_READER` (`v_ai_*` views), calls Ollama (`llama3.2:3b`), and runs a numeric grounding post-check before returning answers.
-- **Key decision:** Requires explicit domain relevance in `route_intent` and falls back to a deterministic row summary whenever Ollama is offline or produces an ungrounded number.
-- **Main risk:** If a user types a valid water-point phrasing not covered by the 8 regex patterns, the router safely refuses with the capabilities message rather than ever running dynamic SQL.
-- **Sample defense question:** *How do you prevent prompt injection or SQL injection in Ask AquaTrack?*  
+### `python/assistant/` (`validators.py`, `queries.py`, `ollama_client.py`, `formatter.py`, `service.py`)
+- **What it does:** Sanitizes questions (`<= 300` chars), enforces a 20 req/min rate limit, refuses mutations/PII/prompt injections/user SQL/off-topic prompts, routes valid questions to fixed parameterized queries on `AI_READER` (`v_ai_*` views), handles greetings/capabilities safely, calls Ollama (`llama3.2:3b`), runs a numeric grounding post-check, and formats concise structured answers (`formatter.py`) with zero technical leaks.
+- **Key decision:** Separates internal audit/eval metadata (`view_name`) from user-facing UI output (`formatter.py`), uses `>3`-row tables vs `<=3`-item bullets with 1-decimal rates and thousands commas, and requires explicit domain relevance in `route_intent`.
+- **Main risk:** If a user types a valid water-point phrasing not covered by the fixed regex patterns, the router safely refuses with the capabilities message rather than ever running dynamic SQL.
+- **Sample defense question:** *How do you prevent prompt injection or SQL injection in Ask INTITI?*  
   **Answer:** User text never enters SQL (fixed `QuerySpec` templates + bind variables on `AI_READER`), refusal regexes intercept injection/SQL attempts before routing, and the numeric post-check rejects hallucinated numbers.
 
 ### `python/app/` (`__init__.py`, `auth.py`, `services.py`, `blueprints/*.py`)
-- **What it does:** Implements the Flask web application (`login`, `dashboard`, `points`, `point_detail`, `requests/new`, `requests` board, `admin/users`, `admin/audit`, `admin/load`, `ask`) calling Oracle packages via `AQUATRACK_APP`.
-- **Key decision:** Separates `OracleService` behind `app.config["AQUATRACK_SERVICE"]` so routes can be thoroughly unit-tested with `pytest` stubs while keeping 100% of business rules inside PL/SQL in production.
-- **Main risk:** Missing `.env` passwords prevents live database operations (captured cleanly as safe flash alerts rather than stack traces).
+- **What it does:** Implements the Flask web application (`login`, `dashboard`, `points`, `point_detail`, `repair_priority`, `export_repair_priority_csv`, `map_view`, `map_points_api`, `requests/new`, `requests` board, `admin/users` with user creation & activation, `admin/audit`, `admin/load`, `ask`) calling Oracle packages and views via `AQUATRACK_APP`.
+- **Key decision:** Separates `OracleService` behind `app.config["AQUATRACK_SERVICE"]` so routes can be thoroughly unit-tested with `pytest` stubs while keeping 100% of business rules inside PL/SQL in production, and generates CSV exports / repair priority rankings strictly from live Oracle views (`v_water_points_all`, `v_ai_open_requests`, `v_ai_predictions`).
+- **Main risk:** Missing `.env` passwords prevents live database operations (captured cleanly as safe flash alerts or HTTP 500 JSON error messages rather than stack traces).
 - **Sample defense question:** *Where is the rule "a citizen can only open a request in their district" enforced?*  
   **Answer:** Inside `pkg_requests.open_request` in Oracle (`ORA-20005`), not in Python; Flask simply catches `ORA-20005` via `map_oracle_error` and displays it in a red alert banner.
