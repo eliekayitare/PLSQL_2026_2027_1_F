@@ -455,4 +455,4 @@ with tab_forecast:
     st.subheader("System Audit Trail (AUDIT_HISTORY)")
     st.dataframe(audit_df, use_container_width=True, hide_index=True)
     st.subheader("Grid Overload Alerts (ENERGY_ALERTS)")
-    st.dataframe(alerts_df, use_container_width=True, hide_index=True)
+    st.dataframe(alerts_df, use_container_width=True, hide_index=True) 
