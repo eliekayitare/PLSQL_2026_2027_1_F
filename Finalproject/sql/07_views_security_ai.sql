@@ -7,7 +7,7 @@
 -- Run as: DSMS_DEV connected to XEPDB1
 -- ============================================================================
 SET DEFINE OFF;
-SET SERVEROUTPUT ON;
+SET SERVEROUTPUT ON SIZE UNLIMITED;
 
 -- 1. View: Student Progress & Readiness Summary (Masks National ID)
 CREATE OR REPLACE VIEW vw_student_progress_summary AS
@@ -85,70 +85,95 @@ CREATE OR REPLACE PACKAGE pkg_dsms_ai_assistant AS
     PROCEDURE ask_dsms(p_question IN VARCHAR2);
 END pkg_dsms_ai_assistant;
 /
-
 CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
-
     PROCEDURE ask_dsms(p_question IN VARCHAR2) IS
-        v_q VARCHAR2(500) := UPPER(TRIM(p_question));
+        v_q VARCHAR2(500) := LOWER(TRIM(p_question));
+        v_found BOOLEAN := FALSE;
     BEGIN
         DBMS_OUTPUT.PUT_LINE('--------------------------------------------------------------------');
         DBMS_OUTPUT.PUT_LINE('AI ASSISTANT QUESTION: "' || p_question || '"');
         DBMS_OUTPUT.PUT_LINE('--------------------------------------------------------------------');
 
-        IF v_q LIKE '%DVSA%' OR v_q LIKE '%AGE%' OR v_q LIKE '%GENDER%' OR v_q LIKE '%HISTORICAL%' THEN
-            DBMS_OUTPUT.PUT_LINE('[Generated SQL -> SELECT * FROM VW_DVSA_PASS_RATES_BY_AGE_GENDER ORDER BY age_group, gender]');
+        -- 1. Student progress ("How far is my progress?")
+        IF INSTR(v_q, 'progress') > 0 OR INSTR(v_q, 'hours') > 0 OR INSTR(v_q, 'student') > 0 THEN
             FOR r IN (
-                SELECT age_group, gender, total_tests_conducted, weighted_pass_rate_pct
+                SELECT student_name, completed_hours, required_hours, completion_pct, risk_level
+                FROM vw_student_progress_summary
+                ORDER BY completion_pct DESC NULLS LAST
+            ) LOOP
+                v_found := TRUE;
+                DBMS_OUTPUT.PUT_LINE(' -> ' || r.student_name || ': ' || r.completed_hours || '/' || r.required_hours || ' hrs (' || ROUND(NVL(r.completion_pct, 0), 1) || '%) | Risk: ' || r.risk_level);
+            END LOOP;
+
+        -- 2. Teacher / Instructor success rates ("Who are the good teachers and their success rate?")
+        ELSIF INSTR(v_q, 'teacher') > 0 OR INSTR(v_q, 'instructor') > 0 OR INSTR(v_q, 'success') > 0 THEN
+            FOR r IN (
+                SELECT i.instructor_id,
+                       i.license_number,
+                       i.specialization,
+                       COUNT(m.mock_test_id) AS total_mocks,
+                       SUM(CASE WHEN UPPER(m.result) = 'PASS' THEN 1 ELSE 0 END) AS passed_mocks,
+                       ROUND(AVG(m.score), 1) AS avg_score
+                FROM instructors i
+                LEFT JOIN mock_tests m ON i.instructor_id = m.instructor_id
+                GROUP BY i.instructor_id, i.license_number, i.specialization
+                ORDER BY avg_score DESC NULLS LAST
+            ) LOOP
+                v_found := TRUE;
+                DBMS_OUTPUT.PUT_LINE(' -> Instructor #' || r.instructor_id || ' (' || r.license_number || ', ' || r.specialization || '): Avg Mock = ' || NVL(TO_CHAR(r.avg_score), 'N/A') || '% | Passed ' || r.passed_mocks || '/' || r.total_mocks);
+            END LOOP;
+
+        -- 3. UK DVSA Pass Rates by Age & Gender
+        ELSIF INSTR(v_q, 'dvsa') > 0 OR INSTR(v_q, 'age') > 0 OR INSTR(v_q, 'gender') > 0 OR INSTR(v_q, 'pass rate') > 0 THEN
+            FOR r IN (
+                SELECT age_group, gender, weighted_pass_rate_pct
                 FROM vw_dvsa_pass_rates_by_age_gender
-                ORDER BY age_group, gender
+                ORDER BY weighted_pass_rate_pct DESC NULLS LAST
+                FETCH FIRST 6 ROWS ONLY
             ) LOOP
-                DBMS_OUTPUT.PUT_LINE('  Age Group: ' || RPAD(r.age_group, 8) || ' | Gender: ' || RPAD(r.gender, 7) ||
-                                     ' | Tests: ' || LPAD(TO_CHAR(r.total_tests_conducted, '9,999,990'), 10) ||
-                                     ' | Pass Rate: ' || r.weighted_pass_rate_pct || '%');
+                v_found := TRUE;
+                DBMS_OUTPUT.PUT_LINE(' -> Cohort ' || r.age_group || ' (' || r.gender || '): ' || ROUND(NVL(r.weighted_pass_rate_pct, 0), 2) || '% pass rate');
             END LOOP;
 
-        ELSIF v_q LIKE '%RISK%' OR v_q LIKE '%FAIL%' OR v_q LIKE '%PREDICT%' OR v_q LIKE '%STUDENT%' THEN
-            DBMS_OUTPUT.PUT_LINE('[Generated SQL -> SELECT * FROM VW_STUDENT_PROGRESS_SUMMARY ORDER BY predicted_pass_prob ASC]');
+        -- 4. High-Risk Students
+        ELSIF INSTR(v_q, 'risk') > 0 OR INSTR(v_q, 'predict') > 0 THEN
             FOR r IN (
-                SELECT student_name, completed_hours, required_hours, predicted_pass_prob, risk_level
-                FROM vw_student_progress_summary
-                ORDER BY predicted_pass_prob ASC
+                SELECT enrollment_id, ROUND(predicted_pass_prob, 1) AS prob, risk_level
+                FROM pass_predictions
+                ORDER BY predicted_pass_prob ASC NULLS LAST
             ) LOOP
-                DBMS_OUTPUT.PUT_LINE('  Student: ' || RPAD(r.student_name, 22) ||
-                                     ' | Hrs: ' || r.completed_hours || '/' || r.required_hours ||
-                                     ' | Pass Prob: ' || LPAD(r.predicted_pass_prob, 5) || '%' ||
-                                     ' | Tier: ' || r.risk_level);
+                v_found := TRUE;
+                DBMS_OUTPUT.PUT_LINE(' -> Enrollment #' || r.enrollment_id || ': ' || r.prob || '% pass probability (' || r.risk_level || ')');
             END LOOP;
 
-        ELSIF v_q LIKE '%VEHICLE%' OR v_q LIKE '%CAR%' OR v_q LIKE '%FLEET%' OR v_q LIKE '%INSURANCE%' THEN
-            DBMS_OUTPUT.PUT_LINE('[Generated SQL -> SELECT * FROM VW_FLEET_COMPLIANCE_STATUS]');
+        -- 5. Fleet Compliance
+        ELSIF INSTR(v_q, 'fleet') > 0 OR INSTR(v_q, 'vehicle') > 0 OR INSTR(v_q, 'car') > 0 OR INSTR(v_q, 'insurance') > 0 THEN
             FOR r IN (
-                SELECT plate_number, make_model, compliance_state, days_to_insurance_expiry, days_to_inspection_expiry
+                SELECT plate_number, make_model, compliance_state, days_to_insurance_expiry
                 FROM vw_fleet_compliance_status
-                ORDER BY vehicle_id
             ) LOOP
-                DBMS_OUTPUT.PUT_LINE('  ' || RPAD(r.plate_number, 10) || ' | ' || RPAD(r.make_model, 22) ||
-                                     ' | State: ' || RPAD(r.compliance_state, 20) ||
-                                     ' | Ins Days: ' || r.days_to_insurance_expiry ||
-                                     ' | Insp Days: ' || r.days_to_inspection_expiry);
+                v_found := TRUE;
+                DBMS_OUTPUT.PUT_LINE(' -> Vehicle ' || r.plate_number || ' (' || r.make_model || '): ' || r.compliance_state || ' (Ins days: ' || r.days_to_insurance_expiry || ')');
             END LOOP;
 
-        ELSIF v_q LIKE '%REVENUE%' OR v_q LIKE '%TUITION%' OR v_q LIKE '%BALANCE%' OR v_q LIKE '%PAYMENT%' THEN
-            DBMS_OUTPUT.PUT_LINE('[Generated SQL -> SELECT SUM(amount_paid), SUM(tuition_balance) FROM VW_STUDENT_PROGRESS_SUMMARY]');
+        -- 6. Tuition Revenue
+        ELSIF INSTR(v_q, 'revenue') > 0 OR INSTR(v_q, 'tuition') > 0 OR INSTR(v_q, 'payment') > 0 THEN
             FOR r IN (
-                SELECT COUNT(*) AS cnt, SUM(total_fee) AS tot_fee, SUM(amount_paid) AS paid, SUM(tuition_balance) AS bal
-                FROM vw_student_progress_summary
+                SELECT (SELECT COUNT(*) FROM payments) AS cnt,
+                       (SELECT NVL(SUM(amount), 0) FROM payments) AS paid,
+                       (SELECT NVL(SUM(tuition_balance), 0) FROM enrollments) AS bal
+                FROM dual
             ) LOOP
-                DBMS_OUTPUT.PUT_LINE('  Enrollments: ' || r.cnt || ' | Total Billed: ' || r.tot_fee ||
-                                     ' RWF | Collected: ' || r.paid || ' RWF | Outstanding: ' || r.bal || ' RWF');
+                v_found := TRUE;
+                DBMS_OUTPUT.PUT_LINE(' -> Payments Logged: ' || r.cnt || ' | Collected: ' || r.paid || ' RWF | Unpaid Balance: ' || r.bal || ' RWF');
             END LOOP;
+        END IF;
 
-        ELSE
-            DBMS_OUTPUT.PUT_LINE('Supported Natural-Language Prompts: DVSA pass rates by age/gender, high-risk students, fleet compliance, or tuition revenue.');
+        IF NOT v_found THEN
+            DBMS_OUTPUT.PUT_LINE('Supported Natural-Language Prompts: student progress, good teachers/instructors, DVSA pass rates by age/gender, high-risk students, fleet compliance, or tuition revenue.');
         END IF;
         DBMS_OUTPUT.PUT_LINE('--------------------------------------------------------------------');
     END ask_dsms;
-
 END pkg_dsms_ai_assistant;
 /
 
@@ -159,3 +184,13 @@ SELECT object_name, object_type, status
 FROM user_objects
 WHERE object_name LIKE 'VW_%' OR object_name = 'PKG_DSMS_AI_ASSISTANT'
 ORDER BY object_type, object_name;
+
+-- Test Natural-Language AI Queries
+BEGIN
+  PKG_DSMS_AI_ASSISTANT.ask_dsms('How far is my progress?');
+  PKG_DSMS_AI_ASSISTANT.ask_dsms('Who are the good teachers and their success rate?');
+  PKG_DSMS_AI_ASSISTANT.ask_dsms('What are the DVSA pass rates by age and gender?');
+  PKG_DSMS_AI_ASSISTANT.ask_dsms('Which students are high-risk?');
+END;
+/
+
