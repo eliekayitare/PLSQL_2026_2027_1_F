@@ -40,6 +40,8 @@ MODEL = os.environ.get("EV_AI_MODEL", "claude-sonnet-5-5")
 PROVIDER = os.environ.get("EV_AI_PROVIDER", "auto")          # auto | anthropic | ollama | offline
 OLLAMA_URL = os.environ.get("EV_OLLAMA_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.environ.get("EV_OLLAMA_MODEL", "qwen2.5-coder:7b")
+OLLAMA_KEEP_ALIVE = os.environ.get("EV_OLLAMA_KEEP_ALIVE", "60m")   # how long the model stays in memory
+OLLAMA_CTX = int(os.environ.get("EV_OLLAMA_CTX", "4096"))           # room for the view descriptions
 MAX_TRIES = 3
 
 AI_VIEWS = ["v_ai_sessions_monthly", "v_ai_billing_summary", "v_ai_charger_health"]
@@ -48,42 +50,61 @@ BLOCKED = r"\b(insert|update|delete|merge|drop|alter|create|grant|revoke|truncat
 
 
 # ---------------------------------------------------------------------------
-# Data access: the only thing the script can read is the three AI views
+# Data access: the assistant can read the three AI views, plus the
+# session-level view v_ai_driver_sessions when the signed-in user's role
+# allows it (only the rows that role may see are ever loaded).
+# All queries run in DuckDB over these frames, never on the base tables.
 # ---------------------------------------------------------------------------
+PERSONAL_VIEW = "v_ai_driver_sessions"
+
+
 class Views:
     def __init__(self):
+        import duckdb
         self.frames = {}
+        self.db = duckdb.connect()
+        self.dialect = "DuckDB"
+        self.personal_rule = None
         if DATA_SOURCE == "oracle":
             import getpass
             import oracledb
             pwd = os.environ.get("EV_AI_PASSWORD") or getpass.getpass("AI_READER password: ")
-            self.conn = oracledb.connect(user=AI_USER, password=pwd, dsn=AI_DSN)
-            self.conn.call_timeout = 120_000
-            self.dialect = "Oracle"
-            for v in AI_VIEWS:
-                self.frames[v] = self._oracle(f"SELECT * FROM {v}")
+            conn = oracledb.connect(user=AI_USER, password=pwd, dsn=AI_DSN)
+            conn.call_timeout = 120_000
+            with conn.cursor() as cur:
+                for v in AI_VIEWS:
+                    cur.execute(f"SELECT * FROM {v}")
+                    cols = [d[0].lower() for d in cur.description]
+                    self.frames[v] = pd.DataFrame(cur.fetchall(), columns=cols)
+            conn.close()
         else:
-            import duckdb
-            self.db = duckdb.connect()
-            self.dialect = "DuckDB"
             for v in AI_VIEWS:
                 df = pd.read_csv(os.path.join(EXPORT_DIR, f"{v}.csv"))
                 df.columns = [c.strip().lower() for c in df.columns]
-                for col in ("month", "last_session"):
-                    if col in df.columns:
-                        df[col] = pd.to_datetime(df[col])
                 self.frames[v] = df
-                self.db.register(v, df)
+        for v, df in self.frames.items():
+            for col in ("month", "last_session"):
+                if col in df.columns:
+                    df[col] = pd.to_datetime(df[col])
+            self.db.register(v, df)
 
-    def _oracle(self, sql):
-        with self.conn.cursor() as cur:
-            cur.execute(sql)
-            cols = [d[0].lower() for d in cur.description]
-            return pd.DataFrame(cur.fetchall(), columns=cols)
+    def set_personal(self, df=None, rule=None):
+        """Offer v_ai_driver_sessions with exactly these rows (None = not offered)."""
+        if PERSONAL_VIEW in self.frames:
+            self.db.unregister(PERSONAL_VIEW)
+            del self.frames[PERSONAL_VIEW]
+        self.personal_rule = None
+        if df is not None:
+            df = df.copy()
+            df.columns = [c.lower() for c in df.columns]
+            self.frames[PERSONAL_VIEW] = df
+            self.db.register(PERSONAL_VIEW, df)
+            self.personal_rule = rule
+
+    def allowed(self):
+        return list(self.frames)
 
     def run(self, sql):
-        if DATA_SOURCE == "oracle":
-            return self._oracle(sql)
         return self.db.execute(sql).fetchdf()
 
     def schema(self):
@@ -102,6 +123,12 @@ class Views:
             "v_ai_charger_health":   "one row per charger port. sessions = all-time sessions, low_kwh_pct = % of "
                                      "sessions under 0.1 kWh (a sign of a faulty charger), charger_status, "
                                      "last_session (date), open_alerts = open fault alerts.",
+            PERSONAL_VIEW:           "one row per charging session with the driver: user_id, username (e.g. "
+                                     "driver_283441), site, station, port_number, start_time / end_time "
+                                     "(timestamps), minutes plugged in / charging / idle, energy_kwh, fee_billed "
+                                     "(USD), session_status (VALID or FLAGGED), billing_result (OK, "
+                                     "OVERSTAY_CHARGED, OVERSTAY_NOT_CHARGED, OVERBILLED, UNDERBILLED), "
+                                     "expected_fee, billing_difference (billed - expected).",
         }
         parts = []
         for v, df in self.frames.items():
@@ -111,11 +138,14 @@ class Views:
         sites = sorted(self.frames["v_ai_sessions_monthly"]["site"].unique())
         parts.append("Site names are UPPER CASE, exactly: " + ", ".join(sites))
         parts.append("Data covers July 2011 to December 2020, City of Palo Alto, USD.")
+        if self.personal_rule:
+            parts.append("ACCESS RULE for " + PERSONAL_VIEW + ": " + self.personal_rule)
         return "\n".join(parts)
 
 
-def check_sql(sql):
-    """Allow exactly one read-only SELECT that only reads the three AI views."""
+def check_sql(sql, allowed=None):
+    """Allow exactly one read-only SELECT that only reads the allowed views."""
+    allowed = set(allowed or AI_VIEWS)
     s = sql.strip().rstrip(";").strip()
     low = s.lower()
     if ";" in s:
@@ -128,7 +158,7 @@ def check_sql(sql):
     scan = re.sub(r"\b(extract|trim|substring|substr|overlay)\s*\([^()]*\)", "x", low)
     ctes = set(re.findall(r"(?:with|,)\s*([a-z_][a-z0-9_]*)\s+as\s*\(", scan))
     sources = {n.split(".")[-1] for n in re.findall(r"\b(?:from|join)\s+([a-z_][a-z0-9_$.]*)", scan)}
-    bad = sources - set(AI_VIEWS) - ctes
+    bad = sources - allowed - ctes
     if bad:
         raise ValueError("reads something other than the AI views: " + ", ".join(sorted(bad)))
     return s
@@ -160,9 +190,20 @@ class Ollama:
         if not any(n == OLLAMA_MODEL or n.startswith(OLLAMA_MODEL + ":") for n in names):
             raise RuntimeError(f"model {OLLAMA_MODEL} not downloaded; run: ollama pull {OLLAMA_MODEL}")
 
+        # load the model into memory now, in the background, so the first question does not wait for it
+        __import__("threading").Thread(target=self._warm_up, daemon=True).start()
+
+    def _warm_up(self):
+        try:
+            self.chat("Reply with OK.", [{"role": "user", "content": "OK"}], max_tokens=1)
+        except Exception:
+            pass
+
     def chat(self, system, messages, max_tokens=700):
-        body = {"model": OLLAMA_MODEL, "stream": False,
-                "options": {"temperature": 0, "num_predict": max_tokens},
+        # the same options on every call, so Ollama keeps the loaded model (and the cached view
+        # descriptions) instead of reloading it
+        body = {"model": OLLAMA_MODEL, "stream": False, "keep_alive": OLLAMA_KEEP_ALIVE,
+                "options": {"temperature": 0, "num_ctx": OLLAMA_CTX, "num_predict": max_tokens},
                 "messages": [{"role": "system", "content": system}] + messages}
         return _http_json(f"{OLLAMA_URL}/api/chat", body, timeout=300)["message"]["content"].strip()
 
@@ -198,22 +239,44 @@ def _json_from(text):
     return json.loads(m.group(0) if m else text)
 
 
+PERSONAL_WORDS = r"\b(i|me|my|mine|myself|driver|drivers|driver_\d+|user_id|username)\b"
+
+
+def is_personal(question, views):
+    """True when the session-level view is offered and the question is about a driver
+    (I / me / my, a driver's username, or drivers in general)."""
+    return PERSONAL_VIEW in views.frames and re.search(PERSONAL_WORDS, question.lower()) is not None
+
+
 def ask_llm(question, views, llm):
+    if PERSONAL_VIEW in views.frames:
+        scope = (f"Questions about I / me / my, about a driver, or about individual sessions (dates, start or "
+                 f"end times, idle / charging minutes, kWh or fee of sessions, billing result of a session) "
+                 f"MUST use {PERSONAL_VIEW}: COUNT(*) for how many sessions, MIN/MAX(start_time) for first / "
+                 f"last, AVG(idle_minutes) for average idle time, ORDER BY ... LIMIT n for the longest or "
+                 f"largest. Use the three totals views for site, month and year totals.\n"
+                 f"Example: \"How many sessions do I have?\" -> "
+                 f'{{"sql": "SELECT COUNT(*) AS sessions FROM {PERSONAL_VIEW}"}}\n')
+        cannot = "other cities, the future, or anything not in the columns"
+    else:
+        scope = ""
+        cannot = "other cities, the future, single drivers or single sessions, or anything not in the columns"
     system = (
-        "You turn questions about EV Charge Watch into SQL. You may ONLY use these three views:\n\n"
+        "You turn questions about EV Charge Watch into SQL. You may ONLY use these views:\n\n"
         f"{views.schema()}\n\n"
         f"SQL dialect: {views.dialect}. Rules: one SELECT statement only (WITH is allowed); only the "
-        "three views above; use exact column names; filter years with EXTRACT(YEAR FROM month) on "
-        "v_ai_sessions_monthly and yr on v_ai_billing_summary; round results sensibly.\n"
+        "views above; use exact column names; filter years with EXTRACT(YEAR FROM month) on "
+        "v_ai_sessions_monthly, yr on v_ai_billing_summary and EXTRACT(YEAR FROM start_time) on "
+        f"{PERSONAL_VIEW}; round results sensibly.\n{scope}"
         "Reply with JSON only, nothing else:\n"
         '  {"sql": "<the SELECT>"}                     when the views can answer, or\n'
-        '  {"no_data": "<short reason>"}               when they cannot: other cities, the future, '
-        "single drivers or single sessions, or anything not in the columns. Never guess."
+        f'  {{"no_data": "<short reason>"}}               when they cannot: {cannot}. Never guess.'
     )
+    personal_q = is_personal(question, views)
     messages = [{"role": "user", "content": question}]
     sql, err = None, None
     for _ in range(MAX_TRIES):
-        reply = llm.chat(system, messages)
+        reply = llm.chat(system, messages, max_tokens=350)
         try:
             plan = _json_from(reply)
         except Exception:
@@ -221,11 +284,20 @@ def ask_llm(question, views, llm):
             messages += [{"role": "assistant", "content": reply},
                          {"role": "user", "content": 'Reply with JSON only: {"sql": ...} or {"no_data": ...}'}]
             continue
-        if plan.get("no_data") or not plan.get("sql"):
+        sql = plan.get("sql")
+        # a question about a driver's own sessions is answered from the session-level view
+        wrong_view = sql and PERSONAL_VIEW not in sql.lower()
+        refused_own = not sql and re.search(r"\b(i|me|my|mine|myself)\b", question.lower())
+        if personal_q and (wrong_view or refused_own):
+            err = f"did not use {PERSONAL_VIEW}"
+            messages += [{"role": "assistant", "content": reply},
+                         {"role": "user", "content": f"This question is about a driver's sessions. Answer it "
+                                                     f"from {PERSONAL_VIEW} and reply with JSON only."}]
+            continue
+        if plan.get("no_data") or not sql:
             return NO_DATA, None, plan.get("no_data") or "the model found no way to answer"
-        sql = plan["sql"]
         try:
-            rows = views.run(check_sql(sql))
+            rows = views.run(check_sql(sql, views.allowed()))
             break
         except Exception as e:                               # refused by check_sql or failed in the database
             err = str(e).splitlines()[0]
@@ -237,14 +309,48 @@ def ask_llm(question, views, llm):
     if rows.empty:
         return NO_DATA, sql, "the query returned no rows"
 
+    many = len(rows) > 1
+    source = next((v for v in views.allowed() if v in sql.lower()), "the AI views")
     answer = llm.chat(
-        "You answer questions about EV charging data. Use ONLY the numbers in the rows given; do not add "
-        "facts. Answer in 1-3 plain sentences with units (sessions, kWh, USD, %, minutes). End with "
-        f"(source: <view name>). If the rows do not answer the question, reply exactly: {NO_DATA}",
+        "You answer questions about EV charging data. The SQL below was written for the question and "
+        "the rows are its result, so they answer it. Use ONLY the numbers in the rows given; do not add "
+        "facts. Answer in 1-3 plain sentences with units (sessions, kWh, USD, %, minutes). "
+        + ("The rows are shown to the user as a table under your answer, so summarise them (how many rows, "
+           "the highest / lowest or the pattern) instead of listing each one. " if many else "")
+        + "End with (source: <view name>).",
         [{"role": "user", "content": f"Question: {question}\nSQL used: {sql}\n"
-                                     f"Rows (CSV):\n{rows.head(60).to_csv(index=False)}"}],
-        max_tokens=400)
+                                     f"Rows (CSV):\n{rows.head(30).to_csv(index=False)}"}],
+        max_tokens=200)
+    # the query returned rows, so a "no data" summary from the model is wrong: show the rows instead
+    if answer.strip().lower().startswith(NO_DATA.lower()[:-1]) or not answer.strip():
+        answer = (f"The query returned {len(rows):,} row{'s' if many else ''} (source: {source})."
+                  if many else f"Result (source: {source}):")
+        return answer + "\n\n" + rows_table(rows), sql, "the model's summary was not usable, so the rows are shown as returned"
+    if many:
+        answer += "\n\n" + rows_table(rows)
     return answer, sql, None
+
+
+def rows_table(rows, limit=50):
+    """The query result as a Markdown table (dates without seconds' fractions, numbers rounded)."""
+    def cell(v):
+        if v is None or (isinstance(v, float) and pd.isna(v)) or v is pd.NaT:
+            return ""
+        if isinstance(v, pd.Timestamp):
+            return v.strftime("%Y-%m-%d %H:%M") if (v.hour or v.minute) else v.strftime("%Y-%m-%d")
+        if isinstance(v, float):
+            return f"{v:,.2f}"
+        if isinstance(v, int) and not isinstance(v, bool) and abs(v) >= 10000:
+            return f"{v:,}"
+        return str(v).replace("|", "/")
+    head = rows.head(limit)
+    lines = ["| " + " | ".join(str(c) for c in head.columns) + " |",
+             "| " + " | ".join("---" for _ in head.columns) + " |"]
+    for r in head.itertuples(index=False):
+        lines.append("| " + " | ".join(cell(v) for v in r) + " |")
+    if len(rows) > limit:
+        lines.append(f"\n(first {limit} of {len(rows):,} rows)")
+    return "\n".join(lines)
 
 
 def ask_ai(question, views):
@@ -421,17 +527,26 @@ def ask_offline(question, views):
 
 
 # ---------------------------------------------------------------------------
-def ask(question, views, llm=None):
-    """Answer with the language model if there is one, else offline. Returns (text, sql, note, mode)."""
-    if llm is not None:
+_LOCK = __import__("threading").Lock()
+
+
+def ask(question, views, llm=None, personal=None, personal_rule=None):
+    """Answer with the language model if there is one, else offline. Returns (text, sql, note, mode).
+    personal: DataFrame of v_ai_driver_sessions rows this user may see (None = not offered)."""
+    with _LOCK:                                      # the rows of one user never leak into another's question
+        views.set_personal(personal, personal_rule)
         try:
-            text, sql, note = ask_llm(question, views, llm)
-            return text, sql, note, llm.label
-        except Exception as e:
+            if llm is not None:
+                try:
+                    text, sql, note = ask_llm(question, views, llm)
+                    return text, sql, note, llm.label
+                except Exception as e:
+                    text, sql, note = ask_offline(question, views)
+                    return text, sql, f"language model failed ({str(e).splitlines()[0]}); offline answer", "offline rules"
             text, sql, note = ask_offline(question, views)
-            return text, sql, f"language model failed ({str(e).splitlines()[0]}); offline answer", "offline rules"
-    text, sql, note = ask_offline(question, views)
-    return text, sql, note, "offline rules"
+            return text, sql, note, "offline rules"
+        finally:
+            views.set_personal(None)
 
 
 def answer(question, views, llm):
