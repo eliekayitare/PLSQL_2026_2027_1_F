@@ -1,0 +1,248 @@
+{
+ "G": {
+  "activity_id": "Unique activity code, A001 to A1000.",
+  "activity_name": "Name of the activity.",
+  "category_code": "Category: RES residential, COM commercial, IND industrial, AGR agricultural, INS institutional, PUB public.",
+  "subcategory_id": "Number of the subcategory (see activity_subcategory).",
+  "scale_code": "Size class: S small, M medium, L large, XL very large.",
+  "min_kw": "Lowest expected power draw, kilowatts.",
+  "typical_kw": "Usual power draw, kilowatts.",
+  "peak_kw": "Highest expected power draw, kilowatts. This is the figure compared with a station's spare capacity.",
+  "phase": "Electricity supply type: single or three phase.",
+  "hours_per_day": "Hours per day the activity runs (1 to 24).",
+  "load_profile": "When during the day the load occurs (free text, 17 values).",
+  "zoning_group_code": "Which of the 12 zoning groups the activity belongs to.",
+  "notes": "Main equipment that uses the power.",
+  "source_tag": "How reliable the record is: SIMULATED (made by AI or by a rule), SOURCE (taken from a real dataset) or DERIVED (computed from other data).",
+  "category_name": "Full category name.",
+  "subcategory_name": "Subcategory name (free text from the activities list).",
+  "scale_name": "Small, Medium, Large or Very large.",
+  "observed_min_peak_kw": "Smallest peak_kw among activities of this size.",
+  "observed_max_peak_kw": "Largest peak_kw among activities of this size.",
+  "activity_count": "Number of activities of this size.",
+  "description": "Plain description of the zoning group.",
+  "district_id": "Number of the district (1-30, alphabetical).",
+  "district_name": "District name.",
+  "province": "Province name.",
+  "mean_household_size": "Average people per household in the district (census Table 60).",
+  "reg_electricity_share_pct": "Percent of households whose lighting source is REG grid electricity (census Table 75).",
+  "boundary_id_adm2": "Id of the district outline in the geoBoundaries ADM2 file.",
+  "sector_id": "Number of the sector (1-416, ordered by district then sector name).",
+  "sector_name": "Sector name (not unique on its own: unique together with district).",
+  "population": "Residents (census 2022).",
+  "area_km2": "Area in square kilometres, measured from the boundary polygon.",
+  "density_per_km2": "People per square kilometre.",
+  "density_class": "urban (1,500 or more per km2), peri (500 to 1,499) or rural (below 500). Thresholds are model assumptions.",
+  "rep_lon": "Longitude of a point inside the sector (not the centre).",
+  "rep_lat": "Latitude of that point.",
+  "boundary_id_adm3": "Id of the sector outline in the geoBoundaries ADM3 file.",
+  "run_id": "Number of the model run that produced the figure (1 = rerun of 2026-12-06).",
+  "households": "Estimated households (population divided by district mean household size).",
+  "grid_connection_rate": "Estimated share of households on the grid (0 to 0.98).",
+  "connected_households": "Households times connection rate.",
+  "est_peak_load_kw": "Modelled peak electricity demand, kilowatts.",
+  "station_id": "Number of the station (grid node), 1-38 alphabetical.",
+  "station_name": "Station name as on the 2004 map (spelling variants merged; old place names kept).",
+  "station_type": "plant (generation site), substation, or external node (outside Rwanda).",
+  "country": "Country of the station.",
+  "station_status": "Existing or Planned (Existing/Planned for Kigali).",
+  "lon": "Longitude (derived from line drawings, not surveyed).",
+  "lat": "Latitude.",
+  "highest_kv_existing": "Highest voltage of an existing line at the station.",
+  "position_confidence": "How sure the coordinates are: high, medium or low.",
+  "position_note": "How the coordinates were obtained.",
+  "current_place_name": "Present name of a place that the map calls by an old name (for example Musanze for Ruhengeri).",
+  "alias_name": "A name or spelling found on the source files.",
+  "reason": "Why this name points to the station.",
+  "line_id": "Feature number of the line in the 2004 map file (1-38).",
+  "from_station_id": "Station at one end (empty for line 5, not named on the map).",
+  "to_station_id": "Station at the other end.",
+  "voltage_kv": "Line voltage, kilovolts (30, 70, 110 or 220).",
+  "line_status": "Existing or Planned.",
+  "source_note": "Map source and date.",
+  "start_lon": "Longitude of the drawn start (geometry order, not necessarily the from-station).",
+  "start_lat": "Latitude of the drawn start.",
+  "end_lon": "Longitude of the drawn end.",
+  "end_lat": "Latitude of the drawn end.",
+  "vertex_count": "Number of points that draw the line.",
+  "line_group": "Name that groups pieces or records of one line.",
+  "note": "Free-text remark.",
+  "km_to_station": "Straight-line distance to the serving station, km.",
+  "second_station_id": "Second-nearest station.",
+  "km_to_second": "Distance to the second-nearest station, km.",
+  "nearest_line_km": "Distance to the closest drawn line, km.",
+  "nearest_line_voltage_kv": "Voltage of that line.",
+  "nearest_line_name": "Name of that line.",
+  "name_match": "How the census sector name matched the boundary file (exact or other).",
+  "basis": "Why this value was assumed (short reasons separated by semicolons).",
+  "zone_code": "Zone code: R1-R4 residential, C1A/C1B/C3 commercial, I1/I2 industrial, PF public facilities, PA public administration, AG agriculture, ENV park or reserve.",
+  "zone_name": "Zone name.",
+  "zone_family": "residential, commercial, industrial, public, agricultural or environmental.",
+  "rule_id": "Number of the rule (1-156).",
+  "rule_status": "Permitted, Conditional or Prohibited.",
+  "condition_text": "Condition or note that goes with the rule.",
+  "evidence_level": "SIMULATED, or REPORTED_SECONDARY (follows a secondary report of the NLA regulations, unverified).",
+  "dominant_zone_code": "The main zone assumed for the sector.",
+  "confidence": "low or medium (how firm the zone assumption is).",
+  "is_dominant": "Y if this is the sector's main zone.",
+  "run_date": "Date of the run.",
+  "activity_list": "Activity list the run used.",
+  "scripts": "Scripts that produced the run.",
+  "parameter_name": "Name of the assumption.",
+  "parameter_value": "Value of the assumption.",
+  "unit": "Unit of the value.",
+  "reason_or_source": "Why the value was chosen or where it came from.",
+  "status": "assumption, or UNVERIFIED.",
+  "sectors_served": "Sectors whose nearest station is this one.",
+  "population_served": "People in those sectors.",
+  "est_rated_kw": "Estimated capacity of the station (model, not a REG figure).",
+  "usable_kw": "80% of the estimated capacity.",
+  "headroom_kw": "Usable capacity minus modelled load; negative means overloaded.",
+  "loading_pct": "Modelled load as a percent of estimated capacity.",
+  "safe_single_load_kw": "Half the headroom: the biggest single new customer the model accepts.",
+  "activities_fit_count": "How many of the 1000 activities have a peak_kw at or below safe_single_load_kw.",
+  "largest_fitting_activity_id": "The biggest activity that fits (empty if none).",
+  "median_sector_km": "Typical distance from the station to its sectors, km.",
+  "project_id": "Project code on the REG pages, P001 to P038.",
+  "project_type": "transmission_line, generation_plant, network_works or access_programme.",
+  "category_raw": "Category as written on the REG page.",
+  "donor_funder_raw": "Funder(s) as written (several can share a cell).",
+  "effectiveness_date": "Project start date.",
+  "closure_date": "Planned or actual end date.",
+  "status_raw": "Status as on the page: Completed, Ongoing or Planned.",
+  "status_flag": "Filled when the closure date has passed but the status is not Completed.",
+  "scope_summary": "One-sentence scope from the page.",
+  "geographic_coverage": "Place text from the page (empty where the page held a slogan).",
+  "source_file": "HTML page the project came from.",
+  "voltage_kv_text": "Voltage as written (for example 220/110).",
+  "voltage_kv_max": "Highest voltage as a number.",
+  "length_km": "Line length, km.",
+  "from_place": "Start place as written (text, not yet a station).",
+  "to_place": "End place as written.",
+  "capacity_id": "Number of the capacity row.",
+  "value": "The number.",
+  "capacity_role": "What the value is: plant_total, planned_total, per_unit, share_rwanda, current_output, design_capacity, planned_scale_up, old_equipment, new_equipment, substation_capacity, net_output, first_stage, project_capacity or unknown.",
+  "unit_count": "Number of identical units (turbines) where the page states it.",
+  "site_place": "Site the capacity belongs to, as written.",
+  "meaning_as_stated": "What the value means, in the page's wording.",
+  "evidence": "Where the meaning comes from: scope or page check 2026-12-08.",
+  "needs_page_check": "Y when the meaning is still unknown.",
+  "output_id": "Number of the output row.",
+  "output_type": "What is counted or measured (new_connections, grid_extension_mv_km and so on)."
+ },
+ "OV": {
+  "grid_line|project_name": "Project name written on the 2004 map file (mostly empty).",
+  "reg_project|project_name": "Project name as on the REG page.",
+  "station_alias|station_id": "The station the name points to.",
+  "project_capacity|station_id": "Station in the station table, filled only when the site is already a station (Gifurwe, Rulindo).",
+  "project_capacity|unit": "MW or MVA.",
+  "project_output|unit": "Unit of the value.",
+  "project_capacity|value": "Capacity number.",
+  "project_output|value": "The number.",
+  "grid_line|note": "Remark (for example from-station not named on the map).",
+  "project_line|note": "Remark (for example same line as another project).",
+  "project_line|line_group": "Name that ties the three records of one 27 km line together.",
+  "sector_station|basis": "How the station was chosen: nearest by straight distance.",
+  "sector_zoning|basis": "Why the zones were assumed (density class, name seeds).",
+  "sector|source_tag": "SOURCE for population, area and boundary; DERIVED for density and class.",
+  "model_parameter|status": "assumption, or UNVERIFIED (national peak).",
+  "station_load_result|status": "OVER (negative headroom), RED (loading above 80%), AMBER (above 55%) or GREEN.",
+  "sector_load_result|est_peak_load_kw": "Modelled peak demand of the sector, kW.",
+  "station_load_result|est_peak_load_kw": "Sum of the modelled peak demand of the sectors it serves, kW.",
+  "sector_station|km_to_station": "Straight-line distance to the serving station, km."
+ },
+ "M": {
+  "activity": [
+   "The 1000 electricity-consuming activities and how much power each draws. The 'what-if' list used to test a station's spare capacity.",
+   "SIMULATED-AI (typical equipment ratings, not measured Rwandan data); zoning group by SIMULATED-RULES"
+  ],
+  "activity_category": [
+   "The six activity categories.",
+   "DERIVED (from the activities list)"
+  ],
+  "activity_subcategory": [
+   "The 318 category + subcategory pairs found in the activities list.",
+   "DERIVED (free text from the AI-written list; only 'Personal service' and 'Food service' were made plural)"
+  ],
+  "activity_scale": [
+   "The four size classes with the real range of peak kW seen in each.",
+   "DERIVED"
+  ],
+  "zoning_group": [
+   "The 12 groups of activities that share the same zoning rule (home, shop, factory and so on).",
+   "SIMULATED (defined in zoning_model.py)"
+  ],
+  "district": [
+   "The 30 districts with two census facts used by the power model.",
+   "SOURCE (NISR PHC5 2022 Tables 60 and 75; geoBoundaries ADM2)"
+  ],
+  "sector": [
+   "The 416 sectors: the main unit of the project.",
+   "SOURCE (population, area, boundary id) and DERIVED (density, class)"
+  ],
+  "sector_load_result": [
+   "Modelled households, connections and peak demand per sector for each model run.",
+   "SIMULATED (headroom_model.py)"
+  ],
+  "station": [
+   "The 38 grid nodes of the 2004 map: power plants, substations and five places outside Rwanda.",
+   "DERIVED (coordinates from the 2004 line drawings) and SOURCE (names)"
+  ],
+  "station_alias": [
+   "Every spelling or old name found for a station, pointing to the one station record (4 Ruzizi variants merged).",
+   "DERIVED"
+  ],
+  "grid_line": [
+   "The 38 transmission-line features of the 2004 map with their two end stations.",
+   "SOURCE (IBRD map archive 2004; two planned 220 kV lines)"
+  ],
+  "sector_station": [
+   "Which station serves each sector (nearest by straight distance) with distances.",
+   "DERIVED"
+  ],
+  "zone": [
+   "The 13 land-use zone types.",
+   "SIMULATED (patterned on the Kigali zoning structure)"
+  ],
+  "zone_rule": [
+   "For each zone and activity group: permitted, conditional or prohibited, with the condition.",
+   "SIMULATED; 9 rules follow a secondary report of the NLA regulations (tagged REPORTED_SECONDARY)"
+  ],
+  "sector_zoning": [
+   "Why each sector's zones were assumed, and how firm that is.",
+   "SIMULATED"
+  ],
+  "sector_zone": [
+   "Which zones are assumed present in each sector (1,530 pairs).",
+   "SIMULATED"
+  ],
+  "model_run": [
+   "One row per run of the power model.",
+   "DERIVED"
+  ],
+  "model_parameter": [
+   "Every assumption of the power model as data, per run.",
+   "SIMULATED (assumptions)"
+  ],
+  "station_load_result": [
+   "The power answer per station: modelled load, spare capacity, status and what fits.",
+   "SIMULATED (headroom_model.py)"
+  ],
+  "reg_project": [
+   "The 38 REG projects: name, funder, dates, status and scope.",
+   "SOURCE (reg.rw project pages, extracted by AI)"
+  ],
+  "project_line": [
+   "Length and voltage of the 17 projects that build a line (including P028 and P029).",
+   "SOURCE (AI-extracted)"
+  ],
+  "project_capacity": [
+   "Capacity values of plants and substations, one row per value, with what each means.",
+   "SOURCE (AI-extracted; meanings from scope text and the page check of 2026-12-08)"
+  ],
+  "project_output": [
+   "Connections, households and kilometres of lines built by the access programmes.",
+   "SOURCE (AI-extracted; page check of 2026-12-08)"
+  ]
+ }
+}
