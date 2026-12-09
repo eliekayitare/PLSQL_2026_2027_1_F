@@ -142,10 +142,11 @@ create or replace package body pkg_read as
   begin
     pkg_auth.check_role(p_user_id, 'ADMIN');
     open v_cur for
-      select audit_id, table_name, record_id, action, old_value, new_value,
-             changed_by_user_id, db_user, changed_at
-      from audit_log
-      order by changed_at desc
+      select a.audit_id, a.table_name, a.record_id, a.action, a.old_value, a.new_value,
+             nvl(u.full_name, '(system / direct)') as changed_by, a.db_user, a.changed_at
+      from audit_log a
+      left join app_user u on u.user_id = a.changed_by_user_id
+      order by a.changed_at desc
       fetch first p_rows rows only;
     return v_cur;
   end audit_log;

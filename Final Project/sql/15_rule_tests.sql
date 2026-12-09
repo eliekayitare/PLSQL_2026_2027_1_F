@@ -238,4 +238,4 @@ end;
 /
 
 
-select * from owner.reading;
+-- select * from owner.reading;
