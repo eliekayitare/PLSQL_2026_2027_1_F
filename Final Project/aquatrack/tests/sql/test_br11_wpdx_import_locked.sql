@@ -11,7 +11,13 @@ DECLARE
     v_got_del  BOOLEAN := FALSE;
 BEGIN
     SAVEPOINT sp_br11;
-    SELECT user_id INTO v_admin_id FROM app_user WHERE email = 'admin.demo@aquatrack.test';
+    SELECT u.user_id
+      INTO v_admin_id
+      FROM app_user u
+      JOIN role r ON r.role_id = u.role_id
+     WHERE r.role_code = 'ADMIN'
+       AND u.is_active = 'Y'
+     FETCH FIRST 1 ROW ONLY;
     SELECT point_id
       INTO v_wp_id
       FROM water_point

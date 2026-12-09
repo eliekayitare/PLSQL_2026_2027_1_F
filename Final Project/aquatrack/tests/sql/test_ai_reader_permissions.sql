@@ -22,7 +22,7 @@ BEGIN
     BEGIN
         EXECUTE IMMEDIATE
             'INSERT INTO aquatrack.water_point (source_code, district_id, type_id, imported_status_id, latitude, longitude, data_origin) ' ||
-            'VALUES (''TEST-BAD'', 1, 1, 1, -1.5, 30.0, ''TEST_DATA'')';
+            'VALUES (''PERM-CHECK'', 1, 1, 1, -1.5, 30.0, ''APP_SUBMISSION'')';
     EXCEPTION
         WHEN OTHERS THEN
             v_blocked := TRUE;

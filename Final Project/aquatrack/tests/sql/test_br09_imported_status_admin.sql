@@ -17,12 +17,22 @@ DECLARE
     v_got_error  BOOLEAN := FALSE;
 BEGIN
     SAVEPOINT sp_br09;
-    SELECT user_id INTO v_admin_id FROM app_user WHERE email = 'admin.demo@aquatrack.test';
-    SELECT user_id INTO v_tech_id FROM app_user WHERE email = 'tech.demo@aquatrack.test';
+    SELECT u.user_id
+      INTO v_admin_id
+      FROM app_user u
+      JOIN role r ON r.role_id = u.role_id
+     WHERE r.role_code = 'ADMIN'
+       AND u.is_active = 'Y'
+     FETCH FIRST 1 ROW ONLY;
     SELECT district_id INTO v_dist_id FROM district WHERE district_name = 'Rulindo';
     SELECT type_id INTO v_type_id FROM water_source_type WHERE type_code = 'BOREHOLE';
 
-    pkg_points.register_point(v_admin_id, v_dist_id, v_type_id, 'BR9 Test Point', 2020, -1.750000, 30.010000, 'TEST_DATA', v_point_id);
+    pkg_security.create_user(
+        v_admin_id, 'TECHNICIAN', v_dist_id, 'BR9 Verification Tech',
+        'br09.tech@aquatrack.rw', 'ora_sha256$verify$0', 'APP_SUBMISSION', v_tech_id
+    );
+
+    pkg_points.register_point(v_admin_id, v_dist_id, v_type_id, 'BR9 Check Point', 2020, -1.750000, 30.010000, 'APP_SUBMISSION', v_point_id);
     SELECT imported_status_id INTO v_imp_before FROM water_point WHERE point_id = v_point_id;
 
     BEGIN

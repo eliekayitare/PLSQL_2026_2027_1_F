@@ -9,6 +9,7 @@ DECLARE
     v_run_cnt   NUMBER;
     v_mismatch  NUMBER;
     v_dup_cnt   NUMBER;
+    v_admin_id  NUMBER;
     v_cit_id    NUMBER;
     v_tech_id   NUMBER;
     v_dist_id   NUMBER;
@@ -42,13 +43,27 @@ BEGIN
 
     -- Trigger lifecycle test (TR1, TR2, TR3, TR5) rolled back cleanly at end
     SAVEPOINT sp_trg;
-    SELECT user_id INTO v_cit_id FROM app_user WHERE email = 'citizen.demo@aquatrack.test';
-    SELECT user_id INTO v_tech_id FROM app_user WHERE email = 'tech.demo@aquatrack.test';
+    SELECT u.user_id
+      INTO v_admin_id
+      FROM app_user u
+      JOIN role r ON r.role_id = u.role_id
+     WHERE r.role_code = 'ADMIN'
+       AND u.is_active = 'Y'
+     FETCH FIRST 1 ROW ONLY;
     SELECT district_id INTO v_dist_id FROM district WHERE district_name = 'Rulindo';
     SELECT type_id INTO v_type_id FROM water_source_type WHERE type_code = 'BOREHOLE';
 
-    pkg_points.register_point(v_cit_id, v_dist_id, v_type_id, 'TR Lifecycle Point', 2021, -1.750000, 30.010000, 'TEST_DATA', v_point_id);
-    pkg_requests.open_request(v_cit_id, v_point_id, 'Trigger lifecycle check', 'TEST_DATA', v_req_id);
+    pkg_security.create_user(
+        v_admin_id, 'CITIZEN', v_dist_id, 'TR Verification Citizen',
+        'trg.citizen@aquatrack.rw', 'ora_sha256$verify$0', 'APP_SUBMISSION', v_cit_id
+    );
+    pkg_security.create_user(
+        v_admin_id, 'TECHNICIAN', v_dist_id, 'TR Verification Tech',
+        'trg.tech@aquatrack.rw', 'ora_sha256$verify$0', 'APP_SUBMISSION', v_tech_id
+    );
+
+    pkg_points.register_point(v_cit_id, v_dist_id, v_type_id, 'TR Lifecycle Point', 2021, -1.750000, 30.010000, 'APP_SUBMISSION', v_point_id);
+    pkg_requests.open_request(v_cit_id, v_point_id, 'Trigger lifecycle check', 'APP_SUBMISSION', v_req_id);
 
     SELECT fs.code
       INTO v_rep_code

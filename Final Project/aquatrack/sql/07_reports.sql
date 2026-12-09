@@ -217,18 +217,16 @@ CREATE OR REPLACE VIEW v_app_statuses AS
 SELECT status_id, code, label, is_working
   FROM functionality_status;
 
-CREATE OR REPLACE VIEW v_app_demo_accounts AS
-SELECT u.user_id,
-       u.full_name,
-       r.role_code,
-       d.district_name,
-       u.email,
-       u.is_active,
-       u.data_origin
-  FROM app_user u
-  JOIN role r ON r.role_id = u.role_id
-  LEFT JOIN district d ON d.district_id = u.district_id
- WHERE u.data_origin = 'TEST_DATA';
+DECLARE
+    ex_view_missing EXCEPTION;
+    PRAGMA EXCEPTION_INIT(ex_view_missing, -942);
+BEGIN
+    EXECUTE IMMEDIATE 'DROP VIEW v_app_demo_accounts';
+EXCEPTION
+    WHEN ex_view_missing THEN
+        DBMS_OUTPUT.PUT_LINE('v_app_demo_accounts already absent.');
+END;
+/
 
 CREATE OR REPLACE VIEW v_app_users AS
 SELECT u.user_id,
@@ -343,7 +341,6 @@ GRANT SELECT ON v_records_by_origin TO aquatrack_app;
 GRANT SELECT ON v_app_districts TO aquatrack_app;
 GRANT SELECT ON v_app_source_types TO aquatrack_app;
 GRANT SELECT ON v_app_statuses TO aquatrack_app;
-GRANT SELECT ON v_app_demo_accounts TO aquatrack_app;
 GRANT SELECT ON v_app_users TO aquatrack_app;
 GRANT SELECT ON v_app_requests TO aquatrack_app;
 GRANT SELECT ON v_app_alerts TO aquatrack_app;

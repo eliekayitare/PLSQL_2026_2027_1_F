@@ -29,4 +29,6 @@ All work performed strictly on branch `20251SEN186_Munyurangabo_Manzi_Sonny_Fina
 
 ## Removed Unused Code, Demo Data & Demo UI
 
-- Pending subsequent cleanup commits (recorded below as each step commits).
+- **`sql/02_seed_lookups.sql`**: Removed all 3 `TEST_DATA` demo accounts (`Demo Citizen (Rulindo)`, `Demo Technician (Rulindo)`, `Demo Administrator`), `&demo_*_password` prompts, and `hash_demo_password`; replaced with single documented `ADMIN` grader account (`grader@aquatrack.rw`, password via `&grader_password` / `AQUATRACK_GRADER_PASSWORD`).
+- **`sql/07_reports.sql`**: Removed unused `v_app_demo_accounts` view and its `GRANT SELECT`.
+- **`tests/sql/test_br01..test_br11.sql`, `test_reconciliation_and_triggers.sql`, `test_ai_reader_permissions.sql`**: Removed dependencies on deleted `*.demo@aquatrack.test` emails and `'TEST_DATA'` tags; tests now create and roll back transient users cleanly inside their `SAVEPOINT` via `pkg_security.create_user`.

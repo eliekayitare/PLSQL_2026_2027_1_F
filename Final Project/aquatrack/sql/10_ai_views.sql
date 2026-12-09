@@ -1,7 +1,7 @@
 SET SERVEROUTPUT ON
 /*
  * File:      10_ai_views.sql
- * Purpose:   Create read-only v_ai_* views for Ask AquaTrack and grant SELECT on
+ * Purpose:   Create read-only v_ai_* views for Ask INTITI and grant SELECT on
  *            ONLY the v_ai_* views to AI_READER (never exposing emails, password hashes,
  *            or raw audit logs). Also grant SELECT on v_ai_* to AQUATRACK_APP.
  * Run Order: 10 (Run in SQL Developer with F5 connected as AQUATRACK)

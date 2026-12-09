@@ -3,15 +3,13 @@ SET SERVEROUTPUT ON
  * File:      02_seed_lookups.sql
  * Purpose:   Seed Rwanda provinces (5), all districts (30), water source types (8),
  *            functionality statuses (4), roles (3), verified DATA_SOURCE record,
- *            and 3 TEST_DATA demo accounts with salted SHA-256 password hashes.
+ *            and the documented grader ADMIN account with a salted SHA-256 hash.
  * Run Order: 02 (Run in SQL Developer with F5 connected as AQUATRACK)
  * Author:    Munyurangabo Manzi Sonny (20251SEN186)
  */
 
 DECLARE
-    v_pwd_citizen VARCHAR2(128) := '&demo_citizen_password';
-    v_pwd_tech    VARCHAR2(128) := '&demo_tech_password';
-    v_pwd_admin   VARCHAR2(128) := '&demo_admin_password';
+    v_pwd_grader  VARCHAR2(128) := '&grader_password';
 
     v_prov_north  NUMBER;
     v_prov_south  NUMBER;
@@ -19,27 +17,24 @@ DECLARE
     v_prov_west   NUMBER;
     v_prov_kigali NUMBER;
 
-    v_dist_rulindo NUMBER;
     v_role_cit     NUMBER;
     v_role_tech    NUMBER;
     v_role_adm     NUMBER;
-    v_hash_cit     VARCHAR2(255);
-    v_hash_tech    VARCHAR2(255);
-    v_hash_adm     VARCHAR2(255);
+    v_hash_grader  VARCHAR2(255);
 
-    FUNCTION hash_demo_password(p_plain IN VARCHAR2) RETURN VARCHAR2 IS
+    FUNCTION hash_password(p_plain IN VARCHAR2) RETURN VARCHAR2 IS
         v_salt   VARCHAR2(64);
         v_digest VARCHAR2(128);
     BEGIN
         IF p_plain IS NULL OR LENGTH(TRIM(p_plain)) < 8 THEN
-            RAISE_APPLICATION_ERROR(-20000, 'Demo password must be at least 8 characters.');
+            RAISE_APPLICATION_ERROR(-20000, 'Grader password must be at least 8 characters.');
         END IF;
         v_salt := LOWER(RAWTOHEX(SYS_GUID()));
         SELECT LOWER(RAWTOHEX(STANDARD_HASH(v_salt || ':' || p_plain, 'SHA256')))
           INTO v_digest
           FROM DUAL;
         RETURN 'ora_sha256$' || v_salt || '$' || v_digest;
-    END hash_demo_password;
+    END hash_password;
 
     PROCEDURE add_district(p_prov_id IN NUMBER, p_name IN VARCHAR2, p_alt IN VARCHAR2 DEFAULT NULL) IS
     BEGIN
@@ -48,7 +43,7 @@ DECLARE
     END add_district;
 BEGIN
     -- Clear existing seed data in safe child-to-parent order if re-run
-    DELETE FROM app_user WHERE data_origin = 'TEST_DATA';
+    DELETE FROM app_user;
     DELETE FROM role;
     DELETE FROM district;
     DELETE FROM province;
@@ -146,44 +141,18 @@ BEGIN
         6114
     );
 
-    -- 7. Three Demo Accounts marked TEST_DATA (Citizen and Technician in Rulindo; Admin national)
-    SELECT district_id INTO v_dist_rulindo FROM district WHERE district_name = 'Rulindo';
-
-    v_hash_cit  := hash_demo_password(v_pwd_citizen);
-    v_hash_tech := hash_demo_password(v_pwd_tech);
-    v_hash_adm  := hash_demo_password(v_pwd_admin);
-
-    INSERT INTO app_user (role_id, district_id, full_name, email, password_hash, is_active, data_origin)
-    VALUES (
-        v_role_cit,
-        v_dist_rulindo,
-        'Demo Citizen (Rulindo)',
-        'citizen.demo@aquatrack.test',
-        v_hash_cit,
-        'Y',
-        'TEST_DATA'
-    );
-
-    INSERT INTO app_user (role_id, district_id, full_name, email, password_hash, is_active, data_origin)
-    VALUES (
-        v_role_tech,
-        v_dist_rulindo,
-        'Demo Technician (Rulindo)',
-        'tech.demo@aquatrack.test',
-        v_hash_tech,
-        'Y',
-        'TEST_DATA'
-    );
+    -- 7. Single Documented Grader ADMIN Account (password supplied via environment/prompt)
+    v_hash_grader := hash_password(v_pwd_grader);
 
     INSERT INTO app_user (role_id, district_id, full_name, email, password_hash, is_active, data_origin)
     VALUES (
         v_role_adm,
         NULL,
-        'Demo Administrator',
-        'admin.demo@aquatrack.test',
-        v_hash_adm,
+        'AquaTrack Grader',
+        'grader@aquatrack.rw',
+        v_hash_grader,
         'Y',
-        'TEST_DATA'
+        'APP_SUBMISSION'
     );
 
     COMMIT;
@@ -197,7 +166,7 @@ UNION ALL SELECT 'WATER_SOURCE_TYPE', COUNT(*) FROM water_source_type
 UNION ALL SELECT 'FUNCTIONALITY_STATUS', COUNT(*) FROM functionality_status
 UNION ALL SELECT 'ROLE', COUNT(*) FROM role
 UNION ALL SELECT 'DATA_SOURCE', COUNT(*) FROM data_source
-UNION ALL SELECT 'APP_USER (TEST_DATA)', COUNT(*) FROM app_user WHERE data_origin = 'TEST_DATA';
+UNION ALL SELECT 'APP_USER', COUNT(*) FROM app_user;
 
 SELECT u.user_id, r.role_code, d.district_name, u.email, u.is_active, u.data_origin
 FROM app_user u
