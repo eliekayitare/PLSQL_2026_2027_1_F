@@ -1,0 +1,269 @@
+====================================================================================================
+ADVISOR CAPABILITY CATALOGUE
+Project: Outage prevention advisor (Rwanda)    Version 1 | written 2026-12-09 | stage: PL/SQL design (before any package is written)
+====================================================================================================
+
+1. HOW THE ADVISOR ANSWERS
+----------------------------------------------------------------------------------------------------
+The AI never writes SQL and never calls the database freely. It reads the approved list of tools
+    (table ai_tool), picks ONE tool for the user's question, and fills the tool's inputs from the
+    user's words. The database does the work in PL/SQL and returns a coded result. The app turns the
+    result into text with fixed templates that always carry the caveats (table app_notice). If an
+    error happens, the user sees the friendly message of an error code (table app_error), never the
+    raw Oracle error; the raw text goes to request_log.internal_detail for the developer.
+  Flow: user text > backend sends text + tool list to the AI > AI returns tool name + inputs (or none) > backend checks the tool is in ai_tool and enabled
+        > PL/SQL package resolves place and activity to ids and applies the rules > coded result + notices > answer built from templates > request_log row.
+  Errors come from exception handling inside each function plus the error catalogue. Triggers are not used for messages (a trigger fires on data changes); they may be added later to log changes to data.
+
+2. THE 7 TOOLS
+----------------------------------------------------------------------------------------------------
+  1. check_activity_at_place        [VERDICT]  PKG_ADVISOR.CHECK_ACTIVITY_AT_PLACE
+  2. check_power_at_place           [VERDICT]  PKG_ADVISOR.CHECK_POWER_AT_PLACE
+  3. suggest_places_for_activity    [LIST]  PKG_ADVISOR.SUGGEST_PLACES_FOR_ACTIVITY
+  4. area_outage_risk               [INFO]  PKG_ADVISOR.AREA_OUTAGE_RISK
+  5. what_fits_at_place             [LIST]  PKG_ADVISOR.WHAT_FITS_AT_PLACE
+  6. find_activity                  [LIST]  PKG_ADVISOR.FIND_ACTIVITY
+  7. explain_result                 [INFO]  PKG_ADVISOR.EXPLAIN_RESULT
+
+TOOL 1: check_activity_at_place   (VERDICT)
+  Purpose : Says whether an activity can be carried out at a place: zoning gate and power gate
+      together. Answer YES, NO or CONDITIONAL with reasons.
+  Inputs  :
+    - place (TEXT, required): Sector or place name as the user wrote it. Example: Remera
+    - district (TEXT, optional): District, only when the place name exists in several districts.
+        Example: Gasabo
+    - activity (TEXT, required): The activity as the user described it. Example: bakery
+  Returns : verdict (YES/NO/CONDITIONAL), reason codes, zoning status and condition text, the
+      activity's peak kW, the serving station with its status and spare capacity, notices. If the
+      verdict is NO the app can call suggest_places_for_activity.
+  Errors  : E002, E003, E004, E005, E007, E008, E009, E011, E012
+  Example phrases:
+    "Can I open a bakery in Remera?"
+    "Is a small welding workshop allowed in Kimironko?"
+    "I run a cold room in Nyamirambo, is that fine?"
+
+TOOL 2: check_power_at_place   (VERDICT)
+  Purpose : Says whether a stated power need fits the electricity supply at a place (power gate
+      only). Used when the user gives kW and no activity name.
+  Inputs  :
+    - place (TEXT, required): Sector or place name as the user wrote it. Example: Gikondo
+    - district (TEXT, optional): District, only when the place name exists in several districts.
+        Example: Kicukiro
+    - power_kw (NUMBER, required): Peak power needed, in kilowatts (the AI converts MW and kVA
+        before the call). Example: 500
+  Returns : verdict (YES/NO/CONDITIONAL), reason codes, serving station, status, loading and spare
+      capacity in kW, notices.
+  Errors  : E002, E003, E006, E007, E009, E011, E012
+  Example phrases:
+    "Can Gikondo take a 500 kW machine?"
+    "Will 200 kW be a problem in Remera?"
+    "We need 1.5 MW for a new plant in Bugesera, can the grid cope?"
+
+TOOL 3: suggest_places_for_activity   (LIST)
+  Purpose : Lists the best sectors for an activity: zoning allows it and the power supply can carry
+      it. Used when the answer is NO or when the user has no place yet.
+  Inputs  :
+    - activity (TEXT, required): The activity as the user described it. Example: flour mill
+    - district (TEXT, optional): Limit the search to one district. Example: Rwamagana
+    - max_results (NUMBER, optional): How many places to return (default 5, at most 10). Example: 5
+  Returns : ranked list: sector, district, zoning status, serving station, spare capacity left after
+      the activity, notices.
+  Errors  : E004, E005, E010, E011, E012
+  Example phrases:
+    "Where can I put a flour mill?"
+    "Best place in Rwamagana district for cold storage?"
+    "Suggest locations for a small data centre."
+
+TOOL 4: area_outage_risk   (INFO)
+  Purpose : Tells how close the serving power station of a place is to its limit, so people know
+      whether the area is at risk of outages.
+  Inputs  :
+    - place (TEXT, required): Sector or place name as the user wrote it. Example: Remera
+    - district (TEXT, optional): District, only when the place name exists in several districts.
+        Example: Gasabo
+  Returns : station name, status (OVER/RED/AMBER/GREEN), loading percent, spare capacity, a plain
+      risk sentence, notices.
+  Errors  : E002, E003, E007, E009, E011, E012
+  Example phrases:
+    "Is Remera at risk of power outages?"
+    "How safe is the electricity supply in Rubavu?"
+    "Will my area have outages?"
+
+TOOL 5: what_fits_at_place   (LIST)
+  Purpose : Lists the kinds of activities that fit a place, both by zoning and by power.
+  Inputs  :
+    - place (TEXT, required): Sector or place name as the user wrote it. Example: Gahanga
+    - district (TEXT, optional): District, only when the place name exists in several districts.
+        Example: Kicukiro
+    - category (TEXT, optional): Residential, Commercial, Industrial, Agricultural, Institutional or
+        Public. Example: Industrial
+    - max_results (NUMBER, optional): How many activities to return (default 10, at most 25).
+        Example: 10
+  Returns : activities with their peak kW and zoning status, largest first; notices.
+  Errors  : E002, E003, E007, E009, E011, E012
+  Example phrases:
+    "What kind of businesses can Gahanga support?"
+    "Which factories fit in Bugesera?"
+    "What can I build in Kimironko with a small power supply?"
+
+TOOL 6: find_activity   (LIST)
+  Purpose : Finds activities from a description or from a power figure, and shows how much
+      electricity they need.
+  Inputs  :
+    - text (TEXT, optional): What the user described. Example: hair salon
+    - power_kw (NUMBER, optional): A power figure in kW to search near. Example: 50
+    - max_results (NUMBER, optional): How many to return (default 5). Example: 5
+  Returns : candidate activities: id, name, category, typical and peak kW, scale.
+  Errors  : E004, E007, E011, E012
+  Example phrases:
+    "How much power does a hair salon use?"
+    "How much electricity does a hospital need?"
+    "Which activities draw about 50 kW?"
+
+TOOL 7: explain_result   (INFO)
+  Purpose : Explains an earlier answer: the rules used, the numbers compared and the notices that
+      applied.
+  Inputs  :
+    - request_id (NUMBER, required): Number of the earlier request (given by the app). Example: 42
+  Returns : the stored reasons, the rule texts, the numbers compared and the notices of that
+      request.
+  Errors  : E007, E011, E012, E013
+  Example phrases:
+    "Why was that a no?"
+    "Explain the last answer."
+    "Show me how you got that result."
+
+3. HOW A VERDICT IS DECIDED (proposal, see section 7)
+----------------------------------------------------------------------------------------------------
+  - Zoning gate: look up the activity's zoning group and the sector in the zoning verdict view
+      (Permitted, Conditional or Prohibited).
+  - Power gate: find the serving station of the sector and its latest result. Compare the activity's
+      peak kW with the safe single load and the spare capacity (headroom).
+  - Each check adds reason codes (section 6). Verdict: NO if any reason BLOCKS; otherwise
+      CONDITIONAL if any reason is a CONDITION; otherwise YES.
+  - Every answer carries the notices that apply (section 5). A NO from the zoning gate is never
+      softened; a NO from power is not given for an OVER station (see decision 1).
+
+4. ERROR CATALOGUE (what the user sees)
+----------------------------------------------------------------------------------------------------
+  E001  NO_MATCHING_TOOL     [USER]
+      Message: I can't help with that kind of question yet.
+      Hint   : You can ask whether an activity is allowed at a place, whether a power need fits,
+          where to place an activity, or whether an area is at risk of outages.
+  E002  PLACE_NOT_FOUND      [USER]
+      Message: I could not find that place.
+      Hint   : Use the sector name (for example Remera) and, if you can, the district.
+  E003  PLACE_AMBIGUOUS      [USER]
+      Message: That place name exists in more than one district.
+      Hint   : Tell me which district you mean.
+  E004  ACTIVITY_NOT_FOUND   [USER]
+      Message: I could not match that activity.
+      Hint   : Describe it with other words, or give the power it needs in kW.
+  E005  ACTIVITY_AMBIGUOUS   [USER]
+      Message: Several activities match what you described.
+      Hint   : Pick the closest one from the list.
+  E006  POWER_INVALID        [USER]
+      Message: The power value is missing or not valid.
+      Hint   : Give a positive number in kW (1 MW = 1,000 kW).
+  E007  MISSING_INFO         [USER]
+      Message: I need a bit more information to answer.
+      Hint   : Tell me the place and the activity (or the power in kW).
+  E008  NO_ZONING_DATA       [SYSTEM]
+      Message: There is no zoning information for this place yet.
+      Hint   : Try the neighbouring sector, or ask the district office.
+  E009  NO_STATION_DATA      [SYSTEM]
+      Message: There is no power-station information for this place yet.
+      Hint   : Try the neighbouring sector.
+  E010  NO_SUGGESTION        [USER]
+      Message: No place meets both the zoning and the power conditions.
+      Hint   : Try another district, or reduce the power needed.
+  E011  INTERNAL_ERROR       [SYSTEM]
+      Message: Something went wrong on our side.
+      Hint   : Please try again. If it keeps happening, quote the request number.
+  E012  TOOL_DISABLED        [SYSTEM]
+      Message: That function is switched off at the moment.
+      Hint   : Try another question.
+  E013  REQUEST_NOT_FOUND    [USER]
+      Message: I could not find that earlier answer.
+      Hint   : Ask the question again.
+
+5. NOTICES (standing caveats, attached to answers)
+----------------------------------------------------------------------------------------------------
+  N001  ZONING_SIMULATED  (applies to: ALL)
+      Zoning in this prototype is simulated from population density and published patterns. It is
+          not the official zoning plan: confirm with the National Land Authority or the district
+          office.
+  N002  CAPACITY_ESTIMATED  (applies to: ALL)
+      Station capacity and load are estimates from a model, not REG measurements.
+  N003  GRID_2004  (applies to: ALL)
+      The grid map dates from 2004 and lacks substations built later, so spare capacity may be
+          understated in some areas (notably Kigali).
+  N004  LOW_ZONING_CONFIDENCE  (applies to: check_activity_at_place,suggest_places_for_activity,what_fits_at_place)
+      The zoning assumption for this sector has low confidence.
+  N005  STATION_OVERLOADED  (applies to: check_activity_at_place,check_power_at_place,area_outage_risk,what_fits_at_place)
+      The serving station is estimated to be over its capacity, so new load there is a risk. REG
+          should confirm the real capacity.
+  N006  SECTOR_LEVEL_ONLY  (applies to: ALL)
+      The answer is at sector level. It does not check the exact plot, roads, wetlands or protected
+          land.
+  N007  TYPICAL_ACTIVITY_LOAD  (applies to: check_activity_at_place,suggest_places_for_activity,what_fits_at_place,find_activity)
+      The activity's power is a typical value, not a measurement of your own equipment.
+
+6. REASON CODES
+----------------------------------------------------------------------------------------------------
+  ZONING_PERMITTED     ALLOWS     The zoning of the sector permits this kind of activity.
+  ZONING_CONDITIONAL   CONDITION  The zoning permits it only under a condition (the condition text is returned).
+  ZONING_PROHIBITED    BLOCKS     No zone assumed in the sector permits this kind of activity.
+  POWER_FITS           ALLOWS     The activity's peak power is within the safe single load of the serving station.
+  POWER_TIGHT          CONDITION  The peak power is above the safe single load but still within the station's spare capacity: it fits only if no other large load arrives.
+  POWER_EXCEEDS        BLOCKS     The peak power is above the spare capacity of the serving station.
+  STATION_OVER         CONDITION  The serving station is estimated to be over its capacity. REG must confirm before anything new is added.
+  STATION_RED          CONDITION  The serving station is loaded above 80 percent of its capacity.
+
+7. DECISIONS FOR THE DEVELOPER (defaults proposed; change before the packages are written)
+----------------------------------------------------------------------------------------------------
+  1. OVER stations. 9 of 32 stations are OVER in the model, partly because the 2004 map lacks later
+      substations (Kigali). Proposal: an OVER station gives at best CONDITIONAL (reason
+      STATION_OVER), never a plain NO from power alone, because the model is known to understate
+      Kigali. NO from power happens only when the station has positive spare capacity and the
+      activity exceeds it.
+  2. Tight power. Proposal: YES if peak_kw <= safe_single_load_kw; CONDITIONAL if peak_kw is above
+      it but <= headroom_kw; NO if above headroom_kw. (safe_single_load_kw is half the headroom.)
+  3. Verdict rule. NO if any BLOCKS reason; else CONDITIONAL if any CONDITION reason; else YES.
+  4. Ranking for suggestions. Proposal: zoning Permitted before Conditional; then the user's
+      district first when one is given; then the largest spare capacity after the activity; stations
+      in status OVER are left out.
+  5. Place input. The tools take a SECTOR name (district optional). A district name alone gives E003
+      and the list of its sectors. Nicknames and old names (for example Gisenyi) work once the
+      nickname table exists.
+  6. Units. The AI converts MW or kVA to kW before the call; the database only accepts kW.
+  7. Defaults. max_results is 5 for places and activities, 10 for what_fits_at_place; the limits are
+      10 and 25.
+
+8. SUPPORT TABLES (created by 01_support_tables.sql)
+----------------------------------------------------------------------------------------------------
+  ai_tool: The approved list of functions the AI may choose from. The AI never writes SQL: it picks
+      a tool here and fills its parameters.
+  ai_tool_param: The inputs of each tool (name, type, required or not, example).
+  ai_tool_example: Example user phrases for each tool, shown to the AI to help it choose.
+  ai_tool_error: Which error codes each tool can return.
+  app_error: The friendly error messages shown to users. Raw Oracle errors are never shown.
+  app_notice: Standing caveats attached to answers (simulated zoning, estimated capacity, 2004 grid)
+      so an answer is never misleading.
+  app_reason: The reason codes behind a verdict and whether each allows, conditions or blocks it.
+  request_log: One row per question: what was asked, which tool, the verdict, any error code, and
+      the raw internal error text (for the developer only).
+
+9. BUILD ORDER AND FOLDER LAYOUT
+----------------------------------------------------------------------------------------------------
+  - 01_support_tables: this layer (tables + seed). Done in this step.
+  - 02_resolvers: place resolver (sector name > sector_id, with district and, later, nicknames) and
+      activity resolver (name or kW > activity_id). The place nickname dataset belongs here (a
+      sector_alias table).
+  - 03_packages: PKG_ADVISOR with the 7 functions, built one tool at a time, starting with
+      check_activity_at_place; PKG_ERRORS for the error mapping and the log.
+  - 04_tests: a fixed list of questions with the expected verdicts; run before any AI is connected.
+  - Backend and AI come last.
+  Suggested folder: PLSQL/ with the sub-folders 01_support_tables, 02_resolvers, 03_packages, 04_tests and docs. The existing sql folder stays as the database build (warehouse tables).
+
+====================================================================================================
