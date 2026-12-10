@@ -18,16 +18,18 @@ begin
 end;
 /
 
--- trigger 4: a very large quantity (more than 5000 units, up or down)
+-- trigger 4: a very large quantity (above the limit in pkg_rules, up or down)
 -- automatically creates an alert
 create or replace trigger trg_large_quantity_alert
 after insert on sales_lines
 for each row
-when (abs(new.quantity) > 5000)
 begin
-    insert into alerts (alert_type, product_id, message)
-    values ('large_quantity', :new.product_id,
-            'quantity ' || :new.quantity || ' is above the limit of 5000 units.');
+    if abs(:new.quantity) > pkg_rules.c_large_quantity then
+        insert into alerts (alert_type, product_id, message)
+        values ('large_quantity', :new.product_id,
+                'quantity ' || :new.quantity || ' is above the limit of '
+                || pkg_rules.c_large_quantity || ' units.');
+    end if;
 end;
 /
 

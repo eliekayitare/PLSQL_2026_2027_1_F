@@ -99,13 +99,14 @@ create or replace package body pkg_forecast as
               where actual_quantity is not null
               group by method_used
               order by avg(abs(predicted_quantity - actual_quantity)))
-        where rownum = 1;
+        where rownum   = 1;
 
-        -- warn when the next month is expected to rise by 50% or drop by half
+                  -- warn when the next month is expected to rise or drop by more than
+        -- the percentage in pkg_rules (now 50)
         delete from alerts where alert_type in ('demand_rise', 'demand_drop');
 
         insert into alerts (alert_type, product_id, message)
-        select case when f.predicted_quantity > s.qty * 1.5
+        select case when f.predicted_quantity > s.qty * (1 + pkg_rules.c_forecast_change_pct / 100)
                     then 'demand_rise' else 'demand_drop' end,
                f.product_id,
                p.stock_code || ' ' || substr(p.description, 1, 30) || ': ' ||
@@ -117,9 +118,9 @@ create or replace package body pkg_forecast as
         where f.actual_quantity is null
           and f.method_used = v_best
           and s.qty > 0
-          and (f.predicted_quantity > s.qty * 1.5
-               or f.predicted_quantity < s.qty * 0.5);
-        v_count := sql%rowcount;
+          and (f.predicted_quantity > s.qty * (1 + pkg_rules.c_forecast_change_pct / 100)
+               or f.predicted_quantity < s.qty * (1 - pkg_rules.c_forecast_change_pct / 100));
+        v_count := sql%rowcount;  
 
         commit;
         dbms_output.put_line('forecast saved. better method: ' || v_best);
