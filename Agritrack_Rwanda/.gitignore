@@ -1,0 +1,12 @@
+.env
+*.env
+!.env.example
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.joblib
+.vscode/settings.json
+.DS_Store
+Thumbs.db
+*.log
