@@ -1,0 +1,468 @@
+==================================================================              
+RUN ETL BATCH BATCH_AGUAH_3000                                                  
+==================================================================              
+Rows read from staging : 252000                                                 
+Rows clean (loaded)    : 203521                                                 
+Rows rejected          : 48479                                                  
+Zone-period records    : 2604                                                   
+Batch committed. Run show_batch_report for details.                             
+
+PL/SQL procedure successfully completed.
+
+
+####################################################################
+#            WATERLOSSGUARD - NON-REVENUE WATER MONITOR             #
+#                 OPTION B PL/SQL INTERFACE DEMO                    #
+####################################################################
+
+==================================================================                                                                                                                                                          
+SYSTEM USERS                                                                                                                                                                                                                
+==================================================================                                                                                                                                                          
+ID    USERNAME              ROLE            STATUS                                                                                                                                                                          
+--------------------------------------------------                                                                                                                                                                          
+1     field.ops1            FIELD_OFFICER   ACTIVE                                                                                                                                                                          
+2     analyst.nrw           ANALYST         ACTIVE                                                                                                                                                                          
+3     inactive.user         FIELD_OFFICER   INACTIVE                                                                                                                                                                        
+4     field.ops2            FIELD_OFFICER   ACTIVE                                                                                                                                                                          
+5     belyse.admin          ADMIN           ACTIVE                                                                                                                                                                          
+==================================================================                                                                                                                                                          
+ACCESS CHECK                                                                                                                                                                                                                
+==================================================================                                                                                                                                                          
+User   : belyse.admin (ACTIVE)                                                                                                                                                                                              
+Role   : ADMIN                                                                                                                                                                                                              
+Allowed: ETL, users, alerts, forecasts, all reports                                                                                                                                                                         
+==================================================================                                                                                                                                                          
+ACCESS CHECK                                                                                                                                                                                                                
+==================================================================                                                                                                                                                          
+User   : analyst.nrw (ACTIVE)                                                                                                                                                                                               
+Role   : ANALYST                                                                                                                                                                                                            
+Allowed: KPIs, trends, forecasts, answers                                                                                                                                                                                   
+==================================================================                                                                                                                                                          
+ACCESS CHECK                                                                                                                                                                                                                
+==================================================================                                                                                                                                                          
+User   : field.ops1 (ACTIVE)                                                                                                                                                                                                
+Role   : FIELD_OFFICER                                                                                                                                                                                                      
+Allowed: active alerts, inspections, alert resolution                                                                                                                                                                       
+
+PL/SQL procedure successfully completed.
+
+==================================================================                                                                                                                                                          
+RUN ETL BATCH BATCH_AGUAH_3000                                                                                                                                                                                              
+==================================================================                                                                                                                                                          
+No PENDING staging rows for this batch.                                                                                                                                                                                     
+The batch was already processed; run show_batch_report for details.                                                                                                                                                         
+==================================================================                                                                                                                                                          
+ETL QUALITY REPORT - BATCH_AGUAH_3000                                                                                                                                                                                       
+==================================================================                                                                                                                                                          
+Source        : AguaH.csv (Kaggle public water-meter dataset)                                                                                                                                                               
+Status        : COMPLETED                                                                                                                                                                                                   
+Rows read     : 252000                                                                                                                                                                                                      
+Rows loaded   : 203521 (80.76%)                                                                                                                                                                                             
+Rows rejected : 48479                                                                                                                                                                                                       
+Run by        : belyse.admin                                                                                                                                                                                                
+Finished at   : 2026-12-04 22:59:10                                                                                                                                                                                         
+                                                                                                                                                                                                                            
+TOP REJECTION REASONS                                                                                                                                                                                                       
+CODE                      COUNT     REASON                                                                                                                                                                                  
+DUPLICATE                 29904     Duplicate raw row: the same meter/period/reading already exists in this batch.                                                                                                          
+MISSING_READING           18575     Missing meter reading (blank/NA).                                                                                                                                                       
+
+PL/SQL procedure successfully completed.
+
+==================================================================                                                                                                                                                          
+TOP 10 ZONES BY AVERAGE LOSS %                                                                                                                                                                                              
+==================================================================                                                                                                                                                          
+ZONE                              PER  AVG%    MAX%    LOSS m3       ALERTS                                                                                                                                                 
+---------------------------------------------------------------------------                                                                                                                                                 
+COMERCIAL_IRM                     84   38.89   66.67   2441.5        84                                                                                                                                                     
+DOMESTICO_BAJA_MX                 84   35.54   57.14   3209.17       78                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_H3          84   31.99   62.06   134236.69     64                                                                                                                                                     
+COMERCIAL_EQ                      84   31.35   66.67   12346         80                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_H2          84   29.44   61.9    28606.91      62                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_MX          84   29.36   46.67   7341.38       62                                                                                                                                                     
+DOMESTICO_BAJA_H2                 84   25.93   38.89   6380.24       74                                                                                                                                                     
+COMERCIAL_H2                      84   25.79   37.04   80843.5       77                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_H1          84   25.52   46.67   20334.11      53                                                                                                                                                     
+COMERCIAL_MX                      84   24.72   31.94   97800.02      80                                                                                                                                                     
+==================================================================                                                                                                                                                          
+TREND - COMERCIAL_IRM                                                                                                                                                                                                       
+==================================================================                                                                                                                                                          
+PERIOD   BILLED        SUPPLIED      LOSS          LOSS%                                                                                                                                                                    
+2015-01  55            82.5          27.5          33.33                                                                                                                                                                    
+2015-02  69            103.5         34.5          33.33                                                                                                                                                                    
+2015-03  95            142.5         47.5          33.33                                                                                                                                                                    
+2015-04  66            99            33            33.33                                                                                                                                                                    
+2015-05  86            129           43            33.33                                                                                                                                                                    
+2015-06  95            142.5         47.5          33.33                                                                                                                                                                    
+2015-07  59            88.5          29.5          33.33                                                                                                                                                                    
+2015-08  48            72            24            33.33                                                                                                                                                                    
+2015-09  53            79.5          26.5          33.33                                                                                                                                                                    
+2015-10  66            99            33            33.33                                                                                                                                                                    
+2015-11  83            124.5         41.5          33.33                                                                                                                                                                    
+2015-12  65            97.5          32.5          33.33                                                                                                                                                                    
+
+PL/SQL procedure successfully completed.
+
+==================================================================                                                                                                                                                          
+ACTIVE LEAK / ANOMALY ALERTS (top 15)                                                                                                                                                                                       
+==================================================================                                                                                                                                                          
+ID    ZONE                          PERIOD   TYPE           SEV       STATUS        AGE(d)  MESSAGE                                                                                                                         
+403   DOMESTICO_RESIDENCIAL_H3      2011-08  HIGH_LOSS      CRITICAL  OPEN          0       Zone DOMESTICO_RESIDENCIAL_H3 lost 37.65% in 2011-08 (threshold 20%).                                                           
+124   DOMESTICO_BAJA_H3             2009-02  HIGH_LOSS      CRITICAL  OPEN          0       Zone DOMESTICO_BAJA_H3 lost 36% in 2009-02 (threshold 20%).                                                                     
+400   DOMESTICO_RESIDENCIAL_H3      2009-03  HIGH_LOSS      CRITICAL  OPEN          0       Zone DOMESTICO_RESIDENCIAL_H3 lost 57.65% in 2009-03 (threshold 20%).                                                           
+277   DOMESTICO_RESIDENCIAL_H1      2010-10  HIGH_LOSS      CRITICAL  OPEN          0       Zone DOMESTICO_RESIDENCIAL_H1 lost 40% in 2010-10 (threshold 20%).                                                              
+534   COMERCIAL_CU                  2013-04  HIGH_LOSS      CRITICAL  OPEN          0       Zone COMERCIAL_CU lost 36.36% in 2013-04 (threshold 20%).                                                                       
+318   DOMESTICO_RESIDENCIAL_H2      2009-11  HIGH_LOSS      CRITICAL  OPEN          0       Zone DOMESTICO_RESIDENCIAL_H2 lost 49.21% in 2009-11 (threshold 20%).                                                           
+411   DOMESTICO_RESIDENCIAL_H3      2009-04  HIGH_LOSS      CRITICAL  OPEN          0       Zone DOMESTICO_RESIDENCIAL_H3 lost 56.76% in 2009-04 (threshold 20%).                                                           
+166   DOMESTICO_BAJA_MX             2011-02  HIGH_LOSS      CRITICAL  OPEN          0       Zone DOMESTICO_BAJA_MX lost 42.86% in 2011-02 (threshold 20%).                                                                  
+763   COMERCIAL_IRM                 2011-02  HIGH_LOSS      CRITICAL  OPEN          0       Zone COMERCIAL_IRM lost 66.67% in 2011-02 (threshold 20%).                                                                      
+158   DOMESTICO_BAJA_MX             2010-07  HIGH_LOSS      CRITICAL  OPEN          0       Zone DOMESTICO_BAJA_MX lost 42.86% in 2010-07 (threshold 20%).                                                                  
+459   DOMESTICO_RESIDENCIAL_MX      2011-01  HIGH_LOSS      CRITICAL  OPEN          0       Zone DOMESTICO_RESIDENCIAL_MX lost 40% in 2011-01 (threshold 20%).                                                              
+465   DOMESTICO_RESIDENCIAL_MX      2011-06  HIGH_LOSS      CRITICAL  OPEN          0       Zone DOMESTICO_RESIDENCIAL_MX lost 40% in 2011-06 (threshold 20%).                                                              
+754   COMERCIAL_IRM                 2010-06  HIGH_LOSS      CRITICAL  OPEN          0       Zone COMERCIAL_IRM lost 66.67% in 2010-06 (threshold 20%).                                                                      
+762   COMERCIAL_IRM                 2011-01  HIGH_LOSS      CRITICAL  OPEN          0       Zone COMERCIAL_IRM lost 66.67% in 2011-01 (threshold 20%).                                                                      
+371   DOMESTICO_RESIDENCIAL_H2      2009-06  HIGH_LOSS      CRITICAL  OPEN          0       Zone DOMESTICO_RESIDENCIAL_H2 lost 52.38% in 2009-06 (threshold 20%).                                                           
+Inspection 1 started for alert 1. Alert status is now IN_PROGRESS.                                                                                                                                                          
+ALERT 1 STATUS AFTER START: IN_PROGRESS                                                                                                                                                                                     
+Inspection 1 completed for alert 1. The alert was resolved automatically.                                                                                                                                                   
+ALERT 1 STATUS AFTER COMPLETION: RESOLVED                                                                                                                                                                                   
+
+PL/SQL procedure successfully completed.
+
+Alert 2 dismissed. Reason: Checked on site: zero reading caused by a vacant property, no leak.                                                                                                                              
+
+PL/SQL procedure successfully completed.
+
+==================================================================                                                                                                                                                          
+RUN TWO-MODEL FORECAST                                                                                                                                                                                                      
+==================================================================                                                                                                                                                          
+Zones scored      : 31                                                                                                                                                                                                      
+Forecast rows     : 62 (2 methods per zone)                                                                                                                                                                                 
+Risky predictions automatically created FORECAST_RISK alerts.                                                                                                                                                               
+==================================================================                                                                                                                                                          
+FORECAST COMPARISON - NEXT PERIOD                                                                                                                                                                                           
+==================================================================                                                                                                                                                          
+ZONE                            PERIOD   METHOD              LOSS%   BILLED m3     MAE      RISK                                                                                                                            
+COMERCIAL_IRM                   2016-01  LINEAR_REGRESSION   33.33   65.86         0        HIGH_RISK                                                                                                                       
+COMERCIAL_IRM                   2016-01  MOVING_AVG_3        33.33   71.33         0        HIGH_RISK                                                                                                                       
+DOMESTICO_BAJA_H1               2016-01  LINEAR_REGRESSION   22.22   158.79        0        HIGH_RISK                                                                                                                       
+DOMESTICO_BAJA_H1               2016-01  MOVING_AVG_3        22.22   146.33        0        HIGH_RISK                                                                                                                       
+COMERCIAL_H3                    2016-01  MOVING_AVG_3        21.43   4281          3.1733   HIGH_RISK                                                                                                                       
+COMERCIAL_CU                    2016-01  LINEAR_REGRESSION   19.7    120.44        10.8357  WARNING                                                                                                                         
+COMERCIAL_H3                    2016-01  LINEAR_REGRESSION   16.89   4883.12       5.4091   WARNING                                                                                                                         
+COMERCIAL_MX                    2016-01  MOVING_AVG_3        16.21   4977.33       1.5444   WARNING                                                                                                                         
+COMERCIAL_CU                    2016-01  MOVING_AVG_3        15.15   117.67        11.1111  WARNING                                                                                                                         
+COMERCIAL_H2                    2016-01  MOVING_AVG_3        14.81   4420.67       2.4711   NORMAL                                                                                                                          
+COMERCIAL_H2                    2016-01  LINEAR_REGRESSION   14.76   5017.52       2.6024   NORMAL                                                                                                                          
+COMERCIAL_MX                    2016-01  LINEAR_REGRESSION   14.02   5565.05       4.6161   NORMAL                                                                                                                          
+DOMESTICO_MEDIO_CU              2016-01  LINEAR_REGRESSION   12.5    35.92         15.6512  NORMAL                                                                                                                          
+COMERCIAL_EQ                    2016-01  MOVING_AVG_3        11.11   492.67        14.8133  NORMAL                                                                                                                          
+DOMESTICO_RESIDENCIAL_H2        2016-01  LINEAR_REGRESSION   10.68   995.88        3.0064   NORMAL                                                                                                                          
+DOMESTICO_RESIDENCIAL_H2        2016-01  MOVING_AVG_3        9.53    992           3.5267   NORMAL                                                                                                                          
+DOMESTICO_RESIDENCIAL_H3        2016-01  MOVING_AVG_3        9.21    4168.33       .9178    NORMAL                                                                                                                          
+DOMESTICO_RESIDENCIAL_H3        2016-01  LINEAR_REGRESSION   9.2     4230.02       .7871    NORMAL                                                                                                                          
+DOMESTICO_MEDIO_CU              2016-01  MOVING_AVG_3        8.33    36.33         16.6611  NORMAL                                                                                                                          
+DOMESTICO_MEDIO_H1              2016-01  LINEAR_REGRESSION   6.8     2312.67       3.2427   NORMAL                                                                                                                          
+
+PL/SQL procedure successfully completed.
+
+==================================================================                                                                                                                                                          
+Q1. ZONES/PERIODS WITH THE HIGHEST LOSS VOLUME AND LOSS %                                                                                                                                                                   
+==================================================================                                                                                                                                                          
+ZONE                            PERIOD   LOSS m3       LOSS%   STATUS                                                                                                                                                       
+COMERCIAL_H3                    2014-07  3773.33       35.71   EXCEEDED                                                                                                                                                     
+COMERCIAL_H3                    2014-08  3529.44       35.71   EXCEEDED                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_H3        2009-01  3515.03       62.06   EXCEEDED                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_H3        2009-04  3435.93       56.76   EXCEEDED                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_H3        2009-02  3272.58       58.24   EXCEEDED                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_H3        2009-09  3259.22       51.76   EXCEEDED                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_H3        2009-07  3222          52.94   EXCEEDED                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_H3        2009-03  3208.14       57.65   EXCEEDED                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_H3        2009-05  3129.48       54.41   EXCEEDED                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_H3        2009-08  3121.59       52.35   EXCEEDED                                                                                                                                                     
+==================================================================                                                                                                                                                          
+Q2. WHERE AND WHEN HIGH-LOSS / SUDDEN-DROP ALERTS OCCUR                                                                                                                                                                     
+==================================================================                                                                                                                                                          
+ZONE                            TYPE           COUNT   FIRST    LAST                                                                                                                                                        
+COMERCIAL_EQ                    HIGH_LOSS      74      2009-01  2015-11                                                                                                                                                     
+DOMESTICO_BAJA_MX               HIGH_LOSS      74      2009-01  2015-02                                                                                                                                                     
+DOMESTICO_BAJA_H2               HIGH_LOSS      73      2009-01  2015-01                                                                                                                                                     
+COMERCIAL_IRM                   HIGH_LOSS      72      2009-01  2015-12                                                                                                                                                     
+COMERCIAL_MX                    HIGH_LOSS      70      2009-01  2015-02                                                                                                                                                     
+COMERCIAL_H2                    HIGH_LOSS      64      2009-01  2015-02                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_H3        HIGH_LOSS      64      2009-01  2014-04                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_H2        HIGH_LOSS      62      2009-01  2014-03                                                                                                                                                     
+DOMESTICO_RESIDENCIAL_MX        HIGH_LOSS      61      2009-01  2015-01                                                                                                                                                     
+COMERCIAL_H3                    HIGH_LOSS      59      2009-01  2015-12                                                                                                                                                     
+==================================================================                                                                                                                                                          
+Q3. SUPPLY, CONSUMPTION AND LOSS - LAST 12 PERIODS                                                                                                                                                                          
+==================================================================                                                                                                                                                          
+PERIOD   BILLED m3     SUPPLIED m3    LOSS m3       LOSS%                                                                                                                                                                   
+2015-01  71460         79340.38       7880.38       9.93                                                                                                                                                                    
+2015-02  68253         77166.84       8913.84       11.55                                                                                                                                                                   
+2015-03  64275         69742.63       5467.63       7.84                                                                                                                                                                    
+2015-04  67500         74912.45       7412.45       9.89                                                                                                                                                                    
+2015-05  67741         74104.05       6363.05       8.59                                                                                                                                                                    
+2015-06  66419         72342.94       5923.94       8.19                                                                                                                                                                    
+2015-07  76698         83446.01       6748.01       8.09                                                                                                                                                                    
+2015-08  72826         79194.26       6368.26       8.04                                                                                                                                                                    
+2015-09  76089         82796.34       6707.34       8.1                                                                                                                                                                     
+2015-10  58402         63328.63       4926.63       7.78                                                                                                                                                                    
+2015-11  67075         72905.49       5830.49       8                                                                                                                                                                       
+2015-12  60843         66494.96       5651.96       8.5                                                                                                                                                                     
+==================================================================                                                                                                                                                          
+Q4. ETL LOADED vs REJECTED AND TOP REASONS                                                                                                                                                                                  
+==================================================================                                                                                                                                                          
+BATCH                     READ      LOADED    REJECTED  STATUS                                                                                                                                                              
+BATCH_AGUAH_3000          252000    203521    48479     COMPLETED                                                                                                                                                           
+                                                                                                                                                                                                                            
+  DUPLICATE                 29904 rows                                                                                                                                                                                      
+  MISSING_READING           18575 rows                                                                                                                                                                                      
+==================================================================                                                                                                                                                          
+Q5. TWO-MODEL FORECAST AND ZONES AT RISK                                                                                                                                                                                    
+==================================================================                                                                                                                                                          
+ZONE                            METHOD              PRED LOSS%  MAE      RISK                                                                                                                                               
+COMERCIAL_IRM                   MOVING_AVG_3        33.33       0        HIGH_RISK                                                                                                                                          
+COMERCIAL_IRM                   LINEAR_REGRESSION   33.33       0        HIGH_RISK                                                                                                                                          
+DOMESTICO_BAJA_H1               MOVING_AVG_3        22.22       0        HIGH_RISK                                                                                                                                          
+DOMESTICO_BAJA_H1               LINEAR_REGRESSION   22.22       0        HIGH_RISK                                                                                                                                          
+COMERCIAL_H3                    MOVING_AVG_3        21.43       3.1733   HIGH_RISK                                                                                                                                          
+COMERCIAL_CU                    LINEAR_REGRESSION   19.7        10.8357  WARNING                                                                                                                                            
+COMERCIAL_H3                    LINEAR_REGRESSION   16.89       5.4091   WARNING                                                                                                                                            
+COMERCIAL_MX                    MOVING_AVG_3        16.21       1.5444   WARNING                                                                                                                                            
+COMERCIAL_CU                    MOVING_AVG_3        15.15       11.1111  WARNING                                                                                                                                            
+COMERCIAL_H2                    MOVING_AVG_3        14.81       2.4711   NORMAL                                                                                                                                             
+                                                                                                                                                                                                                            
+Zones predicted HIGH_RISK by at least one method: 3                                                                                                                                                                         
+
+PL/SQL procedure successfully completed.
+
+
+==================================================================
+SECURITY AND BUSINESS-RULE TESTS
+==================================================================
+BR1 PASS - inactive account blocked: ORA-20001: Access denied: account inactive.user is INACTIVE. Only ACTIVE accounts may perform actions.                                                                                 
+
+PL/SQL procedure successfully completed.
+
+BR1 PASS - wrong role blocked: ORA-20002: Access denied: role FIELD_OFFICER is not allowed for this action (allowed: ADMIN).                                                                                                
+
+PL/SQL procedure successfully completed.
+
+BR2 PASS - negative volume blocked: ORA-20004: Water volumes cannot be negative (billed=-1, supplied=189).
+ORA-06512: at "WATERLOSS_GUARD.TRG_WREC_CALC", line 8
+ORA-04088: error during execution of trigger 'WATERLOSS_GUA
+RD.TRG_WREC_CALC'                                                                                                                                                                                                           
+
+PL/SQL procedure successfully completed.
+
+BR6 PASS - immutable audit blocked: ORA-20005: Audit log entries are immutable: UPDATE and DELETE are not allowed.
+ORA-06512: at "WATERLOSS_GUARD.TRG_AUDIT_IMMUTABLE", line 2
+ORA-04088: error during execution of trigger 
+'WATERLOSS_GUARD.TRG_AUDIT_IMMUTABLE'                                                                                                                                                                                       
+
+PL/SQL procedure successfully completed.
+
+
+==================================================================
+IMMUTABLE HISTORY - LAST 12 EVENTS
+==================================================================
+
+ACTOR              ACTION             TARGET             RECORD_KEY                                                                                           EVENT_TIME                                                    
+------------------ ------------------ ------------------ ---------------------------------------------------------------------------------------------------- -------------------                                           
+analyst.nrw        FORECAST_RUN       FORECAST_RUNS      2016-01                                                                                              2026-12-04 22:59:10                                           
+analyst.nrw        ALERT_CREATED      LEAK_ALERTS        1075                                                                                                 2026-12-04 22:59:10                                           
+analyst.nrw        ALERT_CREATED      LEAK_ALERTS        1074                                                                                                 2026-12-04 22:59:10                                           
+analyst.nrw        ALERT_CREATED      LEAK_ALERTS        1073                                                                                                 2026-12-04 22:59:10                                           
+analyst.nrw        ALERT_CREATED      LEAK_ALERTS        1072                                                                                                 2026-12-04 22:59:10                                           
+analyst.nrw        ALERT_CREATED      LEAK_ALERTS        1071                                                                                                 2026-12-04 22:59:10                                           
+field.ops1         ALERT_DISMISSED    LEAK_ALERTS        2                                                                                                    2026-12-04 22:59:10                                           
+field.ops1         ALERT_UPDATED      LEAK_ALERTS        2                                                                                                    2026-12-04 22:59:10                                           
+field.ops1         ALERT_UPDATED      LEAK_ALERTS        1                                                                                                    2026-12-04 22:59:10                                           
+field.ops1         INSPECTION_UPDATED FIELD_INSPECTIONS  1                                                                                                    2026-12-04 22:59:10                                           
+field.ops1         ALERT_UPDATED      LEAK_ALERTS        1                                                                                                    2026-12-04 22:59:10                                           
+field.ops1         INSPECTION_CREATED FIELD_INSPECTIONS  1                                                                                                    2026-12-04 22:59:10                                           
+
+12 rows selected.
+
+
+==================================================================
+SYSTEM SUMMARY
+==================================================================
+
+     ZONES WATER_RECORDS     ALERTS INSPECTIONS  FORECASTS REJECTED_ROWS AUDIT_ROWS                                                                                                                                         
+---------- ------------- ---------- ----------- ---------- ------------- ----------                                                                                                                                         
+        31          2604       1075           1         62         48479       1083                                                                                                                                         
+
+
+Demo complete.  Exit SQL*Plus with:  EXIT
+
+================================================================
+1. OBJECT INVENTORY (tables, views, packages, triggers)
+================================================================
+
+OBJECT_TYPE             OBJECT_COUNT                                                                                                                                                                                        
+----------------------- ------------                                                                                                                                                                                        
+PACKAGE                            4                                                                                                                                                                                        
+PACKAGE BODY                       4                                                                                                                                                                                        
+TABLE                             13                                                                                                                                                                                        
+TRIGGER                            7                                                                                                                                                                                        
+VIEW                               8                                                                                                                                                                                        
+
+================================================================
+2. INVALID OBJECTS (must be empty)
+================================================================
+
+no rows selected
+
+================================================================
+3. ROW COUNTS
+================================================================
+
+TABLE_NAME         ROW_COUNT                                                                                                                                                                                                
+----------------- ----------                                                                                                                                                                                                
+SYS_ROLES                  3                                                                                                                                                                                                
+SYS_USERS                  5                                                                                                                                                                                                
+SYS_PARAMETERS             7                                                                                                                                                                                                
+WATER_ZONES               31                                                                                                                                                                                                
+REPORTING_PERIODS         85                                                                                                                                                                                                
+WATER_RECORDS           2604                                                                                                                                                                                                
+LEAK_ALERTS             1075                                                                                                                                                                                                
+FIELD_INSPECTIONS          1                                                                                                                                                                                                
+FORECAST_RUNS             62                                                                                                                                                                                                
+STG_AGUAH_RAW         252000                                                                                                                                                                                                
+ETL_REJECTED_ROWS      48479                                                                                                                                                                                                
+ETL_BATCHES                1                                                                                                                                                                                                
+AUDIT_LOG               1083                                                                                                                                                                                                
+
+13 rows selected.
+
+================================================================
+4. ETL LOADED vs REJECTED
+================================================================
+
+BATCH_ID                  ROWS_READ ROWS_LOADED ROWS_REJECTED LOADED_PCT STATUS                                                                                                                                             
+------------------------ ---------- ----------- ------------- ---------- ------------                                                                                                                                       
+BATCH_AGUAH_3000             252000      203521         48479      80.76 COMPLETED                                                                                                                                          
+
+
+REJECT_CODE                REJECTED_ROWS                                                                                                                                                                                    
+-------------------------- -------------                                                                                                                                                                                    
+REJECT_REASON                                                                                                                                                                                                               
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+DUPLICATE                          29904                                                                                                                                                                                    
+Duplicate raw row: the same meter/period/reading already exists in this batch.                                                                                                                                              
+                                                                                                                                                                                                                            
+MISSING_READING                    18575                                                                                                                                                                                    
+Missing meter reading (blank/NA).                                                                                                                                                                                           
+                                                                                                                                                                                                                            
+
+================================================================
+5. TOP 10 ZONES BY AVERAGE LOSS %
+================================================================
+
+ZONE_CODE                        PERIODS_OBSERVED AVG_LOSS_PCT MAX_LOSS_PCT TOTAL_LOSS_M3 AVG_MISSING_PCT AVG_ZERO_PCT ACTIVE_ALERT_COUNT                                                                                   
+-------------------------------- ---------------- ------------ ------------ ------------- --------------- ------------ ------------------                                                                                   
+COMERCIAL_IRM                                  84        38.89        66.67        2441.5           18.25        20.63                 85                                                                                   
+DOMESTICO_BAJA_MX                              84        35.54        57.14       3209.17           29.93         5.61                 78                                                                                   
+DOMESTICO_RESIDENCIAL_H3                       84        31.99        62.06     134236.69           25.28          6.7                 64                                                                                   
+COMERCIAL_EQ                                   84        31.35        66.67         12346           30.56          .79                 80                                                                                   
+DOMESTICO_RESIDENCIAL_H2                       84        29.44         61.9      28606.91           23.73         5.71                 62                                                                                   
+DOMESTICO_RESIDENCIAL_MX                       84        29.36        46.67       7341.38           21.67          7.7                 62                                                                                   
+DOMESTICO_BAJA_H2                              84        25.93        38.89       6380.24            24.8         1.12                 74                                                                                   
+COMERCIAL_H2                                   84        25.79        37.04       80843.5           20.41         5.38                 77                                                                                   
+DOMESTICO_RESIDENCIAL_H1                       84        25.52        46.67      20334.11           23.37         2.14                 53                                                                                   
+COMERCIAL_MX                                   84        24.72        31.94      97800.02           13.97        10.75                 81                                                                                   
+
+10 rows selected.
+
+================================================================
+6. TOP 10 ZONE-PERIOD LOSS VOLUMES
+================================================================
+
+ZONE_CODE                        PERIOD_CO BILLED_VOL SUPPLIED_VOL   LOSS_VOL   LOSS_PCT THRESHOLD_ST                                                                                                                       
+-------------------------------- --------- ---------- ------------ ---------- ---------- ------------                                                                                                                       
+COMERCIAL_H3                     2014-07         6792     10565.33    3773.33      35.71 EXCEEDED                                                                                                                           
+COMERCIAL_H3                     2014-08         6353      9882.44    3529.44      35.71 EXCEEDED                                                                                                                           
+DOMESTICO_RESIDENCIAL_H3         2009-01         2149      5664.03    3515.03      62.06 EXCEEDED                                                                                                                           
+DOMESTICO_RESIDENCIAL_H3         2009-04         2617      6052.93    3435.93      56.76 EXCEEDED                                                                                                                           
+DOMESTICO_RESIDENCIAL_H3         2009-02         2347      5619.58    3272.58      58.24 EXCEEDED                                                                                                                           
+DOMESTICO_RESIDENCIAL_H3         2009-09         3037      6296.22    3259.22      51.76 EXCEEDED                                                                                                                           
+DOMESTICO_RESIDENCIAL_H3         2009-07         2864         6086       3222      52.94 EXCEEDED                                                                                                                           
+DOMESTICO_RESIDENCIAL_H3         2009-03         2357      5565.14    3208.14      57.65 EXCEEDED                                                                                                                           
+DOMESTICO_RESIDENCIAL_H3         2009-05         2622      5751.48    3129.48      54.41 EXCEEDED                                                                                                                           
+DOMESTICO_RESIDENCIAL_H3         2009-08         2841      5962.59    3121.59      52.35 EXCEEDED                                                                                                                           
+
+10 rows selected.
+
+================================================================
+7. ALERT SUMMARY
+================================================================
+
+ALERT_TYPE           SEVERITY   ALERT_STATUS    ALERT_COUNT                                                                                                                                                                 
+-------------------- ---------- --------------- -----------                                                                                                                                                                 
+FORECAST_RISK        HIGH       OPEN                      3                                                                                                                                                                 
+FORECAST_RISK        MEDIUM     OPEN                      2                                                                                                                                                                 
+HIGH_LOSS            CRITICAL   OPEN                    224                                                                                                                                                                 
+HIGH_LOSS            HIGH       OPEN                    307                                                                                                                                                                 
+HIGH_LOSS            MEDIUM     DISMISSED                 1                                                                                                                                                                 
+HIGH_LOSS            MEDIUM     OPEN                    353                                                                                                                                                                 
+HIGH_LOSS            MEDIUM     RESOLVED                  1                                                                                                                                                                 
+SUDDEN_DROP          HIGH       OPEN                     94                                                                                                                                                                 
+SUDDEN_DROP          MEDIUM     OPEN                     90                                                                                                                                                                 
+
+9 rows selected.
+
+================================================================
+8. FORECAST COMPARISON (NEXT PERIOD, BOTH METHODS)
+================================================================
+
+ZONE_CODE                        METHOD_NAME          PREDICTED_LOSS_PCT PREDICTED_BILLED_M3        MAE       MAPE RISK_FLAG                                                                                                
+-------------------------------- -------------------- ------------------ ------------------- ---------- ---------- ----------                                                                                               
+COMERCIAL_IRM                    LINEAR_REGRESSION                 33.33               65.86          0          0 HIGH_RISK                                                                                                
+COMERCIAL_IRM                    MOVING_AVG_3                      33.33               71.33          0          0 HIGH_RISK                                                                                                
+DOMESTICO_BAJA_H1                LINEAR_REGRESSION                 22.22              158.79          0          0 HIGH_RISK                                                                                                
+DOMESTICO_BAJA_H1                MOVING_AVG_3                      22.22              146.33          0          0 HIGH_RISK                                                                                                
+COMERCIAL_H3                     MOVING_AVG_3                      21.43                4281     3.1733    14.8079 HIGH_RISK                                                                                                
+COMERCIAL_CU                     LINEAR_REGRESSION                  19.7              120.44    10.8357    71.5225 WARNING                                                                                                  
+COMERCIAL_H3                     LINEAR_REGRESSION                 16.89             4883.12     5.4091    25.2407 WARNING                                                                                                  
+COMERCIAL_MX                     MOVING_AVG_3                      16.21             4977.33     1.5444     9.5297 WARNING                                                                                                  
+COMERCIAL_CU                     MOVING_AVG_3                      15.15              117.67    11.1111    73.3407 WARNING                                                                                                  
+COMERCIAL_H2                     MOVING_AVG_3                      14.81             4420.67     2.4711    16.6817 NORMAL                                                                                                   
+COMERCIAL_H2                     LINEAR_REGRESSION                 14.76             5017.52     2.6024    17.5681 NORMAL                                                                                                   
+COMERCIAL_MX                     LINEAR_REGRESSION                 14.02             5565.05     4.6161    28.4825 NORMAL                                                                                                   
+DOMESTICO_MEDIO_CU               LINEAR_REGRESSION                  12.5               35.92    15.6512   187.8891 NORMAL                                                                                                   
+COMERCIAL_EQ                     MOVING_AVG_3                      11.11              492.67    14.8133   133.3333 NORMAL                                                                                                   
+DOMESTICO_RESIDENCIAL_H2         LINEAR_REGRESSION                 10.68              995.88     3.0064    31.5574 NORMAL                                                                                                   
+DOMESTICO_RESIDENCIAL_H2         MOVING_AVG_3                       9.53                 992     3.5267    37.0189 NORMAL                                                                                                   
+DOMESTICO_RESIDENCIAL_H3         MOVING_AVG_3                       9.21             4168.33      .9178     9.9614 NORMAL                                                                                                   
+DOMESTICO_RESIDENCIAL_H3         LINEAR_REGRESSION                   9.2             4230.02      .7871     8.5433 NORMAL                                                                                                   
+DOMESTICO_MEDIO_CU               MOVING_AVG_3                       8.33               36.33    16.6611   200.0133 NORMAL                                                                                                   
+DOMESTICO_MEDIO_H1               LINEAR_REGRESSION                   6.8             2312.67     3.2427    56.4935 NORMAL                                                                                                   
+
+20 rows selected.
+
+================================================================
+9. IMMUTABLE HISTORY SUMMARY
+================================================================
+
+ACTION_TYPE                        EVENTS                                                                                                                                                                                   
+------------------------------ ----------                                                                                                                                                                                   
+ALERT_CREATED                        1075                                                                                                                                                                                   
+ALERT_UPDATED                           3                                                                                                                                                                                   
+INSPECTION_CREATED                      1                                                                                                                                                                                   
+FORECAST_RUN                            1                                                                                                                                                                                   
+INSPECTION_UPDATED                      1                                                                                                                                                                                   
+ALERT_DISMISSED                         1                                                                                                                                                                                   
+ETL_BATCH                               1                                                                                                                                                                                   
+
+7 rows selected.
+
+================================================================
+10. DATA QUALITY INDEX
+================================================================
+
+MISSING_PCT   ZERO_PCT OVERALL_LOSS_PCT                                                                                                                                                                                     
+----------- ---------- ----------------                                                                                                                                                                                     
+       8.36       6.04            14.67                                                                                                                                                                                     
+
