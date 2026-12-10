@@ -1,0 +1,33 @@
+CREATE OR REPLACE TRIGGER LG_TRG_DATA_QUALITY_HISTORY
+AFTER UPDATE OF REVIEW_REQUIRED
+ON LG_DATA_QUALITY
+FOR EACH ROW
+BEGIN
+    IF NVL(:OLD.REVIEW_REQUIRED, 'N')
+       <> NVL(:NEW.REVIEW_REQUIRED, 'N') THEN
+
+        INSERT INTO LG_EVENT_HISTORY (
+            EVENT_TYPE,
+            TABLE_NAME,
+            RECORD_ID,
+            ACTION_TYPE,
+            OLD_VALUE,
+            NEW_VALUE,
+            CHANGED_BY,
+            DB_SESSION_USER,
+            CHANGED_AT
+        )
+        VALUES (
+            'DATA_QUALITY_CHANGE',
+            'LG_DATA_QUALITY',
+            TO_CHAR(:NEW.LOAN_ID),
+            'UPDATE',
+            'REVIEW_REQUIRED=' || :OLD.REVIEW_REQUIRED,
+            'REVIEW_REQUIRED=' || :NEW.REVIEW_REQUIRED,
+            SYS_CONTEXT('LOANGUARD_CTX', 'USERNAME'),
+            SYS_CONTEXT('USERENV', 'SESSION_USER'),
+            SYSTIMESTAMP
+        );
+    END IF;
+END;
+/
