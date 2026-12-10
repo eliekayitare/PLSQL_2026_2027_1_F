@@ -62,7 +62,7 @@
 
         <h3>Harvests</h3>
         <table class="table">
-          <thead><tr><th>#</th><th>Plot</th><th>Crop</th><th>Kg</th><th>Yield t/ha</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>#</th><th>Plot</th><th>Crop</th><th>Kg</th><th>Predicted</th><th>Yield t/ha</th><th>Status</th><th></th></tr></thead>
           <tbody>
           {% for h in harvests %}
             <tr>
@@ -77,23 +77,30 @@
                   {% if h.STATUS != 'LOCKED' %}<button class="btn btn-small" type="submit">Save</button>{% endif %}
                 </form>
               </td>
+              <td class="muted {{ 'too-high' if h.PREDICTED_KG and h.QTY_KG and (h.QTY_KG > 3 * h.PREDICTED_KG or h.QTY_KG * 3 < h.PREDICTED_KG) }}">
+                {{ fmt(h.PREDICTED_KG) if h.PREDICTED_KG is not none else '-' }}
+              </td>
               <td class="{{ 'too-high' if h.MAX_YIELD_T_HA and h.YIELD_T_HA and h.YIELD_T_HA > h.MAX_YIELD_T_HA }}">
                 {{ h.YIELD_T_HA if h.YIELD_T_HA is not none else '-' }}
               </td>
               <td><span class="status status-{{ h.STATUS|lower }}">{{ h.STATUS }}</span></td>
               <td>
-                {% if h.STATUS == 'PENDING' %}
-                <form method="post" action="{{ url_for('entry_delete', harvest_id=h.HARVEST_ID) }}"
-                      onsubmit="return confirm('Delete harvest {{ h.HARVEST_ID }}?');">
+                {% if h.STATUS == 'LOCKED' %}
+                  <span class="muted">locked</span>
+                {% elif h.HARVEST_ID in waiting %}
+                  <span class="muted">delete requested</span>
+                {% elif session.role == 'DATA_ENTRY' %}
+                <form method="post" action="{{ url_for('entry_request_delete', harvest_id=h.HARVEST_ID) }}" class="inline">
                   <input type="hidden" name="segment" value="{{ segment }}">
                   <input type="hidden" name="farmer"  value="{{ farmer_no }}">
-                  <button class="btn btn-small btn-danger" type="submit">Delete</button>
+                  <input name="reason" placeholder="Why delete? (10+ characters)" required minlength="10" size="18">
+                  <button class="btn btn-small btn-danger" type="submit">Request delete</button>
                 </form>
                 {% endif %}
               </td>
             </tr>
           {% else %}
-            <tr><td colspan="7" class="muted">No harvests yet.</td></tr>
+            <tr><td colspan="8" class="muted">No harvests yet.</td></tr>
           {% endfor %}
           </tbody>
         </table>
@@ -136,6 +143,49 @@
       <div class="card empty">
         <p>Choose a farmer on the left, or type a segment and farmer number.</p>
       </div>
+    {% endif %}
+
+    {% if reopened %}
+    <div class="card card-warning">
+      <h2>Reopened by the admin: please fix</h2>
+      <table class="table">
+        <thead><tr><th>#</th><th>Farmer</th><th>Crop</th><th>Kg</th><th>Admin's reason</th><th>By</th></tr></thead>
+        <tbody>
+        {% for r in reopened %}
+          <tr>
+            <td>{{ r.HARVEST_ID }}</td>
+            <td><a href="{{ url_for('entry', segment=r.SEGMENT_ID, farmer=r.FARMER_NO) }}">{{ r.SEGMENT_ID }} / {{ r.FARMER_NO }}</a>
+              <span class="muted">plot {{ r.PLOT_NO }}</span></td>
+            <td>{{ r.CROP_NAME }}</td><td>{{ fmt(r.QTY_KG) }}</td>
+            <td><strong>{{ r.MESSAGE }}</strong></td>
+            <td class="muted">{{ r.REOPENED_BY }}<br>{{ r.REOPENED_AT }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if requests %}
+    <div class="card">
+      <h2>My delete requests</h2>
+      <table class="table">
+        <thead><tr><th>#</th><th>Harvest</th><th>My reason</th><th>Answer</th><th>Supervisor's reason</th><th>When</th></tr></thead>
+        <tbody>
+        {% for r in requests %}
+          <tr>
+            <td>{{ r.REQUEST_ID }}</td>
+            <td>{{ r.HARVEST_ID }}<br><span class="muted">{{ r.RECORD_INFO }}</span></td>
+            <td>{{ r.REASON }}</td>
+            <td><span class="status {{ 'status-pending' if r.STATUS == 'PENDING' else ('status-approved' if r.STATUS == 'APPROVED' else 'status-rejected') }}">
+              {{ 'WAITING' if r.STATUS == 'PENDING' else ('DELETED' if r.STATUS == 'APPROVED' else 'REJECTED') }}</span></td>
+            <td>{{ r.REVIEW_NOTE or '-' }}{% if r.REVIEWED_BY %}<br><span class="muted">{{ r.REVIEWED_BY }}</span>{% endif %}</td>
+            <td class="muted">{{ r.REVIEWED or r.REQUESTED }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
     {% endif %}
 
     {% if rejected %}

@@ -2,8 +2,9 @@
 {% block title %}Log in - AgriTrack Rwanda{% endblock %}
 {% block content %}
 <section class="login-card">
-  <h1>Log in</h1>
-  <p class="muted">Farm and livestock data from the NISR surveys, checked and kept safe.</p>
+  <h1>Staff login</h1>
+  <p class="muted">For data entry, supervisors and administrators. Graphs, predictions and
+    Ask the AI are open to everyone on the <a href="{{ url_for('index') }}">home page</a>, no login needed.</p>
   <form method="post" autocomplete="off">
     <label for="username">Username</label>
     <input id="username" name="username" required autofocus>

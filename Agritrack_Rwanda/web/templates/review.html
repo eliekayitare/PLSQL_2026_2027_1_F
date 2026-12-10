@@ -1,5 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Review & alerts - AgriTrack Rwanda{% endblock %}
+{% block title %}Review & alerts - AgriTrack Rwanda<script>
+  // remember which lists this person keeps open (per role), if the browser allows it
+  (function () {
+    const key = 'agritrack-review-open-{{ session.role }}';
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+    const folds = document.querySelectorAll('details.fold');
+    if (Array.isArray(saved)) folds.forEach(d => { d.open = saved.includes(d.dataset.part); });
+    folds.forEach(d => d.addEventListener('toggle', () => {
+      const open = [...folds].filter(x => x.open).map(x => x.dataset.part);
+      try { localStorage.setItem(key, JSON.stringify(open)); } catch (e) {}
+    }));
+  })();
+</script>
+{% endblock %}
 
 {% macro harvest_rows(rows, buttons) %}
   <table class="table">
@@ -32,22 +46,196 @@
   </form>
 {% endmacro %}
 
+{# the ADMIN checks what the supervisor approved; a suspicious record goes back to him #}
+{% macro send_back_form(h) %}
+  <form method="post" action="{{ url_for('review_add_note', harvest_id=h.HARVEST_ID) }}" class="inline">
+    <input type="hidden" name="advice" value="REJECT">
+    <input name="message" placeholder="What looks wrong? (10+ characters)" required minlength="10" size="24">
+    <button class="btn btn-small btn-danger" type="submit">Send back to supervisor</button>
+  </form>
+{% endmacro %}
+
 {% block content %}
+{% set supervisor = session.role == 'SUPERVISOR' %}
+{% set admin = session.role == 'ADMIN' %}
 <p><a href="{{ url_for('home') }}">&larr; Home</a></p>
 <h1>Review &amp; alerts</h1>
-<p class="muted">Check what the data-entry staff saved. Flow: <span class="status status-pending">PENDING</span> &rarr;
-  approve &rarr; <span class="status status-approved">APPROVED</span> &rarr; lock &rarr; <span class="status status-locked">LOCKED</span></p>
+<p class="muted">Flow: <span class="status status-pending">PENDING</span> &rarr;
+  the supervisor approves &rarr; <span class="status status-approved">APPROVED</span> &rarr; the weekly lock &rarr;
+  <span class="status status-locked">LOCKED</span>.
+  {% if admin %}You check what the supervisor approved, send back what looks wrong, lock the checked work and reopen a locked record.
+  {% else %}A rejected harvest goes back to data entry with your reason and returns here once it is fixed.{% endif %}</p>
 
 <div class="review-stack">
-  <section class="card">
-    <h2>Waiting for approval <span class="count">{{ pending|length }}</span></h2>
+{# sections in order of importance for each role #}
+{% set order = ['lock', 'approved', 'notes', 'locked', 'pending', 'requests', 'alerts', 'refused', 'reviewed'] if admin else ['pending', 'notes', 'requests', 'alerts', 'approved', 'reviewed', 'refused', 'locked'] %}
+{# every list folds away; only the first one (the most important for this role) starts open.
+   Click a title to open or close it; the page remembers your choice. #}
+{% for part in order %}
+  {% if part == 'lock' %}
+  <details class="card fold" data-part="{{ part }}" {% if loop.first %}open{% endif %}>
+    <summary><h2>Weekly lock <span class="count">{{ fmt(preview.TO_LOCK) }} ready</span></h2></summary>
+    <p class="muted">Every <strong>Sunday at 23:00</strong> Oracle locks all checked (APPROVED) harvests by itself.
+      A harvest with an open alert, delete request or note is kept open until it is settled.
+      Next automatic lock: <strong>{{ next_lock }}</strong>.</p>
+    <p>Ready to lock now: <strong>{{ fmt(preview.TO_LOCK) }}</strong>
+      &middot; kept open: {{ fmt(preview.APPROVED - preview.TO_LOCK) }}
+      &middot; still pending: {{ fmt(preview.PENDING) }}
+      &middot; already locked: {{ fmt(preview.LOCKED) }}</p>
+    <form method="post" action="{{ url_for('review_lock_now') }}"
+          onsubmit="return confirm('Lock {{ preview.TO_LOCK }} checked harvests now? Data entry can no longer change them.');">
+      <button class="btn" type="submit" {% if not preview.TO_LOCK %}disabled{% endif %}>Lock now</button>
+    </form>
+    {% if runs %}
+    <h3>Last lock runs</h3>
+    <table class="table">
+      <thead><tr><th>#</th><th>When</th><th>By</th><th>How</th><th>Locked</th><th>Kept open</th></tr></thead>
+      <tbody>
+      {% for r in runs %}
+        <tr><td>{{ r.RUN_ID }}</td><td>{{ r.RUN_AT }}</td><td>{{ r.RUN_BY }}</td>
+          <td>{{ 'automatic' if r.RUN_MODE == 'AUTO' else 'by hand' }}</td>
+          <td>{{ fmt(r.LOCKED_COUNT) }}</td><td>{{ fmt(r.HELD_COUNT) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </details>
+  {% elif part == 'pending' %}
+  <details class="card fold" data-part="{{ part }}" {% if loop.first %}open{% endif %}>
+    <summary><h2>Waiting for approval <span class="count">{{ pending|length }}</span></h2></summary>
     {% call(h) harvest_rows(pending) %}
+      {% if supervisor %}
       {{ button(h, 'approve', 'Approve') }}
+      <form method="post" action="{{ url_for('review_action', harvest_id=h.HARVEST_ID, action='reject') }}" class="inline">
+        <input name="reason" placeholder="Why? (required)" required minlength="5" size="16">
+        <button class="btn btn-small btn-danger" type="submit">Reject</button>
+      </form>
+      {% elif admin %}
+      <span class="muted">waiting for the supervisor</span>
+      {% endif %}
     {% endcall %}
-  </section>
+  </details>
+  {% elif part == 'notes' %}
+  <details class="card fold" data-part="{{ part }}" {% if loop.first %}open{% endif %}>
+    <summary><h2>{{ 'Sent back to the supervisor' if admin else 'Sent back by the admin' }} <span class="count count-red">{{ notes|length }}</span></h2></summary>
+    <p class="muted">{% if admin %}Approved records you found suspicious, waiting for the supervisor's answer.
+      {% else %}The admin thinks these approved records look wrong. Send one to data entry to check and fix,
+      or keep it if it is correct (say why).{% endif %}</p>
+    <table class="table">
+      <thead><tr><th>#</th><th>Harvest</th><th>Advice</th><th>Message</th><th>From</th><th>When</th><th></th></tr></thead>
+      <tbody>
+      {% for n in notes %}
+        <tr>
+          <td>{{ n.NOTE_ID }}</td>
+          <td>{{ n.HARVEST_ID }}
+            {% if n.HARVEST_STATUS %}<span class="status status-{{ n.HARVEST_STATUS|lower }}">{{ n.HARVEST_STATUS }}</span>{% endif %}
+            <br><span class="muted">{{ n.SEGMENT_ID }} / {{ n.FARMER_NO }} &middot; {{ n.CROP_NAME }} &middot;
+              {{ fmt(n.QTY_KG) }} kg &middot; {{ n.DISTRICT_NAME }}</span></td>
+          <td><span class="rule">{{ 'CHECK' if n.ADVICE == 'REJECT' else n.ADVICE }}</span></td>
+          <td><strong>{{ n.MESSAGE }}</strong></td>
+          <td>{{ n.WRITTEN_BY }}</td>
+          <td class="muted">{{ n.WRITTEN_AT }}</td>
+          <td class="actions">
+            {% if supervisor %}
+            {% if n.ADVICE == 'REJECT' %}
+            <form method="post" action="{{ url_for('review_note', note_id=n.NOTE_ID, decision='follow') }}" class="inline">
+              <input name="answer" placeholder="Note to data entry (optional)" size="18">
+              <button class="btn btn-small btn-danger" type="submit">Send to data entry</button></form>
+            <form method="post" action="{{ url_for('review_note', note_id=n.NOTE_ID, decision='decline') }}" class="inline">
+              <input name="answer" placeholder="Why is it correct? (required)" required minlength="5" size="18">
+              <button class="btn btn-small" type="submit">It is correct</button></form>
+            {% else %}
+            <form method="post" action="{{ url_for('review_note', note_id=n.NOTE_ID, decision='follow') }}"
+                  {% if n.ADVICE == 'DELETE' %}onsubmit="return confirm('Delete harvest {{ n.HARVEST_ID }} for good?');"{% endif %}>
+              <button class="btn btn-small" type="submit">Follow ({{ n.ADVICE|lower }})</button></form>
+            <form method="post" action="{{ url_for('review_note', note_id=n.NOTE_ID, decision='decline') }}" class="inline">
+              <input name="answer" placeholder="Why not? (required)" required minlength="5" size="16">
+              <button class="btn btn-small btn-danger" type="submit">Decline</button></form>
+            {% endif %}
+            {% else %}<span class="muted">waiting</span>{% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="muted">No notes waiting.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
 
-  <section class="card">
-    <h2>Open alerts <span class="count">{{ alerts|length }}</span></h2>
+    {% if notes_done %}
+    <h3>Recent answers</h3>
+    <table class="table">
+      <thead><tr><th>#</th><th>Harvest</th><th>Advice</th><th>Message</th><th>Answer</th><th>By</th><th>Reason</th><th>When</th></tr></thead>
+      <tbody>
+      {% for n in notes_done %}
+        <tr>
+          <td>{{ n.NOTE_ID }}</td><td>{{ n.HARVEST_ID }}</td>
+          <td><span class="rule">{{ 'CHECK' if n.ADVICE == 'REJECT' else n.ADVICE }}</span></td><td class="muted">{{ n.MESSAGE }}</td>
+          <td><span class="status {{ 'status-approved' if n.STATUS == 'DONE' else 'status-rejected' }}">
+            {% if n.ADVICE == 'REJECT' %}{{ 'SENT TO DATA ENTRY' if n.STATUS == 'DONE' else 'KEPT: CORRECT' }}
+            {% else %}{{ 'FOLLOWED' if n.STATUS == 'DONE' else 'DECLINED' }}{% endif %}</span></td>
+          <td>{{ n.CLOSED_BY }}</td><td>{{ n.ANSWER or '-' }}</td><td class="muted">{{ n.CLOSED_AT }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </details>
+  {% elif part == 'requests' %}
+  <details class="card fold" data-part="{{ part }}" {% if loop.first %}open{% endif %}>
+    <summary><h2>Delete requests <span class="count count-red">{{ del_open|length }}</span></h2></summary>
+    <p class="muted">Data entry cannot delete a harvest; they ask here. Approve deletes it, reject keeps it (say why).</p>
+    <table class="table">
+      <thead><tr><th>#</th><th>Harvest</th><th>District</th><th>Asked by</th><th>Their reason</th><th>When</th><th></th></tr></thead>
+      <tbody>
+      {% for r in del_open %}
+        <tr>
+          <td>{{ r.REQUEST_ID }}</td>
+          <td>{{ r.HARVEST_ID }}
+            {% if r.HARVEST_STATUS %}<span class="status status-{{ r.HARVEST_STATUS|lower }}">{{ r.HARVEST_STATUS }}</span>{% endif %}
+            <br><span class="muted">{{ r.RECORD_INFO }}</span></td>
+          <td>{{ r.DISTRICT_NAME or '-' }}</td>
+          <td>{{ r.REQUESTED_BY }}</td>
+          <td><strong>{{ r.REASON }}</strong></td>
+          <td class="muted">{{ r.REQUESTED }}</td>
+          <td class="actions">
+            {% if supervisor %}
+            <form method="post" action="{{ url_for('review_request', request_id=r.REQUEST_ID, decision='approve') }}"
+                  onsubmit="return confirm('Delete harvest {{ r.HARVEST_ID }} for good?');">
+              <button class="btn btn-small" type="submit">Approve</button></form>
+            <form method="post" action="{{ url_for('review_request', request_id=r.REQUEST_ID, decision='reject') }}" class="inline">
+              <input name="note" placeholder="Why? (required)" required minlength="5" size="16">
+              <button class="btn btn-small btn-danger" type="submit">Reject</button></form>
+            {% else %}<span class="muted">supervisor decides</span>{% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="muted">No delete requests waiting.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    {% if del_done %}
+    <h3>Recent decisions</h3>
+    <table class="table">
+      <thead><tr><th>#</th><th>Harvest</th><th>Asked by</th><th>Reason</th><th>Decision</th><th>By</th><th>Note</th><th>When</th></tr></thead>
+      <tbody>
+      {% for r in del_done %}
+        <tr>
+          <td>{{ r.REQUEST_ID }}</td>
+          <td>{{ r.HARVEST_ID }}<br><span class="muted">{{ r.RECORD_INFO }}</span></td>
+          <td>{{ r.REQUESTED_BY }}</td><td>{{ r.REASON }}</td>
+          <td><span class="status {{ 'status-approved' if r.STATUS == 'APPROVED' else 'status-rejected' }}">
+            {{ 'DELETED' if r.STATUS == 'APPROVED' else 'REJECTED' }}</span></td>
+          <td>{{ r.REVIEWED_BY }}</td><td>{{ r.REVIEW_NOTE or '-' }}</td><td class="muted">{{ r.REVIEWED }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </details>
+  {% elif part == 'alerts' %}
+  <details class="card fold" data-part="{{ part }}" {% if loop.first %}open{% endif %}>
+    <summary><h2>Open alerts <span class="count">{{ alerts|length }}</span></h2></summary>
     <p class="muted">Records that were saved but look suspicious. Accept if the value is right, reject if it is wrong.</p>
     <table class="table">
       <thead><tr><th>#</th><th>Table</th><th>Record</th><th>Rule</th><th>Message</th><th>Raised</th><th></th></tr></thead>
@@ -58,11 +246,13 @@
           <td><span class="rule">{{ a.RULE_CODE }}</span></td><td>{{ a.MESSAGE }}</td>
           <td class="muted">{{ a.CREATED }}</td>
           <td class="actions">
+            {% if supervisor %}
             <form method="post" action="{{ url_for('review_alert', alert_id=a.ALERT_ID, decision='approved') }}">
               <button class="btn btn-small" type="submit">Accept</button></form>
             <form method="post" action="{{ url_for('review_alert', alert_id=a.ALERT_ID, decision='rejected') }}" class="inline">
               <input name="note" placeholder="Why? (required)" required minlength="5" size="16">
               <button class="btn btn-small btn-danger" type="submit">Reject</button></form>
+            {% else %}<span class="muted">supervisor decides</span>{% endif %}
           </td>
         </tr>
       {% else %}
@@ -70,10 +260,10 @@
       {% endfor %}
       </tbody>
     </table>
-  </section>
-
-  <section class="card">
-    <h2>Recently reviewed alerts <span class="count">{{ reviewed|length }}</span></h2>
+  </details>
+  {% elif part == 'reviewed' %}
+  <details class="card fold" data-part="{{ part }}" {% if loop.first %}open{% endif %}>
+    <summary><h2>Recently reviewed alerts <span class="count">{{ reviewed|length }}</span></h2></summary>
     <table class="table">
       <thead><tr><th>#</th><th>Record</th><th>Message</th><th>Decision</th><th>By</th><th>Reason</th><th>When</th></tr></thead>
       <tbody>
@@ -89,10 +279,10 @@
       {% endfor %}
       </tbody>
     </table>
-  </section>
-
-  <section class="card">
-    <h2>Refused attempts <span class="count count-red">{{ refused|length }}</span></h2>
+  </details>
+  {% elif part == 'refused' %}
+  <details class="card fold" data-part="{{ part }}" {% if loop.first %}open{% endif %}>
+    <summary><h2>Refused attempts <span class="count count-red">{{ refused|length }}</span></h2></summary>
     <p class="muted">People who tried something they are not allowed to do (last 7 days). Nothing was changed.</p>
     <table class="table">
       <thead><tr><th>When</th><th>Who</th><th>Role</th><th>What happened</th></tr></thead>
@@ -109,30 +299,51 @@
       {% endfor %}
       </tbody>
     </table>
-  </section>
-
-  <section class="card">
-    <h2>Approved, not yet locked <span class="count">{{ approved|length }}</span></h2>
-    <p class="muted">Records people worked on. Lock them when they are final, or send them back.</p>
+  </details>
+  {% elif part == 'approved' %}
+  <details class="card fold" data-part="{{ part }}" {% if loop.first %}open{% endif %}>
+    <summary><h2>Approved, not yet locked <span class="count">{{ approved|length }}</span></h2></summary>
+    <p class="muted">{% if admin %}Check what the supervisor approved (see who approved it under "Last change").
+      Send back anything that looks wrong; the rest is locked by the weekly lock.
+      {% else %}Records people worked on. The weekly lock makes them final; send one back if it needs another look.{% endif %}</p>
     {% call(h) harvest_rows(approved) %}
-      {{ button(h, 'lock', 'Lock') }}
+      {% if supervisor %}
       {{ button(h, 'send_back', 'Send back', 'btn-light-border') }}
+      {% elif admin %}
+      {{ send_back_form(h) }}
+      {% endif %}
     {% endcall %}
-  </section>
-
-  <section class="card">
-    <h2>Locked <span class="count">{{ locked|length }}</span></h2>
-    <p class="muted">Final records. Only an ADMIN can unlock one, and must say why.</p>
+  </details>
+  {% elif part == 'locked' %}
+  <details class="card fold" data-part="{{ part }}" {% if loop.first %}open{% endif %}>
+    <summary><h2>Locked <span class="count">{{ locked|length }}</span></h2></summary>
+    <p class="muted">Final records. Only the ADMIN can reopen one, with a reason; data entry then fixes it.</p>
     {% call(h) harvest_rows(locked) %}
       {% if session.role == 'ADMIN' %}
         <form method="post" action="{{ url_for('review_action', harvest_id=h.HARVEST_ID, action='unlock') }}" class="inline">
-          <input name="reason" placeholder="Reason (at least 10 characters)" required minlength="10" size="22">
-          <button class="btn btn-small btn-danger" type="submit">Unlock</button>
+          <input name="reason" placeholder="What must be fixed? (10+ characters)" required minlength="10" size="24">
+          <button class="btn btn-small btn-danger" type="submit">Reopen</button>
         </form>
       {% else %}
         <span class="muted">ADMIN only</span>
       {% endif %}
     {% endcall %}
-  </section>
+  </details>
+  {% endif %}
+{% endfor %}
 </div>
+<script>
+  // remember which lists this person keeps open (per role), if the browser allows it
+  (function () {
+    const key = 'agritrack-review-open-{{ session.role }}';
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+    const folds = document.querySelectorAll('details.fold');
+    if (Array.isArray(saved)) folds.forEach(d => { d.open = saved.includes(d.dataset.part); });
+    folds.forEach(d => d.addEventListener('toggle', () => {
+      const open = [...folds].filter(x => x.open).map(x => x.dataset.part);
+      try { localStorage.setItem(key, JSON.stringify(open)); } catch (e) {}
+    }));
+  })();
+</script>
 {% endblock %}

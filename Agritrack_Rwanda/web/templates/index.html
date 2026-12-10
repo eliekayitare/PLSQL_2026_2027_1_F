@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+{% block title %}AgriTrack Rwanda - farm survey data for everyone{% endblock %}
+{% block content %}
+
+{% if error %}
+  <h1>AgriTrack Rwanda</h1>
+  <div class="flash flash-error">The public data cannot be read right now: {{ error }}</div>
+{% else %}
+
+{% set s = d.summary %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>Rwanda's farms in numbers</h1>
+    <p>Crops, harvests, livestock and milk from the NISR Seasonal Agricultural Survey 2024 Season A
+      and the Agricultural Household Survey 2024.</p>
+    <p class="small">Only <strong>checked</strong> data (approved by a supervisor) and only <strong>totals</strong>:
+      no single farmer or household is shown. These are totals of the surveyed sample, not national totals.</p>
+    <div class="jump">
+      <a class="chip" href="#graphs">Graphs</a>
+      <a class="chip" href="#prediction">Prediction</a>
+      <a class="chip" href="#" onclick="openAsk(); return false;">Ask the AI</a>
+    </div>
+  </div>
+</section>
+
+<div class="kpis">
+  <div class="kpi"><span class="kpi-num">{{ fmt(s.FARMERS) }}</span><span class="kpi-label">farmers surveyed</span></div>
+  <div class="kpi"><span class="kpi-num">{{ fmt(s.HARVEST_TONNES) }}</span><span class="kpi-label">tonnes harvested</span></div>
+  <div class="kpi"><span class="kpi-num">{{ s.CROPS }}</span><span class="kpi-label">crops</span></div>
+  <div class="kpi"><span class="kpi-num">{{ s.DISTRICTS }}</span><span class="kpi-label">districts</span></div>
+  <div class="kpi"><span class="kpi-num">{{ fmt(s.HOUSEHOLDS) }}</span><span class="kpi-label">households</span></div>
+  <div class="kpi"><span class="kpi-num">{{ fmt(s.ANIMALS) }}</span><span class="kpi-label">animals</span></div>
+  <div class="kpi"><span class="kpi-num">{{ fmt(s.MILK_LITRES) }}</span><span class="kpi-label">litres of milk</span></div>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title" id="graphs">Graphs</h2>
+<div class="charts">
+  <section class="card">
+    <h2>Top 10 crops by harvest</h2>
+    <p class="insight">{{ insights.crops }}</p>
+    <canvas id="cropsChart"></canvas>
+  </section>
+
+  <section class="card">
+    <h2>What farmers do with their harvest</h2>
+    <p class="insight">{{ insights.uses }}</p>
+    <canvas id="usesChart"></canvas>
+  </section>
+
+  <section class="card wide">
+    <h2>Harvest by district</h2>
+    <p class="insight">{{ insights.districts }}</p>
+    <canvas id="districtsChart"></canvas>
+  </section>
+
+  <section class="card">
+    <h2>Crops that lose the most</h2>
+    <p class="insight">{{ insights.losses }}</p>
+    <canvas id="lossChart"></canvas>
+  </section>
+
+  <section class="card">
+    <h2>Women and men farmers</h2>
+    <p class="insight">{{ insights.sexes }}</p>
+    <canvas id="sexChart"></canvas>
+  </section>
+
+  <section class="card">
+    <h2>Animals kept</h2>
+    <canvas id="animalsChart"></canvas>
+  </section>
+
+  <section class="card">
+    <h2>Milk month by month</h2>
+    <p class="insight">{{ insights.milk }}</p>
+    <canvas id="milkChart"></canvas>
+  </section>
+</div>
+
+<!-- ================================================================ -->
+<h2 class="section-title" id="prediction">Prediction</h2>
+<div class="review-stack">
+  <section class="card">
+    <h2>How much will a farmer harvest?</h2>
+    <p class="muted">Choose where, what and how big. The estimate uses the yields of checked harvests of that crop.</p>
+    <form method="get" action="{{ url_for('index') }}#prediction" class="form-grid three">
+      <input type="hidden" name="months" value="{{ months }}">
+      <label>District
+        <select name="district" required>
+          {% for x in districts %}
+            <option value="{{ x.DISTRICT_ID }}" {{ 'selected' if est_in.district|string == x.DISTRICT_ID|string }}>{{ x.DISTRICT_NAME }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Crop
+        <select name="crop" required>
+          <option value="">Choose a crop</option>
+          {% for c in crops %}
+            <option value="{{ c.CROP_ID }}" {{ 'selected' if est_in.crop|string == c.CROP_ID|string }}>{{ c.CROP_NAME }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Area (m&sup2;) <input name="area" value="{{ est_in.area or 1000 }}" inputmode="decimal" required></label>
+      <button class="btn" type="submit">Estimate</button>
+    </form>
+
+    {% if estimate %}
+      <div class="estimate">
+        <div class="est-box"><span class="est-label">low</span><span class="est-num">{{ fmt(estimate.LOW_KG) }} kg</span></div>
+        <div class="est-box main"><span class="est-label">expected</span><span class="est-num">{{ fmt(estimate.EXPECTED_KG) }} kg</span></div>
+        <div class="est-box"><span class="est-label">high</span><span class="est-num">{{ fmt(estimate.HIGH_KG) }} kg</span></div>
+      </div>
+      <p class="insight">
+        {{ estimate.CROP_NAME }} on {{ fmt(est_in.area|float) }} m&sup2;: about <strong>{{ fmt(estimate.EXPECTED_KG) }} kg</strong>.
+        Half of the farmers harvest between {{ fmt(estimate.LOW_KG) }} and {{ fmt(estimate.HIGH_KG) }} kg on such a plot.
+        Based on {{ fmt(estimate.HARVESTS) }} harvests in {{ estimate.BASED_ON }}
+        (middle yield {{ estimate.MEDIAN_YIELD_T_HA }} t/ha).
+      </p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Machine learning: how many kg will a harvest give?</h2>
+    {% if models %}
+      <p class="insight">{{ model_insight }}</p>
+      <p class="muted small">Target: the kg of one crop on one plot. Features: crop, district, province, plot area,
+        irrigated, seed type, sowing period, farmer type, sex, age. {{ fmt(models[0].TRAIN_ROWS) }} harvests to train (80%),
+        {{ fmt(models[0].TEST_ROWS) }} to test (20%). Trained {{ models[0].TRAINED }}.</p>
+      <table class="table">
+        <thead><tr><th>Model</th><th>MAE train</th><th>MAE test</th><th>RMSE train</th><th>RMSE test</th>
+          <th>R&sup2; train</th><th>R&sup2; test</th><th></th></tr></thead>
+        <tbody>
+        {% for m in models %}
+          <tr class="{{ 'chosen-row' if m.CHOSEN == 'Y' }}">
+            <td><strong>{{ m.MODEL_NAME }}</strong></td>
+            <td>{{ fmt(m.MAE_TRAIN) }} kg</td><td><strong>{{ fmt(m.MAE_TEST) }} kg</strong></td>
+            <td>{{ fmt(m.RMSE_TRAIN) }} kg</td><td>{{ fmt(m.RMSE_TEST) }} kg</td>
+            <td>{{ m.R2_TRAIN }}</td><td><strong>{{ m.R2_TEST }}</strong></td>
+            <td>{% if m.CHOSEN == 'Y' %}<span class="status status-approved">CHOSEN</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p class="muted small">MAE = average size of a mistake; RMSE = the same, but big misses count more; R&sup2; = share
+        of the variation explained (measured on log kg, as harvests go from 1 kg to millions). Always judged on the test
+        harvests, which the model never saw.</p>
+      <h3>Real vs predicted, test harvests</h3>
+      <canvas id="avp" height="150"></canvas>
+      <p class="muted small">Each dot is a harvest the model never saw. On the diagonal line, the prediction is exactly right.
+        Both axes are logarithmic (1, 10, 100, 1,000 kg ...).</p>
+    {% else %}
+      <p class="muted">No model trained yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Milk in the coming months <span class="muted small">(trend only)</span></h2>
+      <form method="get" action="{{ url_for('index') }}#prediction">
+        {% for k, v in est_in.items() %}{% if v %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+        <select name="months" onchange="this.form.submit()" class="small-select">
+          {% for n in [3, 6, 9, 12] %}<option value="{{ n }}" {{ 'selected' if n == months }}>next {{ n }} months</option>{% endfor %}
+        </select>
+      </form>
+    </div>
+    <p class="insight">{{ milk_insight }}</p>
+    <canvas id="milkForecast" height="110"></canvas>
+    <p class="muted small">A straight line (linear regression, Oracle's REGR_SLOPE and REGR_INTERCEPT)
+       is drawn through the real months and continued forward. Dashed = forecast.</p>
+    <table class="table">
+      <thead><tr><th>Month</th><th>Expected milk (litres)</th><th>Expected sold (litres)</th></tr></thead>
+      <tbody>
+      {% for m in future %}
+        <tr><td>{{ m.MONTH_LABEL }}</td><td>{{ fmt(m.LITRES) }}</td><td>{{ fmt(m.LITRES_SOLD) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const D = {{ d | tojson }};
+  const GREEN = '#2f6b3a', LIGHT = '#8fbf8f', ORANGE = '#d9822b';
+  const PIE = ['#2f6b3a', '#5a9a5f', '#8fbf8f', '#c4ddc1', '#d9822b', '#b3261e', '#9aa59c'];
+  const pick = (rows, key) => rows.map(r => r[key]);
+  const noLegend = () => ({ plugins: { legend: { display: false } } });   // a new object for every chart
+
+  // ---------- graphs: each is drawn when its card scrolls into view ----------
+  const builders = {
+    cropsChart: () => new Chart(cropsChart, { type: 'bar',
+      data: { labels: pick(D.crops, 'CROP_NAME'), datasets: [{ label: 'tonnes', data: pick(D.crops, 'TONNES'), backgroundColor: GREEN }] },
+      options: { indexAxis: 'y', ...noLegend() } }),
+    // bars, not a doughnut: each share has its own row and its % in the label, even under 1%
+    usesChart: () => new Chart(usesChart, { type: 'bar',
+      data: { labels: D.uses.map(u => `${u.USE_NAME} (${u.PCT}%)`),
+              datasets: [{ label: '% of the harvest', data: pick(D.uses, 'PCT'),
+                           backgroundColor: D.uses.map(u => u.USE_NAME === 'Lost' ? '#b3261e' : GREEN) }] },
+      options: { indexAxis: 'y', ...noLegend(),
+                 scales: { x: { min: 0, max: 100, title: { display: true, text: '% of the harvest' } } },
+                 plugins: { legend: { display: false },
+                            tooltip: { callbacks: { label: c => `${D.uses[c.dataIndex].PCT}% - ${D.uses[c.dataIndex].TONNES.toLocaleString()} tonnes` } } } } }),
+    districtsChart: () => new Chart(districtsChart, { type: 'bar',
+      data: { labels: pick(D.districts, 'DISTRICT_NAME'), datasets: [{ label: 'tonnes', data: pick(D.districts, 'TONNES'), backgroundColor: LIGHT }] },
+      options: noLegend() }),
+    lossChart: () => new Chart(lossChart, { type: 'bar',
+      data: { labels: pick(D.losses, 'CROP_NAME'), datasets: [{ label: '% of harvest lost', data: pick(D.losses, 'LOSS_PCT'), backgroundColor: ORANGE }] },
+      options: { indexAxis: 'y', ...noLegend() } }),
+    sexChart: () => new Chart(sexChart, { type: 'bar',
+      data: { labels: pick(D.sexes, 'SEX'),
+              datasets: [{ label: 'average harvest (kg)', data: pick(D.sexes, 'AVG_HARVEST_KG'), backgroundColor: GREEN },
+                         { label: '% of harvest sold', data: pick(D.sexes, 'SOLD_PCT'), backgroundColor: ORANGE, yAxisID: 'pct' }] },
+      options: { scales: { y: { title: { display: true, text: 'kg' } },
+                           pct: { position: 'right', min: 0, max: 100, grid: { display: false }, title: { display: true, text: '%' } } } } }),
+    animalsChart: () => new Chart(animalsChart, { type: 'bar',
+      data: { labels: pick(D.animals, 'SPECIES'), datasets: [{ label: 'animals', data: pick(D.animals, 'ANIMALS'), backgroundColor: GREEN }] },
+      options: { indexAxis: 'y', ...noLegend() } }),
+    milkChart: () => new Chart(milkChart, { type: 'line',
+      data: { labels: pick(D.milk, 'MONTH_LABEL'),
+              datasets: [{ label: 'litres produced', data: pick(D.milk, 'LITRES'), borderColor: GREEN, tension: .3 },
+                         { label: 'litres sold', data: pick(D.milk, 'LITRES_SOLD'), borderColor: ORANGE, tension: .3 }] } }),
+    avp: () => {
+      const P = {{ (points or []) | tojson }};
+      if (!P.length) return;
+      const hi = Math.max(...P.map(p => Math.max(p.ACTUAL_KG, p.PREDICTED_KG, 1)));
+      new Chart(avp, { type: 'scatter',
+        data: { datasets: [
+          { label: 'test harvests', data: P.map(p => ({ x: Math.max(p.ACTUAL_KG, 1), y: Math.max(p.PREDICTED_KG, 1), crop: p.CROP_NAME })),
+            backgroundColor: 'rgba(47,107,58,.35)', pointRadius: 3 },
+          { label: 'perfect prediction', type: 'line', data: [{ x: 1, y: 1 }, { x: hi, y: hi }],
+            borderColor: ORANGE, borderDash: [6, 5], pointRadius: 0 }] },
+        options: { scales: { x: { type: 'logarithmic', title: { display: true, text: 'real harvest (kg)' } },
+                             y: { type: 'logarithmic', title: { display: true, text: 'predicted (kg)' } } },
+                   plugins: { tooltip: { callbacks: { label: c => c.raw.crop ? `${c.raw.crop}: real ${c.raw.x} kg, predicted ${Math.round(c.raw.y)} kg` : '' } } } } });
+    },
+    milkForecast: () => {
+      const M = {{ milk | tojson }};
+      const lastReal = M.map(m => m.KIND).lastIndexOf('ACTUAL');
+      new Chart(milkForecast, { type: 'line',
+        data: { labels: M.map(m => m.MONTH_LABEL), datasets: [
+          { label: 'real milk (litres)', data: M.map(m => m.KIND === 'ACTUAL' ? m.LITRES : null), borderColor: GREEN, backgroundColor: GREEN, tension: .3 },
+          { label: 'forecast', data: M.map((m, i) => i === lastReal || m.KIND === 'FORECAST' ? m.LITRES : null),
+            borderColor: ORANGE, backgroundColor: ORANGE, borderDash: [6, 5], tension: .3 },
+          { label: 'trend line', data: M.map(m => m.TREND), borderColor: '#9aa59c', borderWidth: 1, pointRadius: 0 }] },
+        options: { scales: { y: { beginAtZero: false, title: { display: true, text: 'litres' } } } } });
+    }
+  };
+
+  // pop-up on scroll: cards and numbers slide up and fade in when they appear
+  const reveal = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      el.classList.add('visible');
+      el.querySelectorAll('canvas').forEach((canvas) => {
+        if (builders[canvas.id]) { builders[canvas.id](); delete builders[canvas.id]; }
+      });
+      reveal.unobserve(el);
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.kpi, .card').forEach((el, i) => {
+    el.classList.add('reveal');
+    if (el.classList.contains('kpi')) {
+      el.style.transitionDelay = (i * 80) + 'ms';            // the numbers appear one after another ...
+      el.addEventListener('transitionend', () => { el.style.transitionDelay = '0ms'; }, { once: true });  // ... then react at once on hover
+    }
+    reveal.observe(el);
+  });
+
+</script>
+{% endif %}
+{% endblock %}

@@ -11,12 +11,22 @@
     <a class="brand" href="{{ url_for('index') }}">
       <span class="leaf">&#127793;</span> AgriTrack Rwanda
     </a>
+    <nav class="nav">
+      <a href="{{ url_for('index') }}#graphs">Graphs</a>
+      <a href="{{ url_for('index') }}#prediction">Prediction</a>
+      <a href="#" onclick="openAsk(); return false;">Ask the AI</a>
+      {% for name, page in staff_menu %}
+        <a class="nav-staff" href="{{ url_for(page) }}">{{ name }}</a>
+      {% endfor %}
+    </nav>
     {% if session.username %}
       <div class="who">
-        <span>{{ session.username }}</span>
+        <a class="who-name" href="{{ url_for('home') }}">{{ session.username }}</a>
         <span class="role role-{{ session.role|lower }}">{{ session.role }}</span>
         <a class="btn btn-light" href="{{ url_for('logout') }}">Log out</a>
       </div>
+    {% else %}
+      <a class="btn btn-light" href="{{ url_for('login') }}">Staff login</a>
     {% endif %}
   </header>
 
@@ -29,8 +39,37 @@
     {% block content %}{% endblock %}
   </main>
 
+
+  <!-- Ask the AI: a round button on every page, opening a side panel -->
+  <button class="ask-fab" id="askFab" onclick="openAsk()" title="Ask the AI" aria-label="Ask the AI">
+    <span class="ask-fab-icon">&#10024;</span><span class="ask-fab-text">Ask the AI</span>
+  </button>
+  <div class="ask-shade" id="askShade" onclick="closeAsk()" hidden></div>
+  <aside class="ask-panel" id="askPanel" aria-hidden="true">
+    <div class="ask-head">
+      <div>
+        <h2>Ask the AI</h2>
+        <p class="muted small">English, Kinyarwanda or French. The AI writes a query on the public totals,
+          the database answers, the AI explains. It can only read, never change.</p>
+      </div>
+      <button class="ask-close" onclick="closeAsk()" aria-label="Close">&times;</button>
+    </div>
+    <div class="ask-body" id="askBody">
+      <div class="suggestions">
+        {% for q in suggested %}
+          <button type="button" class="chip" onclick="askNow(this.textContent)">{{ q }}</button>
+        {% endfor %}
+      </div>
+    </div>
+    <form class="ask-form" id="askForm">
+      <textarea id="question" rows="2" maxlength="1000" required
+                placeholder="e.g. Which district harvested the most maize?"></textarea>
+      <button class="btn" type="submit" id="askBtn">Ask</button>
+    </form>
+  </aside>
+
   <footer class="footer">
-    AgriTrack Rwanda &middot; NISR AHS 2024 and SAS 2024 Season A data &middot; INSY 8311, AUCA
+    AgriTrack Rwanda &middot; NISR AHS 2024 and SAS 2024 Season A data
   </footer>
   <script>
     // every message fades away by itself after 3 seconds
@@ -40,6 +79,75 @@
         setTimeout(function () { box.remove(); }, 500);
       });
     }, 3000);
+
+    // ---------- Ask the AI side panel ----------
+    const askPanel = document.getElementById('askPanel'), askShade = document.getElementById('askShade');
+    function openAsk() {
+      askPanel.classList.add('open'); askPanel.setAttribute('aria-hidden', 'false');
+      askShade.hidden = false; document.getElementById('askFab').hidden = true;
+      setTimeout(() => document.getElementById('question').focus(), 250);
+    }
+    function closeAsk() {
+      askPanel.classList.remove('open'); askPanel.setAttribute('aria-hidden', 'true');
+      askShade.hidden = true; document.getElementById('askFab').hidden = false;
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAsk(); });
+
+    function bubble(cls, text) {
+      const div = document.createElement('div');
+      div.className = 'bubble ' + cls; div.textContent = text;
+      const body = document.getElementById('askBody');
+      body.appendChild(div); body.scrollTop = body.scrollHeight;
+      return div;
+    }
+
+    async function askNow(question) {
+      question = (question || '').trim();
+      if (!question) return;
+      document.getElementById('question').value = '';
+      bubble('bubble-q', question);
+      const wait = bubble('bubble-a bubble-wait', 'Writing a query and reading the answer...');
+      const btn = document.getElementById('askBtn');
+      btn.disabled = true;
+      try {
+        const response = await fetch('{{ url_for("ask") }}', { method: 'POST',
+          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question }) });
+        const r = await response.json();
+        wait.classList.remove('bubble-wait');
+        wait.textContent = r.error || r.answer;
+        if (r.error) wait.classList.add('answer-error');
+        if (r.sql) {                                   // "how the AI found this"
+          const d = document.createElement('details');
+          d.innerHTML = '<summary>How the AI found this</summary><pre class="sql"></pre>';
+          d.querySelector('pre').textContent = r.sql;
+          if (r.columns.length) {
+            const t = document.createElement('table'); t.className = 'table';
+            const head = t.insertRow();
+            r.columns.forEach(c => { const th = document.createElement('th'); th.textContent = c; head.appendChild(th); });
+            r.rows.slice(0, 10).forEach(row => {
+              const tr = t.insertRow(); r.columns.forEach(c => { tr.insertCell().textContent = row[c] ?? ''; });
+            });
+            const wrap = document.createElement('div'); wrap.className = 'history-wrap'; wrap.appendChild(t);
+            d.appendChild(wrap);
+          }
+          wait.appendChild(d);
+        }
+      } catch (e) {
+        wait.classList.remove('bubble-wait');
+        wait.textContent = 'The website could not reach the AI. Please try again.';
+        wait.classList.add('answer-error');
+      }
+      btn.disabled = false;
+      document.getElementById('askBody').scrollTop = 1e9;
+    }
+
+    document.getElementById('askForm').addEventListener('submit', (e) => {
+      e.preventDefault(); askNow(document.getElementById('question').value);
+    });
+    // Enter sends, Shift+Enter makes a new line
+    document.getElementById('question').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askNow(e.target.value); }
+    });
   </script>
 </body>
 </html>

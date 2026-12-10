@@ -1,4 +1,4 @@
-/* AgriTrack Rwanda - simple, calm design: green for farming, white space */
+
 :root {
   --green: #2f6b3a;
   --green-dark: #224f2b;
@@ -12,6 +12,7 @@
 }
 * { box-sizing: border-box; }
 body {
+  overflow-x: hidden;               
   margin: 0;
   font-family: "Segoe UI", system-ui, sans-serif;
   color: var(--text);
@@ -161,3 +162,114 @@ tr.inactive td { opacity: .6; }
 .past { border-bottom: 1px solid var(--border); padding: 10px 0; }
 .past summary { cursor: pointer; }
 .past .answer-a { margin-top: 8px; }
+
+.chosen-row td { background: var(--green-light); }
+
+/* ---------- public home page ---------- */
+.nav { display: flex; gap: 18px; flex: 1; margin-left: 32px; flex-wrap: wrap; }
+.nav a { color: #e6f1e8; text-decoration: none; font-size: .95rem; }
+.nav a:hover { color: #fff; text-decoration: underline; }
+.nav .nav-staff { color: #fff; font-weight: 600; }
+.nav .nav-staff:first-of-type { margin-left: 12px; padding-left: 18px; border-left: 1px solid rgba(255,255,255,.35); }
+.who-name { color: #fff; text-decoration: none; }
+.who-name:hover { text-decoration: underline; }
+/* hero: full-width farm photo (static/img/hero.jpg) behind the title.
+   The dark green layer keeps the text readable. */
+.hero {
+  margin: -32px calc(50% - 50vw) 0;              /* from edge to edge of the window */
+  padding: 70px calc(50vw - 50% + 20px) 120px;
+  background:
+    linear-gradient(90deg, rgba(20,52,28,.86) 0%, rgba(20,52,28,.62) 45%, rgba(20,52,28,.10) 100%),
+    url("img/hero.jpg") center / cover no-repeat,
+    #2f6b3a;                                      /* plain green if the photo is missing */
+  color: #fff;
+}
+.hero-text { max-width: 620px; }
+.hero h1 { font-size: 2.4rem; margin: 0 0 10px; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
+.hero p { color: #e8f2ea; line-height: 1.5; }
+.hero p.small { color: #cfe3d3; }
+.jump { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.jump .chip { text-decoration: none; color: var(--green-dark); }
+.hero .chip { background: rgba(255,255,255,.92); border-color: transparent; }
+.hero .chip:hover { background: #fff; }
+.hero + .kpis { position: relative; margin-top: -70px; }     /* the numbers sit over the picture's edge */
+.hero + .kpis .kpi { box-shadow: 0 6px 18px rgba(20,52,28,.12); }
+.section-title { margin: 40px 0 14px; padding-top: 8px; color: var(--green-dark); font-size: 1.4rem;
+                 border-bottom: 2px solid var(--green-light); scroll-margin-top: 16px; }
+.sql { background: #1f2a22; color: #d9f2dd; padding: 10px 12px; border-radius: 6px; font-size: .8rem;
+       white-space: pre-wrap; overflow-x: auto; }
+.answer-error { background: var(--red-light); border-left-color: var(--red); color: var(--red); }
+.tile-public { border-style: dashed; }
+@media (max-width: 860px) { .topbar { flex-wrap: wrap; gap: 8px; } .nav { margin-left: 0; order: 3; flex-basis: 100%; } }
+
+/* ---------- Ask the AI: round button + side panel ---------- */
+.ask-fab {
+  position: fixed; right: 24px; bottom: 24px; z-index: 40;
+  display: flex; align-items: center; gap: 8px;
+  border: 0; border-radius: 30px; padding: 14px 20px;
+  background: var(--green); color: #fff; font-size: 1rem; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(34,79,43,.35); transition: transform .2s, background .2s;
+}
+.ask-fab:hover { background: var(--green-dark); transform: translateY(-2px); }
+.ask-fab-icon { font-size: 1.2rem; }
+.ask-shade { position: fixed; inset: 0; background: rgba(20,30,22,.25); z-index: 45; }
+.ask-panel {
+  position: fixed; top: 0; right: 0; height: 100vh; width: 420px; max-width: 100vw; z-index: 50;
+  background: #fff; box-shadow: -6px 0 24px rgba(0,0,0,.15);
+  display: flex; flex-direction: column;
+  transform: translateX(105%); transition: transform .3s ease;
+}
+.ask-panel.open { transform: none; }
+.ask-head { display: flex; justify-content: space-between; gap: 12px; padding: 18px 18px 10px;
+            border-bottom: 1px solid var(--border); }
+.ask-head h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--green-dark); }
+.ask-head p { margin: 0; }
+.ask-close { border: 0; background: none; font-size: 1.8rem; line-height: 1; cursor: pointer; color: var(--muted); }
+.ask-body { flex: 1; overflow-y: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+.ask-body .suggestions { margin: 0 0 6px; }
+.ask-panel .ask-form { padding: 12px 18px 18px; border-top: 1px solid var(--border); }
+.bubble { padding: 10px 12px; border-radius: 10px; line-height: 1.45; white-space: pre-wrap; max-width: 92%; }
+.bubble-q { align-self: flex-end; background: var(--green); color: #fff; border-bottom-right-radius: 3px; }
+.bubble-a { align-self: flex-start; background: var(--green-light); border-bottom-left-radius: 3px; }
+.bubble-a details { margin-top: 8px; white-space: normal; }
+.bubble-a summary { cursor: pointer; font-size: .82rem; color: var(--muted); }
+.bubble-a .table { font-size: .78rem; background: #fff; }
+.bubble-wait { color: var(--muted); font-style: italic; }
+.bubble.answer-error { background: var(--red-light); color: var(--red); }
+@media (max-width: 600px) { .ask-fab-text { display: none; } .ask-fab { padding: 14px 16px; } }
+
+/* "Back to homepage": apart from the role tiles */
+.back-home { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--border); }
+.back-home a { color: var(--green-dark); text-decoration: none; font-weight: 600; }
+.back-home a:hover { text-decoration: underline; }
+@media (min-width: 900px) { .hero + .kpis { grid-template-columns: repeat(7, 1fr); } }
+
+/* ---------- foldable lists (Review & alerts) ---------- */
+details.fold { padding: 0; }
+details.fold > summary {
+  list-style: none; cursor: pointer; padding: 18px 22px; display: flex; align-items: center; gap: 10px;
+  border-radius: 12px; user-select: none;
+}
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before {                     /* the arrow */
+  content: "\25B8"; color: var(--green); font-size: 1.1rem; transition: transform .2s;
+}
+details.fold[open] > summary::before { transform: rotate(90deg); }
+details.fold > summary:hover { background: var(--green-light); }
+details.fold > summary h2 { margin: 0; }
+details.fold[open] > summary { border-bottom: 1px solid var(--border); border-radius: 12px 12px 0 0; }
+details.fold > :not(summary) { margin-left: 22px; margin-right: 22px; }
+details.fold > :last-child { margin-bottom: 20px; }
+details.fold > p:first-of-type { margin-top: 14px; }
+
+/* the numbers grow a little when the mouse is on them */
+.kpis .kpi { position: relative; cursor: default; }
+.kpis .kpi.visible { transition: opacity .6s ease, transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.kpis .kpi.visible:hover {
+  transform: scale(1.08) translateY(-4px);
+  box-shadow: 0 14px 30px rgba(20,52,28,.22);
+  border-color: var(--green);
+  z-index: 2;                                  
+}
+.kpis .kpi:hover .kpi-num { color: var(--green); }
+@media (prefers-reduced-motion: reduce) { .kpis .kpi.visible:hover { transform: none; } }
