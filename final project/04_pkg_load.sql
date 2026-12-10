@@ -2,22 +2,47 @@
 -- EV Charge Watch  |  04_pkg_load.sql
 -- PKG_LOAD: moves the staged CSV data into the core tables.
 --
--- run_load
+-- run_load  (safe to run again: each run picks up what changed in the file)
 --   1. Creates the reference rows the sessions depend on, using MERGE so
 --      existing rows are kept: SITES (one per station group), CHARGERS
 --      (one per MAC address and port) and APP_USERS (one driver per
 --      "User ID" in the file).
---   2. Reads the staging table in batches with BULK COLLECT ... LIMIT,
---      validates every row, and inserts the valid rows with FORALL.
---      Invalid rows go to LOAD_REJECTS with a reason; nothing is lost.
+--   2. Reads the staging table in batches with BULK COLLECT ... LIMIT and
+--      validates every row. Each valid row is compared with the session
+--      already stored for the same charger port and start time:
+--        * no stored session        -> inserted (FORALL INSERT)
+--        * stored, values changed   -> updated (FORALL UPDATE) and its
+--                                      billing check redone
+--        * stored, values the same  -> counted as already loaded
+--      Invalid rows, and a second row for the same port and start time,
+--      go to LOAD_REJECTS with a reason; nothing is lost.
 --   3. Records the run in LOAD_RUNS and AUDIT_LOG and prints a report.
 -- clear_loaded_data
 --   Removes the sessions that came from the file, keeping LOAD_RUNS and
 --   LOAD_REJECTS as history, so the load can be repeated on a clean base.
+--
+-- Requires Oracle 12.2+ (TO_NUMBER/TO_TIMESTAMP ... DEFAULT NULL ON
+-- CONVERSION ERROR), PKG_RULES (03c) and PKG_SECURITY (06).
 -- Usage:  EXEC pkg_load.run_load(p_user_id => 1);
 -- =====================================================================
 
 SET SERVEROUTPUT ON SIZE UNLIMITED
+
+-- LOAD_RUNS also counts updated and unchanged rows (added once; a second
+-- run of this script leaves the table as it is). rows_loaded stays the
+-- number of valid rows now in SESSIONS, so rows_loaded + rows_rejected =
+-- rows_read on every run; new rows = rows_loaded - rows_updated - rows_unchanged.
+DECLARE
+  l_n PLS_INTEGER;
+BEGIN
+  SELECT COUNT(*) INTO l_n FROM user_tab_columns
+  WHERE  table_name = 'LOAD_RUNS' AND column_name = 'ROWS_UPDATED';
+  IF l_n = 0 THEN
+    EXECUTE IMMEDIATE 'ALTER TABLE load_runs ADD (rows_updated   NUMBER DEFAULT 0 NOT NULL,'
+                   || ' rows_unchanged NUMBER DEFAULT 0 NOT NULL)';
+  END IF;
+END;
+/
 
 -- ---------------------------------------------------------------------
 -- 1. PKG_LOAD spec
@@ -91,34 +116,54 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
 
     -- Converts every text value; a bad value becomes NULL instead of an error,
     -- and the checks below turn it into a reject with a reason.
+    -- Converts every text value; a bad value becomes NULL instead of an error,
+    -- and the checks below turn it into a reject with a reason. Each row also
+    -- brings the session already stored for the same port and start time (if
+    -- any), and its place among the file's rows for that port and start time.
     CURSOR c_stg IS
-      SELECT s.station_name,
-             s.mac_address,
-             s.port_number      AS raw_port,
-             s.start_date       AS raw_start,
-             s.end_date         AS raw_end,
-             s.charging_time    AS raw_charging,
-             s.energy_kwh       AS raw_energy,
-             s.fee              AS raw_fee,
-             s.user_id          AS raw_user,
-             s.ended_by,
-             ch.charger_id,
-             ch.max_kw,
-             u.user_id          AS app_user_id,
-             TO_TIMESTAMP(s.start_date DEFAULT NULL ON CONVERSION ERROR, 'MM/DD/YYYY HH24:MI:SS') AS start_ts,
-             TO_TIMESTAMP(s.end_date   DEFAULT NULL ON CONVERSION ERROR, 'MM/DD/YYYY HH24:MI:SS') AS end_ts,
-             TO_NUMBER(s.energy_kwh DEFAULT NULL ON CONVERSION ERROR)        AS energy_num,
-             TO_NUMBER(NVL(s.fee, '0') DEFAULT NULL ON CONVERSION ERROR)     AS fee_num,
-             pkg_load.hms_to_minutes(s.total_duration)                       AS total_min,
-             pkg_load.hms_to_minutes(s.charging_time)                        AS charging_min,
-             TO_NUMBER(s.ghg_savings_kg   DEFAULT NULL ON CONVERSION ERROR)  AS ghg_num,
-             TO_NUMBER(s.gasoline_savings DEFAULT NULL ON CONVERSION ERROR)  AS gas_num
-      FROM   stg_sessions_ext s
-      LEFT   JOIN chargers ch
-             ON  ch.evse_id     = s.mac_address
-             AND ch.port_number = TO_NUMBER(s.port_number DEFAULT NULL ON CONVERSION ERROR)
-      LEFT   JOIN app_users u
-             ON  u.external_user_id = s.user_id;
+      SELECT b.*,
+             ex.session_id       AS ex_id,
+             ex.source           AS ex_source,
+             ex.end_time         AS ex_end,
+             ex.total_minutes    AS ex_total,
+             ex.charging_minutes AS ex_charging,
+             ex.energy_kwh       AS ex_energy,
+             ex.fee_billed       AS ex_fee,
+             CASE WHEN b.charger_id IS NOT NULL AND b.start_ts IS NOT NULL
+                  THEN ROW_NUMBER() OVER (PARTITION BY b.charger_id, b.start_ts ORDER BY b.file_line)
+             END                 AS dup_rank
+      FROM  (SELECT s.file_line,
+                    s.station_name,
+                    s.mac_address,
+                    s.port_number      AS raw_port,
+                    s.start_date       AS raw_start,
+                    s.end_date         AS raw_end,
+                    s.charging_time    AS raw_charging,
+                    s.energy_kwh       AS raw_energy,
+                    s.fee              AS raw_fee,
+                    s.user_id          AS raw_user,
+                    s.ended_by,
+                    ch.charger_id,
+                    ch.max_kw,
+                    u.user_id          AS app_user_id,
+                    TO_TIMESTAMP(s.start_date DEFAULT NULL ON CONVERSION ERROR, 'MM/DD/YYYY HH24:MI:SS') AS start_ts,
+                    TO_TIMESTAMP(s.end_date   DEFAULT NULL ON CONVERSION ERROR, 'MM/DD/YYYY HH24:MI:SS') AS end_ts,
+                    TO_NUMBER(s.energy_kwh DEFAULT NULL ON CONVERSION ERROR)        AS energy_num,
+                    TO_NUMBER(NVL(s.fee, '0') DEFAULT NULL ON CONVERSION ERROR)     AS fee_num,
+                    pkg_load.hms_to_minutes(s.total_duration)                       AS total_min,
+                    pkg_load.hms_to_minutes(s.charging_time)                        AS charging_min,
+                    TO_NUMBER(s.ghg_savings_kg   DEFAULT NULL ON CONVERSION ERROR)  AS ghg_num,
+                    TO_NUMBER(s.gasoline_savings DEFAULT NULL ON CONVERSION ERROR)  AS gas_num
+             FROM  (SELECT x.*, ROWNUM AS file_line FROM stg_sessions_ext x) s
+             LEFT   JOIN chargers ch
+                    ON  ch.evse_id     = s.mac_address
+                    AND ch.port_number = TO_NUMBER(s.port_number DEFAULT NULL ON CONVERSION ERROR)
+             LEFT   JOIN app_users u
+                    ON  u.external_user_id = s.user_id) b
+      LEFT   JOIN charging_sessions ex
+             ON  ex.charger_id = b.charger_id
+             AND ex.start_time = b.start_ts
+      ORDER  BY b.file_line;
 
     TYPE t_stg_tab     IS TABLE OF c_stg%ROWTYPE;
     TYPE t_session_tab IS TABLE OF charging_sessions%ROWTYPE INDEX BY PLS_INTEGER;
@@ -129,6 +174,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
     l_good         t_session_tab;   -- rows that passed every check
     l_src          t_idx_tab;       -- l_good(j) came from l_rows(l_src(j))
     l_bad          t_reject_tab;    -- rejects in this batch
+    l_upd          t_session_tab;   -- stored sessions whose values changed in the file
+    l_recheck      t_idx_tab;       -- updated sessions that need their billing check redone
 
     l_run_id       load_runs.load_run_id%TYPE;
     l_file         load_runs.file_name%TYPE;
@@ -138,6 +185,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
     l_read         PLS_INTEGER := 0;
     l_loaded       PLS_INTEGER := 0;
     l_rejected     PLS_INTEGER := 0;
+    l_updated      PLS_INTEGER := 0;
+    l_unchanged    PLS_INTEGER := 0;
+    l_rechecked    PLS_INTEGER := 0;
+    l_has_check    PLS_INTEGER;
     l_new_sites    PLS_INTEGER := 0;
     l_new_chargers PLS_INTEGER := 0;
     l_new_drivers  PLS_INTEGER := 0;
@@ -256,7 +307,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
       EXIT WHEN l_rows.COUNT = 0;
       l_read := l_read + l_rows.COUNT;
 
-      l_good.DELETE; l_src.DELETE; l_bad.DELETE;
+      l_good.DELETE; l_src.DELETE; l_bad.DELETE; l_upd.DELETE;
 
       FOR i IN 1 .. l_rows.COUNT LOOP
         l_reason := NULL;
@@ -314,8 +365,40 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
           END IF;
         END IF;
 
+        -- A second row in the file for the same port and start time
+        IF l_reason IS NULL AND l_rows(i).dup_rank > 1 THEN
+          l_reason := 'DUPLICATE_SESSION';
+          l_detail := 'Same charger port and start time appears earlier in the file';
+        END IF;
+
+        -- A session for this port and time entered in the app, not from the file
+        IF l_reason IS NULL AND l_rows(i).ex_id IS NOT NULL AND l_rows(i).ex_source <> 'LOAD' THEN
+          l_reason := 'DUPLICATE_SESSION';
+          l_detail := 'Same charger port and start time already recorded in the app';
+        END IF;
+
         IF l_reason IS NOT NULL THEN
           add_reject(l_rows(i), l_reason, l_detail);
+
+        ELSIF l_rows(i).ex_id IS NOT NULL THEN
+          -- Already loaded: same values -> nothing to do; changed -> update
+          IF  l_rows(i).ex_energy   = ROUND(l_rows(i).energy_num, 3)
+          AND l_rows(i).ex_fee      = ROUND(l_rows(i).fee_num, 2)
+          AND l_rows(i).ex_total    = l_rows(i).total_min
+          AND l_rows(i).ex_charging = l_rows(i).charging_min
+          AND l_rows(i).ex_end      = l_end THEN
+            l_unchanged := l_unchanged + 1;
+          ELSE
+            j := l_upd.COUNT + 1;
+            l_upd(j).session_id       := l_rows(i).ex_id;
+            l_upd(j).end_time         := l_end;
+            l_upd(j).total_minutes    := l_rows(i).total_min;
+            l_upd(j).charging_minutes := l_rows(i).charging_min;
+            l_upd(j).idle_minutes     := l_rows(i).total_min - l_rows(i).charging_min;
+            l_upd(j).energy_kwh       := ROUND(l_rows(i).energy_num, 3);
+            l_upd(j).fee_billed       := ROUND(l_rows(i).fee_num, 2);
+          END IF;
+
         ELSE
           j := l_good.COUNT + 1;
           l_good(j).charger_id           := l_rows(i).charger_id;
@@ -367,6 +450,24 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
         END;
       END IF;
 
+      -- Changed rows: one FORALL per batch updates the stored sessions
+      IF l_upd.COUNT > 0 THEN
+        FORALL k IN 1 .. l_upd.COUNT
+          UPDATE charging_sessions
+          SET    end_time         = l_upd(k).end_time,
+                 total_minutes    = l_upd(k).total_minutes,
+                 charging_minutes = l_upd(k).charging_minutes,
+                 idle_minutes     = l_upd(k).idle_minutes,
+                 energy_kwh       = l_upd(k).energy_kwh,
+                 fee_billed       = l_upd(k).fee_billed,
+                 load_run_id      = l_run_id
+          WHERE  session_id = l_upd(k).session_id;
+        l_updated := l_updated + l_upd.COUNT;
+        FOR k IN 1 .. l_upd.COUNT LOOP
+          l_recheck(l_recheck.COUNT + 1) := l_upd(k).session_id;
+        END LOOP;
+      END IF;
+
       -- Bad rows: one FORALL per batch
       IF l_bad.COUNT > 0 THEN
         FORALL k IN 1 .. l_bad.COUNT
@@ -384,19 +485,51 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
     END LOOP;
     CLOSE c_stg;
 
+    -- Updated sessions: redo the billing check (rule R4) with the new values.
+    -- Only sessions that already have a check are redone, so this also works
+    -- on a first build, before the billing package and triggers exist.
+    -- The call is dynamic so this package compiles before PKG_BILLING (07).
+    FOR k IN 1 .. l_recheck.COUNT LOOP
+      SELECT COUNT(*) INTO l_has_check FROM billing_checks WHERE session_id = l_recheck(k);
+      IF l_has_check > 0 THEN
+        EXECUTE IMMEDIATE q'[
+          DECLARE
+            r        charging_sessions%ROWTYPE;
+            l_exp    NUMBER;
+            l_res    VARCHAR2(30);
+          BEGIN
+            SELECT * INTO r FROM charging_sessions WHERE session_id = :id;
+            pkg_billing.classify(r.tariff_id, r.energy_kwh, r.fee_billed, r.idle_minutes, l_exp, l_res);
+            DELETE FROM billing_disputes
+            WHERE  session_id = r.session_id AND opened_reason = 'AUTO_MISMATCH' AND status = 'OPEN';
+            DELETE FROM billing_checks WHERE session_id = r.session_id;
+            pkg_billing.record_check(r.session_id, r.tariff_id, r.fee_billed, l_exp, l_res);
+            IF pkg_billing.is_error(l_res) THEN
+              UPDATE charging_sessions SET status = 'FLAGGED' WHERE session_id = r.session_id;
+            ELSE
+              UPDATE charging_sessions SET status = 'VALID'   WHERE session_id = r.session_id;
+            END IF;
+          END;]' USING l_recheck(k);
+        l_rechecked := l_rechecked + 1;
+      END IF;
+    END LOOP;
+
     refresh_site_totals;
 
     UPDATE load_runs
-    SET    finished_at   = SYSTIMESTAMP,
-           rows_read     = l_read,
-           rows_loaded   = l_loaded,
-           rows_rejected = l_rejected,
-           status        = 'SUCCESS'
+    SET    finished_at    = SYSTIMESTAMP,
+           rows_read      = l_read,
+           rows_loaded    = l_loaded + l_updated + l_unchanged,
+           rows_rejected  = l_rejected,
+           rows_updated   = l_updated,
+           rows_unchanged = l_unchanged,
+           status         = 'SUCCESS'
     WHERE  load_run_id = l_run_id;
 
     INSERT INTO audit_log (changed_by, action, table_name, record_id, new_value)
     VALUES (p_user_id, 'LOAD', 'CHARGING_SESSIONS', l_run_id,
-            l_loaded || ' loaded, ' || l_rejected || ' rejected from ' || l_file);
+            l_loaded || ' new, ' || l_updated || ' updated, ' || l_unchanged || ' unchanged, '
+            || l_rejected || ' rejected from ' || l_file);
 
     COMMIT;
 
@@ -407,9 +540,14 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
 
     DBMS_OUTPUT.PUT_LINE('Load run ' || l_run_id || ' started '
                          || TO_CHAR(l_started, 'DD-MON-YYYY HH24:MI:SS') || ' (file ' || l_file || ')');
-    DBMS_OUTPUT.PUT_LINE(RPAD('Rows read from staging ', 32, '.') || ' ' || TO_CHAR(l_read,     'FM999,999,990'));
-    DBMS_OUTPUT.PUT_LINE(RPAD('Rows loaded into SESSIONS ', 32, '.') || ' ' || TO_CHAR(l_loaded,   'FM999,999,990'));
-    DBMS_OUTPUT.PUT_LINE(RPAD('Rows rejected ', 32, '.')          || ' ' || TO_CHAR(l_rejected, 'FM999,999,990'));
+    DBMS_OUTPUT.PUT_LINE(RPAD('Rows read from staging ', 32, '.')    || ' ' || TO_CHAR(l_read, 'FM999,999,990'));
+    DBMS_OUTPUT.PUT_LINE(RPAD('Rows loaded into SESSIONS ', 32, '.') || ' '
+                         || TO_CHAR(l_loaded + l_updated + l_unchanged, 'FM999,999,990'));
+    DBMS_OUTPUT.PUT_LINE(RPAD('  new sessions inserted ', 32, '.')   || ' ' || TO_CHAR(l_loaded,    'FM999,999,990'));
+    DBMS_OUTPUT.PUT_LINE(RPAD('  changed in the file, updated ', 32, '.') || ' ' || TO_CHAR(l_updated, 'FM999,999,990')
+                         || CASE WHEN l_rechecked > 0 THEN ' (billing check redone for ' || l_rechecked || ')' END);
+    DBMS_OUTPUT.PUT_LINE(RPAD('  already loaded, unchanged ', 32, '.') || ' ' || TO_CHAR(l_unchanged, 'FM999,999,990'));
+    DBMS_OUTPUT.PUT_LINE(RPAD('Rows rejected ', 32, '.')             || ' ' || TO_CHAR(l_rejected, 'FM999,999,990'));
     DBMS_OUTPUT.PUT_LINE('Rejected by reason:');
     FOR r IN (SELECT reason, COUNT(*) AS n
               FROM   load_rejects
@@ -468,6 +606,11 @@ SHOW ERRORS PACKAGE BODY pkg_load
 -- 3. Usage and verification
 -- ---------------------------------------------------------------------
 -- EXEC pkg_load.run_load(p_user_id => 1);
+-- Run it again at any time: new rows in the file are inserted, changed rows
+-- are updated, rows already loaded are counted as unchanged.
+--
+-- SELECT load_run_id, rows_read, rows_loaded, rows_updated, rows_unchanged, rows_rejected, status
+-- FROM   load_runs ORDER BY load_run_id DESC FETCH FIRST 3 ROWS ONLY;
 --
 -- SELECT reason, raw_station, raw_start_date, raw_energy_kwh, raw_fee, detail
 -- FROM   load_rejects

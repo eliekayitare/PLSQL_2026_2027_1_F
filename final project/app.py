@@ -321,22 +321,23 @@ def page_ask():
         ai_model.clear()
         st.rerun()
 
+        # Users see only the question and the answer. The admin can switch on the
+    # query and model details behind each answer (for checking or a demo).
+       # Users see only the question and the answer; the query behind it stays hidden.
     history = st.session_state.setdefault("chat", [])
     for msg in history:
-       with st.chat_message(msg["role"], avatar="🧑" if msg["role"] == "user" else "⚡"):
+        with st.chat_message(msg["role"]):
             st.markdown(msg["text"])
-            if msg.get("sql"):
-                with st.expander("SQL run on the AI views"):
-                    st.code(msg["sql"], language="sql")
-            if msg.get("note"):
-                st.caption(msg["note"])
 
     question = st.chat_input("Ask anything about sessions, energy, revenue, billing or chargers")
     if question:
         history.append({"role": "user", "text": question})
-        started = time.perf_counter()
-        with st.spinner("Writing and running a query on the AI views..."):
-            text, sql, note, mode = ask_data.ask(question, views, llm, personal, rule)
+        with st.chat_message("user"):
+            st.markdown(question)
+        with st.chat_message("assistant"):
+            started = time.perf_counter()
+            with st.spinner("Looking that up for you..."):
+                text, sql, note, mode = ask_data.ask(question, views, llm, personal, rule)
         took = f"answered in {time.perf_counter() - started:.1f} s"
         history.append({"role": "assistant", "text": text, "sql": sql,
                         "note": " | ".join(x for x in [note, f"model: {mode}", took] if x)})
