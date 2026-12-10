@@ -1,3 +1,10 @@
+-- 11_triggers.sql
+-- run as owner. nine triggers that fire automatically. the first four do real work
+-- (raise alerts, notify, keep stations fresh, fill the aqi band); the last five write
+-- the audit history whenever an important value changes. all of them just call the
+-- packages, so the logic stays in one place.
+
+-- when a reading is inserted, check it against the limit and open an alert if needed.
 create or replace trigger trg_reading_alert
 after insert on reading
 for each row
@@ -6,6 +13,7 @@ begin
 end;
 /
 
+-- when an alert is opened, message everyone who follows that station.
 create or replace trigger trg_alert_notify
 after insert on alert
 for each row
@@ -15,6 +23,7 @@ begin
 end;
 /
 
+-- a new reading updates the station's last_reading_date and brings it back from offline.
 create or replace trigger trg_reading_station
 after insert on reading
 for each row
@@ -26,6 +35,7 @@ begin
 end;
 /
 
+-- fills the aqi category band from the aqi number if it was not supplied.
 create or replace trigger trg_reading_bucket
 before insert or update of aqi on reading
 for each row
@@ -36,6 +46,7 @@ begin
 end;
 /
 
+-- history: record every change to a threshold value (old -> new).
 create or replace trigger trg_audit_threshold
 after update on threshold
 for each row
@@ -46,6 +57,7 @@ begin
 end;
 /
 
+-- history: record every change to a station's status.
 create or replace trigger trg_audit_station
 after update of status on station
 for each row
@@ -55,6 +67,7 @@ begin
 end;
 /
 
+-- history: record when a user's role or active flag changes.
 create or replace trigger trg_audit_user
 after update of role_id, is_active on app_user
 for each row
@@ -66,6 +79,7 @@ begin
 end;
 /
 
+-- history: record when an alert is opened or closed.
 create or replace trigger trg_audit_alert
 after update of status on alert
 for each row
@@ -75,6 +89,7 @@ begin
 end;
 /
 
+-- history: record when a reading's pm2.5 is corrected or it gets validated.
 create or replace trigger trg_audit_reading
 after update of pm25, validated_by on reading
 for each row
