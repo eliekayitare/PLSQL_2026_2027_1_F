@@ -1,5 +1,8 @@
+-- ==========================================
 -- RwandaHire | Muyango Hirwa Herve | 29276
 -- Run as RWANDAHIRE in XEPDB1 after phases 05-10.
+-- ==========================================
+
 set serveroutput on
 whenever sqlerror exit sql.sqlcode rollback
 create or replace package website_pkg authid definer as
@@ -45,7 +48,7 @@ procedure skill_catalog(p_rows out sys_refcursor) is
 v_id varchar2(80);
 begin
 v_id := security_pkg.current_user_id;
-open p_rows for select min(skill_name) as skill_name from skills group by lower(skill_name) order by lower(min(skill_name));
+open p_rows for select skill_name from (select min(skill_name) as skill_name from skills group by lower(skill_name)) order by lower(skill_name);
 end;
 procedure my_jobs(p_rows out sys_refcursor) is
 v_id varchar2(80);
