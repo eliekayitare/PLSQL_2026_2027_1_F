@@ -1,3 +1,7 @@
+-- 07_auth.sql
+-- run as owner. pkg_auth handles who can log in and what they are allowed to do:
+-- password hashing, login, the active and role checks the other packages rely on,
+-- self registration of residents, and the admin-only user management actions.
 create or replace package pkg_auth as
   function hash_password(p_email varchar2, p_password varchar2) return varchar2;
   function login(p_email varchar2, p_password varchar2) return number;
@@ -13,6 +17,8 @@ end pkg_auth;
 
 create or replace package body pkg_auth as
 
+  -- hashes the password mixed with the email, so the stored value is never the raw
+  -- password and two users with the same password still get different hashes.
   function hash_password(p_email varchar2, p_password varchar2) return varchar2 is
     v_hash varchar2(64);
   begin
@@ -22,6 +28,7 @@ create or replace package body pkg_auth as
     return v_hash;
   end hash_password;
 
+  -- checks the email and password, then refuses inactive accounts. returns the user id.
   function login(p_email varchar2, p_password varchar2) return number is
     v_user_id number;
     v_active  char(1);
@@ -80,6 +87,8 @@ create or replace package body pkg_auth as
       pkg_err.raise_error(-20018, 'User not found.');
   end get_name;
 
+  -- the gate the action packages call first: confirms the user is active and has one
+  -- of the allowed roles, otherwise raises "not allowed". this is where roles are enforced.
   procedure check_role(p_user_id number, p_role1 varchar2, p_role2 varchar2 default null) is
     v_role varchar2(20);
   begin
@@ -97,6 +106,7 @@ create or replace package body pkg_auth as
     end if;
   end check_role;
 
+  -- lets a new person sign up from the login page; always as a resident.
   procedure register_resident(p_full_name varchar2, p_email varchar2, p_password varchar2) is
     v_role_id number;
   begin
@@ -108,6 +118,7 @@ create or replace package body pkg_auth as
       pkg_err.raise_error(-20004, 'This email is already registered.');
   end register_resident;
 
+  -- admin-only: activate or deactivate an account. set_user tells the audit trigger who did it.
   procedure set_user_active(p_admin_id number, p_user_id number, p_active varchar2) is
   begin
     check_role(p_admin_id, 'ADMIN');
@@ -139,4 +150,5 @@ end pkg_auth;
 /
 
 
+-- quick manual check that hashing works.
 select pkg_auth.hash_password('a@b.com','x') from dual;

@@ -1,3 +1,11 @@
+-- 06_errors_context_audit.sql
+-- run as owner. three small support packages the rest of the logic builds on,
+-- plus one helper function. these have no business rules of their own; they give
+-- the other packages a shared way to raise errors, remember the current user, and
+-- write history rows.
+
+-- pkg_err: one place that defines every custom error. each named exception is tied
+-- to an ora-200xx number so the website and sql developer show the same message.
 create or replace package pkg_err as
   e_inactive_account    exception;
   e_not_allowed         exception;
@@ -51,6 +59,8 @@ create or replace package body pkg_err as
 end pkg_err;
 /
 
+-- pkg_ctx: remembers which application user is currently acting, so the audit
+-- triggers can record who made a change even though the database user is always owner.
 create or replace package pkg_ctx as
   procedure set_user(p_user_id number);
   function get_user return number;
@@ -72,6 +82,8 @@ create or replace package body pkg_ctx as
 end pkg_ctx;
 /
 
+-- pkg_audit: one helper that writes a row into audit_log, stamping it with both the
+-- application user (from pkg_ctx) and the database user. the triggers call this.
 create or replace package pkg_audit as
   procedure log_change(p_table varchar2, p_record_id varchar2, p_action varchar2,
                        p_old varchar2, p_new varchar2);
@@ -89,6 +101,7 @@ create or replace package body pkg_audit as
 end pkg_audit;
 /
 
+-- fn_aqi_bucket: turns a numeric aqi into its indian category band (good, poor, etc).
 create or replace function fn_aqi_bucket(p_aqi number) return varchar2 is
 begin
   if p_aqi is null then
