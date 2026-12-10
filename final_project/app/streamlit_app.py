@@ -436,8 +436,16 @@ with col_all:
 
     if st.button("📊 Site Climate Summary"):
         try:
-            df = query_df("SELECT * FROM v_site_year_summary FETCH FIRST 15 ROWS ONLY")
-            st.session_state.action_output = ("df", "Annual Site Climate Summary (2020–2025)", df)
+            df = query_df("""
+                SELECT s.site_code, s.crop_name, s.yr, s.avg_temp_max, s.total_rain_mm,
+                       NVL(h.heat_days, 0) AS heat_days
+                FROM   v_site_year_summary s
+                LEFT   JOIN v_heat_days_by_site_year h
+                       ON h.site_code = s.site_code AND h.yr = s.yr
+                WHERE  s.yr = 2025
+                ORDER  BY s.total_rain_mm DESC
+            """)
+            st.session_state.action_output = ("chart_df", "2025 Climate Findings: Rainfall & Heat Days Across 20 Sites", df)
         except Exception as e:
             st.session_state.action_output = ("err", clean_ora_error(e), None)
 
@@ -572,6 +580,16 @@ if st.session_state.action_output:
         st.success(f"✅ {title}")
     elif kind == "df":
         st.subheader(title)
+        st.dataframe(payload, use_container_width=True, hide_index=True)
+    elif kind == "chart_df":
+        st.subheader(title)
+        c1, c2 = st.columns(2)
+        with c1:
+            st.caption("Total 2025 Rainfall by Site (mm)")
+            st.bar_chart(payload.set_index("SITE_CODE")["TOTAL_RAIN_MM"])
+        with c2:
+            st.caption("2025 Extreme Heat Days by Site")
+            st.bar_chart(payload.set_index("SITE_CODE")["HEAT_DAYS"])
         st.dataframe(payload, use_container_width=True, hide_index=True)
 
 # =====================================================================
