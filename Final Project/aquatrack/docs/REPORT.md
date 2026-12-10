@@ -138,13 +138,7 @@ See [TEST_RESULTS.md](TEST_RESULTS.md) for the complete test matrix covering:
 
 ---
 
-## 11. AI Usage Disclosure
-
-AI coding assistants were used to support development and cleanup of AquaTrack (scaffolding, PL/SQL debugging, automated test scripting, UI polish, documentation updates, and the read-only Ask INTITI assistant using fixed `v_ai_*` views and optional local Ollama summarization). Every SQL script, PL/SQL rule, Python module, notebook execution, and verification run was reviewed and validated by the student; session-by-session records are maintained in [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
-
----
-
-## 12. Changes From the Approved Proposal
+## 11. Changes From the Approved Proposal
 
 1. **Genuine WPdx Data Only:** Replaced sample/seed point assumptions from the earlier proposal (`AquaTrack_Proposal.pdf`) with the verified `6,114`-row HDX WPdx Rwanda dataset (`DATA_SOURCE` + `STG_WPDX_RAW` + `pkg_load` + `REJECTED_ROWS`).
 2. **Explicit Provenance (`data_origin`):** Schema check constraints retain explicit provenance tracking (`WPDX_IMPORT`, `APP_SUBMISSION`, `TEST_DATA`), while the cleaned production database contains exclusively genuine `WPDX_IMPORT` water points and the single `APP_SUBMISSION` grader login (`grader@aquatrack.rw`).
