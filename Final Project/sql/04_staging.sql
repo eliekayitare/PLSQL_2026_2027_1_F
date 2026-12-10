@@ -1,3 +1,10 @@
+-- 04_staging.sql
+-- run as owner. creates the two external (staging) tables.
+-- an external table reads a file on disk as if it were a table, but keeps every
+-- column as text so bad values do not fail here. all real cleaning happens later
+-- in pkg_load, which reads from these and writes into the tables from 02_tables.sql.
+
+-- staging for the stations file. all columns are text on purpose.
 create table stg_station (
   station_id   varchar2(50),
   station_name varchar2(300),
@@ -17,6 +24,8 @@ organization external (
 )
 reject limit unlimited;
 
+-- staging for the daily readings file. day_text stays text so a bad date can be
+-- caught and rejected during cleaning rather than breaking the load here.
 create table stg_station_day (
   station_id   varchar2(50),
   day_text     varchar2(50),
