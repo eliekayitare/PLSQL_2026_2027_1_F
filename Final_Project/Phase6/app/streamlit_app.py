@@ -80,7 +80,7 @@ with tab1:
         st.dataframe(df_cov, use_container_width=True, hide_index=True)
 
     with col_b:
-        st.subheader("🚨 Active System Alerts (Trigger-Generated)")
+        st.subheader("🚨 Active System Alerts)")
         df_alerts = fetch_df(
             """
             SELECT alert_id, facility_name, medicine_or_area, alert_type, severity, alert_message, created_at
@@ -92,12 +92,12 @@ with tab1:
         )
         st.dataframe(df_alerts, use_container_width=True, hide_index=True)
 
-    st.subheader("📈 Next-Month Demand Forecast vs. Live Stock (Phase 5 Write-Back)")
+    st.subheader("📈 Next-Month Demand Forecast vs. Live Stock ")
     df_fc = fetch_df("SELECT * FROM vw_shortage_forecast_risk ORDER BY projected_net_balance ASC")
     st.dataframe(df_fc, use_container_width=True, hide_index=True)
 
 with tab2:
-    st.subheader("Create Consultation via `PKG_CLINICAL.CREATE_CONSULTATION`")
+    st.subheader("Create Consultation")
     st.caption("Enforces BR-01 (Active Health Officer), BR-03 (Valid Vitals), BR-04 (Duplicate Visit Block), and Emergency Surge Trigger.")
 
     patients_df = fetch_df("SELECT patient_id, national_id_code || ' - ' || full_name AS label FROM patients ORDER BY patient_id FETCH FIRST 50 ROWS ONLY")
@@ -154,7 +154,7 @@ with tab3:
     col_disp, col_req = st.columns(2)
 
     with col_disp:
-        st.subheader("Dispense Medicine (`PKG_PHARMACY.DISPENSE_MEDICINE`)")
+        st.subheader("Dispense Medicine")
         st.caption("Enforces BR-02 (Never dispense above stock on hand) & fires Low/Out-of-Stock Alerts.")
         inv_df = fetch_df(
             """
@@ -183,7 +183,7 @@ with tab3:
                     st.error(f"PL/SQL Business Rule Rejected Dispensation: {format_oracle_error(e)}")
 
     with col_req:
-        st.subheader("Approve Stock Requisition (`PKG_PHARMACY.APPROVE_STOCK_REQUISITION`)")
+        st.subheader("Approve Stock Requisition")
         st.caption("Enforces BR-06 (Only `PHARMACY_MANAGER` / `SYSTEM_ADMIN` can approve restocks).")
         req_df = fetch_df(
             """
@@ -245,7 +245,7 @@ with tab4:
                 st.dataframe(result_df, use_container_width=True, hide_index=True)
 
 with tab5:
-    st.subheader("📜 Application-Level Audit Trail (`AUDIT_LOG`)")
+    st.subheader("📜 Application-Level Audit Trail")
     st.caption("Captures exact application username (`APP_USERNAME`), table name, action, and before/after values.")
     df_audit = fetch_df(
         """
@@ -257,7 +257,7 @@ with tab5:
     )
     st.dataframe(df_audit, width="stretch", hide_index=True)
 
-    st.subheader("🧹 ETL Data Cleaning & Rejection Summary (`ETL_REJECTED_ROWS`)")
+    st.subheader("🧹 ETL Data Cleaning & Rejection Summary")
     df_etl = fetch_df(
         """
         SELECT *
