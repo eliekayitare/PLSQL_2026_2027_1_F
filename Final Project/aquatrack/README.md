@@ -40,8 +40,7 @@ Final Project/
       sql/                        Business rule (BR1–BR11) & reconciliation tests
       python/                     pytest route, ML, dataset, and assistant tests
       ai_eval/                    Answerable (32) & refusal (12) evaluation sets
-    docs/                         ER diagram, data dictionary, decisions, explanations, logs, report
-    screenshots/                  Verification screenshots
+    docs/                         ER diagram, data dictionary, AI usage log, test results, report, metrics
 ```
 
 ---
@@ -138,7 +137,7 @@ Open `http://127.0.0.1:5000`.
 
 ---
 
-## Ask INTITI AI Assistant
+## Ask INTITI Assistant
 
 **Ask INTITI** (`/ask`) answers natural-language questions about Rwanda water points strictly via `AI_READER` against the five read-only `v_ai_*` views using fixed parameterized SQL templates (user text never enters SQL). Questions undergo length (`<= 300` chars) and control-character sanitization, sliding 20 requests/minute session rate limiting, refusal checks for data mutations, PII/passwords/audit internals, prompt overrides, user-supplied SQL, and off-topic queries, plus a numeric grounding post-check on optional local Ollama (`llama3.2:3b`) responses.
 
@@ -146,7 +145,7 @@ Open `http://127.0.0.1:5000`.
 
 ## AI Assistance Disclosure
 
-AI coding assistants were used to support development and production cleanup of AquaTrack (scaffolding, PL/SQL debugging, test generation, UI refinement, documentation updates, and the read-only Ask INTITI assistant powered by fixed `v_ai_*` view queries and local Ollama phrasing). Every schema object, PL/SQL package, trigger, Python workflow, and verification result was reviewed and executed by the student; full session details are recorded in [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md).
+AI coding assistants were used to help develop, refine, and verify AquaTrack (initial scaffolding, PL/SQL debugging, unit/browser test automation, UI/UX refinements, documentation editing, and the read-only Ask INTITI assistant powered by fixed `v_ai_*` views and local Ollama phrasing). All database objects, business rules, Python workflows, test suites, and runtime outputs were reviewed and executed by the student; session logs are recorded in [docs/AI_USAGE_LOG.md](docs/AI_USAGE_LOG.md).
 
 ---
 
