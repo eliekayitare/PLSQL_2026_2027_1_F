@@ -131,14 +131,16 @@ if page == "Dashboard":
     c[3].metric("Youth participation", f"{row.youth_participation:.1f}%")
 
     st.subheader("Q1 - Youth unemployment over time")
-    st.line_chart(trend.set_index("survey_year")[["youth_rate", "unemployment_rate", "adult_rate"]],
+    q1 = trend.set_index(trend.survey_year.astype(str))[["youth_rate", "unemployment_rate", "adult_rate"]]
+    st.line_chart(q1.rename(columns={"youth_rate": "Youth 16-30", "unemployment_rate": "All 16+",
+                                     "adult_rate": "Adults 31+"}),
                   y_label="Unemployment rate (%)")
 
     left, right = st.columns(2)
     with left:
         st.subheader("Q2 - Women vs men")
         sex = view("V_Q2_BY_SEX", U).pivot(index="survey_year", columns="sex", values="youth_rate")
-        st.line_chart(sex, y_label="Youth unemployment (%)")
+        st.line_chart(sex.set_axis(sex.index.astype(str)), y_label="Youth unemployment (%)")
     with right:
         st.subheader(f"Q2 - Urban vs rural, {year}")
         area = view("V_Q2_BY_AREA", U)
@@ -180,7 +182,8 @@ elif page == "Forecast":
         st.markdown(f"**Better method: {nat.method.iloc[0]}** (backtest error +/- {nat.backtest_mae.iloc[0]:.1f} points). "
                     f"Youth unemployment forecast: **{nat.predicted_value.iloc[0]:.1f}%** in {nat.target_year.iloc[0]} "
                     f"going to **{nat.predicted_value.iloc[-1]:.1f}%** in {nat.target_year.iloc[-1]}.")
-        st.line_chart(chosen.pivot(index="target_year", columns="group_value", values="predicted_value"),
+        fc_chart = chosen.pivot(index="target_year", columns="group_value", values="predicted_value")
+        st.line_chart(fc_chart.set_axis(fc_chart.index.astype(str)).rename(columns={"ALL": "All youth"}),
                       y_label="Forecast youth unemployment (%)")
         st.subheader("Backtest: predict 2023-2025 from 2017-2022 (smaller error wins)")
         bt = fc.drop_duplicates(["group_value", "method"]).pivot(index="group_value", columns="method", values="backtest_mae")
@@ -197,9 +200,8 @@ elif page == "Ask the system":
                 r = ask.ask(q)
             except Exception as e:            # never show a crash to the user
                 r = {"answer": f"Sorry, the question could not be answered ({type(e).__name__}).",
-                     "understood_by": "-", "intent": "error"}
-        (st.success if r["intent"] not in ("unknown", "error") and not r["answer"].startswith(("Your question seems unfinished", "I did not understand", "I only have", "Which district"))
-         else st.warning)(r["answer"])
+                     "understood_by": "-", "intent": "error", "source": None}
+        (st.success if r.get("source") else st.warning)(r["answer"])
         st.caption(f"Understood by {r['understood_by']} as '{r['intent']}'. "
                    "Every number comes from Oracle through a read-only account.")
 

@@ -105,10 +105,10 @@ def a_districts_high(year, **_):
 def a_districts_low(year, **_):
     return f"In {year}, the districts with the lowest youth unemployment were {_top3(year, False)}."
 
-def a_provinces(year, **_):
+def a_provinces(year, best=False, **_):
     r = rows(f"SELECT province_name, youth_rate FROM {V}v_q2_by_province "
-             "WHERE survey_year = :y AND youth_rate IS NOT NULL ORDER BY youth_rate DESC", y=year)
-    return (f"In {year}, youth unemployment by province, from highest to lowest: "
+             f"WHERE survey_year = :y AND youth_rate IS NOT NULL ORDER BY youth_rate {'ASC' if best else 'DESC'}", y=year)
+    return (f"In {year}, youth unemployment by province, from {'lowest to highest' if best else 'highest to lowest'}: "
             + ", ".join(f"{p} ({v:.1f}%)" for p, v in r) + ".")
 
 def a_place(year, place, year2=None, **_):
@@ -160,6 +160,17 @@ def a_forecast(year, group=None, **_):
     return (f"The forecast unemployment rate for {who} in {year} is {v:.1f}% (+/- {mae:.1f} points, "
             f"{m.capitalize()} method). It continues the past trend and cannot see new shocks.")
 
+def a_forecast_path(group=None):
+    g = group or "ALL"
+    r = rows(f"SELECT target_year, predicted_value, backtest_mae, method FROM {V}v_ai_forecast "
+             "WHERE group_value = :g ORDER BY target_year", g=g)
+    who = {"ALL": "youth (16-30)", "Female": "young women", "Male": "young men"}[g]
+    (y1, v1, mae, m), (yn, vn, *_) = r[0], r[-1]
+    return (f"Based on the past trend ({YEARS[0]}-{YEARS[-1]}), unemployment for {who} is forecast at {v1:.1f}% in {y1}, "
+            f"going {'down' if vn < v1 else 'up'} to {vn:.1f}% in {yn} ("
+            + ", ".join(f"{v:.1f}% in {y}" for y, v, *_ in r)
+            + f"; +/- {mae:.1f} points, {m.capitalize()} method). The forecast cannot see new shocks.")
+
 def a_compare(year, year2, **_):
     r = {k: round(v, 1) for k, v in rows(f"SELECT survey_year, youth_rate FROM {V}v_q1_trend "
                                          "WHERE survey_year IN (:a, :b)", a=year, b=year2)}
@@ -172,6 +183,14 @@ def a_method(**_):
     best = [m for m, _, s in r if s == "Y"][0]
     return (f"{best.capitalize()} performed better in the backtest (predicting 2023-2025 from 2017-2022): "
             + ", ".join(f"{m.capitalize()} missed by {e:.2f} points on average" for m, e, _ in r) + ".")
+
+SOURCE = {     # the Oracle view each answer is read from (named in every answer)
+    "youth_rate": "V_Q1_TREND", "employment": "V_Q1_TREND", "trend": "V_Q1_TREND", "compare": "V_Q1_TREND",
+    "by_sex": "V_Q2_BY_SEX", "by_area": "V_Q2_BY_AREA", "districts_high": "V_Q2_BY_DISTRICT",
+    "districts_low": "V_Q2_BY_DISTRICT", "provinces": "V_Q2_BY_PROVINCE", "education": "V_Q3_BY_EDUCATION",
+    "groups": "V_Q4_HIGH_RISK_GROUPS", "sectors": "V_Q5_SECTOR_EVIDENCE", "forecast": "V_AI_FORECAST",
+    "method": "V_AI_BACKTEST",
+}
 
 INTENTS = {   # name: (answer function, meaning shown to the model, needs a survey year?)
     "youth_rate":     (a_youth_rate,     "youth unemployment rate in one year",                  True),
@@ -199,7 +218,7 @@ TOPIC = (r"unempl|employ|\bjob|jobless|\bwork|labou?r|youth|young|rwanda|distric
 
 KEYWORDS = [   # checked in this order; the first match wins
     ("method",         r"method|backtest|accura|reliab|mae\b"),
-    ("forecast",       r"forecast|predict|future|will be|expected|next year|20(2[6-9]|3\d)"),
+    ("forecast",       r"forecast|predict|future|will be|expected|next year|coming years|outlook|20(2[6-9]|3\d)"),
     ("sectors",        r"sector|invest|industr|job creat"),
     ("employment",     r"(?<!un)employment rate|participation|employment.to.population|in the labou?r force|have a job"),
     ("provinces",      r"province|region"),
@@ -245,7 +264,7 @@ def find_place(q):
 
 def understand(q, use_llm=True):
     """Returns (intent, years, group, place, source)."""
-    years = sorted({int(y) for y in re.findall(r"\b(20\d\d)\b", q)})
+    years = sorted({int(y) for y in re.findall(r"(?<![\d\w])(20\d\d)(?![\d\w])", q)})   # also "2021-2025"
     place = find_place(q)
     if not re.search(TOPIC, q, re.I) and place is None:
         return "unknown", years, None, None, "topic check"
@@ -270,26 +289,41 @@ UNFINISHED = r"\b(in|for|of|at|on|from|to|and|between|during|since|by|than|the)\
 
 # ================================================================== ask
 def ask(question, use_llm=True):
-    """Return {'answer', 'intent', 'years', 'group', 'understood_by'}."""
+    """Return {'answer', 'intent', 'years', 'group', 'understood_by', 'source'}.
+    Golden rule: a number is given only when it was read from an Oracle view (named as the source);
+    anything else gets a clear "I don't have data" or "please complete the question" message."""
     question = (question or "").strip()
     try:
         intent, years, group, place, source = understand(question, use_llm)
     except oracledb.DatabaseError:
         return {"intent": "error", "years": [], "group": None, "understood_by": "-",
                 "answer": "The database is not reachable right now. Check that Oracle is running."}
-    info = {"intent": intent, "years": years, "group": group, "understood_by": source}
-    say = lambda text: {**info, "answer": text}
+    view = (("V_Q2_BY_DISTRICT" if place[0] == "district" else "V_Q2_BY_PROVINCE")
+            if intent == "place_rate" and place else SOURCE.get(intent))
+    info = {"intent": intent, "years": years, "group": group, "understood_by": source, "source": None}
+    say = lambda text: {**info, "answer": text}                      # a message, not data
+    data = lambda text: {**info, "source": view,                      # an answer from Oracle: name the view
+                         "answer": f"{text} [Source: Oracle view {view}]"}
 
+    if source != "topic check":                              # numbers mixed with letters: "2018ggg", "y2025"
+        for token in re.findall(r"\S*\d\S*", question):
+            t = token.strip(".,;:!?()[]\"'")
+            if ((re.search(r"\d[^\W\d_]", t) and not re.fullmatch(r"\d+(st|nd|rd|th|s)", t, re.I))
+                    or (re.search(r"[^\W\d_]\d", t) and not re.fullmatch(r"q\d", t, re.I))):
+                info["intent"] = "incomplete"
+                return say(f"I did not understand \"{t}\". Please write years with 4 digits only "
+                           f"(for example 2018) and check the spelling.")
     if (source != "topic check" and intent not in ("sectors", "method")
             and re.search(UNFINISHED, question, re.I)):
+        info["intent"] = "incomplete"                        # same label however it was read
         return say("Your question seems unfinished. Please complete it, for example "
                    "\"... in 2024\", \"... in Gicumbi\" or \"... between 2021 and 2025\".")
     if intent != "unknown" and not re.search(r"\bage|aged|old\b", question, re.I):
-        for n in re.findall(r"\b(?:in|year|for|since|from|between|and|during)\s+(\d{1,4})\b", question, re.I):
+        for n in re.findall(r"\b(?:in|year|for|since|from|between|and|during)\s+(\d+)", question, re.I):
             if len(n) == 4 and not re.fullmatch(r"20\d\d", n):   # "in 1999": a real year, but no data
                 return say(f"I only have survey data for {YEARS[0]}-{YEARS[-1]} "
                            f"(and forecasts for {FUTURE[0]}-{FUTURE[-1]}).")
-            if not re.fullmatch(r"20\d\d", n):              # "in 29", "in 25": not a full year
+            if not re.fullmatch(r"20\d\d", n):              # "in 29", "in 202222": not a year
                 return say(f"I did not understand the year \"{n}\". Please write the full year: survey data "
                            f"{YEARS[0]}-{YEARS[-1]}, forecasts {FUTURE[0]}-{FUTURE[-1]} (for example \"in 2025\").")
     if intent == "unknown":
@@ -303,23 +337,29 @@ def ask(question, use_llm=True):
         fn, _, needs_year = INTENTS[intent]
         last = latest()
         if intent == "forecast":
-            targets = years or [last + 1]
+            if re.search(r"next year", question, re.I):
+                years = [last + 1]
+            if not years:                                    # no year: the whole path to the last forecast year
+                return data(a_forecast_path(group))
+            targets = years
             past = [y for y in targets if y in YEARS]
             if past:                                         # a survey year: give the measured value
-                return say(f"{past[0]} is a survey year, so here is the measured value: " + a_youth_rate(past[0]))
+                view = "V_Q1_TREND"
+                return data(f"{past[0]} is a survey year, so here is the measured value: " + a_youth_rate(past[0]))
             if any(y not in FUTURE for y in targets):
                 return say(f"I only have forecasts for {FUTURE[0]}-{FUTURE[-1]}.")
-            return say(" ".join(a_forecast(y, group) for y in targets[:5]))
+            return data(" ".join(a_forecast(y, group) for y in targets[:5]))
         if not needs_year:
-            return say(fn())
+            return data(fn())
         if any(y not in YEARS for y in years):
             return say(f"I only have survey data for {YEARS[0]}-{YEARS[-1]} "
                        f"(and forecasts for {FUTURE[0]}-{FUTURE[-1]}).")
+        best = bool(re.search(r"lowest|least|best|fewest", question, re.I))   # "best" = lowest unemployment
         if intent in ("compare", "place_rate") and len(years) == 2:
-            return say(fn(year=years[0], year2=years[1], place=place))
+            return data(fn(year=years[0], year2=years[1], place=place))
         if years:                                            # one or several years: one sentence each
-            return say(" ".join(fn(year=y, place=place) for y in years[:4]))
-        return say(fn(year=last, place=place).replace(f"In {last},", f"In {last} (the latest survey year),", 1))
+            return data(" ".join(fn(year=y, place=place, best=best) for y in years[:4]))
+        return data(fn(year=last, place=place, best=best).replace(f"In {last},", f"In {last} (the latest survey year),", 1))
     except oracledb.DatabaseError:
         return say("The database is not reachable right now. Check that Oracle is running.")
     except (IndexError, KeyError, ValueError):
