@@ -1,0 +1,57 @@
+CREATE OR REPLACE TRIGGER LG_TRG_DECISION_HISTORY
+AFTER INSERT OR UPDATE OR DELETE
+ON LG_LOAN_DECISIONS
+FOR EACH ROW
+BEGIN
+    IF INSERTING THEN
+        INSERT INTO LG_EVENT_HISTORY (
+            EVENT_TYPE, TABLE_NAME, RECORD_ID,
+            ACTION_TYPE, NEW_VALUE, CHANGED_BY,
+            DB_SESSION_USER
+        )
+        VALUES (
+            'LOAN_DECISION', 'LG_LOAN_DECISIONS',
+            TO_CHAR(:NEW.DECISION_ID),
+            'INSERT',
+            :NEW.DECISION_STATUS || ' | ' ||
+            :NEW.DECISION_REASON,
+            TO_CHAR(:NEW.DECIDED_BY),
+            SYS_CONTEXT('USERENV', 'SESSION_USER')
+        );
+
+    ELSIF UPDATING THEN
+        INSERT INTO LG_EVENT_HISTORY (
+            EVENT_TYPE, TABLE_NAME, RECORD_ID,
+            ACTION_TYPE, OLD_VALUE, NEW_VALUE,
+            CHANGED_BY, DB_SESSION_USER
+        )
+        VALUES (
+            'LOAN_DECISION', 'LG_LOAN_DECISIONS',
+            TO_CHAR(:NEW.DECISION_ID),
+            'UPDATE',
+            :OLD.DECISION_STATUS || ' | ' ||
+            :OLD.DECISION_REASON,
+            :NEW.DECISION_STATUS || ' | ' ||
+            :NEW.DECISION_REASON,
+            TO_CHAR(:NEW.DECIDED_BY),
+            SYS_CONTEXT('USERENV', 'SESSION_USER')
+        );
+
+    ELSIF DELETING THEN
+        INSERT INTO LG_EVENT_HISTORY (
+            EVENT_TYPE, TABLE_NAME, RECORD_ID,
+            ACTION_TYPE, OLD_VALUE, CHANGED_BY,
+            DB_SESSION_USER
+        )
+        VALUES (
+            'LOAN_DECISION', 'LG_LOAN_DECISIONS',
+            TO_CHAR(:OLD.DECISION_ID),
+            'DELETE',
+            :OLD.DECISION_STATUS || ' | ' ||
+            :OLD.DECISION_REASON,
+            TO_CHAR(:OLD.DECIDED_BY),
+            SYS_CONTEXT('USERENV', 'SESSION_USER')
+        );
+    END IF;
+END;
+/
