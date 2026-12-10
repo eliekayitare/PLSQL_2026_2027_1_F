@@ -49,6 +49,17 @@ def create_app(service: Any | None = None, test_config: dict[str, Any] | None = 
     app.register_blueprint(admin_bp)
     app.register_blueprint(ask_bp)
 
+    @app.errorhandler(403)
+    def handle_403(_err: Any) -> Any:
+        return (
+            render_template(
+                "error.html",
+                title="Access Restricted",
+                message="You do not have permission to view this page.",
+            ),
+            403,
+        )
+
     @app.errorhandler(404)
     def handle_404(_err: Any) -> Any:
         return (

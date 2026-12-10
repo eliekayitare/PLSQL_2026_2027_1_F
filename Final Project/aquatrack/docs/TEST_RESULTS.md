@@ -36,11 +36,11 @@
 | `test_ai_reader_permissions.sql` | Added `IF USER <> 'AI_READER'` (`ORA-20998`) guard; executed in SQL Developer (`F5` as `AI_READER`) and via `oracledb`: `SELECT` (`30` rows) passed, `INSERT` blocked (`ORA-00942`) | **PASS** | 2026-12-07 |
 | `pytest` unit & route suite | `.\.venv\Scripts\python.exe -m pytest aquatrack\tests\python -v` -> `11 passed` | **PASS** | 2026-12-07 |
 
-## Wed 9 Dec 2026 — Production Cleanup & Live Verification
+## Wed 9 Dec 2026 — Final Build & Live Verification
 
 | Check | Command / Evidence | Result | Date |
 |---|---|---|---|
-| Production cleanup verification | `CLEANUP_LOG.md` removals applied; `0` stray root SQL files, `0` `TEST_DATA` demo users or UI labels, `V_APP_DEMO_ACCOUNTS` absent | **PASS** | 2026-12-09 |
+| Repository & schema verification | Verified clean schema state, `0` `TEST_DATA` demo users or UI labels, `V_APP_DEMO_ACCOUNTS` absent | **PASS** | 2026-12-09 |
 | Clean DB rebuild & live WPdx load | Scripts `00`–`10` + `stage.py --run-load` -> `load_run_id=1` (`COMPLETED` `2026-12-09 13:49:13`): `6,114` staged = `6,108` `WPDX_IMPORT` + `6` `INVALID_INSTALL_YEAR` rejected; `17` `USER_TABLES`, `0` unnamed non-NN constraints, `9/9` triggers `ENABLED`, `0` invalid objects | **PASS** | 2026-12-09 |
 | Live ML scoring (`train_and_score.py`) | `RUN-20261209114922-b70ed2`: `6,108` predictions written, Logistic Regression ROC-AUC `0.8547` vs District Baseline `0.7683` (`+0.0864`), `1,253` `TR4` `PREDICTED_RISK` alerts created (`ml_metrics.json`) | **PASS** | 2026-12-09 |
 | `pytest` unit, ML & route suite | `.\.venv\Scripts\python.exe -m pytest aquatrack\tests\python -v --rootdir=aquatrack` -> `14 passed` (dataset, offline ML, Ask INTITI, routes including `/repair-priority`, CSV export, `/map`, `/api/map-points`) | **PASS** | 2026-12-09 |
@@ -49,3 +49,15 @@
 | Live Ask INTITI evaluation (`run_eval.py`) | Executed against live `AI_READER` views + Ollama `llama3.2:3b`: **32/32** answerable + **12/12** refusals | **PASS** | 2026-12-09 |
 | Live notebook execution (`notebooks/analysis.ipynb`) | Executed via `nbclient` (`python3` kernel): `Data source mode: oracle_live \| Loaded points: 6108 \| Staged total: 6114` | **PASS** | 2026-12-09 |
 | Live browser walkthrough (`http://127.0.0.1:5000`) | Signed in as `grader@aquatrack.rw` (`ADMIN`); verified `/login`, `/dashboard` (`6,114`, `Last data refresh: 2026-12-09 13:49`, `6,108` active, `1,253` alerts, charts), `/points` & `/points/6108` (`Unknown`), `/repair-priority` (`6,108` total, `308` filtered `Ruhango`, CSV link), `/map` (`6,108 points shown`), `/requests/new`, `/requests`, `/admin/users` (`1` account), `/admin/audit`, `/admin/load`, and `/ask` (FAQ chip + `DROP TABLE users` refusal) with `0` console/network errors and `0` demo labels | **PASS** | 2026-12-09 |
+
+## Thu 10 Dec 2026 — Live End-to-End Verification
+
+| Check | Command / Evidence | Result | Date |
+|---|---|---|---|
+| Clean DB rebuild & live WPdx load | Scripts `01`–`10` + `stage.py --run-load` -> `load_run_id=1` (`COMPLETED` `2026-12-10 11:40`): `6,114` staged = `6,108` `WPDX_IMPORT` loaded + `6` rejected (`REJECTED_ROWS`); `9/9` triggers `ENABLED`, `PKG_PREDICT` `VALID`, `0` `TEST_DATA` accounts (`grader@aquatrack.rw` only) | **PASS** | 2026-12-10 |
+| Live ML scoring (`train_and_score.py`) | `RUN-20261210094019-bcd25a` (`2026-12-10T09:40:19+00:00`): `6,108` predictions written, Logistic Regression ROC-AUC `0.8547` vs District Baseline `0.7683` (`+0.0864`), `1,253` `PREDICTED_RISK` alerts generated (`ml_metrics.json`) | **PASS** | 2026-12-10 |
+| `pytest` unit, ML & route suite | `Final Project\.venv\Scripts\python.exe -m pytest "Final Project\aquatrack\tests\python" -v --rootdir="Final Project\aquatrack"` -> `14 passed in 18.76s` (`test_assistant.py`, `test_dataset.py`, `test_ml.py`, `test_routes.py`) | **PASS** | 2026-12-10 |
+| SQL Developer test suite (`run_all_aquatrack_tests.sql`) | Executed all 12 scripts via `sqlplus`: `BR1`–`BR11` (`ORA-20001`..`ORA-20008`, `ORA-20014`), reconciliation, uniqueness, `TR1`–`TR3`, and `TR5` all printed `PASS` | **PASS** | 2026-12-10 |
+| `AI_READER` permissions test (`test_ai_reader_permissions.sql`) | Executed via `sqlplus` as `AI_READER`: `v_ai_district_summary` (`30` rows) `SELECT` passed, `INSERT` into `WATER_POINT` blocked (`ORA-00942`) | **PASS** | 2026-12-10 |
+| Live Ask INTITI evaluation (`run_eval.py`) | Executed against live `AI_READER` views + local Ollama (`llama3.2:3b`): **32/32** answerable + **12/12** refusals | **PASS** | 2026-12-10 |
+| Live Citizen & Admin Playwright walkthroughs | Verified all routes in Chrome (`--mode=full` Admin + temporary Citizen: `/login`, `/dashboard`, `/points`, `/points/6108`, `/repair-priority`, filtered `/repair-priority/export.csv`, `/map`, `/api/map-points`, `/requests/new`, `/requests`, `/ask`, `/admin/users`, `/admin/audit`, `/admin/load`, mobile `375x812` zero overflow, Citizen `403 Access Restricted`, Citizen `BR5` rejection; plus `--mode=readonly` Grader Admin on cleanly rebuilt DB): `0` unexpected console errors, `0` page errors, `0` HTTP 500s, `0` demo labels | **PASS** | 2026-12-10 |

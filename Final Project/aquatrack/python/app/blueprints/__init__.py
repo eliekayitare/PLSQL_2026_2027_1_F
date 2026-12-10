@@ -3,7 +3,7 @@
 from functools import wraps
 from typing import Any, Callable
 
-from flask import current_app, flash, redirect, session, url_for
+from flask import abort, current_app, flash, redirect, session, url_for
 
 
 def svc() -> Any:
@@ -33,8 +33,7 @@ def role_required(*roles: str) -> Callable[[Callable[..., Any]], Callable[..., A
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             user = session["user"]
             if user.get("role_code") not in roles:
-                flash("Your role cannot perform this action.", "danger")
-                return redirect(url_for("main.dashboard")), 403
+                abort(403)
             return fn(*args, **kwargs)
 
         return wrapper
