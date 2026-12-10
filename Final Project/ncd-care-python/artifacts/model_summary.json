@@ -1,0 +1,9 @@
+{
+  "method": "python_logreg_v1",
+  "auc": 0.8043959976801236,
+  "average_precision": 0.4163183393548074,
+  "brier": 0.10785784516606525,
+  "medium_threshold": 0.135,
+  "high_threshold": 0.26,
+  "rows": 228890
+}

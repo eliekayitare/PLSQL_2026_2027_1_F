@@ -1,0 +1,4 @@
+method,test_people,auc,average_precision,top_10pct_diabetes_rate,selected
+points_rule,45778,0.793,0.368,0.474,
+decision_tree,45778,0.777,0.36,0.444,
+logistic_regression,45778,0.804,0.416,0.48,yes
