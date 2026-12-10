@@ -1,18 +1,7 @@
--- 05_load_package.sql
--- what pkg_data_load does, in small procedures:
---   load_countries  -> fills countries
---   load_products   -> fills products
---   load_customers  -> fills customers
---   load_invoices   -> fills invoices
---   load_lines      -> fills sales_lines (bulk collect + forall)
---   load_rejects    -> fills rejected_rows (bulk collect + forall)
---   run_load        -> runs all of them in order and records the load run
---   print_load_report, clear_core -> report and reset
-
 create or replace package pkg_data_load as
-    procedure clear_core;
-    procedure run_load;
-    procedure print_load_report;
+    procedure clear_core(p_username in varchar2);
+    procedure run_load(p_username in varchar2);
+    procedure print_load_report(p_username in varchar2);
 end pkg_data_load;
 /
 
@@ -26,8 +15,10 @@ create or replace package body pkg_data_load as
     g_run_id number;
 
     -- empty the core tables so the load can be run again
-    procedure clear_core is
+    procedure clear_core(p_username in varchar2) is
     begin
+        pkg_security.check_access(p_username, 'run_data_load');
+
         delete from forecast_results;
         delete from alerts;
         delete from sales_lines;
@@ -182,10 +173,12 @@ create or replace package body pkg_data_load as
     end load_rejects;
 
     -- runs everything in order
-    procedure run_load is
+    procedure run_load(p_username in varchar2) is
         v_count number;
         v_read  number;
     begin
+        pkg_security.check_access(p_username, 'run_data_load');
+
         g_run_id := null;
 
         select count(*) into v_count from sales_lines;
@@ -234,9 +227,11 @@ create or replace package body pkg_data_load as
     end run_load;
 
     -- prints the report of the last load run
-    procedure print_load_report is
+    procedure print_load_report(p_username in varchar2) is
         r load_runs%rowtype;
     begin
+        pkg_security.check_access(p_username, 'run_data_load');
+
         select * into r
         from load_runs
         where load_run_id = (select max(load_run_id) from load_runs);
@@ -272,4 +267,33 @@ create or replace package body pkg_data_load as
     end print_load_report;
 
 end pkg_data_load;
+/
+
+-- ---------------------------------------------------------------
+-- tests (safe: none of them loads or deletes any data)
+-- ---------------------------------------------------------------
+set serveroutput on
+
+-- test 1: a sales manager is not allowed to run the load
+begin
+    pkg_data_load.run_load('manager_david');
+exception
+    when others then dbms_output.put_line('test 1 blocked: ' || sqlerrm);
+end;
+/
+
+-- test 2: a sales analyst is not allowed to clear the data
+begin
+    pkg_data_load.clear_core('analyst_grace');
+exception
+    when others then dbms_output.put_line('test 2 blocked: ' || sqlerrm);
+end;
+/
+
+-- test 3: the administrator may print the load report
+begin
+    pkg_data_load.print_load_report('admin_laure');
+exception
+    when others then dbms_output.put_line('test 3 error: ' || sqlerrm);
+end;
 /
