@@ -6,7 +6,6 @@
      - users:   the accounts, their role, district, active flag, last login
    Changes to users go through PKG_SECURITY (create_user, set_active,
    change_password), which already checks that the caller is ADMIN.
-   Run as: AGRITRACK on XEPDB1  (F5) - after 12 and 15
    ===================================================================== */
 
 CREATE OR REPLACE PACKAGE pkg_admin AS
@@ -21,7 +20,7 @@ CREATE OR REPLACE PACKAGE pkg_admin AS
   -- how many actions per user and action, for the same period
   FUNCTION history_summary (p_days IN NUMBER DEFAULT 7) RETURN SYS_REFCURSOR;
 
-  -- usernames for the filter drop-down (SUPERVISOR, ADMIN)
+  -- usernames for the filter drop-down (ADMIN)
   FUNCTION usernames RETURN SYS_REFCURSOR;
 
   -- all accounts with role, district, active flag and last login (ADMIN)
@@ -42,7 +41,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_admin AS
                     p_days     IN NUMBER   DEFAULT 7) RETURN SYS_REFCURSOR IS
     c SYS_REFCURSOR;
   BEGIN
-    pkg_security.require_role('ADMIN,SUPERVISOR', 'see the history');
+    pkg_security.require_role('ADMIN', 'see the history');
     OPEN c FOR
       SELECT a.audit_id,
              TO_CHAR(a.changed_at, 'YYYY-MM-DD HH24:MI:SS') AS changed,
@@ -63,7 +62,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_admin AS
   FUNCTION history_summary (p_days IN NUMBER DEFAULT 7) RETURN SYS_REFCURSOR IS
     c SYS_REFCURSOR;
   BEGIN
-    pkg_security.require_role('ADMIN,SUPERVISOR', 'see the history');
+    pkg_security.require_role('ADMIN', 'see the history');
     OPEN c FOR
       SELECT u.username, MAX(a.role_name) AS role_name,
              SUM(CASE WHEN a.action IN ('INSERT','UPDATE','DELETE') THEN 1 ELSE 0 END) AS changes,
@@ -82,7 +81,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_admin AS
   FUNCTION usernames RETURN SYS_REFCURSOR IS
     c SYS_REFCURSOR;
   BEGIN
-    pkg_security.require_role('ADMIN,SUPERVISOR', 'see the history');
+    pkg_security.require_role('ADMIN', 'see the history');
     OPEN c FOR SELECT username FROM app_user ORDER BY username;
     RETURN c;
   END usernames;

@@ -82,13 +82,20 @@ DECLARE
   v_old VARCHAR2(4000);
   v_new VARCHAR2(4000);
 BEGIN
+  -- the whole record (all 11 columns), so a deleted harvest can be rebuilt exactly
   IF NOT INSERTING THEN
     v_old := 'plot=' || :OLD.farm_plot_id || ' crop=' || :OLD.crop_id || ' season=' || :OLD.season_id ||
-             ' qty_kg=' || :OLD.qty_kg || ' yield_t_ha=' || :OLD.yield_t_ha || ' status=' || :OLD.status;
+             ' qty_kg=' || :OLD.qty_kg || ' unit=' || :OLD.harvest_unit ||
+             ' yield_t_ha=' || :OLD.yield_t_ha || ' seed=' || :OLD.seed_type ||
+             ' sowing=' || :OLD.sowing_period ||
+             ' interview=' || TO_CHAR(:OLD.interview_date, 'YYYY-MM-DD') || ' status=' || :OLD.status;
   END IF;
   IF NOT DELETING THEN
     v_new := 'plot=' || :NEW.farm_plot_id || ' crop=' || :NEW.crop_id || ' season=' || :NEW.season_id ||
-             ' qty_kg=' || :NEW.qty_kg || ' yield_t_ha=' || :NEW.yield_t_ha || ' status=' || :NEW.status;
+             ' qty_kg=' || :NEW.qty_kg || ' unit=' || :NEW.harvest_unit ||
+             ' yield_t_ha=' || :NEW.yield_t_ha || ' seed=' || :NEW.seed_type ||
+             ' sowing=' || :NEW.sowing_period ||
+             ' interview=' || TO_CHAR(:NEW.interview_date, 'YYYY-MM-DD') || ' status=' || :NEW.status;
   END IF;
 
   pkg_audit.write('HARVEST',
