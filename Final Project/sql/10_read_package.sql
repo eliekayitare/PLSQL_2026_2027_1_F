@@ -1,3 +1,7 @@
+-- 10_read_package.sql
+-- run as owner. pkg_read holds the read-only queries the website shows. each function
+-- returns a cursor of rows and first checks the caller is active (and for the admin
+-- screens, that they are an admin), so reading is role-aware too.
 create or replace package pkg_read as
   function stations(p_user_id number) return sys_refcursor;
   function my_subscriptions(p_user_id number) return sys_refcursor;
@@ -15,6 +19,7 @@ end pkg_read;
 
 create or replace package body pkg_read as
 
+  -- all stations with their location, newest pm2.5, and whether this user follows them.
   function stations(p_user_id number) return sys_refcursor is
     v_cur sys_refcursor;
   begin
@@ -106,6 +111,7 @@ create or replace package body pkg_read as
     return v_cur;
   end open_alerts;
 
+  -- the data-cleaning summary (rows read, loaded, rejected) for the officer screen.
   function load_report(p_user_id number) return sys_refcursor is
     v_cur sys_refcursor;
   begin

@@ -1,3 +1,9 @@
+-- 09_rule_packages.sql
+-- run as owner. this is where the business rules live. each package covers one area
+-- and every action starts by checking the user's role, so the same rules apply whether
+-- the call comes from the website or straight from sql developer.
+
+-- pkg_threshold: read and (admin only) change the tunable rule values.
 create or replace package pkg_threshold as
   function get_value(p_code varchar2) return number;
   procedure change_value(p_user_id number, p_code varchar2, p_value number);
@@ -16,6 +22,7 @@ create or replace package body pkg_threshold as
       pkg_err.raise_error(-20013, 'Threshold not found.');
   end get_value;
 
+  -- rule: only an admin can change a threshold, and the new value must be above zero.
   procedure change_value(p_user_id number, p_code varchar2, p_value number) is
   begin
     pkg_auth.check_role(p_user_id, 'ADMIN');
@@ -32,6 +39,7 @@ create or replace package body pkg_threshold as
 end pkg_threshold;
 /
 
+-- pkg_station: officer/admin set a station active or inactive, or flag stale ones offline.
 create or replace package pkg_station as
   procedure set_status(p_user_id number, p_station_id varchar2, p_status varchar2);
   procedure flag_offline(p_user_id number, p_count out number);
@@ -53,6 +61,8 @@ create or replace package body pkg_station as
     end if;
   end set_status;
 
+  -- rule: a station with no reading for OFFLINE_DAYS days is marked offline.
+  -- uses an explicit cursor and returns how many were flagged.
   procedure flag_offline(p_user_id number, p_count out number) is
     v_newest  date;
     v_days    number;
@@ -82,6 +92,7 @@ create or replace package body pkg_station as
 end pkg_station;
 /
 
+-- pkg_subscription: a resident follows or unfollows a station.
 create or replace package pkg_subscription as
   procedure subscribe(p_user_id number, p_station_id varchar2);
   procedure unsubscribe(p_user_id number, p_station_id varchar2);
@@ -90,6 +101,8 @@ end pkg_subscription;
 
 create or replace package body pkg_subscription as
 
+  -- rule: residents only; the station must exist; cannot follow twice; and at most
+  -- MAX_SUBSCRIPTIONS stations in total.
   procedure subscribe(p_user_id number, p_station_id varchar2) is
     v_count number;
     v_max   number;
@@ -126,6 +139,7 @@ create or replace package body pkg_subscription as
 end pkg_subscription;
 /
 
+-- pkg_reading: officer/admin add, validate or correct a daily reading.
 create or replace package pkg_reading as
   procedure add_reading(p_user_id number, p_station_id varchar2, p_date date,
                         p_pm25 number, p_pm10 number, p_aqi number);
@@ -136,6 +150,8 @@ end pkg_reading;
 
 create or replace package body pkg_reading as
 
+  -- rule: only officers/admins add readings; no negatives; station must exist; no
+  -- duplicate station+date. (going over the limit then fires the alert trigger.)
   procedure add_reading(p_user_id number, p_station_id varchar2, p_date date,
                         p_pm25 number, p_pm10 number, p_aqi number) is
     v_count number;
@@ -185,6 +201,8 @@ create or replace package body pkg_reading as
 end pkg_reading;
 /
 
+-- pkg_alert: officers close alerts; the other two are called by the triggers to open
+-- an alert when a reading is over the limit and to notify the station's followers.
 create or replace package pkg_alert as
   procedure close_alert(p_user_id number, p_alert_id number, p_reason varchar2);
   procedure raise_if_over_limit(p_reading_id number, p_station_id varchar2,
@@ -196,6 +214,7 @@ end pkg_alert;
 
 create or replace package body pkg_alert as
 
+  -- rule: only an officer closes an alert, it cannot already be closed, and a reason is required.
   procedure close_alert(p_user_id number, p_alert_id number, p_reason varchar2) is
     v_status varchar2(10);
   begin
@@ -218,6 +237,8 @@ create or replace package body pkg_alert as
     where alert_id = p_alert_id;
   end close_alert;
 
+  -- opens an alert when pm2.5 is over the limit, but only if the station has no open
+  -- alert already (the "one open alert per station" rule).
   procedure raise_if_over_limit(p_reading_id number, p_station_id varchar2,
                                 p_date date, p_pm25 number) is
     v_limit number;
@@ -234,6 +255,7 @@ create or replace package body pkg_alert as
     end if;
   end raise_if_over_limit;
 
+  -- writes one simulated notification per active follower of the station.
   procedure notify_subscribers(p_alert_id number, p_station_id varchar2,
                                p_pm25 number, p_date date, p_limit number) is
     v_name station.station_name%type;
@@ -263,6 +285,8 @@ create or replace package body pkg_alert as
 end pkg_alert;
 /
 
+-- pkg_forecast: admin-only helpers the python forecast step calls to clear and store
+-- predicted values (the maths is done in python, the writing is controlled here).
 create or replace package pkg_forecast as
   procedure clear_forecasts(p_user_id number);
   procedure save_forecast(p_user_id number, p_station_id varchar2, p_date date,
