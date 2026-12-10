@@ -216,7 +216,7 @@ with tab3:
     st.dataframe(fetch_df("SELECT * FROM vw_pharmacy_stock_health ORDER BY quantity_on_hand ASC"), use_container_width=True, hide_index=True)
 
 with tab4:
-    st.subheader("🤖 Ask Your System (Connected Strictly as `RHF_AI_READONLY`)")
+    st.subheader("🤖 Ask Your System ")
     st.caption("Queries only the 6 read-only analytical views (`VW_*`). Refuses out-of-scope questions without fabricating data.")
 
     sample_q = st.selectbox(
