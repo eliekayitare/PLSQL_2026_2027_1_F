@@ -1,6 +1,6 @@
 """Step 8 checks:  python ai/test_ask.py
 1. LFS_AI is read-only (break the rules: every change must FAIL)
-2. 27 questions in keyword mode (no Ollama): right question type and right number
+2. 31 questions in keyword mode (no Ollama): right question type and right number
 3. The same questions + 3 free-form ones with Ollama (used when there is no clear key word)
 """
 import time
@@ -55,10 +55,14 @@ QUESTIONS = [   # question, expected type, text the answer must contain
     ("Which province had the highest unemployment rate in 29",        "provinces",      "did not understand the year"),
     ("How many young people have a job?",                             "employment",     "had a job"),
     # questions the system must NOT answer with a number
-    ("What does youth unemployment look like in",                     "youth_rate",     "unfinished"),
-    ("Compare 2021 and",                                              "unknown",        "unfinished"),
+    ("What does youth unemployment look like in",                     "incomplete",     "unfinished"),
+    ("Compare 2021 and",                                              "incomplete",     "unfinished"),
     ("Youth unemployment in 2016",                                    "youth_rate",     "only have survey data"),
     ("Forecast for 2035",                                             "forecast",       "only have forecasts"),
+    ("What is the youth unemployment in 2018ggg",                     "incomplete",     "did not understand"),
+    ("Youth unemployment 2021-2025",                                  "compare",        "down 11.8 points"),
+    ("What future unemployment trends are suggested by historical data?", "forecast",   "going down to 12.0% in 2030"),
+    ("What future unemployment trends are suggested in 202222",       "forecast",       "did not understand the year"),
     ("What is the capital city of France?",                           "unknown",        "don't have data"),
     ("Who is the president of the USA?",                              "unknown",        "don't have data"),
     ("What is the exchange rate of the dollar?",                      "unknown",        "don't have data"),
@@ -80,7 +84,9 @@ for use_llm in (False, True):
     for q, intent, must in tests:
         t = time.time()
         r = ask.ask(q, use_llm)
-        good = r["intent"] == intent and must in r["answer"]
+        # golden rule: an answer with a number must name the Oracle view it came from
+        golden = "%" not in r["answer"] or "[Source: Oracle view" in r["answer"]
+        good = r["intent"] == intent and must in r["answer"] and golden
         right += good
         print(f"{ok(good)} {time.time() - t:4.1f}s [{r['intent']:14}] {q}   ({r['understood_by']})")
         print(f"            {r['answer']}")

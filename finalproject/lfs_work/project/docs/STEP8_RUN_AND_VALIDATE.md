@@ -76,12 +76,13 @@ value: questions phrased freely, without those words.
 | no year given | uses the latest year and says so: "In 2025 (the latest survey year), …" |
 | a district or province ("in Gicumbi", "in the Northern Province", "in Kigali") | its rate and its rank |
 | "which province is highest?" | the 5 provinces from highest to lowest |
-| a year written badly ("in 29", "in 25") | asks for the full year |
+| a year written badly ("in 29", "in 202222") | asks for the full year |
+| future trend, no year ("what future trends…?") | the whole forecast path 2026-2030 |
 | several years ("2019 and 2025", "2017, 2021 and 2025") | one sentence per year, or the change between two years |
 | employment ("how many young people have a job?") | participation and employment-to-population ratio |
 | a year without data (2016, 2035) / forecast for a past year | says which years exist / gives the measured value |
 | typos, French or Kinyarwanda key words ("unemplyment", "chômage", "ubushomeri") | understood |
 | Oracle stopped | "The database is not reachable right now…" (no crash) |
 
-Expected test result: 7 of 7, **27 of 27** in keyword mode, **30 of 30** with Ollama.
+Expected test result: 7 of 7, **29 of 29** in keyword mode, **32 of 32** with Ollama.
 On the website, real answers are green; "no data" and "unfinished" messages are yellow.
