@@ -1,9 +1,15 @@
+"""The resident pages: follow stations, see alerts, and view a station's history.
+
+A resident is an ordinary member of the public. These pages are read-friendly (status
+cards, coloured alerts, a trend chart) and only expose the actions a resident may take.
+"""
 import re
 import streamlit as st
 import db
 import pages_common as common
 
 
+# dropdown of stations that returns the picked station_id (marks ones with no readings).
 def _pick_station(df, label):
     nodata = df["LAST_READING_DATE"].isna()
     options = [sid + " - " + name + ("  [no readings]" if nd else "")
@@ -12,6 +18,7 @@ def _pick_station(df, label):
     return pick.split(" - ")[0] if pick else None
 
 
+# home page: status cards for followed stations, plus a search-and-follow table.
 def stations_page(user_id):
     st.header(":material/home: My air quality")
     df = db.read_cursor("stations", [user_id])
@@ -55,6 +62,7 @@ def stations_page(user_id):
                 st.rerun()
 
 
+# alerts and forecast warnings for the stations this resident follows.
 def my_alerts_page(user_id):
     st.header(":material/notifications: My alerts")
     st.caption("Alerts and warnings for the stations you follow.")
@@ -84,6 +92,7 @@ def my_alerts_page(user_id):
             common.alert_line(str(r["STATION_NAME"]), body, pm)
 
 
+# one station's recent readings: a status card, an aqi donut, and the pm2.5 trend.
 def station_history_page(user_id):
     st.header(":material/show_chart: Station history")
     stations = db.read_cursor("stations", [user_id])

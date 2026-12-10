@@ -1,15 +1,22 @@
+"""The PM2.5 prediction step: compares two simple methods and keeps the better one.
+
+It reads each station's pm2.5 history, measures which method predicts the recent past
+more accurately (a 7-day moving average vs a 14-day straight-line trend), then forecasts
+the next 7 days with the winner and saves the result through the pkg_forecast package.
+"""
 import numpy as np
 import pandas as pd
 import oracledb
 import db
 
-MIN_VALUES = 44
-EVAL_POINTS = 30
-MA_WINDOW = 7
-LT_WINDOW = 14
-HORIZON = 7
+MIN_VALUES = 44     # a station needs at least this many readings to be worth forecasting
+EVAL_POINTS = 30    # how many recent points to test the two methods against
+MA_WINDOW = 7       # moving average looks back 7 days
+LT_WINDOW = 14      # linear trend fits the last 14 days
+HORIZON = 7         # predict 7 days ahead
 
 
+# pulls each station's pm2.5 history into a list, keeping only stations with enough data.
 def load_series():
     sql = ("select station_id, reading_date, pm25 from owner.v_ai_readings "
            "where pm25 is not null order by station_id, reading_date")
@@ -24,10 +31,12 @@ def load_series():
     return series, last_date
 
 
+# method 1: the next value is the average of the last few days.
 def predict_moving_average(prev):
     return float(np.mean(prev[-MA_WINDOW:]))
 
 
+# method 2: fit a straight line to the recent days and extend it one step.
 def predict_linear_trend(prev):
     y = np.array(prev[-LT_WINDOW:], dtype=float)
     x = np.arange(len(y))
@@ -35,6 +44,8 @@ def predict_linear_trend(prev):
     return float(np.polyval(coeffs, len(y)))
 
 
+# walks through recent points and measures each method's average error (mae) so we can
+# pick the more accurate one.
 def evaluate(series):
     ma_errors = []
     lt_errors = []
@@ -52,6 +63,7 @@ def evaluate(series):
     return ma_mae, lt_mae
 
 
+# predicts the next 7 days for one station, feeding each prediction back in as it goes.
 def forecast_station(vals, method):
     work = list(vals)
     preds = []
@@ -66,6 +78,8 @@ def forecast_station(vals, method):
     return preds
 
 
+# the whole run: load, choose the winner, forecast every station, and store the results.
+# returns a small summary the Forecast page shows (winner, errors, how many saved).
 def run_forecast(admin_user_id):
     series, last_date = load_series()
     ma_mae, lt_mae = evaluate(series)

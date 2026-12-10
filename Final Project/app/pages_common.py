@@ -1,3 +1,10 @@
+"""Shared UI pieces used across every role's pages.
+
+Holds the look and feel (css, header, glossary), the small helpers that turn a pm2.5
+value into a coloured status card or alert line, and the two pages everyone shares:
+Insights (the charts) and Ask the data (the ai). The role-specific pages live in
+pages_resident / pages_officer / pages_admin.
+"""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -6,7 +13,7 @@ import db
 import insights
 import ai
 
-LIMIT = 60
+LIMIT = 60  # the safe daily pm2.5 limit, used to colour cards and draw the limit line
 
 GLOSSARY = {
     "PM2.5": "Tiny dust in the air, smaller than 2.5 micrometres. Breathing a lot of it is bad "
@@ -23,6 +30,7 @@ GLOSSARY = {
 }
 
 
+# injects the enterprise theme (hidden streamlit chrome, card and button styling).
 def inject_css():
     st.markdown(
         """
@@ -50,6 +58,7 @@ def inject_css():
     )
 
 
+# the gradient banner at the top showing the app name, the portal, and who is signed in.
 def app_header(role, name):
     portals = {"RESIDENT": "Resident portal", "OFFICER": "Officer console",
                "ADMIN": "Admin console"}
@@ -76,6 +85,7 @@ def glossary_sidebar():
             st.markdown("**" + term + "**: " + meaning)
 
 
+# runs a package procedure for a button click and shows a success or the clean error.
 def run_action(proc_name, params, success_msg):
     try:
         db.call_procedure(proc_name, params)
@@ -165,6 +175,7 @@ def aqi_donut(readings, title="Air quality mix"):
     plt.close(fig)
 
 
+# the shared Insights page: a dropdown of the six questions, each drawing its chart.
 def insights_page():
     st.header(":material/insights: Insights")
     st.caption("Pick a question. Each chart is interactive: hover to see exact values.")
@@ -180,6 +191,8 @@ def insights_page():
     charts[choice]()
 
 
+# the shared Ask the data page: send the question to ai.ask and show the answer, with
+# the generated sql and rows tucked into an expander.
 def ask_page():
     st.header(":material/smart_toy: Ask the data")
     st.caption("Type a question in plain English. A local AI writes a safe read-only query, runs "
@@ -189,17 +202,12 @@ def ask_page():
     if st.button("Ask") and question:
         with st.spinner("The model is thinking..."):
             steps = ai.ask(question)
-        st.subheader("1. Question")
-        st.write(steps["question"])
-        st.subheader("2. Generated SQL")
-        st.code(steps["generated_sql"], language="sql")
-        st.subheader("3. Safety check")
-        st.write(steps["safety_check"])
-        st.subheader("4. Data returned")
-        data = steps["data"]
-        if data is not None and len(data) > 0:
-            st.dataframe(data)
-        else:
-            st.write("No rows returned.")
-        st.subheader("5. Answer")
+        st.subheader("Answer")
         st.write(steps["answer"])
+        data = steps["data"]
+        with st.expander("See the SQL it ran and the rows it used"):
+            st.code(steps["generated_sql"], language="sql")
+            if data is not None and len(data) > 0:
+                st.dataframe(data)
+            else:
+                st.caption("No rows were returned, so the answer above does not invent any figures.")

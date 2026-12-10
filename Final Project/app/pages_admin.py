@@ -1,9 +1,16 @@
+"""The admin pages: manage users, thresholds, the audit log, and the forecast.
+
+An admin runs the system. These pages manage accounts and roles, change the rule values,
+review the history trail, and run the prediction. The packages re-check the admin role
+on every action.
+"""
 import streamlit as st
 import db
 import forecast
 import pages_common as common
 
 
+# manage accounts: set a user active/inactive or change their role.
 def users_page(user_id):
     st.header("Users")
     st.caption("Manage accounts. Set a user active or inactive, or change their role. An inactive "
@@ -23,6 +30,7 @@ def users_page(user_id):
                               "Role updated.")
 
 
+# view and change the rule values (pm2.5 limit, follow limit, offline days).
 def thresholds_page(user_id):
     st.header("Thresholds")
     st.caption("The rule limits the whole system uses. PM25_DAILY_LIMIT is the safe PM2.5 level "
@@ -37,6 +45,7 @@ def thresholds_page(user_id):
                           "Threshold updated.")
 
 
+# the history trail written by the triggers: who changed what, and when.
 def audit_log_page(user_id):
     st.header("Audit log")
     st.caption("History of important changes: who changed what and when. Triggers write these rows "
@@ -44,6 +53,7 @@ def audit_log_page(user_id):
     st.dataframe(db.read_cursor("audit_log", [user_id, 200]), use_container_width=True)
 
 
+# run the 7 day prediction for every station and report the winning method.
 def forecast_page(user_id):
     st.header("Forecast")
     st.caption("This predicts PM2.5 for the next 7 days for every station. It compares two simple "

@@ -1,9 +1,16 @@
+"""The officer pages: record readings, manage alerts and stations, see the load report.
+
+An officer looks after stations. These pages let them add and correct readings, close
+alerts, set a station's status or flag stale ones offline, and review how the raw data
+loaded. Every action still goes through the packages, which re-check the officer role.
+"""
 import datetime
 import streamlit as st
 import db
 import pages_common as common
 
 
+# dropdown of stations that returns the picked station_id (marks ones with no readings).
 def _pick_station(df, label):
     nodata = df["LAST_READING_DATE"].isna()
     options = [sid + " - " + name + ("  [no readings]" if nd else "")
@@ -12,6 +19,7 @@ def _pick_station(df, label):
     return pick.split(" - ")[0] if pick else None
 
 
+# record a new daily reading (over the limit auto-opens an alert via the trigger).
 def add_reading_page(user_id):
     st.header("Add reading")
     st.caption("Record a new daily reading for a station. If PM2.5 is above the limit of 60, the "
@@ -29,6 +37,7 @@ def add_reading_page(user_id):
                           "Reading added.")
 
 
+# browse a station's readings; validate one or correct its pm2.5.
 def readings_page(user_id):
     st.header("Readings")
     st.caption("Look at a station's readings. Validate a reading to mark it as checked, or correct "
@@ -57,6 +66,7 @@ def readings_page(user_id):
                               "PM2.5 updated.")
 
 
+# list open alerts and close one with a reason.
 def alerts_page(user_id):
     st.header("Alerts")
     st.caption("Alerts that are still open. Close one with a short reason once it has been handled. "
@@ -69,6 +79,7 @@ def alerts_page(user_id):
                           "Alert closed.")
 
 
+# set a station active/inactive, or flag stations with no recent reading as offline.
 def stations_page(user_id):
     st.header("Stations")
     st.caption("Set a station ACTIVE or INACTIVE. 'Flag offline stations' marks any station that "
@@ -89,6 +100,7 @@ def stations_page(user_id):
             st.error(db.clean_error(exc))
 
 
+# the data-cleaning summary: rows read, loaded and rejected with reasons.
 def load_report_page(user_id):
     st.header("Load report")
     st.caption("How the raw data was loaded: how many rows were read, how many were kept, and how "

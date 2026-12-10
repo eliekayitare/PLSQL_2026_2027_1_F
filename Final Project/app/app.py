@@ -1,10 +1,27 @@
+"""The Streamlit entry point: login, the role-based menu, and page routing.
+
+This is the top of the website. It shows the login/register screen, keeps the user
+signed in across reloads, draws the header and sidebar menu for the user's role, and
+sends each menu choice to the matching page. No business logic lives here; pages call
+the owner packages through db.
+"""
+import importlib
 import streamlit as st
+import config
 import db
 import ai
+import insights
 import pages_common as common
 import pages_resident as resident
 import pages_officer as officer
 import pages_admin as admin
+
+# dev convenience: reload the local modules each run so code edits show without a
+# streamlit restart. set to False for the demo (see README / the notes in this file).
+DEV_AUTORELOAD = True
+if DEV_AUTORELOAD:
+    for _m in (config, db, ai, insights, common, resident, officer, admin):
+        importlib.reload(_m)
 
 _role = st.session_state.get("role")
 st.set_page_config(
@@ -17,6 +34,7 @@ if "warmed" not in st.session_state:
     st.session_state["warmed"] = True
 
 
+# the signed-out screen: a Login tab and a Register tab (new residents only).
 def login_view():
     st.title("India Air Quality Monitoring and Alert System")
     tab_login, tab_register = st.tabs(["Login", "Register"])
@@ -46,6 +64,7 @@ def login_view():
                 st.error(db.clean_error(exc))
 
 
+# the menu each role sees. Insights and Ask the data are shared by everyone.
 MENUS = {
     "RESIDENT": ["Stations", "My alerts", "Station history", "Insights", "Ask the data"],
     "OFFICER": ["Add reading", "Readings", "Alerts", "Stations", "Load report",
@@ -65,6 +84,7 @@ def _menu_label(choice):
     return ":material/{icon}: {label}".format(icon=ICONS.get(choice, "circle"), label=choice)
 
 
+# sends the chosen menu item to the function that draws that page.
 def route(role, choice, user_id):
     if choice == "Insights":
         common.insights_page()
@@ -115,6 +135,8 @@ def _restore_session():
         st.query_params.clear()
 
 
+# draws the whole page: restore the session, then either the login screen or the
+# header, menu and selected page.
 def main():
     _restore_session()
     if "user_id" not in st.session_state:

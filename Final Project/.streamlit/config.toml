@@ -1,0 +1,10 @@
+[theme]
+primaryColor = "#1a9850"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f3faf6"
+textColor = "#16202c"
+font = "sans serif"
+
+[server]
+runOnSave = true
+fileWatcherType = "poll"
