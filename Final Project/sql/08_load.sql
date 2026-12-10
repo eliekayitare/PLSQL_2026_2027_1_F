@@ -1,3 +1,8 @@
+-- 08_load.sql
+-- run as owner. pkg_load reads the raw staging tables, cleans and validates every
+-- row, and writes the good ones into the real tables, keeping every rejected row.
+-- run_all does a full rebuild (wipe then load) and is the normal first load.
+-- append_all adds a later same-format dataset on top without wiping (see load_new_stations).
 create or replace package pkg_load as
   procedure reset_data;
   procedure load_stations;
@@ -11,9 +16,12 @@ end pkg_load;
 
 create or replace package body pkg_load as
 
+  -- g_cap: any pollutant above this is treated as an outlier and rejected.
+  -- g_aqi_max: an aqi above this is dropped (kept as null) rather than trusted.
   g_cap     constant number := 1000;
   g_aqi_max constant number := 500;
 
+  -- empties the real tables so run_all can rebuild from scratch.
   procedure reset_data is
   begin
     delete from reading;
@@ -23,6 +31,8 @@ create or replace package body pkg_load as
     delete from state;
   end reset_data;
 
+  -- cleans the stations file: trims values, builds the state and city rows as needed,
+  -- normalises status, rejects missing ids / missing parts / duplicates.
   procedure load_stations is
     v_id       varchar2(20);
     v_name     varchar2(200);
@@ -85,6 +95,8 @@ create or replace package body pkg_load as
     end loop;
   end load_stations;
 
+  -- like load_stations but for appends: it first notes the stations already in the
+  -- database and skips them, so only genuinely new stations are inserted (no pk clash).
   procedure load_new_stations is
     v_id       varchar2(20);
     v_name     varchar2(200);
@@ -150,6 +162,9 @@ create or replace package body pkg_load as
     end loop;
   end load_new_stations;
 
+  -- cleans the daily readings in batches of 5000 (bulk collect + forall for speed).
+  -- rejects unknown stations, bad dates, all-empty rows, negatives and outliers, and
+  -- lets the unique key catch duplicate station+date rows via save exceptions.
   procedure load_readings is
     cursor c_src is
       select
@@ -317,6 +332,7 @@ create or replace package body pkg_load as
     close c_src;
   end load_readings;
 
+  -- fills each station's last_reading_date from its newest reading (used by offline logic).
   procedure finish_load is
   begin
     update station s
@@ -324,6 +340,8 @@ create or replace package body pkg_load as
                              where r.station_id = s.station_id);
   end finish_load;
 
+  -- the normal full load: wipe, load stations, load readings, finish, then print a
+  -- report of how many rows were read, loaded and rejected (and why).
   procedure run_all is
     v_st_read   number;
     v_st_loaded number;
@@ -357,6 +375,8 @@ create or replace package body pkg_load as
     end loop;
   end run_all;
 
+  -- adds a later same-format dataset without wiping: loads only new stations and new
+  -- readings, then reports the before/after deltas. use this for future data top-ups.
   procedure append_all is
     v_src        number;
     v_rd_before  number;
