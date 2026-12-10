@@ -1,0 +1,10 @@
+-- DBA only: connect to the correct PDB, edit paths/tablespace/user passwords first.
+-- Example statements; deliberately commented to avoid creating accounts with placeholder passwords.
+-- CREATE USER flight_owner IDENTIFIED BY "REPLACE_ME" DEFAULT TABLESPACE users QUOTA 500M ON users;
+-- GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, CREATE TRIGGER, CREATE JOB TO flight_owner;
+-- CREATE OR REPLACE DIRECTORY flight_dir AS '/opt/oracle/flight_inbox';
+-- GRANT READ, WRITE ON DIRECTORY flight_dir TO flight_owner;
+-- CREATE USER flight_intake IDENTIFIED BY "REPLACE_ME";
+-- CREATE USER flight_reader IDENTIFIED BY "REPLACE_ME";
+-- GRANT CREATE SESSION TO flight_intake, flight_reader;
+-- Oracle OS account must be able to read CSVs and write loader diagnostics; create folder on database host.

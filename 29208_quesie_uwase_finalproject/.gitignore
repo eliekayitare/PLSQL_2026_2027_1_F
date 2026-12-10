@@ -1,0 +1,22 @@
+# Local secrets and state
+.env
+.env.*
+!.env.example
+.intake_state.json
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# Local runtime files
+flight_inbox/
+*.log
+*.part
+*.bad
+*.dsc
+# Editor/OS files
+.vscode/
+Thumbs.db
+Desktop.ini
+.DS_Store
