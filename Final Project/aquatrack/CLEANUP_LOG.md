@@ -26,6 +26,11 @@ All work performed strictly on branch `20251SEN186_Munyurangabo_Manzi_Sonny_Fina
 | 2026-12-09 | `Final Project/aquatrack/tests/ai_eval/.gitkeep` | Redundant placeholder | Directory already contains evaluation sets and runner |
 | 2026-12-09 | `Final Project/aquatrack/tests/python/.gitkeep` | Redundant placeholder | Directory already contains pytest modules |
 | 2026-12-09 | `Final Project/aquatrack/tests/sql/.gitkeep` | Redundant placeholder | Directory already contains SQL test scripts |
+| 2026-12-10 | `Final Project/aquatrack/docs/DECISIONS.md` | Non-required planning doc | Engineering history notes removed from production documentation |
+| 2026-12-10 | `Final Project/aquatrack/docs/EXPLANATIONS.md` | Non-required study doc | File-by-file defense Q&A walkthrough removed from production documentation |
+| 2026-12-10 | `Final Project/aquatrack/screenshots/.gitkeep` | Unused placeholder | Empty screenshots placeholder directory removed |
+| 2026-12-10 | `Final Project/Support/SUBMISSION_GUIDE.md` | Leftover helper doc | Temporary local checklist/folder removed after moving required logs back to `aquatrack/` |
+| 2026-12-10 | `Final Project/aquatrack/logs/assistant_audit.log` | Test log residue | Removed test session log entries generated during walkthroughs (recreated automatically in live use) |
 
 ## Removed Unused Code, Demo Data & Demo UI
 

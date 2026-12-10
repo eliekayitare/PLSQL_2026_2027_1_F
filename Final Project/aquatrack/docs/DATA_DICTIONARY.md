@@ -29,7 +29,7 @@ Verified by [`python/loader/verify_dataset.py`](../python/loader/verify_dataset.
 
 ## 2. Source Selection Note
 
-The primary WPdx portal (`https://data.waterpointdata.org/dataset/Water-Point-Data-Exchange-WPDx-Basic-/jfkt-jmqa/data` and its SODA API endpoints) returned `HTTP 403 Forbidden` on `2026-12-03`. Per `CLAUDE.md` Part 3.1, the official HDX `wpdx_rwa` extract (`wpdx_enhanced.csv`) is used instead (confirmed identical by SHA-256 to the student's locally obtained copy `wpdx_enhanced.csv`).
+The primary WPdx portal (`https://data.waterpointdata.org/dataset/Water-Point-Data-Exchange-WPDx-Basic-/jfkt-jmqa/data` and its SODA API endpoints) returned `HTTP 403 Forbidden` on `2026-12-03`. Per the project data provenance policy, the official HDX `wpdx_rwa` extract (`wpdx_enhanced.csv`) is used instead (confirmed identical by SHA-256 to the locally obtained copy `wpdx_enhanced.csv`).
 
 **Strict exclusion of WPdx analysis columns:** Because `wpdx_enhanced.csv` comes from HDX (`wpdx_rwa`), columns 35–54 contain WPdx's own spatial/demographic and predictive model outputs (`rehab_priority`, `would_gain_access`, `usage_cap`, `criticality`, `pressure`, `distance_to_*`, `is_urban`, `days_since_report`, `staleness`, `prediction_yes_0y`, `prediction_yes_2y`, `prediction_no_0y`, `prediction_no_2y`, `predicted_status_0y`, `predicted_status_2y`, `predicted_category`). Those columns are **never** used as ML features, triggers, or reported AquaTrack predictions.
 

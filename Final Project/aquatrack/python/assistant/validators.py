@@ -190,7 +190,7 @@ def _collect_row_numbers(rows: list[dict[str, Any]]) -> set[float]:
 
 
 def answer_numbers_grounded(answer_text: str, rows: list[dict[str, Any]]) -> bool:
-    """Verify every number in Ollama's response appears in the returned rows (Part 11 step 6)."""
+    """Verify every number in Ollama's response appears in the returned rows."""
     allowed = _collect_row_numbers(rows)
     for tok in _NUMBER_RE.findall(answer_text or ""):
         clean_tok = tok.replace(",", "").rstrip("%")

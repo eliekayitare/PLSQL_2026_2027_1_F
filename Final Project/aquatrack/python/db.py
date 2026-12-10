@@ -62,7 +62,7 @@ def get_ai_reader_connection() -> oracledb.Connection:
 
 
 def map_oracle_error(exc: Exception) -> str:
-    """Map an ORA-20xxx application exception to its friendly Part 7 user message."""
+    """Map an ORA-20xxx application exception to its friendly user message."""
     raw = str(exc)
     match = _ORA_CODE_RE.search(raw)
     if match:
