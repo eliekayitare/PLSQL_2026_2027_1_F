@@ -222,6 +222,12 @@ Counts are snapshots from different times. Repeated input rows are not additiona
 ## 9. Limitations and reproducibility
 
 The local PC must remain awake and the database, intake and dashboard processes available. The project does not infer cancellations from missing actuals or missing flights in a later snapshot. Service labels are assumptions; airport validation is syntactic rather than against an authoritative airport register. Clock-date inference has limits for extreme delays or ambiguous input. The corrected loader's failure isolation, stale-file behavior, duplicate registration exception and negative privilege tests should be confirmed with the final code in an isolated schema.
+## Project Demonstration
+
+The video demonstrates automated email retrieval, Oracle PL/SQL
+processing, data validation, scheduled execution and dashboard reporting.
+
+[Watch Project Demonstration](29208_quesie_uwase_demonstration.mp4)
 
 ## Source material
 
