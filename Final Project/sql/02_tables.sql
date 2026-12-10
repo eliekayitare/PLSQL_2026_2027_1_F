@@ -1,3 +1,8 @@
+-- 02_tables.sql
+-- run as owner. creates all the real (cleaned) tables for the system.
+-- the staging tables that hold the raw files live separately in 04_staging.sql.
+
+-- state and city give stations a simple location hierarchy (state has many cities).
 create table state (
   state_id    number generated always as identity primary key,
   state_name  varchar2(100) not null unique
@@ -10,6 +15,7 @@ create table city (
   constraint uq_city unique (city_name, state_id)
 );
 
+-- station: one monitoring station. status is kept in a short list of allowed values.
 create table station (
   station_id         varchar2(20) primary key,
   station_name       varchar2(200) not null,
@@ -19,6 +25,7 @@ create table station (
   constraint ck_station_status check (status in ('ACTIVE','INACTIVE','OFFLINE','UNKNOWN'))
 );
 
+-- app_role and app_user hold the three roles and the people who log in.
 create table app_role (
   role_id    number primary key,
   role_name  varchar2(20) not null unique
@@ -36,6 +43,9 @@ create table app_user (
   constraint ck_user_email check (regexp_like(email, '^[^@ ]+@[^@ ]+\.[^@ ]+$'))
 );
 
+-- reading: one daily set of pollutant values for a station.
+-- the unique key stops the same station and date being loaded twice,
+-- and the check constraint refuses negative pollutant values.
 create table reading (
   reading_id    number generated always as identity primary key,
   station_id    varchar2(20) not null references station(station_id),
@@ -54,8 +64,11 @@ create table reading (
     and nvl(o3,0) >= 0 and nvl(benzene,0) >= 0 and nvl(toluene,0) >= 0 and nvl(xylene,0) >= 0)
 );
 
+-- speeds up the by-date queries used by the charts and forecast.
 create index ix_reading_date on reading (reading_date);
 
+-- rejected_row: every raw row that failed cleaning is kept here with its reason,
+-- so nothing is ever thrown away silently.
 create table rejected_row (
   reject_id       number generated always as identity primary key,
   source_file     varchar2(30) not null,
@@ -65,6 +78,7 @@ create table rejected_row (
   rejected_at     date default sysdate not null
 );
 
+-- subscription: which stations a resident follows (unique stops following twice).
 create table subscription (
   subscription_id  number generated always as identity primary key,
   user_id          number not null references app_user(user_id),
@@ -73,6 +87,7 @@ create table subscription (
   constraint uq_subscription unique (user_id, station_id)
 );
 
+-- threshold: the tunable rule values (the pm2.5 limit, follow limit, offline days).
 create table threshold (
   threshold_code   varchar2(30) primary key,
   threshold_value  number not null,
@@ -80,6 +95,7 @@ create table threshold (
   constraint ck_threshold_positive check (threshold_value > 0)
 );
 
+-- alert: opened when a reading goes over the limit. a closed alert must carry a reason.
 create table alert (
   alert_id      number generated always as identity primary key,
   station_id    varchar2(20) not null references station(station_id),
@@ -96,8 +112,11 @@ create table alert (
     or (closed_by is not null and closed_at is not null and close_reason is not null))
 );
 
+-- enforces the rule "only one open alert per station" at the database level:
+-- the index only indexes open rows, so two open alerts for a station collide.
 create unique index ux_alert_one_open on alert (case when status = 'OPEN' then station_id end);
 
+-- notification: the simulated message sent to each follower when an alert opens.
 create table notification (
   notification_id  number generated always as identity primary key,
   alert_id         number not null references alert(alert_id),
@@ -108,6 +127,8 @@ create table notification (
   created_at       date default sysdate not null
 );
 
+-- audit_log: the history trail. triggers write a row here on important changes,
+-- recording both the application user and the database user.
 create table audit_log (
   audit_id            number generated always as identity primary key,
   table_name          varchar2(30) not null,
@@ -120,6 +141,7 @@ create table audit_log (
   changed_at          timestamp default systimestamp not null
 );
 
+-- forecast: the predicted pm2.5 per station and day produced by the forecast step.
 create table forecast (
   forecast_id     number generated always as identity primary key,
   station_id      varchar2(20) not null references station(station_id),
