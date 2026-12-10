@@ -17,6 +17,11 @@ The main interface will be a **Streamlit** web application connected to Oracle.
 > Student: Elysee Hirwa · Instructor: Elie Kayitare.
 > The original proposal is in [`docs/`](docs/).
 
+## Demo video and final report
+
+- **Demo video:** [watch on Google Drive](https://drive.google.com/file/d/1iKsdB2DF4WPKyUkydJXBkVcbBWMVXcT4/view?usp=drive_link)
+- **Final report:** [`TIS_Final_Report.pdf`](TIS_Final_Report.pdf)
+
 ---
 
 ## Technology stack
