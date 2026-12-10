@@ -1,3 +1,10 @@
+-- 16_notes.sql
+-- run as owner. the unstructured side of the project: free-text officer notes.
+-- the file is pipe-delimited (notes contain commas), so this is a second file format
+-- next to the csv readings. pkg_note cleans each note, pulls any pm2.5/aqi number out
+-- of the sentence, and sorts it into a category. load it with: begin pkg_note.run_all; commit; end;
+
+-- staging for the notes file. pipe-delimited; all text, cleaned later.
 create table stg_station_note (
   station_id varchar2(50),
   note_date  varchar2(50),
@@ -15,6 +22,8 @@ organization external (
 )
 reject limit unlimited;
 
+-- the cleaned notes. category and severity are limited to known values; the
+-- mentioned_pm25/aqi columns hold any number found inside the note text.
 create table station_note (
   note_id        number generated always as identity primary key,
   station_id     varchar2(20) not null references station(station_id),
@@ -33,6 +42,7 @@ create table station_note (
 
 create index ix_note_station on station_note (station_id);
 
+-- pkg_note: the notes loader, same staging->clean->load shape as pkg_load.
 create or replace package pkg_note as
   procedure reset_notes;
   procedure load_notes;
@@ -48,6 +58,9 @@ create or replace package body pkg_note as
     delete from rejected_row where source_file = 'station_notes.txt';
   end reset_notes;
 
+  -- reads each raw note and, with regular expressions, tidies the text, extracts any
+  -- pm2.5/aqi figure, and assigns a category and severity from keywords. rejects notes
+  -- with no station, a bad date, an unknown station, or empty text.
   procedure load_notes is
     cursor c_src is
       select
@@ -172,6 +185,8 @@ create or replace package body pkg_note as
     close c_src;
   end load_notes;
 
+  -- clears then reloads the notes and prints a report (read/loaded/rejected, rejects
+  -- by reason, and a count per category). safe to run live in the demo.
   procedure run_all is
     v_read   number;
     v_loaded number;

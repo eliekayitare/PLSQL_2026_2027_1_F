@@ -1,3 +1,9 @@
+-- demo_seed.sql
+-- run as owner (optional). puts a little example activity in the empty tables so a
+-- demo has something to show: two residents follow stations, an officer adds readings
+-- over the limit (which opens alerts and notifies followers via the triggers), and an
+-- admin nudges a threshold (which writes audit history). it only uses the real packages,
+-- so every row it creates obeys the same rules. re-runnable; it commits at the end.
 set serveroutput on
 
 declare
