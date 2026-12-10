@@ -1,3 +1,6 @@
+-- 14_demo_users.sql
+-- run as owner. creates the six demo logins (one admin, two officers, three residents).
+-- passwords are hashed through pkg_auth, never stored in plain text. all share AUCA2026.
 insert into app_user (full_name, email, password_hash, role_id)
 values ('Demo Admin', 'admin@aq.demo',
         pkg_auth.hash_password('admin@aq.demo', 'AUCA2026'),

@@ -1,5 +1,11 @@
+-- 15_rule_tests.sql
+-- run as owner with serveroutput on. seven self-contained tests, one per business
+-- rule (r1..r7). each sets up its own data, checks the rule fires, prints PASS or
+-- FAIL, and rolls back so nothing is left behind. all seven should print PASS.
 set serveroutput on
 
+-- r1: a reading over the limit opens exactly one alert and one notification, no second
+-- alert while one is open, and a new alert can open only after the first is closed.
 declare
   v_res    number;
   v_off    number;
@@ -41,6 +47,7 @@ exception
 end;
 /
 
+-- r2: an inactive account is blocked from acting (ora-20001).
 declare
   v_res   number;
   v_admin number;
@@ -66,6 +73,7 @@ exception
 end;
 /
 
+-- r3: a resident cannot add a reading (ora-20002); only officers/admins can.
 declare
   v_res    number;
   v_sid    varchar2(20);
@@ -90,6 +98,8 @@ exception
 end;
 /
 
+-- r4: only an admin can change a threshold (officer blocked, ora-20002), and a
+-- successful change writes one audit row.
 declare
   v_off    number;
   v_admin  number;
@@ -121,6 +131,7 @@ exception
 end;
 /
 
+-- r5: a resident cannot follow a 6th station (ora-20005) nor the same one twice (ora-20006).
 declare
   v_res   number;
   v_cnt   number := 0;
@@ -161,6 +172,8 @@ exception
 end;
 /
 
+-- r6: only an officer closes an alert (resident blocked, ora-20002), a reason is
+-- required (ora-20009), and a successful close writes one audit row.
 declare
   v_res    number;
   v_off    number;
@@ -210,6 +223,7 @@ exception
 end;
 /
 
+-- r7: flag_offline marks stale stations offline, and a new reading reactivates one.
 declare
   v_off    number;
   v_count  number;
