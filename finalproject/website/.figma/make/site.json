@@ -1,0 +1,11 @@
+{
+  "title": "RwandaHire | Online Job Recruitment System",
+  "description": "Connects job seekers and employers through a secure, user-friendly platform featuring responsive job listings, role-based access, and streamlined application forms.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

@@ -1,0 +1,12 @@
+import {useState} from 'react'
+import {inputCls} from './components/ui'
+export function SkillBadges({names}:{names:string[]}){
+ return <div className="flex flex-wrap gap-1.5">{names.length?names.map(n=><span key={n} className="inline-block break-words border border-border bg-background px-2 py-1 text-xs font-medium">{n}</span>):<span className="text-xs text-muted">No specific skills listed</span>}</div>
+}
+export default function SkillPicker({catalog,selected,onChange,excluded=[],disabled=false}:{catalog:string[],selected:string[],onChange:(v:string[])=>void,excluded?:string[],disabled?:boolean}){
+ const [query,setQuery]=useState(''), [page,setPage]=useState(0)
+ const blocked=new Set([...selected,...excluded].map(x=>x.toLowerCase()))
+ const matches=catalog.filter(x=>!blocked.has(x.toLowerCase())&&x.toLowerCase().includes(query.toLowerCase()))
+ const pages=Math.max(1,Math.ceil(matches.length/200)), current=Math.min(page,pages-1)
+ return <div className="min-w-0 space-y-2"><input aria-label="Filter available skills" className={inputCls()} value={query} onChange={e=>{setQuery(e.target.value);setPage(0)}} placeholder="Search skills (optional)" disabled={disabled}/><select aria-label="Select a skill" className={inputCls()} value="" disabled={disabled||selected.length>=50} onChange={e=>{if(e.target.value)onChange([...selected,e.target.value]);setQuery('');setPage(0)}}><option value="">{matches.length?`Choose a skill (${matches.length.toLocaleString()} available)`:'No matching skills'}</option>{matches.slice(current*200,(current+1)*200).map(x=><option key={x} value={x}>{x}</option>)}</select>{matches.length>200&&<div className="flex flex-wrap items-center gap-2 text-xs text-muted"><button type="button" className="border border-border px-2 py-1" disabled={disabled||current===0} onClick={()=>setPage(current-1)}>Previous</button><span>{current+1} / {pages} · 200 skills per page</span><button type="button" className="border border-border px-2 py-1" disabled={disabled||current===pages-1} onClick={()=>setPage(current+1)}>Next</button></div>}<div className="flex flex-wrap gap-1.5">{selected.map(x=><button type="button" disabled={disabled} key={x} onClick={()=>onChange(selected.filter(s=>s!==x))} className="border border-primary bg-primary/5 px-2 py-1 text-xs text-primary" aria-label={`Remove ${x}`}>{x} ×</button>)}</div><p className="text-xs text-muted">{selected.length} selected · choose up to 50</p></div>
+}

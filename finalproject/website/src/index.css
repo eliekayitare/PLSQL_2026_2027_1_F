@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-background: #f4f3ef;
+  --color-foreground: #111111;
+  --color-card: #ffffff;
+  --color-muted: #6b6a66;
+  --color-border: #d9d7d0;
+  --color-primary: #e5401b;
+  --color-primary-dark: #c2330f;
+  --color-ok: #1f7a4d;
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  body { background: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); }
+  ::selection { background: var(--color-primary); color: white; }
+}
