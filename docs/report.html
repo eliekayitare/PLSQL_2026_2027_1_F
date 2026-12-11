@@ -1,0 +1,169 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Report - Mpole Qketzia 29027</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;max-width:900px;margin:24px auto;padding:0 24px;color:#1a1a1a;line-height:1.5;font-size:11pt}
+h1{color:#0b4f6c;font-size:22pt;margin-bottom:0} h2{color:#0b4f6c;border-bottom:1px solid #ccc;padding-bottom:4px;margin-top:20px;font-size:14pt}
+h3{color:#333;font-size:12pt} table{border-collapse:collapse;width:100%;margin:10px 0;font-size:10pt}
+th,td{border:1px solid #bbb;padding:6px 8px;vertical-align:top} th{background:#e8f3f5;text-align:left}
+code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:10pt} pre{background:#f3f4f6;padding:10px;overflow:auto;font-size:9.5pt}
+.fig{margin:14px 0;text-align:center} .fig img{max-width:100%;height:auto;border:1px solid #ddd}
+ul{margin:6px 0 10px 20px} p{margin:8px 0}
+</style></head><body><h1>Short Project Report</h1>
+<h2>Household Service-Access Equity Monitor (Nigeria MICS 2021)</h2>
+
+<p><strong>Student:</strong> Mpole Qketzia (29027)  </p>
+<p><strong>Course:</strong> INSY 8311 Database Development with PL/SQL  </p>
+<p><strong>Instructor:</strong> Elie Kayitare  </p>
+<p><strong>Branch:</strong> <code>29027_Mpole_Qketzia_finalproject</code></p>
+
+<h2>1. Problem</h2>
+<p>In Nigeria, access to basic household services is uneven. Some households have safe drinking water, improved sanitation, electricity, clean cooking fuel, and basic handwashing facilities, while others do not. The gap is often worse in rural areas, poorer households, and certain states. Planners and officers need a system that does more than store data: it should clean the data, enforce rules, track who changed what, and turn indicators into clear equity insights for prioritization.</p>
+
+<h2>2. Users and Roles</h2>
+<table><thead><tr><th>Role</th><th>Responsibilities</th></tr></thead><tbody>
+<tr><td><code>DATA_OFFICER</code></td><td>Load staging data, run cleaning/validation, review rejection reasons and load reports.</td></tr>
+<tr><td><code>PLANNER</code></td><td>Compute equity scores, view rankings/gaps/thresholds, generate predictions, review alerts.</td></tr>
+<tr><td><code>ADMIN</code></td><td>Manage users and account status, run all actions, review audit logs.</td></tr>
+</tbody></table>
+
+<p>Role checks and active-account checks are enforced in PL/SQL (<code>pkg_security_rules</code>, <code>pkg_interface</code>, and core packages). An inactive user cannot perform actions, and unauthorized actions raise clear <code>RAISE_APPLICATION_ERROR</code> messages.</p>
+
+<h2>3. Real Data</h2>
+<ul>
+<li><strong>Source:</strong> Nigeria Multiple Indicator Cluster Survey (MICS) 2021, Round 6, Household (hh) file.</li>
+<li><strong>Links:</strong> https://mics.unicef.org/surveys and https://microdata.worldbank.org/index.php/catalog/5959</li>
+<li><strong>Raw source file:</strong> <code>hh.sav</code> (41,532 household records, 354 variables).</li>
+<li><strong>Project extract:</strong> <code>data/hh_selected.csv</code> (20 selected columns used by the system).</li>
+</ul>
+
+<p>Selected variables: <code>HH1, HH2, HH6, HH7, zone, HH48, HHSEX, HHAGE, helevel, WS1, WS11, HC8, HC11, HC14, EU1, HW1, HW7A, windex5, wscore, HHWEIGHT</code>.</p>
+
+<h2>4. Database Design</h2>
+<p>The Oracle schema has 17 user tables: 16 designed base tables plus the external staging table <code>EXT_HH_RAW</code>. They use primary keys, foreign keys, unique/check constraints, and indexes:</p>
+
+<ul>
+<li><strong>Reference:</strong> <code>REF_ZONES</code>, <code>REF_STATES</code>, <code>REF_AREAS</code>, <code>REF_SURVEY_PERIODS</code>, <code>REF_INDICATOR_CODES</code></li>
+<li><strong>Security:</strong> <code>APP_ROLES</code>, <code>APP_USERS</code></li>
+<li><strong>Staging/quality:</strong> <code>LOAD_LOG</code>, <code>STG_HH_RAW</code>, <code>REJECTED_ROWS</code></li>
+<li><strong>Core data:</strong> <code>HOUSEHOLDS</code>, <code>HOUSEHOLD_SERVICES</code></li>
+<li><strong>Analytics/operations:</strong> <code>EQUITY_SCORES</code>, <code>AUDIT_LOG</code>, <code>ALERTS</code>, <code>PREDICTIONS</code></li>
+</ul>
+
+<p>Flow: external/staging raw data -&gt; PL/SQL cleaning -&gt; clean <code>HOUSEHOLDS</code> and <code>HOUSEHOLD_SERVICES</code> -&gt; equity scoring -&gt; reporting views -&gt; prediction and AI.</p>
+
+<h2>5. Data Cleaning and Load</h2>
+<p>Raw data is loaded through <code>EXT_HH_RAW</code> (external table) into <code>STG_HH_RAW</code>, then cleaned by <code>pkg_data_load</code>.</p>
+
+<p><strong>Real load result (from the actual CSV):</strong></p>
+<ul>
+<li>Raw rows: <strong>41,532</strong></li>
+<li>Clean rows loaded: <strong>39,632</strong></li>
+<li>Rejected rows: <strong>1,900</strong> (4.57%)</li>
+<li>Scored households: <strong>39,529</strong></li>
+<li>Insufficient-data scores: <strong>103</strong></li>
+</ul>
+
+<p><strong>Main rejection reason:</strong></p>
+<ul>
+<li><code>Wealth quintile windex5=0 is out of range (1..5).</code> — 1,900 rows</li>
+</ul>
+
+<p><strong>Real data-quality issues found and how they are handled:</strong></p>
+
+<table><thead><tr><th>Issue found in the data</th><th>Count</th><th>Decision</th></tr></thead><tbody>
+<tr><td><code>windex5 = 0</code> and all five service codes blank (invalid wealth quintile)</td><td>1,900 raw rows (4.57%)</td><td>Reject and keep in <code>REJECTED_ROWS</code> with the reason.</td></tr>
+<tr><td><code>HW7A</code> (soap observed) blank</td><td>28,907 raw rows (69.6%); 27,007 clean rows</td><td>Treat handwashing as <strong>unknown</strong>, never as &quot;no soap&quot;; this affects 8,142 scored households and 102 of the 103 insufficient-data records.</td></tr>
+<tr><td>Unknown/not-applicable indicator codes (<code>HC8=9</code>, <code>EU1=96/97/99</code>, <code>WS1=99</code>)</td><td>79 electricity, 355 cooking, 1 water</td><td>Keep as unknown and apply the 4-of-5 completeness rule.</td></tr>
+<tr><td>Duplicate household keys</td><td>0 in this extract</td><td>Still enforced by the unique constraint and cleaning rule.</td></tr>
+<tr><td><code>HHWEIGHT</code> blank in the extract</td><td>41,532 rows</td><td>Not used; wealth analysis uses <code>wscore</code>, which is populated for all clean rows.</td></tr>
+</tbody></table>
+
+<p>Additional decisions:</p>
+<ul>
+<li>Invalid references/domains/out-of-range values are rejected with clear reasons.</li>
+<li>Missing/unknown indicator codes that are valid survey responses (e.g., <code>99</code>, blank <code>HW7A</code>) are kept as unknown where appropriate; scoring marks records <code>INSUFFICIENT_DATA</code> when fewer than 4 of 5 indicators are known.</li>
+<li>Duplicates by <code>source_record_key</code> are rejected.</li>
+<li>Bad rows are never lost: they are stored in <code>REJECTED_ROWS</code> with reason and line number; <code>LOAD_LOG</code> and <code>vw_q5_load_summary</code> report totals.</li>
+</ul>
+
+<p>The load uses <strong>BULK COLLECT + FORALL</strong> in staging insertion and batch operations.</p>
+
+<h2>6. Business Rules, Security, and Automation</h2>
+<p>Business rules are enforced in PL/SQL (not in interface code):</p>
+
+<p>1. <strong>Valid references:</strong> state, area, and period must exist in reference tables.</p>
+<p>2. <strong>Domain/range validation:</strong> indicator codes must be in allowed domains; age/size/wealth ranges are checked.</p>
+<p>3. <strong>No duplicates:</strong> <code>source_record_key</code> must be unique.</p>
+<p>4. <strong>Completeness for scoring:</strong> score is computed only when at least 4 of 5 indicators are known; otherwise <code>INSUFFICIENT_DATA</code>.</p>
+<p>5. <strong>Role/account control:</strong> every action checks role and active status; inactive/unauthorized actions raise clear errors.</p>
+<p>6. <strong>Audit/history integrity:</strong> important changes are recorded with who, when, action, and old/new summary.</p>
+
+<p><strong>Triggers / automatic actions:</strong></p>
+<ul>
+<li><code>trg_score_auto_alert</code> — creates an alert when a score becomes insufficient or crosses below 40%.</li>
+<li><code>trg_reject_sync_loadlog</code> — updates <code>LOAD_LOG.rejected_rows</code> when a rejected row is inserted.</li>
+<li><code>trg_user_status_guard</code> — blocks invalid status and prevents deactivating the last active ADMIN.</li>
+<li><code>trg_household_ref_guard</code> — normalizes keys and validates references before household insert/update.</li>
+</ul>
+
+<p><strong>History/audit triggers:</strong> <code>trg_audit_households</code>, <code>trg_audit_equity_scores</code>, <code>trg_audit_app_users</code>.</p>
+
+<h2>7. Answers, Charts, and Findings</h2>
+<p>The system answers the proposal questions through SQL views:</p>
+<ul>
+<li>Q1: <code>vw_q1_access_by_state_area</code></li>
+<li>Q2: <code>vw_q2_equity_gaps</code></li>
+<li>Q3: <code>vw_q3_region_thresholds</code></li>
+<li>Q4: <code>vw_q4_region_ranking</code></li>
+<li>Q5: <code>vw_q5_load_summary</code>, <code>vw_q5_rejection_reasons</code></li>
+</ul>
+
+<p>Charts are generated in <code>docs/figures/</code> and <code>notebooks/analysis_and_ai.ipynb</code>.</p>
+
+<p><strong>Finding 1 — Urban/rural gap:</strong> Urban households average <strong>69.61%</strong> service access, while rural households average <strong>35.14%</strong> (gap <strong>34.47</strong> points). The gap is widest in electricity (<strong>45.40</strong> pts), sanitation (<strong>44.86</strong> pts), and clean cooking (<strong>35.46</strong> pts).</p>
+
+<p><strong>Finding 2 — Wealth gradient:</strong> The richest quintile averages <strong>85.36%</strong>, while the poorest quintile averages <strong>19.67%</strong> (gap <strong>65.69</strong> points). Electricity access is <strong>99.91%</strong> in the richest quintile vs <strong>10.03%</strong> in the poorest.</p>
+
+<p><strong>Finding 3 — State inequality and cooking driver:</strong> Lagos ranks highest at <strong>84.21%</strong>, while Taraba ranks lowest at <strong>20.43%</strong> (gap <strong>63.78</strong> points). Clean cooking is the weakest national service at <strong>19.23%</strong> coverage, so low-ranked states are mainly held back by cooking fuel, sanitation, and electricity gaps.</p>
+
+<h2>8. Prediction</h2>
+<p>I predicted 2024 state average service-access scores using two methods:</p>
+
+<p>1. <strong>Linear Regression</strong> — OLS model using urban percentage and average wealth score, with a modest 2% projection factor for 2024 planning.</p>
+<p>2. <strong>Weighted Trend</strong> — gap-closing trend adjusted by electricity coverage and urbanization.</p>
+
+<p><strong>Model metrics (stored in <code>PREDICTIONS</code>):</strong></p>
+<table><thead><tr><th>Method</th><th>MAE</th><th>RMSE</th></tr></thead><tbody>
+<tr><td>LINEAR_REGRESSION</td><td>4.2108</td><td>5.0861</td></tr>
+<tr><td>WEIGHTED_TREND</td><td>6.7927</td><td>6.8813</td></tr>
+</tbody></table>
+
+<p><strong>Use in system:</strong> predictions are stored in <code>PREDICTIONS</code>, compared in <code>vw_prediction_comparison</code>, and states projected below 40% generate <code>PREDICTED_LOW_ACCESS</code> alerts. In the current projection, 14 states fall below 40% by at least one method: Jigawa, Taraba, Yobe, Bauchi, Kebbi, Adamawa, Ebonyi, Sokoto, Zamfara, Benue, Katsina, Gombe, Plateau, Cross River.</p>
+
+<p><strong>Honest limitation:</strong> the dataset has one survey period, so this is a planning projection, not a true multi-year time-series forecast. Both methods are compared transparently.</p>
+
+<h2>9. Ask Your System (AI)</h2>
+<p>The AI feature answers natural-language questions using only approved views: <code>vw_ai_region_summary</code>, <code>vw_ai_equity_gaps</code>, <code>vw_ai_load_quality</code>, <code>vw_ai_alerts</code>, and <code>vw_ai_prediction_summary</code>. It does not modify data and is instructed not to invent values.</p>
+
+<p>Implementation:</p>
+<ul>
+<li><code>pkg_ai_ask.build_context</code> builds context only from approved views.</li>
+<li><code>notebooks/analysis_and_ai.ipynb</code> is executed with real outputs; it reads only <code>data/ai_views/*.csv</code> (exports mirroring the approved views), supports local Ollama via HTTP, and has a rule-based fallback that uses the same approved data.</li>
+<li><code>website/app.js</code> provides an Ask AI panel with local rule-based answers and optional local Ollama.</li>
+</ul>
+
+<h2>10. Interface (Option B chosen)</h2>
+<ul>
+<li><strong>Option B (official interface):</strong> <code>pkg_interface</code> exposes one procedure per user action, checks roles and active status in PL/SQL, and prints clear <code>DBMS_OUTPUT</code>. Run <code>sql/13_demo.sql</code>; it demonstrates loading, cleaning, Q1-Q5, scoring, prediction, all four trigger actions, alerts, audit history, and the friendly security errors. Real SQL*Plus output is saved in <code>screenshots/sql_evidence_output.txt</code>.</li>
+<li><strong>Supporting dashboard (not the chosen interface):</strong> <code>website/</code> is a static HTML/CSS/JavaScript dashboard with charts, findings, prediction comparison, and Ask AI. It reads <code>website/data.json</code> generated from the real cleaned dataset. It does not enforce business rules; those remain in PL/SQL.</li>
+</ul>
+
+<h2>11. Limitations and Honest Notes</h2>
+<ul>
+<li>The MICS dataset is one survey period; prediction is a projection, not a causal or multi-year forecast.</li>
+<li>Some MICS indicator codes (e.g., bottled/sachet water, specific sanitation categories) are classified using documented assumptions aligned with common MICS/JMP practice.</li>
+<li><code>HW7A</code> has many missing observations; the cleaning/scoring logic treats them as unknown where appropriate and marks records insufficient when minimum completeness is not met.</li>
+<li>The external CSV uses line endings that must be compatible with Oracle&#x27;s external table loader on Windows; the project includes the prepared CSV and scripts.</li>
+</ul>
+
+<h2>12. Conclusion</h2>
+<p>The project meets the required Oracle/PL/SQL scope: a real public dataset (41,532 rows), a 17-table schema (16 base tables + external staging), staging/cleaning with rejection tracking, role-based security in PL/SQL, four automatic trigger actions plus audit history, reporting views, a two-method prediction used for alerts, AI Q&amp;A over approved views, and the Option B PL/SQL interface. The system turns raw household survey data into actionable equity evidence for planning and prioritization.</p><h2>Appendix: Charts</h2><div class="fig"><img src="figures/fig1_wealth_area.png" alt="fig1_wealth_area.png"></div><div class="fig"><img src="figures/fig2_state_ranking.png" alt="fig2_state_ranking.png"></div><div class="fig"><img src="figures/fig3_indicator_coverage.png" alt="fig3_indicator_coverage.png"></div><div class="fig"><img src="figures/fig4_prediction.png" alt="fig4_prediction.png"></div><div class="fig"><img src="figures/fig5_data_quality.png" alt="fig5_data_quality.png"></div><div class="fig"><img src="figures/fig6_wealth_services.png" alt="fig6_wealth_services.png"></div></body></html>

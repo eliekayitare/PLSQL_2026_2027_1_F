@@ -1,0 +1,691 @@
+{
+  "meta": {
+    "student": "Mpole Qketzia",
+    "id": "29027",
+    "dataset": "Nigeria MICS 2021 (hh)",
+    "generated_at": "2026-12-04T03:34:52+00:00",
+    "total_rows": 41532,
+    "clean_rows": 39632,
+    "rejected_rows": 1900,
+    "scored_rows": 39529,
+    "insufficient_rows": 103
+  },
+  "rejection_reasons": [
+    {
+      "reason": "Wealth quintile windex5 is out of range (1..5).",
+      "count": 1900
+    }
+  ],
+  "q4": [
+    {
+      "state": "Lagos",
+      "households": 1464,
+      "avg_score": 84.21,
+      "pct_water": 98.77,
+      "pct_san": 95.83,
+      "pct_elec": 99.25,
+      "pct_cook": 82.31,
+      "rank": 1
+    },
+    {
+      "state": "FCT",
+      "households": 951,
+      "avg_score": 70.36,
+      "pct_water": 95.48,
+      "pct_san": 83.39,
+      "pct_elec": 79.28,
+      "pct_cook": 52.79,
+      "rank": 2
+    },
+    {
+      "state": "Anambra",
+      "households": 928,
+      "avg_score": 66.89,
+      "pct_water": 92.89,
+      "pct_san": 78.45,
+      "pct_elec": 78.23,
+      "pct_cook": 29.53,
+      "rank": 3
+    },
+    {
+      "state": "Edo",
+      "households": 934,
+      "avg_score": 66.02,
+      "pct_water": 94.22,
+      "pct_san": 72.91,
+      "pct_elec": 90.9,
+      "pct_cook": 40.36,
+      "rank": 4
+    },
+    {
+      "state": "Ogun",
+      "households": 1165,
+      "avg_score": 62.85,
+      "pct_water": 83.52,
+      "pct_san": 67.04,
+      "pct_elec": 73.22,
+      "pct_cook": 59.48,
+      "rank": 5
+    },
+    {
+      "state": "Akwa Ibom",
+      "households": 1166,
+      "avg_score": 62.4,
+      "pct_water": 80.7,
+      "pct_san": 83.28,
+      "pct_elec": 61.06,
+      "pct_cook": 15.95,
+      "rank": 6
+    },
+    {
+      "state": "Abia",
+      "households": 968,
+      "avg_score": 62.05,
+      "pct_water": 84.09,
+      "pct_san": 75.41,
+      "pct_elec": 91.74,
+      "pct_cook": 17.25,
+      "rank": 7
+    },
+    {
+      "state": "Imo",
+      "households": 945,
+      "avg_score": 61.65,
+      "pct_water": 90.48,
+      "pct_san": 72.28,
+      "pct_elec": 75.45,
+      "pct_cook": 13.12,
+      "rank": 8
+    },
+    {
+      "state": "Osun",
+      "households": 1242,
+      "avg_score": 60.28,
+      "pct_water": 91.14,
+      "pct_san": 61.59,
+      "pct_elec": 73.03,
+      "pct_cook": 38.49,
+      "rank": 9
+    },
+    {
+      "state": "Delta",
+      "households": 1144,
+      "avg_score": 59.29,
+      "pct_water": 80.94,
+      "pct_san": 59.53,
+      "pct_elec": 81.56,
+      "pct_cook": 31.91,
+      "rank": 10
+    },
+    {
+      "state": "Rivers",
+      "households": 1067,
+      "avg_score": 57.08,
+      "pct_water": 83.69,
+      "pct_san": 52.58,
+      "pct_elec": 85.0,
+      "pct_cook": 19.49,
+      "rank": 11
+    },
+    {
+      "state": "Oyo",
+      "households": 1326,
+      "avg_score": 53.04,
+      "pct_water": 79.34,
+      "pct_san": 47.21,
+      "pct_elec": 69.23,
+      "pct_cook": 39.89,
+      "rank": 12
+    },
+    {
+      "state": "Enugu",
+      "households": 1201,
+      "avg_score": 52.73,
+      "pct_water": 86.34,
+      "pct_san": 41.8,
+      "pct_elec": 60.12,
+      "pct_cook": 17.15,
+      "rank": 13
+    },
+    {
+      "state": "Ekiti",
+      "households": 869,
+      "avg_score": 49.71,
+      "pct_water": 78.83,
+      "pct_san": 54.09,
+      "pct_elec": 60.3,
+      "pct_cook": 24.17,
+      "rank": 14
+    },
+    {
+      "state": "Ondo",
+      "households": 1289,
+      "avg_score": 48.93,
+      "pct_water": 83.63,
+      "pct_san": 56.4,
+      "pct_elec": 47.09,
+      "pct_cook": 34.37,
+      "rank": 15
+    },
+    {
+      "state": "Borno",
+      "households": 1185,
+      "avg_score": 47.66,
+      "pct_water": 76.71,
+      "pct_san": 77.89,
+      "pct_elec": 54.35,
+      "pct_cook": 4.56,
+      "rank": 16
+    },
+    {
+      "state": "Kwara",
+      "households": 1474,
+      "avg_score": 46.83,
+      "pct_water": 79.92,
+      "pct_san": 40.3,
+      "pct_elec": 70.08,
+      "pct_cook": 17.84,
+      "rank": 17
+    },
+    {
+      "state": "Kano",
+      "households": 979,
+      "avg_score": 45.49,
+      "pct_water": 62.31,
+      "pct_san": 52.6,
+      "pct_elec": 42.19,
+      "pct_cook": 7.25,
+      "rank": 18
+    },
+    {
+      "state": "Cross River",
+      "households": 872,
+      "avg_score": 44.29,
+      "pct_water": 53.9,
+      "pct_san": 47.13,
+      "pct_elec": 48.17,
+      "pct_cook": 11.58,
+      "rank": 19
+    },
+    {
+      "state": "Kaduna",
+      "households": 1089,
+      "avg_score": 42.22,
+      "pct_water": 63.45,
+      "pct_san": 54.45,
+      "pct_elec": 53.44,
+      "pct_cook": 10.28,
+      "rank": 20
+    },
+    {
+      "state": "Katsina",
+      "households": 920,
+      "avg_score": 39.89,
+      "pct_water": 76.2,
+      "pct_san": 34.67,
+      "pct_elec": 39.24,
+      "pct_cook": 6.52,
+      "rank": 21
+    },
+    {
+      "state": "Kogi",
+      "households": 1288,
+      "avg_score": 39.77,
+      "pct_water": 76.71,
+      "pct_san": 33.7,
+      "pct_elec": 57.14,
+      "pct_cook": 11.88,
+      "rank": 22
+    },
+    {
+      "state": "Zamfara",
+      "households": 819,
+      "avg_score": 38.08,
+      "pct_water": 76.19,
+      "pct_san": 49.69,
+      "pct_elec": 43.83,
+      "pct_cook": 3.3,
+      "rank": 23
+    },
+    {
+      "state": "Bayelsa",
+      "households": 1038,
+      "avg_score": 36.99,
+      "pct_water": 51.83,
+      "pct_san": 20.04,
+      "pct_elec": 65.61,
+      "pct_cook": 18.69,
+      "rank": 24
+    },
+    {
+      "state": "Yobe",
+      "households": 1107,
+      "avg_score": 36.28,
+      "pct_water": 72.27,
+      "pct_san": 47.7,
+      "pct_elec": 35.05,
+      "pct_cook": 2.8,
+      "rank": 25
+    },
+    {
+      "state": "Niger",
+      "households": 911,
+      "avg_score": 36.22,
+      "pct_water": 67.84,
+      "pct_san": 34.91,
+      "pct_elec": 53.13,
+      "pct_cook": 6.7,
+      "rank": 26
+    },
+    {
+      "state": "Adamawa",
+      "households": 1196,
+      "avg_score": 35.87,
+      "pct_water": 63.55,
+      "pct_san": 36.87,
+      "pct_elec": 33.7,
+      "pct_cook": 3.76,
+      "rank": 27
+    },
+    {
+      "state": "Gombe",
+      "households": 957,
+      "avg_score": 35.7,
+      "pct_water": 59.67,
+      "pct_san": 49.43,
+      "pct_elec": 45.25,
+      "pct_cook": 4.28,
+      "rank": 28
+    },
+    {
+      "state": "Nasarawa",
+      "households": 1201,
+      "avg_score": 35.0,
+      "pct_water": 57.37,
+      "pct_san": 45.05,
+      "pct_elec": 48.04,
+      "pct_cook": 6.24,
+      "rank": 29
+    },
+    {
+      "state": "Bauchi",
+      "households": 987,
+      "avg_score": 34.73,
+      "pct_water": 63.93,
+      "pct_san": 43.06,
+      "pct_elec": 30.8,
+      "pct_cook": 1.32,
+      "rank": 30
+    },
+    {
+      "state": "Benue",
+      "households": 1122,
+      "avg_score": 32.41,
+      "pct_water": 59.27,
+      "pct_san": 42.69,
+      "pct_elec": 38.24,
+      "pct_cook": 4.55,
+      "rank": 31
+    },
+    {
+      "state": "Ebonyi",
+      "households": 874,
+      "avg_score": 31.5,
+      "pct_water": 82.15,
+      "pct_san": 18.76,
+      "pct_elec": 23.11,
+      "pct_cook": 6.29,
+      "rank": 32
+    },
+    {
+      "state": "Jigawa",
+      "households": 970,
+      "avg_score": 30.09,
+      "pct_water": 85.36,
+      "pct_san": 35.26,
+      "pct_elec": 14.12,
+      "pct_cook": 1.44,
+      "rank": 33
+    },
+    {
+      "state": "Kebbi",
+      "households": 994,
+      "avg_score": 29.63,
+      "pct_water": 63.08,
+      "pct_san": 28.27,
+      "pct_elec": 47.28,
+      "pct_cook": 2.21,
+      "rank": 34
+    },
+    {
+      "state": "Plateau",
+      "households": 1151,
+      "avg_score": 27.71,
+      "pct_water": 52.13,
+      "pct_san": 32.49,
+      "pct_elec": 27.89,
+      "pct_cook": 12.77,
+      "rank": 35
+    },
+    {
+      "state": "Sokoto",
+      "households": 740,
+      "avg_score": 27.24,
+      "pct_water": 35.68,
+      "pct_san": 28.92,
+      "pct_elec": 43.78,
+      "pct_cook": 3.92,
+      "rank": 36
+    },
+    {
+      "state": "Taraba",
+      "households": 996,
+      "avg_score": 20.43,
+      "pct_water": 33.73,
+      "pct_san": 26.71,
+      "pct_elec": 18.27,
+      "pct_cook": 1.71,
+      "rank": 37
+    }
+  ],
+  "gaps": [
+    {
+      "area": "RURAL",
+      "quintile": 1,
+      "avg_score": 13.35
+    },
+    {
+      "area": "RURAL",
+      "quintile": 2,
+      "avg_score": 27.65
+    },
+    {
+      "area": "RURAL",
+      "quintile": 3,
+      "avg_score": 47.85
+    },
+    {
+      "area": "RURAL",
+      "quintile": 4,
+      "avg_score": 64.95
+    },
+    {
+      "area": "RURAL",
+      "quintile": 5,
+      "avg_score": 82.63
+    },
+    {
+      "area": "URBAN",
+      "quintile": 1,
+      "avg_score": 25.99
+    },
+    {
+      "area": "URBAN",
+      "quintile": 2,
+      "avg_score": 35.12
+    },
+    {
+      "area": "URBAN",
+      "quintile": 3,
+      "avg_score": 53.74
+    },
+    {
+      "area": "URBAN",
+      "quintile": 4,
+      "avg_score": 71.51
+    },
+    {
+      "area": "URBAN",
+      "quintile": 5,
+      "avg_score": 88.09
+    }
+  ],
+  "pred": [
+    {
+      "state": "Taraba",
+      "baseline": 20.43,
+      "linear_regression_2024": 29.9,
+      "weighted_trend_2024": 27.26
+    },
+    {
+      "state": "Sokoto",
+      "baseline": 27.24,
+      "linear_regression_2024": 33.92,
+      "weighted_trend_2024": 35.71
+    },
+    {
+      "state": "Plateau",
+      "baseline": 27.71,
+      "linear_regression_2024": 37.76,
+      "weighted_trend_2024": 35.0
+    },
+    {
+      "state": "Kebbi",
+      "baseline": 29.63,
+      "linear_regression_2024": 32.52,
+      "weighted_trend_2024": 38.05
+    },
+    {
+      "state": "Jigawa",
+      "baseline": 30.09,
+      "linear_regression_2024": 25.97,
+      "weighted_trend_2024": 35.73
+    },
+    {
+      "state": "Ebonyi",
+      "baseline": 31.5,
+      "linear_regression_2024": 33.11,
+      "weighted_trend_2024": 37.48
+    },
+    {
+      "state": "Benue",
+      "baseline": 32.41,
+      "linear_regression_2024": 36.06,
+      "weighted_trend_2024": 39.49
+    },
+    {
+      "state": "Bauchi",
+      "baseline": 34.73,
+      "linear_regression_2024": 32.24,
+      "weighted_trend_2024": 41.52
+    },
+    {
+      "state": "Nasarawa",
+      "baseline": 35.0,
+      "linear_regression_2024": 42.14,
+      "weighted_trend_2024": 43.05
+    },
+    {
+      "state": "Gombe",
+      "baseline": 35.7,
+      "linear_regression_2024": 36.55,
+      "weighted_trend_2024": 43.39
+    },
+    {
+      "state": "Adamawa",
+      "baseline": 35.87,
+      "linear_regression_2024": 32.7,
+      "weighted_trend_2024": 42.64
+    },
+    {
+      "state": "Niger",
+      "baseline": 36.22,
+      "linear_regression_2024": 43.22,
+      "weighted_trend_2024": 44.22
+    },
+    {
+      "state": "Yobe",
+      "baseline": 36.28,
+      "linear_regression_2024": 29.93,
+      "weighted_trend_2024": 43.52
+    },
+    {
+      "state": "Bayelsa",
+      "baseline": 36.99,
+      "linear_regression_2024": 47.13,
+      "weighted_trend_2024": 45.16
+    },
+    {
+      "state": "Zamfara",
+      "baseline": 38.08,
+      "linear_regression_2024": 34.32,
+      "weighted_trend_2024": 45.17
+    },
+    {
+      "state": "Kogi",
+      "baseline": 39.77,
+      "linear_regression_2024": 47.32,
+      "weighted_trend_2024": 47.72
+    },
+    {
+      "state": "Katsina",
+      "baseline": 39.89,
+      "linear_regression_2024": 36.42,
+      "weighted_trend_2024": 46.94
+    },
+    {
+      "state": "Kaduna",
+      "baseline": 42.22,
+      "linear_regression_2024": 46.12,
+      "weighted_trend_2024": 49.57
+    },
+    {
+      "state": "Cross River",
+      "baseline": 44.29,
+      "linear_regression_2024": 39.53,
+      "weighted_trend_2024": 50.83
+    },
+    {
+      "state": "Kano",
+      "baseline": 45.49,
+      "linear_regression_2024": 40.71,
+      "weighted_trend_2024": 51.86
+    },
+    {
+      "state": "Kwara",
+      "baseline": 46.83,
+      "linear_regression_2024": 52.17,
+      "weighted_trend_2024": 54.91
+    },
+    {
+      "state": "Borno",
+      "baseline": 47.66,
+      "linear_regression_2024": 46.0,
+      "weighted_trend_2024": 55.29
+    },
+    {
+      "state": "Ondo",
+      "baseline": 48.93,
+      "linear_regression_2024": 53.32,
+      "weighted_trend_2024": 55.7
+    },
+    {
+      "state": "Ekiti",
+      "baseline": 49.71,
+      "linear_regression_2024": 50.91,
+      "weighted_trend_2024": 57.4
+    },
+    {
+      "state": "Enugu",
+      "baseline": 52.73,
+      "linear_regression_2024": 49.89,
+      "weighted_trend_2024": 59.03
+    },
+    {
+      "state": "Oyo",
+      "baseline": 53.04,
+      "linear_regression_2024": 55.03,
+      "weighted_trend_2024": 60.65
+    },
+    {
+      "state": "Rivers",
+      "baseline": 57.08,
+      "linear_regression_2024": 59.14,
+      "weighted_trend_2024": 64.1
+    },
+    {
+      "state": "Delta",
+      "baseline": 59.29,
+      "linear_regression_2024": 60.74,
+      "weighted_trend_2024": 65.95
+    },
+    {
+      "state": "Osun",
+      "baseline": 60.28,
+      "linear_regression_2024": 55.18,
+      "weighted_trend_2024": 66.81
+    },
+    {
+      "state": "Imo",
+      "baseline": 61.65,
+      "linear_regression_2024": 57.13,
+      "weighted_trend_2024": 67.13
+    },
+    {
+      "state": "Abia",
+      "baseline": 62.05,
+      "linear_regression_2024": 59.83,
+      "weighted_trend_2024": 68.5
+    },
+    {
+      "state": "Akwa Ibom",
+      "baseline": 62.4,
+      "linear_regression_2024": 50.85,
+      "weighted_trend_2024": 67.41
+    },
+    {
+      "state": "Ogun",
+      "baseline": 62.85,
+      "linear_regression_2024": 64.21,
+      "weighted_trend_2024": 68.88
+    },
+    {
+      "state": "Edo",
+      "baseline": 66.02,
+      "linear_regression_2024": 65.62,
+      "weighted_trend_2024": 71.88
+    },
+    {
+      "state": "Anambra",
+      "baseline": 66.89,
+      "linear_regression_2024": 64.29,
+      "weighted_trend_2024": 71.84
+    },
+    {
+      "state": "FCT",
+      "baseline": 70.36,
+      "linear_regression_2024": 76.43,
+      "weighted_trend_2024": 75.58
+    },
+    {
+      "state": "Lagos",
+      "baseline": 84.21,
+      "linear_regression_2024": 87.41,
+      "weighted_trend_2024": 87.46
+    }
+  ],
+  "metrics": [
+    {
+      "method": "LINEAR_REGRESSION",
+      "mae": 4.2108,
+      "rmse": 5.0861
+    },
+    {
+      "method": "WEIGHTED_TREND",
+      "mae": 6.7927,
+      "rmse": 6.8813
+    }
+  ],
+  "findings": [
+    "Urban-rural gap: urban households average 69.61% service access vs 35.14% in rural areas (gap 34.47 points). The gap is widest for electricity (45.4 pts), sanitation (44.86 pts) and clean cooking (35.46 pts).",
+    "Wealth gradient: households in the richest quintile average 85.36% vs 19.67% in the poorest quintile (gap 65.69 points). Electricity access alone is 99.91% for the richest vs 10.03% for the poorest.",
+    "State inequality: Lagos ranks first at 84.21% while Taraba ranks last at 20.43% (gap 63.78 points). Clean cooking is the weakest service nationally at 19.23%, so low-ranked states are mainly held back by cooking fuel and sanitation."
+  ],
+  "overall": {
+    "water": 74.12,
+    "sanitation": 51.49,
+    "electricity": 56.54,
+    "cooking": 19.23,
+    "handwash": 22.61
+  }
+}

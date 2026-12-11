@@ -1,0 +1,115 @@
+{
+  "generated_at": "2026-12-04T03:34:52+00:00",
+  "load": {
+    "source_file": "hh_selected.csv (Nigeria MICS 2021 hh)",
+    "total_rows": 41532,
+    "loaded_rows": 39632,
+    "rejected_rows": 1900,
+    "scored_rows": 39529,
+    "insufficient_rows": 103,
+    "rejection_pct": 4.57
+  },
+  "overall_access_pct": {
+    "water": 74.12,
+    "sanitation": 51.49,
+    "electricity": 56.54,
+    "cooking": 19.23,
+    "handwash": 22.61
+  },
+  "weakest_service": "cooking",
+  "urban_avg": 69.61,
+  "rural_avg": 35.14,
+  "urban_rural_gap": 34.47,
+  "urban_rural_detail": {
+    "electricity_gap": 45.4,
+    "sanitation_gap": 44.86,
+    "cooking_gap": 35.46
+  },
+  "poor_avg": 19.67,
+  "rich_avg": 85.36,
+  "wealth_gap": 65.69,
+  "best_state": {
+    "name": "Lagos",
+    "score": 84.21
+  },
+  "worst_state": {
+    "name": "Taraba",
+    "score": 20.43
+  },
+  "state_gap": 63.78,
+  "prediction": {
+    "linear_regression": {
+      "mae": 4.2108,
+      "rmse": 5.0861
+    },
+    "weighted_trend": {
+      "mae": 6.7927,
+      "rmse": 6.8813
+    },
+    "states_below_40": [
+      "Jigawa",
+      "Taraba",
+      "Yobe",
+      "Bauchi",
+      "Kebbi",
+      "Adamawa",
+      "Ebonyi",
+      "Sokoto",
+      "Zamfara",
+      "Benue",
+      "Katsina",
+      "Gombe",
+      "Plateau",
+      "Cross River"
+    ]
+  },
+  "findings": [
+    "Urban-rural gap: urban households average 69.61% service access vs 35.14% in rural areas (gap 34.47 points). The gap is widest for electricity (45.4 pts), sanitation (44.86 pts) and clean cooking (35.46 pts).",
+    "Wealth gradient: households in the richest quintile average 85.36% vs 19.67% in the poorest quintile (gap 65.69 points). Electricity access alone is 99.91% for the richest vs 10.03% for the poorest.",
+    "State inequality: Lagos ranks first at 84.21% while Taraba ranks last at 20.43% (gap 63.78 points). Clean cooking is the weakest service nationally at 19.23%, so low-ranked states are mainly held back by cooking fuel and sanitation."
+  ],
+  "top5": [
+    {
+      "state_name": "Lagos",
+      "avg_access_score": 84.21
+    },
+    {
+      "state_name": "FCT",
+      "avg_access_score": 70.36
+    },
+    {
+      "state_name": "Anambra",
+      "avg_access_score": 66.89
+    },
+    {
+      "state_name": "Edo",
+      "avg_access_score": 66.02
+    },
+    {
+      "state_name": "Ogun",
+      "avg_access_score": 62.85
+    }
+  ],
+  "bottom5": [
+    {
+      "state_name": "Jigawa",
+      "avg_access_score": 30.09
+    },
+    {
+      "state_name": "Kebbi",
+      "avg_access_score": 29.63
+    },
+    {
+      "state_name": "Plateau",
+      "avg_access_score": 27.71
+    },
+    {
+      "state_name": "Sokoto",
+      "avg_access_score": 27.24
+    },
+    {
+      "state_name": "Taraba",
+      "avg_access_score": 20.43
+    }
+  ]
+}

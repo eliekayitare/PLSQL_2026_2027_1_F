@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Household Service-Access Equity Monitor | Mpole Qketzia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">
+      <div class="brand-mark">HE</div>
+      <div>
+        <div class="brand-title">Equity Monitor</div>
+        <div class="brand-sub">Nigeria MICS 2021</div>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#analysis">Analysis</a>
+      <a href="#findings">Findings</a>
+      <a href="#prediction">Prediction</a>
+      <a href="#ask-ai">Ask AI</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-content">
+      <p class="eyebrow">INSY 8311 • Database Development with PL/SQL</p>
+      <h1>Household Service-Access <span>Equity Monitor</span></h1>
+      <p class="hero-text">A data-driven system that tracks access to safe water, sanitation, electricity, clean cooking, and handwashing across Nigerian households. Built by Mpole Qketzia (29027) using Nigeria MICS 2021 household data.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#analysis">Explore Analysis</a>
+        <a class="btn btn-secondary" href="#ask-ai">Ask the System</a>
+      </div>
+    </div>
+    <div class="hero-panel">
+      <div class="panel-card">
+        <div class="panel-label">Project Snapshot</div>
+        <div class="snapshot-grid">
+          <div><span class="snap-num" id="snap-total">-</span><span class="snap-label">Raw records</span></div>
+          <div><span class="snap-num" id="snap-clean">-</span><span class="snap-label">Clean records</span></div>
+          <div><span class="snap-num" id="snap-scored">-</span><span class="snap-label">Scored households</span></div>
+          <div><span class="snap-num" id="snap-rejected">-</span><span class="snap-label">Rejected rows</span></div>
+        </div>
+        <div class="panel-note">Data source: Nigeria MICS 2021 (Round 6), Household file.</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="dashboard" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Dashboard</p>
+        <h2>Key indicators at a glance</h2>
+        <p>Summary metrics from the cleaned and scored household dataset.</p>
+      </div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h3>Data quality summary</h3><span class="badge">Q5</span></div>
+          <div class="table-wrap"><table id="quality-table"><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody></tbody></table></div>
+          <div id="rejection-list" class="rejection-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Top & bottom states by score</h3><span class="badge">Q4</span></div>
+          <canvas id="rankChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="analysis" class="section section-alt">
+      <div class="section-head">
+        <p class="eyebrow">Analysis</p>
+        <h2>Service access patterns and equity gaps</h2>
+        <p>Charts answer the proposal questions using cleaned MICS 2021 household data.</p>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h3>Average score by wealth quintile & area</h3><span class="badge">Q2</span></div>
+          <canvas id="gapChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Service access by state (top 10)</h3><span class="badge">Q1/Q3</span></div>
+          <canvas id="serviceChart"></canvas>
+        </div>
+      </div>
+      <div class="card full-card">
+        <div class="card-head"><h3>State ranking table</h3><span class="badge">Q4</span></div>
+        <div class="table-wrap"><table id="ranking-table"><thead><tr><th>Rank</th><th>State</th><th>Households</th><th>Avg score</th><th>Water %</th><th>Sanitation %</th><th>Electricity %</th><th>Clean cooking %</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="findings" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Findings</p>
+        <h2>What the data tells us</h2>
+        <p>Three key findings generated from the cleaned and scored dataset.</p>
+      </div>
+      <div class="findings-grid" id="findings-grid"></div>
+    </section>
+
+    <section id="prediction" class="section section-alt">
+      <div class="section-head">
+        <p class="eyebrow">Prediction</p>
+        <h2>2024 projected state access scores</h2>
+        <p>Two methods compared: Linear Regression and Weighted Trend. Predictions are used to flag low-access states.</p>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h3>Method comparison by state</h3><span class="badge">2 methods</span></div>
+          <canvas id="predChart"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Model metrics</h3><span class="badge">MAE/RMSE</span></div>
+          <div class="table-wrap"><table id="metrics-table"><thead><tr><th>Method</th><th>MAE</th><th>RMSE</th></tr></thead><tbody></tbody></table></div>
+          <div class="note-box">
+            <strong>How prediction is used:</strong> states projected below 40% are flagged for planning intervention. This is a documented projection (single survey period), so both methods are compared transparently.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ask-ai" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Ask Your System</p>
+        <h2>Ask questions in plain language</h2>
+        <p>The AI answers only from approved project data. It does not modify data and should not invent values.</p>
+      </div>
+      <div class="ai-layout">
+        <div class="card ai-card">
+          <div class="chat-log" id="chat-log">
+            <div class="msg bot">Hi Mpole. Ask me about state rankings, equity gaps, load quality, or predictions. I’ll answer from the approved project data only.</div>
+          </div>
+          <div class="chat-input-row">
+            <input id="chat-input" type="text" placeholder="e.g., Which state has the lowest service access score?" />
+            <button class="btn btn-primary" id="send-btn">Send</button>
+          </div>
+          <div class="chat-options">
+            <label><input type="checkbox" id="use-ollama"> Use local Ollama</label>
+            <input id="ollama-model" type="text" value="llama3.2" class="small-input" title="Ollama model">
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Try these questions</h3></div>
+          <div class="suggestions" id="suggestions">
+            <button class="suggestion">Which state has the lowest service access score?</button>
+            <button class="suggestion">Which state has the highest service access score?</button>
+            <button class="suggestion">What is the urban vs rural gap?</button>
+            <button class="suggestion">How many rows were loaded and rejected?</button>
+            <button class="suggestion">Which states are predicted below 40% in 2024?</button>
+          </div>
+          <div class="note-box" style="margin-top:16px;">
+            <strong>Safety rule:</strong> AI reads only approved views/data. No DML, no invented numbers.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>Household Service-Access Equity Monitor • Mpole Qketzia (29027) • INSY 8311</div>
+    <div>Nigeria MICS 2021 | Oracle/PLSQL Project + Web Interface</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

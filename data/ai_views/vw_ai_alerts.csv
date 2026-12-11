@@ -1,0 +1,4 @@
+alert_type,scope_level,scope_id,metric_name,metric_value,threshold_value,alert_message
+INSUFFICIENT_DATA,HOUSEHOLD,multiple,SCORE_STATUS,103.0,,103 households had insufficient data for scoring.
+LOW_ACCESS,STATE,"Katsina,Kogi,Zamfara,Bayelsa,Yobe,Niger,Adamawa,Gombe,Nasarawa,Bauchi,Benue,Ebonyi,Jigawa,Kebbi,Plateau,Sokoto,Taraba",AVG_SERVICE_ACCESS_SCORE,,40.0,"States below the 40% composite-access threshold: Katsina, Kogi, Zamfara, Bayelsa, Yobe, Niger, Adamawa, Gombe, Nasarawa, Bauchi, Benue, Ebonyi, Jigawa, Kebbi, Plateau, Sokoto, Taraba"
+PREDICTED_LOW_ACCESS,STATE,"Jigawa, Taraba, Yobe, Bauchi, Kebbi, Adamawa, Ebonyi, Sokoto, Zamfara, Benue, Katsina, Gombe, Plateau, Cross River",PREDICTED_SCORE_2024,,40.0,"States projected below 40% by at least one 2024 method: Jigawa, Taraba, Yobe, Bauchi, Kebbi, Adamawa, Ebonyi, Sokoto, Zamfara, Benue, Katsina, Gombe, Plateau, Cross River"

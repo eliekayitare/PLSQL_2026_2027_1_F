@@ -1,0 +1,111 @@
+============================================================
+HOUSEHOLD SERVICE-ACCESS EQUITY MONITOR - ORACLE XE EVIDENCE
+Nigeria MICS 2021 | Student: Mpole Qketzia (29027)
+============================================================
+
+SCHEMA OBJECTS
+
+OBJECT_TYPE                OBJECTS                                                                                                                                                                                                              
+----------------------- ----------                                                                                                                                                                                                              
+INDEX                           33                                                                                                                                                                                                              
+PACKAGE                          6                                                                                                                                                                                                              
+PACKAGE BODY                     6                                                                                                                                                                                                              
+PROCEDURE                        1                                                                                                                                                                                                              
+SEQUENCE                        10                                                                                                                                                                                                              
+TABLE                           17                                                                                                                                                                                                              
+TRIGGER                          7                                                                                                                                                                                                              
+VIEW                            15                                                                                                                                                                                                              
+
+BASE_TABLES                                                                                                                                                                                                                                     
+-----------                                                                                                                                                                                                                                     
+         17                                                                                                                                                                                                                                     
+
+LOAD AND CLEANING SUMMARY
+
+  BATCH_ID STATUS               TOTAL_ROWS LOADED_ROWS REJECTED_ROWS                                                                                                                                                                            
+---------- -------------------- ---------- ----------- -------------                                                                                                                                                                            
+         1 COMPLETED                 41532       39632          1900                                                                                                                                                                            
+
+REJECT_REASON                                                                                                                                                                                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  REJECTED                                                                                                                                                                                                                                      
+----------                                                                                                                                                                                                                                      
+Wealth quintile windex5=0 is out of range (1..5).                                                                                                                                                                                               
+      1900                                                                                                                                                                                                                                      
+                                                                                                                                                                                                                                                
+
+SCORING STATUS
+
+SCORE_STATUS                   HOUSEHOLDS                                                                                                                                                                                                       
+------------------------------ ----------                                                                                                                                                                                                       
+COMPUTED                            39529                                                                                                                                                                                                       
+INSUFFICIENT_DATA                     103                                                                                                                                                                                                       
+
+Q4 STATE RANKING - TOP 5
+
+SCORE_RANK STATE_NAME                                                   AVG_ACCESS_SCORE                                                                                                                                                        
+---------- ------------------------------------------------------------ ----------------                                                                                                                                                        
+         1 LAGOS                                                                   84.21                                                                                                                                                        
+         2 FCT                                                                     70.36                                                                                                                                                        
+         3 ANAMBRA                                                                 66.89                                                                                                                                                        
+         4 EDO                                                                     66.02                                                                                                                                                        
+         5 OGUN                                                                    62.85                                                                                                                                                        
+
+Q4 STATE RANKING - BOTTOM 5
+
+SCORE_RANK STATE_NAME                                                   AVG_ACCESS_SCORE                                                                                                                                                        
+---------- ------------------------------------------------------------ ----------------                                                                                                                                                        
+        33 JIGAWA                                                                  30.09                                                                                                                                                        
+        34 KEBBI                                                                   29.63                                                                                                                                                        
+        35 PLATEAU                                                                 27.71                                                                                                                                                        
+        36 SOKOTO                                                                  27.24                                                                                                                                                        
+        37 TARABA                                                                  20.43                                                                                                                                                        
+
+PREDICTION MODEL METRICS
+
+METHOD_NAME                                                         MAE       RMSE                                                                                                                                                              
+------------------------------------------------------------ ---------- ----------                                                                                                                                                              
+LINEAR_REGRESSION                                                4.2108     5.0861                                                                                                                                                              
+WEIGHTED_TREND                                                   6.7927     6.8813                                                                                                                                                              
+
+ALERTS
+
+ALERT_TYPE                                   ALERTS                                                                                                                                                                                             
+---------------------------------------- ----------                                                                                                                                                                                             
+INSUFFICIENT_DATA                               103                                                                                                                                                                                             
+LOW_ACCESS                                       17                                                                                                                                                                                             
+PREDICTED_LOW_ACCESS                             14                                                                                                                                                                                             
+
+AUDIT HISTORY
+
+AUDIT_ROWS                                                                                                                                                                                                                                      
+----------                                                                                                                                                                                                                                      
+    158828                                                                                                                                                                                                                                      
+
+TABLE_NAME                                                   ACTION_TYPE             ENTRIES                                                                                                                                                    
+------------------------------------------------------------ -------------------- ----------                                                                                                                                                    
+EQUITY_SCORES                                                INSERT                    39632                                                                                                                                                    
+EQUITY_SCORES                                                UPDATE                    79564                                                                                                                                                    
+HOUSEHOLDS                                                   INSERT                    39632                                                                                                                                                    
+
+TRIGGER 1 - SCORE CROSSING BELOW 40 CREATES AN ALERT
+Trigger 1 fired: household 1 80% -> 39%; alerts=1                                                                                                                                                                                               
+
+TRIGGER 2 - REJECTED ROW UPDATES LOAD_LOG AUTOMATICALLY
+Trigger 2 fired: load_log.rejected_rows 1900 -> 1901                                                                                                                                                                                            
+
+TRIGGER 3 - INVALID USER STATUS IS BLOCKED
+Trigger 3 fired: ORA-20030: Invalid user status "BROKEN". Allowed values: ACTIVE, INACTIVE.
+ORA-06512: at "MICS_APP.TRG_USER_STATUS_GUARD", line 5
+ORA-04088: error during execution of trigger 'MICS_APP.TRG_USER_STATUS_GUARD'                
+
+TRIGGER 4 - INVALID HOUSEHOLD REFERENCE IS BLOCKED
+Trigger 4 fired: ORA-20021: Invalid state_id 99. Must exist in REF_STATES.
+ORA-06512: at "MICS_APP.TRG_HOUSEHOLD_REF_GUARD", line 9
+ORA-04088: error during execution of trigger 'MICS_APP.TRG_HOUSEHOLD_REF_GUARD'                             
+
+SECURITY - PLANNER CANNOT RUN A DATA_OFFICER ACTION
+Role check: ORA-20012: Access denied: user "planner1" with role "PLANNER" is not authorized for this action. Allowed roles: 2 role(s) configured.                                                                                               
+
+SECURITY - INACTIVE ACCOUNT CANNOT PERFORM ANY ACTION
+Active check: ORA-20011: Access denied: user "inactive_user" is inactive. Activate the account before performing actions.                                                                                                                       

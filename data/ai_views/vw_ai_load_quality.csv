@@ -1,0 +1,2 @@
+source_file,total_rows,loaded_rows,rejected_rows,scored_rows,insufficient_rows,rejection_pct
+hh_selected.csv (Nigeria MICS 2021 hh),41532,39632,1900,39529,103,4.57
