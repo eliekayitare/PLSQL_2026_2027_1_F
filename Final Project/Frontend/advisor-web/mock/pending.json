@@ -1,0 +1,7 @@
+[
+  {"contribution_id":5001,"table":"sector_alias","row_key":"60","column":"alias_text","old_value":"Kimironko","new_value":"Kimironko Centre","kind":"CORRECTION","note":"Commonly used local name","submitted_at":"2026-12-10T08:30:00Z","status":"PENDING"},
+  {"contribution_id":5002,"table":"activity","row_key":"A108","column":"peak_kw","old_value":"80","new_value":"75","kind":"CORRECTION","note":"A bakery update supplied by the owner","submitted_at":"2026-12-10T09:10:00Z","status":"PENDING"},
+  {"contribution_id":5003,"table":"station","row_key":"4","column":"current_place_name","old_value":"Kigali","new_value":"Kigali Grid Station","kind":"CORRECTION","note":"Correcting the current station label","submitted_at":"2026-12-10T10:15:00Z","status":"PENDING"},
+  {"contribution_id":5004,"table":"sector_zone","row_key":"60:R1","column":"zone_code","old_value":"R1","new_value":"R2","kind":"CORRECTION","note":"Resident zone report","submitted_at":"2026-12-10T11:25:00Z","status":"PENDING"},
+  {"contribution_id":5005,"table":"activity","row_key":"A109","column":"typical_kw","old_value":"80","new_value":"95","kind":"CORRECTION","note":"Cold storage equipment usually uses more power","submitted_at":"2026-12-10T12:40:00Z","status":"PENDING"}
+]

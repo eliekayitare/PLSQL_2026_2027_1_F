@@ -1,0 +1,49 @@
+{
+  "tables": [
+    {
+      "name": "sector_alias",
+      "primary_key": "alias_id",
+      "allowed_columns": ["sector_id", "alias_text", "alias_kind"],
+      "columns": [
+        {"name":"alias_id","data_type":"NUMBER","length":null,"nullable":false,"comment":"Unique alias identifier","allowed_change":false},
+        {"name":"sector_id","data_type":"NUMBER","length":null,"nullable":false,"comment":"Sector","allowed_change":true,"foreign_key":{"table":"sector","referenced_key":"sector_id","display_column":"sector_name"},"options":[{"value":"60","label":"Kimironko"},{"value":"4","label":"Remera"},{"value":"51","label":"Gisenyi"},{"value":"12","label":"Gikondo"},{"value":"34","label":"Nyamirambo"}]},
+        {"name":"alias_text","data_type":"VARCHAR2","length":200,"nullable":false,"comment":"Name or alias text","allowed_change":true},
+        {"name":"alias_kind","data_type":"VARCHAR2","length":30,"nullable":false,"comment":"Alias category","allowed_change":true,"options":[{"value":"OLD_NAME","label":"Old name"},{"value":"NICKNAME","label":"Nickname"},{"value":"SPELLING","label":"Spelling"},{"value":"NEIGHBOURHOOD","label":"Neighbourhood"},{"value":"LANDMARK","label":"Landmark"}]}
+      ]
+    },
+    {
+      "name": "activity",
+      "primary_key": "activity_id",
+      "allowed_columns": ["activity_name", "category_code", "scale_code", "min_kw", "typical_kw", "peak_kw", "zoning_group_code"],
+      "columns": [
+        {"name":"activity_id","data_type":"VARCHAR2","length":20,"nullable":false,"comment":"Unique activity identifier","allowed_change":false},
+        {"name":"activity_name","data_type":"VARCHAR2","length":200,"nullable":false,"comment":"Activity name","allowed_change":true},
+        {"name":"category_code","data_type":"VARCHAR2","length":30,"nullable":false,"comment":"Activity category","allowed_change":true,"options":[{"value":"RESIDENTIAL","label":"Residential"},{"value":"COMMERCIAL","label":"Commercial"},{"value":"INDUSTRIAL","label":"Industrial"},{"value":"AGRICULTURAL","label":"Agricultural"},{"value":"INSTITUTIONAL","label":"Institutional"},{"value":"PUBLIC","label":"Public"}]},
+        {"name":"scale_code","data_type":"VARCHAR2","length":30,"nullable":true,"comment":"Activity scale","allowed_change":true,"options":[{"value":"SMALL","label":"Small"},{"value":"MEDIUM","label":"Medium"},{"value":"LARGE","label":"Large"}]},
+        {"name":"min_kw","data_type":"NUMBER","length":null,"nullable":true,"comment":"Minimum estimated power in kW","allowed_change":true},
+        {"name":"typical_kw","data_type":"NUMBER","length":null,"nullable":true,"comment":"Typical estimated power in kW","allowed_change":true},
+        {"name":"peak_kw","data_type":"NUMBER","length":null,"nullable":true,"comment":"Peak estimated power in kW","allowed_change":true},
+        {"name":"zoning_group_code","data_type":"VARCHAR2","length":30,"nullable":true,"comment":"Zoning group","allowed_change":true,"options":[{"value":"HOME","label":"Home"},{"value":"COMMERCIAL","label":"Commercial"},{"value":"INDUSTRIAL","label":"Industrial"},{"value":"AGRICULTURAL","label":"Agricultural"}]}
+      ]
+    },
+    {
+      "name": "sector_zone",
+      "primary_key": "sector_zone_id",
+      "allowed_columns": ["sector_id", "zone_code"],
+      "columns": [
+        {"name":"sector_zone_id","data_type":"NUMBER","length":null,"nullable":false,"comment":"Unique sector-zone record","allowed_change":false},
+        {"name":"sector_id","data_type":"NUMBER","length":null,"nullable":false,"comment":"Sector","allowed_change":true,"foreign_key":{"table":"sector","referenced_key":"sector_id","display_column":"sector_name"},"options":[{"value":"60","label":"Kimironko"},{"value":"4","label":"Remera"},{"value":"51","label":"Gisenyi"},{"value":"12","label":"Gikondo"},{"value":"34","label":"Nyamirambo"}]},
+        {"name":"zone_code","data_type":"VARCHAR2","length":30,"nullable":false,"comment":"Zone","allowed_change":true,"foreign_key":{"table":"zone","referenced_key":"zone_code","display_column":"zone_name"},"options":[{"value":"R1","label":"R1 - Low density residential"},{"value":"R2","label":"R2 - Residential"},{"value":"C1","label":"C1 - Commercial"},{"value":"I1","label":"I1 - Industrial"}]}
+      ]
+    },
+    {
+      "name": "station",
+      "primary_key": "station_id",
+      "allowed_columns": ["current_place_name"],
+      "columns": [
+        {"name":"station_id","data_type":"NUMBER","length":null,"nullable":false,"comment":"Unique station identifier","allowed_change":false},
+        {"name":"current_place_name","data_type":"VARCHAR2","length":200,"nullable":false,"comment":"Current station place name","allowed_change":true}
+      ]
+    }
+  ]
+}

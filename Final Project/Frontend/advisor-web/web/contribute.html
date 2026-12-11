@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contribute - Outage Prevention Advisor</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Outage Prevention Advisor</a>
+    <nav aria-label="Main navigation"><a href="/">Ask</a><a href="/contribute.html">Contribute</a><a href="/admin.html">Admin</a><a href="/help.html">Tools & help</a></nav>
+  </header>
+  <main>
+    <h1>Contribute information</h1>
+    <p>Guest contributions are published immediately and marked as not verified.</p>
+    <section class="ask-panel">
+      <form id="contribute-form">
+        <label for="table-select">Table</label>
+        <select id="table-select" required></select>
+        <label for="kind-select">Kind</label>
+        <select id="kind-select" required>
+          <option value="">Choose kind</option>
+          <option value="CORRECTION">Correction</option>
+          <option value="NEW_ROW">New row</option>
+          <option value="MISSING">Missing</option>
+        </select>
+        <label for="row-key">Row key</label>
+        <input id="row-key" name="row_key" maxlength="100" required>
+        <div id="dynamic-fields"></div>
+        <label for="note">Note</label>
+        <textarea id="note" maxlength="1000" rows="3"></textarea>
+        <button id="contribute-submit" type="submit">Submit contribution</button>
+      </form>
+      <div id="contribution-result" aria-live="polite"></div>
+    </section>
+    <section>
+      <h2>Your recent contributions</h2>
+      <div id="recent-contributions"></div>
+    </section>
+  </main>
+  <script type="module" src="/js/contribute.js"></script>
+</body>
+</html>

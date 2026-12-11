@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outage Prevention Advisor</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Outage Prevention Advisor</a>
+    <nav aria-label="Main navigation"><a href="/">Ask</a><a href="/contribute.html">Contribute</a><a href="/admin.html">Admin</a><a href="/help.html">Tools & help</a></nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Rwanda zoning and power guide</p>
+      <h1 id="page-title">Can this activity work at this place?</h1>
+      <p>Ask in plain language. Answers use simulated zoning and estimated power data.</p>
+    </section>
+    <section class="ask-panel" aria-label="Ask a question">
+      <form id="ask-form">
+        <label for="question">Your question</label>
+        <textarea id="question" maxlength="500" rows="3" placeholder="Can I open a bakery in Remera?" required></textarea>
+        <div class="example-row" id="examples" aria-label="Example questions"></div>
+        <button id="ask-submit" type="submit">Get answer</button>
+      </form>
+    </section>
+    <section id="result" class="result-region" aria-live="polite"></section>
+  </main>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

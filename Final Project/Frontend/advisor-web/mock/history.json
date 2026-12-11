@@ -1,0 +1,12 @@
+[
+  {"when":"2026-12-10T07:10:00Z","who":"system","role":"ADMIN","table":"activity","row_key":"A108","action":"EDIT","old_value":"85","new_value":"80","contribution_id":null},
+  {"when":"2026-12-09T14:15:00Z","who":"M. Uwase","role":"ADMIN","table":"sector_alias","row_key":"60","action":"APPROVE","old_value":"Kimironko","new_value":"Kimironko Market","contribution_id":4998},
+  {"when":"2026-12-09T13:00:00Z","who":"M. Uwase","role":"ADMIN","table":"sector_alias","row_key":"60","action":"REJECT","old_value":null,"new_value":"Kimironko Hill","contribution_id":4997},
+  {"when":"2026-12-08T16:45:00Z","who":"system","role":"ADMIN","table":"station","row_key":"4","action":"EDIT","old_value":"Kigali","new_value":"KIGALI","contribution_id":null},
+  {"when":"2026-12-08T10:20:00Z","who":"J. Habimana","role":"ADMIN","table":"sector_zone","row_key":"60:R1","action":"APPROVE","old_value":"R1","new_value":"R2","contribution_id":4995},
+  {"when":"2026-12-07T18:30:00Z","who":"J. Habimana","role":"ADMIN","table":"activity","row_key":"A109","action":"EDIT","old_value":"90","new_value":"80","contribution_id":null},
+  {"when":"2026-12-07T12:10:00Z","who":"Guest","role":"GUEST","table":"activity","row_key":"A109","action":"SUBMIT","old_value":"80","new_value":"95","contribution_id":4993},
+  {"when":"2026-12-06T09:05:00Z","who":"system","role":"ADMIN","table":"station","row_key":"8","action":"EDIT","old_value":"Rubavu","new_value":"RUBAVU","contribution_id":null},
+  {"when":"2026-12-05T15:35:00Z","who":"M. Uwase","role":"ADMIN","table":"sector_alias","row_key":"51","action":"APPROVE","old_value":"Gisenyi","new_value":"Gisenyi Town","contribution_id":4991},
+  {"when":"2026-12-05T09:00:00Z","who":"Guest","role":"GUEST","table":"sector_alias","row_key":"51","action":"SUBMIT","old_value":"Gisenyi","new_value":"Gisenyi Town","contribution_id":4990}
+]

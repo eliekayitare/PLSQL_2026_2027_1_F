@@ -1,0 +1,15 @@
+{
+  "E001":{"message":"I can't help with that kind of question yet.","hint":"You can ask whether an activity is allowed at a place, whether a power need fits, where to place an activity, or whether an area is at risk of outages."},
+  "E002":{"message":"I could not find that place.","hint":"Use the sector name (for example Remera) and, if you can, the district."},
+  "E003":{"message":"That place name exists in more than one district.","hint":"Tell me which district you mean."},
+  "E004":{"message":"I could not match that activity.","hint":"Describe it with other words, or give the power it needs in kW."},
+  "E005":{"message":"Several activities match what you described.","hint":"Pick the closest one from the list."},
+  "E006":{"message":"The power value is missing or not valid.","hint":"Give a positive number in kW (1 MW = 1,000 kW)."},
+  "E007":{"message":"I need a bit more information to answer.","hint":"Tell me the place and the activity (or the power in kW)."},
+  "E008":{"message":"There is no zoning information for this place yet.","hint":"Try the neighbouring sector, or ask the district office."},
+  "E009":{"message":"There is no power-station information for this place yet.","hint":"Try the neighbouring sector."},
+  "E010":{"message":"No place meets both the zoning and the power conditions.","hint":"Try another district, or reduce the power needed."},
+  "E011":{"message":"Something went wrong on our side.","hint":"Please try again. If it keeps happening, quote the request number."},
+  "E012":{"message":"That function is switched off at the moment.","hint":"Try another question."},
+  "E013":{"message":"I could not find that earlier answer.","hint":"Ask the question again."}
+}
