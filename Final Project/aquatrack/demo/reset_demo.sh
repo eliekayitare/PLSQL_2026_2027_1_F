@@ -13,10 +13,18 @@ if [ ! -f "$ENV_FILE" ]; then
   exit 1
 fi
 
+TMP_ENV="$(mktemp)"
+tr -d '\r' < "$ENV_FILE" > "$TMP_ENV"
 set -a
 # shellcheck disable=SC1090
-. "$ENV_FILE"
+. "$TMP_ENV"
 set +a
+rm -f "$TMP_ENV"
+
+SQL_SCRIPT="$SCRIPT_DIR/reset_demo.sql"
+if command -v cygpath >/dev/null 2>&1; then
+  SQL_SCRIPT="$(cygpath -w "$SQL_SCRIPT")"
+fi
 
 OWNER_PWD="${AQUATRACK_OWNER_PASSWORD:-}"
 DEMO_PWD="${AQUATRACK_DEMO_PASSWORD:-${AQUATRACK_GRADER_PASSWORD:-}}"
@@ -27,7 +35,7 @@ if [ -z "$OWNER_PWD" ] || [ -z "$DEMO_PWD" ]; then
   exit 1
 fi
 
-sqlplus -L -S /nolog <<EOF
+MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' sqlplus -L -S /nolog <<EOF
 SET TERMOUT OFF
 SET ECHO OFF
 SET VERIFY OFF
@@ -37,6 +45,6 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 WHENEVER OSERROR EXIT FAILURE
 WHENEVER SQLERROR EXIT SQL.SQLCODE
 DEFINE demo_password = '$DEMO_PWD'
-@"$SCRIPT_DIR/reset_demo.sql"
+@"$SQL_SCRIPT"
 EXIT;
 EOF
