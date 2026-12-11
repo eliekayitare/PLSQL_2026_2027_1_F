@@ -216,10 +216,11 @@ class StubService:
                         "total_points": 6108,
                         "imported_points": 6108,
                         "app_submitted_points": 0,
-                        "functional_count": 3736,
-                        "partial_count": 241,
-                        "non_functional_count": 2131,
-                        "non_functional_rate_pct": 34.89,
+                        "functional_count": 3735,
+                        "partial_count": 239,
+                        "non_functional_count": 2134,
+                        "unknown_count": 0,
+                        "non_functional_rate_pct": 34.94,
                         "open_requests": 2,
                     }
                 ]
@@ -325,6 +326,8 @@ def test_all_ora_20xxx_errors_mapped_cleanly():
     for code, expected in ERROR_MESSAGES.items():
         msg = map_oracle_error(Exception(f"ORA-{code}: {expected}\nORA-06512: at AQUATRACK.PKG"))
         assert msg == expected
+    desc_msg = map_oracle_error(Exception("ORA-20006: A closing note... (Fault description must be at least 10 characters)"))
+    assert desc_msg == "Fault description must be at least 10 characters."
     fallback = map_oracle_error(Exception("ORA-00942: table or view does not exist"))
     assert "ORA-" not in fallback and "SELECT" not in fallback
 
@@ -405,7 +408,10 @@ def test_role_restrictions_and_all_pages(client):
     assert payload["total"] == 1
     assert payload["points"][0]["source_code"] == "RW-NF-001"
 
-    assert client.get("/points/101").status_code == 200
+    pt_detail = client.get("/points/101")
+    assert pt_detail.status_code == 200
+    assert b"Imported Status (WPdx)" in pt_detail.data
+    assert b"Reported Status (App)" in pt_detail.data
     assert client.get("/points/999999").status_code == 404
     assert client.get("/requests/new").status_code == 200
     assert client.get("/requests").status_code == 200
@@ -460,7 +466,10 @@ def test_role_restrictions_and_all_pages(client):
 
     nf_resp = client.post("/ask", data={"question": "How many water points are non-functional?"})
     assert nf_resp.status_code == 200
-    assert b"<strong>2,131 water points</strong>" in nf_resp.data
+    assert b"<strong>2,134 water points</strong>" in nf_resp.data
+    assert b"<strong>3,735</strong>" in nf_resp.data
+    assert b"<strong>239</strong>" in nf_resp.data
+    assert b"<strong>0</strong>" in nf_resp.data
     assert b"34.9%" in nf_resp.data
     assert b"Source: AquaTrack water point records." in nf_resp.data
     assert b"v_ai_" not in nf_resp.data

@@ -179,33 +179,33 @@ def _default_content_for_intent(intent: str, question: str, rows: list[dict[str,
         imported = fmt_int(row.get("imported_points"))
         app_pts = fmt_int(row.get("app_submitted_points"))
         func = fmt_int(row.get("functional_count"))
+        partial = fmt_int(row.get("partial_count"))
         nf = fmt_int(row.get("non_functional_count"))
+        unknown = fmt_int(row.get("unknown_count"))
         rate = fmt_pct(row.get("non_functional_rate_pct"))
+
+        reconciled_bullets = [
+            f"Functional: **{func}** | Needs repair (partial): **{partial}**",
+            f"Non-functional: **{nf}** (**{rate}**) | Unknown: **{unknown}**",
+            (
+                f"Total active: **{total}** | Open maintenance requests: **{fmt_int(row.get('open_requests'))}**"
+                if ("non-functional" in question.lower() or "non functional" in question.lower() or "broken" in question.lower())
+                else f"Total active: **{total}** (**{imported}** imported, **{app_pts}** app-submitted)"
+            ),
+        ]
 
         if _DATASET_SIZE_RE.search(question):
             lead = (
-                f"The verified dataset contains **6,114 genuine rows** (our ~8,000-row target; "
-                f"below the 10,000-row threshold), with **{total} points** currently active."
+                f"**{total} clean water points** are active in AquaTrack (from **6,114** staged WPdx Rwanda rows "
+                f"and **6** pre-1950 rejections; lecturer-accepted ~8,000 target, below 10,000)."
             )
-            bullets = [
-                f"Imported water points: **{imported}**",
-                f"App-submitted points: **{app_pts}**",
-                f"Non-functional water points: **{nf}** (**{rate}**)",
-            ]
+            bullets = reconciled_bullets
         elif "non-functional" in question.lower() or "non functional" in question.lower() or "broken" in question.lower():
-            lead = f"**{nf} water points** are non-functional across Rwanda (**{rate}** of known-status points)."
-            bullets = [
-                f"Total water points recorded: **{total}**",
-                f"Functional water points: **{func}**",
-                f"Open maintenance requests: **{fmt_int(row.get('open_requests'))}**",
-            ]
+            lead = f"**{nf} water points** are non-functional across Rwanda (**{rate}** of **{total}** points)."
+            bullets = reconciled_bullets
         else:
-            lead = f"There are **{total} water points** recorded across Rwanda (**{rate}** non-functional)."
-            bullets = [
-                f"Functional water points: **{func}**",
-                f"Non-functional water points: **{nf}** (**{rate}**)",
-                f"Imported: **{imported}** | App-submitted: **{app_pts}**",
-            ]
+            lead = f"There are **{total} clean water points** recorded across Rwanda (**{rate}** non-functional)."
+            bullets = reconciled_bullets
 
     elif intent in ("district_non_functional_rate", "most_non_functional_districts", "district_summary"):
         top = rows[0]
@@ -229,8 +229,8 @@ def _default_content_for_intent(intent: str, question: str, rows: list[dict[str,
                 lead = f"{district} district has **{total} water points**, with **{nf}** non-functional (**{rate}**)."
             if len(rows) == 1:
                 bullets = [
-                    f"Functional water points: **{fmt_int(top.get('functional_count'))}**",
-                    f"Needs repair / partial: **{fmt_int(top.get('partial_count'))}**",
+                    f"Functional: **{fmt_int(top.get('functional_count'))}** | Needs repair: **{fmt_int(top.get('partial_count'))}**",
+                    f"Non-functional: **{nf}** (**{rate}**) | Unknown: **{fmt_int(top.get('unknown_count'))}**",
                     f"Imported: **{fmt_int(top.get('imported_points'))}** | App-submitted: **{fmt_int(top.get('app_submitted_points'))}**",
                 ]
             else:
@@ -259,7 +259,7 @@ def _default_content_for_intent(intent: str, question: str, rows: list[dict[str,
         else:
             lead = f"{prov} Province has **{fmt_int(top.get('total_points'))} water points**, with **{fmt_int(top.get('non_functional_count'))}** non-functional (**{fmt_pct(top.get('non_functional_rate_pct'))}**)."
             bullets = [
-                f"Functional water points: **{fmt_int(top.get('functional_count'))}**",
+                f"Functional: **{fmt_int(top.get('functional_count'))}** | Needs repair: **{fmt_int(top.get('partial_count'))}** | Unknown: **{fmt_int(top.get('unknown_count'))}**",
                 f"Imported: **{fmt_int(top.get('imported_points'))}** | App-submitted: **{fmt_int(top.get('app_submitted_points'))}**",
                 f"Open maintenance requests: **{fmt_int(top.get('open_requests'))}**",
             ]
@@ -417,7 +417,7 @@ _RAW_PROB_RE = re.compile(r"\b0\.\d{2,}\b")
 
 def _is_valid_llm_lead(candidate: str, intent: str, rows: list[dict[str, Any]]) -> bool:
     """Ensure optional LLM phrasing meets every formatting and accuracy rule."""
-    if intent in ("origin_counts", "top_predicted_risk_points", "unresolved_alerts", "open_requests"):
+    if intent in ("national_totals", "origin_counts", "top_predicted_risk_points", "unresolved_alerts", "open_requests"):
         return False
     if mentions_technical_internals(candidate):
         return False

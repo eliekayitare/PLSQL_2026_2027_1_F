@@ -94,10 +94,11 @@ def _rich_stub_runner(spec):
                 "total_points": 6108,
                 "imported_points": 6108,
                 "app_submitted_points": 0,
-                "functional_count": 3736,
-                "partial_count": 241,
-                "non_functional_count": 2131,
-                "non_functional_rate_pct": 34.89,
+                "functional_count": 3735,
+                "partial_count": 239,
+                "non_functional_count": 2134,
+                "unknown_count": 0,
+                "non_functional_rate_pct": 34.94,
                 "open_requests": 2,
                 "unresolved_alerts": 1253,
             }
@@ -244,7 +245,11 @@ def test_intiti_conversational_routing_and_safety():
     )
     assert nf_resp["status"] == "answered"
     assert nf_resp["view_name"] == "v_ai_district_summary"
-    assert "**2,131 water points**" in nf_resp["answer"]
+    assert "**2,134 water points**" in nf_resp["answer"]
+    assert "**3,735**" in nf_resp["answer"]
+    assert "**239**" in nf_resp["answer"]
+    assert "**0**" in nf_resp["answer"]
+    assert "**6,108**" in nf_resp["answer"]
 
     size_resp = ask_aquatrack(
         "How many rows are in the dataset?",

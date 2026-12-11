@@ -140,7 +140,7 @@ def build_district_summary_query(question: str) -> QuerySpec:
                 SELECT district_name, province_name, total_points,
                        imported_points, app_submitted_points,
                        functional_count, partial_count, non_functional_count,
-                       non_functional_rate_pct, open_requests, unresolved_alerts
+                       unknown_count, non_functional_rate_pct, open_requests, unresolved_alerts
                   FROM aquatrack.v_ai_district_summary
                  WHERE district_name = :district_name
             """,
@@ -178,6 +178,7 @@ def build_province_summary_query(question: str) -> QuerySpec:
                        SUM(functional_count) AS functional_count,
                        SUM(partial_count) AS partial_count,
                        SUM(non_functional_count) AS non_functional_count,
+                       SUM(unknown_count) AS unknown_count,
         ROUND(
             NVL(SUM(non_functional_count) * 100 /
             NULLIF(SUM(functional_count + partial_count + non_functional_count), 0), 0),
@@ -198,7 +199,10 @@ def build_province_summary_query(question: str) -> QuerySpec:
                    SUM(total_points) AS total_points,
                    SUM(imported_points) AS imported_points,
                    SUM(app_submitted_points) AS app_submitted_points,
+                   SUM(functional_count) AS functional_count,
+                   SUM(partial_count) AS partial_count,
                    SUM(non_functional_count) AS non_functional_count,
+                   SUM(unknown_count) AS unknown_count,
                    ROUND(
                        NVL(SUM(non_functional_count) * 100 /
                        NULLIF(SUM(functional_count + partial_count + non_functional_count), 0), 0),
