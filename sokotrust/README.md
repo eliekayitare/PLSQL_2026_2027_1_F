@@ -45,8 +45,7 @@ sokotrust/
 ├── data/load_staging.py       CSV (or .csv.zip) → STG_* tables
 ├── tests/                     self-recording test suite (TEST_RESULTS), AI read-only test
 ├── app/                       Streamlit app (one file per role in dashboards/, look in ui.py and style.css), AI assistant, unit tests
-└── docs/                      architecture, rules, data adaptation, Trust Score, prediction,
-                               AI, testing, Git, demo guide, report draft, ER diagrams
+└── docs/diagrams/             ER diagrams and the script that generates them
 ```
 
 ## Quick start
@@ -84,4 +83,4 @@ Demo logins (password `Demo#2026`): `admin`, `rdb_officer`, `compliance`, `rica_
 * The exchange rate is a documented assumption (262.70 RWF per BRL, 13 Nov 2026), stored in
   `SYSTEM_CONFIG.BRL_TO_RWF`.
 
-See `docs/` for the full documentation and `docs/09_demo_guide.md` for the 24-step presentation script.
+See `docs/diagrams/` for the ER diagrams.
