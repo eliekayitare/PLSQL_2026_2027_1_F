@@ -1,6 +1,9 @@
 SET SERVEROUTPUT ON
-SET LINESIZE 160
+SET LINESIZE 140
 SET PAGESIZE 50
+COLUMN table_name FORMAT A24
+COLUMN constraint_name FORMAT A34
+COLUMN constraint_type FORMAT A6
 
 SELECT table_name,
        SUM(CASE WHEN constraint_type = 'P' THEN 1 ELSE 0 END) AS pk_cnt,

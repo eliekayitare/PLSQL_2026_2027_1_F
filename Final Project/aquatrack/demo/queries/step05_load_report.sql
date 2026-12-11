@@ -1,6 +1,13 @@
 SET SERVEROUTPUT ON
-SET LINESIZE 180
+SET LINESIZE 160
 SET PAGESIZE 50
+COLUMN source_name FORMAT A42
+COLUMN download_date FORMAT A14
+COLUMN sha256_prefix FORMAT A24
+COLUMN status FORMAT A12
+COLUMN finished_at FORMAT A20
+COLUMN reason_code FORMAT A22
+COLUMN reason_text FORMAT A62
 
 SELECT source_name, verified_row_count, download_date, SUBSTR(sha256, 1, 20) || '...' AS sha256_prefix
   FROM data_source;
