@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1><div class="sub">Ask a question in plain English. Answers come from Oracle through a fixed list of safe, read-only queries.</div></div></div>
+<form method="get" class="card" data-loading><div class="askbox">
+  <input class="form-control" name="q" value="{{ question }}" maxlength="200" placeholder="e.g. How many inspections are in progress?" aria-label="Your question" autofocus>
+  <button class="btn btn-primary" type="submit"><span class="spin"></span>Ask</button></div></form>
+{% if result %}
+  {% if result.understood %}
+  <div class="card answer mt-3"><div class="small muted">Question understood as: <b>{{ result.intent.example }}</b></div>
+    <p class="mt-2 mb-1"><b>{{ result.answer }}</b></p>
+    {% if result.table %}<div class="tw"><table><tr>{% for c in result.cols %}<th>{{ c }}</th>{% endfor %}</tr>
+      {% for row in result.table %}<tr>{% for v in row %}<td>{{ v if v != '' else '—' }}</td>{% endfor %}</tr>{% endfor %}</table></div>{% endif %}
+    <div class="small muted mt-2">Data source: {{ result.source }}. Read-only. Live from Oracle at the time you asked.</div>
+    <details class="mt-2"><summary class="small">Show the exact fixed query that was run</summary><div class="pre">{{ result.sql }}</div></details>
+  </div>
+  {% else %}
+  <div class="card answer mt-3"><b>I can't answer that from the available data.</b>
+    <p class="mb-1 mt-2">The system answers a fixed set of question types about establishments, inspections, findings, corrective actions, risk and follow-ups. It does not guess and it never runs SQL typed by a user.</p>
+    <p class="mb-0 small">Try one of the questions below.</p></div>
+  {% endif %}
+{% endif %}
+<div class="section-head"><h2>Questions you can ask</h2></div>
+<div class="chips">{% for e in examples %}<a href="{{ url_for('modules.ask', q=e) }}">{{ e }}</a>{% endfor %}</div>
+<div class="note mt-3">Answers about the census describe 2017 establishments (codes only). Answers about inspections, findings, actions and risk describe the inspection records, which may include synthetic/demo rows (marked where known). Risk scores are rule-based, not machine learning.</div>
+{% endblock %}

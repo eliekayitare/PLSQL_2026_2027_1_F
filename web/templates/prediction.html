@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import table %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1><div class="sub">What can honestly be predicted from the data that exists today.</div></div></div>
+<div class="note"><b>No machine-learning model is trained or used in this system.</b> The database contains {{ counts.insp_n }} inspection record(s) and no history of real
+  inspection outcomes, so any trained model would be learning from invented data. Everything below is real data or a fixed rule, and is labelled as such.</div>
+
+<div class="section-head"><span class="tag tag-live">LIVE COUNTS</span><h2>1. Is there enough data for machine learning?</h2></div>
+<div class="card">
+<div class="tw"><table><tr><th>Requirement for a trustworthy model</th><th>Needed</th><th>Available now</th><th>Status</th></tr>
+{% for x in readiness %}<tr><td>{{ x.req }}</td><td>{{ x.need }}</td><td>{{ x.have }}</td><td><span class="b {{ 'low' if x.met else 'over' }}">{{ 'Met' if x.met else 'Not met' }}</span></td></tr>{% endfor %}</table></div>
+<p class="small muted mt-2 mb-0">Thresholds are a rule of thumb chosen for this page, not a statistical guarantee. Verdict: {{ 'the minimum data volume is present - a model could now be trained and validated on real outcomes.' if ready else 'ML prediction is NOT justified yet. Census records describe establishments, not fire-inspection outcomes, so they cannot supply the target variable.' }}</p></div>
+
+<div class="section-head"><span class="tag tag-rule">RULE-BASED, NOT ML</span><h2>2. Early-warning watchlist (next 7 days)</h2></div>
+<div class="note">Projected from real due dates. This is a date calculation, not a prediction model.</div>
+<h3 class="h6 mt-2">Corrective actions due within 7 days</h3>
+<div class="card">{{ table([dict(key='action_id',label='Action'),dict(key='description',label='Description',kind='long'),dict(key='assigned_to',label='Responsible'),dict(key='due_date',label='Due'),dict(key='severity',label='Severity',kind='badge'),dict(key='inspection_id',label='Inspection')], due, 'No actions fall due in the next 7 days.') }}</div>
+<h3 class="h6 mt-3">Planned inspections due or late (scheduled within 7 days or earlier)</h3>
+<div class="card">{{ table([dict(key='inspection_id',label='Inspection'),dict(key='establishment_id',label='Establishment'),dict(key='inspection_type',label='Type'),dict(key='scheduled_date',label='Scheduled')], planned, 'No planned inspections are due.') }}</div>
+<h3 class="h6 mt-3">High / critical risk inspections that may need follow-up</h3>
+<div class="card">{{ table([dict(key='inspection_id',label='Inspection'),dict(key='risk_score',label='Score'),dict(key='risk_level',label='Level',kind='badge'),dict(key='assessment_method',label='Method'),dict(key='why',label='Status of follow-through',kind='long'),dict(key='needs',label='Needs attention',kind='badge')], high, 'No HIGH or CRITICAL assessments.') }}</div>
+
+<div class="section-head"><span class="tag tag-rule">RULE-BASED, NOT ML</span><h2>3. Risk what-if simulator</h2></div>
+<div class="note">Applies the weights of the Oracle procedure CALCULATE_INSPECTION_RISK to numbers you enter. Nothing is saved.</div>
+<form method="get" class="card formcard" data-loading><input type="hidden" name="sim" value="1">
+  <div class="row">{% for k, lab, w in sim_fields %}<div class="col-md-6 mb-2"><label class="form-label small mb-1" for="s_{{ k }}">{{ lab }} (x {{ w }})</label>
+    <input class="form-control form-control-sm {{ 'is-invalid' if sim_errors.get(k) }}" id="s_{{ k }}" name="{{ k }}" value="{{ sim_values.get(k, '') }}" inputmode="numeric" autocomplete="off">
+    {% if sim_errors.get(k) %}<div class="invalid-feedback d-block">{{ sim_errors[k] }}</div>{% endif %}</div>{% endfor %}</div>
+  <button class="btn btn-primary btn-sm" type="submit"><span class="spin"></span>Calculate</button> <a class="btn btn-outline-secondary btn-sm" href="{{ request.path }}">Reset</a>
+</form>
+{% if sim %}<div class="card mt-3"><b>Simulated score: {{ sim.score }} / 100 - {{ sim.level }}</b>
+  <div class="small mt-1">{% for p in sim.parts %}{{ p.count }} x {{ p.label|lower }} ({{ p.weight }}) = {{ p.points }}{% if not loop.last %}; {% endif %}{% else %}no scoring factors entered{% endfor %}
+  -> total {{ sim.raw }}{% if sim.raw > 100 %}, capped at 100{% endif %}. Levels: 80+ CRITICAL, 50+ HIGH, 25+ MEDIUM, otherwise LOW.</div></div>{% endif %}
+
+<div class="section-head"><h2>Limitations</h2></div>
+<div class="card"><ul class="mb-0">
+  <li>The census describes establishments (codes for location, activity, size, manager) - it contains no fire-inspection outcomes.</li>
+  <li>Inspection data in the database is currently a small demonstration set; counts above come straight from Oracle.</li>
+  <li>If real inspection history accumulates and the thresholds are met, a model (for example, predicting non-compliance) can be trained on real outcomes and validated on held-out inspections. Until then none is claimed.</li>
+</ul></div>
+{% endblock %}

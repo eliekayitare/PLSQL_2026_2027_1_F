@@ -1,0 +1,81 @@
+{% macro badge(v) -%}
+{%- set t = (v|string).strip().upper().replace(' ', '_') -%}
+{%- if t in ('CRITICAL','OVERDUE','NON_COMPLIANT','FAIL','UNRESOLVED') %}{% set c='over' -%}
+{%- elif t in ('HIGH',) %}{% set c='high' -%}
+{%- elif t in ('MEDIUM','PENDING','CONDITIONAL','PARTIALLY_RESOLVED','UNREAD','SCHEDULED') %}{% set c='med' -%}
+{%- elif t in ('LOW','COMPLETED','COMPLIANT','PASS','RESOLVED','CLOSED','READ','ACTIVE','Y','YES') %}{% set c='low' -%}
+{%- elif t in ('IN_PROGRESS','PLANNED','OPEN') %}{% set c='prog' -%}
+{%- else %}{% set c='grey' -%}{% endif -%}
+<span class="b {{ c }}">{{ (v|string).replace('_',' ') }}</span>
+{%- endmacro %}
+
+{% macro cell(row, col) -%}
+{%- set v = row.get(col.key) -%}
+{%- if v is none or v == '' %}<span class="muted">—</span>
+{%- elif col.kind == 'badge' %}{{ badge(v) }}
+{%- elif col.kind == 'link' %}<a href="{{ row._url }}">{{ v }}</a>
+{%- elif col.kind == 'num' %}{{ v|num }}
+{%- elif col.kind == 'long' %}<span class="wrap-text">{{ v }}</span>
+{%- else %}{{ v }}{% endif -%}
+{%- endmacro %}
+
+{% macro table(cols, rows, empty='No records found.') %}
+{% if rows %}
+<div class="tw"><table>
+  <tr>{% for c in cols %}<th>{{ c.label }}</th>{% endfor %}</tr>
+  {% for r in rows %}<tr class="{{ r.get('_class', '') }}">{% for c in cols %}<td>{{ cell(r, c) }}</td>{% endfor %}</tr>{% endfor %}
+</table></div>
+{% else %}<div class="empty">{{ empty }}</div>{% endif %}
+{% endmacro %}
+
+{% macro pager(p) %}
+{% if p and p.pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  <span class="muted small">Showing {{ p.first|num }}–{{ p.last|num }} of {{ p.total|num }}</span>
+  <span>
+    {% if p.page > 1 %}<a href="{{ page_link(1) }}">&laquo;</a><a href="{{ page_link(p.page - 1) }}">&lsaquo; Prev</a>{% endif %}
+    {% for n in p.window %}<a class="{{ 'cur' if n == p.page }}" href="{{ page_link(n) }}">{{ n }}</a>{% endfor %}
+    {% if p.page < p.pages %}<a href="{{ page_link(p.page + 1) }}">Next &rsaquo;</a><a href="{{ page_link(p.pages) }}">&raquo;</a>{% endif %}
+  </span>
+</nav>
+{% elif p %}<div class="muted small">{{ p.total|num }} record(s)</div>{% endif %}
+{% endmacro %}
+
+{% macro field(f) %}
+<div class="mb-3">
+  {% if f.type == 'checkbox' %}
+    <div class="form-check"><input class="form-check-input {{ 'is-invalid' if f.error }}" type="checkbox" id="f_{{ f.name }}" name="{{ f.name }}" value="1" {{ 'checked' if f.value in (True, '1', 'on', 1) }}>
+    <label class="form-check-label" for="f_{{ f.name }}">{{ f.label }}</label></div>
+  {% else %}
+    <label class="form-label small mb-1" for="f_{{ f.name }}">{{ f.label }}{% if f.required %} <span class="text-danger">*</span>{% endif %}</label>
+    {% if f.type == 'textarea' %}
+      <textarea class="form-control {{ 'is-invalid' if f.error }}" id="f_{{ f.name }}" name="{{ f.name }}" rows="{{ f.rows }}" {{ 'readonly' if f.readonly }}>{{ f.value }}</textarea>
+    {% elif f.type == 'select' %}
+      <select class="form-select {{ 'is-invalid' if f.error }}" id="f_{{ f.name }}" name="{{ f.name }}" {{ 'disabled' if f.readonly }}>
+        {% if not f.required %}<option value="">—</option>{% endif %}
+        {% for val, lab in f.options %}<option value="{{ val }}" {{ 'selected' if (val|string) == (f.value|string) }}>{{ lab }}</option>{% endfor %}
+      </select>
+    {% else %}
+      <input class="form-control {{ 'is-invalid' if f.error }}" id="f_{{ f.name }}" name="{{ f.name }}" type="{{ 'date' if f.type == 'date' else ('password' if f.type == 'password' else 'text') }}"
+             value="{{ f.value if f.type != 'password' else '' }}" {{ 'readonly' if f.readonly }} {% if f.type == 'number' %}inputmode="numeric" pattern="[0-9]*"{% endif %}
+             {% if f.type == 'password' %}autocomplete="new-password"{% else %}autocomplete="off"{% endif %}
+             {% if f.datalist %}list="dl_{{ f.name }}"{% endif %}>
+      {% if f.datalist %}<datalist id="dl_{{ f.name }}">{% for o in f.datalist %}<option value="{{ o }}">{% endfor %}</datalist>{% endif %}
+    {% endif %}
+  {% endif %}
+  {% if f.error %}<div class="invalid-feedback d-block">{{ f.error }}</div>{% endif %}
+  {% if f.help %}<div class="form-text">{{ f.help }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro action_buttons(buttons) %}
+{% for b in buttons or [] %}
+  {% if b.post %}
+  <form method="post" action="{{ b.url }}" class="d-inline" {% if b.confirm %}data-confirm="{{ b.confirm }}"{% endif %}>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% for k, v in (b.fields or {}).items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <button class="btn btn-sm {{ b.style or 'btn-outline-secondary' }}">{{ b.label }}</button>
+  </form>
+  {% else %}<a class="btn btn-sm {{ b.style or 'btn-outline-secondary' }}" href="{{ b.url }}">{{ b.label }}</a>{% endif %}
+{% endfor %}
+{% endmacro %}

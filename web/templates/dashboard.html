@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% macro tag_census() %}<span class="tag tag-census">2017 CENSUS DATA</span>{% endmacro %}
+{% macro tag_demo() %}<span class="tag tag-demo">SYNTHETIC / DEMO RECORDS</span>{% endmacro %}
+{% macro kpi(k) %}
+<div class="k {{ k.tone }}">
+  <span>{{ k.label }}</span>
+  <b>{% if k.value is none %}—{% else %}{{ k.value|num }}{% endif %}</b>
+  {% if k.value is none %}<small class="text-danger">unavailable</small>
+  {% else %}
+    {% if k.extra %}<small>{{ k.extra }}</small>{% endif %}
+    {% if k.synth %}<small class="demo-note">{{ k.synth|num }} flagged synthetic/demo</small>{% elif k.value %}<small class="muted">none flagged synthetic</small>{% endif %}
+  {% endif %}
+</div>
+{% endmacro %}
+{% macro chart(cid, title, c, note) %}
+<div class="card"><h2>{{ title }}</h2>
+  {% if c is none %}<div class="empty err">Unavailable (query failed)</div>
+  {% elif not c.labels or (c.data|sum) == 0 %}<div class="empty">No records</div>
+  {% else %}<div class="ch"><canvas id="{{ cid }}"></canvas></div>{% endif %}
+  {% if note or (c and c.note) %}<div class="chart-note">{{ note }}{% if c and c.note %} {{ c.note }}.{% endif %}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% block content %}
+<h1>Management Dashboard</h1>
+<div class="sub">Live figures read from Oracle (schema LECTURER). Nothing on this page is sample data.</div>
+
+<div class="statusbar">
+  <div>
+    <b>Last loaded:</b> {{ meta.refreshed_at }} (server time)
+    · {% if meta.from_cache %}served from cache, {{ meta.age_seconds }} s old{% else %}fresh from Oracle{% endif %}
+    · cache lifetime {{ meta.ttl // 60 }} min
+  </div>
+  <form method="post" action="{{ url_for('dashboard.refresh') }}" class="m-0">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn btn-sm btn-primary">⟳ Refresh now</button>
+  </form>
+</div>
+
+{% if v.errors.get('_connection') %}
+<div class="alert alert-danger"><b>Oracle is not available.</b> {{ v.errors['_connection'] }} No figures are shown because none can be read.</div>
+{% endif %}
+{% for n in v.notices %}<div class="alert alert-warning py-2 small">{{ n }}</div>{% endfor %}
+
+<div class="section-head"><span class="tag tag-rule">RULE-BASED</span><h2>Management attention</h2></div>
+<div class="note">Recommendations computed from the live counts below by fixed rules. They are <b>not</b> machine-learning output. Counts may include records flagged synthetic/demo (see the inspection section).</div>
+<div class="insights">
+{% for i in v.insights %}
+  <div class="insight lvl-{{ i.level }}">
+    <div><b>{{ i.title }}</b><div class="small">{{ i.detail }}</div></div>
+    {% if i.slug and i.slug in allowed %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('modules.' ~ i.slug) }}">Open</a>{% endif %}
+  </div>
+{% endfor %}
+</div>
+
+<div class="section-head">{{ tag_census() }}<h2>Establishment Census 2017</h2></div>
+<div class="kpis">
+  <div class="k"><span>Registered establishments</span>
+    <b>{% if v.census.total is none %}—{% else %}{{ v.census.total|num }}{% endif %}</b>
+    {% if v.census.total is not none %}
+      <small>{% if v.census.matches_brief %}matches the {{ v.census.expected|num }} stated in the project brief{% else %}brief states {{ v.census.expected|num }}; database returns {{ v.census.total|num }}{% endif %}</small>
+    {% else %}<small class="text-danger">unavailable</small>{% endif %}
+  </div>
+</div>
+<div class="note">Census values are shown as the <b>codes stored in the database</b>. The database holds no code descriptions, so none are invented.</div>
+<div class="grid">
+  {{ chart('c-province', 'Establishments by province code', v.census.province, '') }}
+  {{ chart('c-district', 'Establishments by district code (top 15)', v.census.district, '') }}
+  {{ chart('c-size', 'Establishment size (SIZE2 code, CENSUS_STAGING)', v.census.size, '') }}
+  {{ chart('c-activity', 'Economic activity codes (top 10)', v.census.activity, '') }}
+</div>
+
+<div class="section-head">{{ tag_demo() }}<h2>Inspection and corrective-action records</h2></div>
+{% if v.inspection.total_inspections is defined %}
+<div class="banner">
+  {{ v.inspection.synthetic_inspections|num }} of {{ v.inspection.total_inspections|num }} inspection record(s) are flagged
+  <b>synthetic / demonstration</b> because their notes say so. Records without such a marker are not guaranteed to be real inspections.
+  These tables are not part of the 2017 census.
+</div>
+{% else %}
+<div class="banner">Inspection records could not be loaded.</div>
+{% endif %}
+<div class="kpis">{% for k in v.inspection.kpis %}{{ kpi(k) }}{% endfor %}</div>
+<div class="grid">
+  {{ chart('c-status', 'Inspection status', v.inspection.status_chart, '') }}
+  {{ chart('c-risk', 'Risk level (rule-based, latest assessment per inspection)', v.inspection.risk_chart, 'Actual stored assessments, not machine-learning predictions.') }}
+</div>
+<div class="grid">
+  <div class="card"><h2>Highest-risk inspections - why the score? <span class="tag tag-rule">RULE-BASED</span></h2>
+  {% if v.inspection.risk_top is none %}<div class="empty err">Unavailable (query failed)</div>
+  {% elif not v.inspection.risk_top %}<div class="empty">No risk assessments stored</div>
+  {% else %}{% for r in v.inspection.risk_top %}
+  <div class="riskrow">
+    <div><b>INS-{{ r.inspection }}</b> &middot; score <b>{{ '%g'|format(r.score) }}</b>/100 &middot; <span class="b {{ 'over' if r.level in ('HIGH','CRITICAL') else 'med' if r.level == 'MEDIUM' else 'low' }}">{{ r.level }}</span>
+      <span class="small muted">{{ r.method }} &middot; {{ r.date }}</span>
+      {% if r.synthetic %}<span class="tag tag-demo">demo</span>{% endif %}</div>
+    {% if r.breakdown %}
+      <div class="small">{% for p in r.breakdown.parts %}{{ p.count }} &times; {{ p.label|lower }} ({{ p.weight }}) = <b>{{ p.points }}</b>{% if not loop.last %}; {% endif %}{% endfor %}
+        &rarr; {{ r.breakdown.raw_total }}{% if r.breakdown.raw_total > 100 %}, capped at 100{% endif %}
+        {% if r.breakdown.matches_stored %}<span class="ok">&check; reproduces the stored score</span>{% else %}<span class="text-danger">does not match the stored score</span>{% endif %}</div>
+    {% else %}<div class="small muted">Stored explanation (not in the procedure's standard format): {{ r.explanation or 'none' }}</div>{% endif %}
+  </div>{% endfor %}
+  <div class="chart-note">Weights come from the existing Oracle procedure CALCULATE_INSPECTION_RISK. This is a fixed formula, not machine learning.</div>
+  {% endif %}</div>
+</div>
+<div class="grid">
+  <div class="card"><h2>Recent inspection activity</h2>
+  {% if v.inspection.recent is none %}<div class="empty err">Unavailable (query failed)</div>
+  {% elif not v.inspection.recent %}<div class="empty">No inspections recorded</div>
+  {% else %}<div class="tw"><table>
+    <tr><th>Ref</th><th>Establishment</th><th>Province / district code</th><th>Type</th><th>Date</th><th>Status</th><th>Result</th><th>Source</th></tr>
+    {% for r in v.inspection.recent %}<tr>
+      <td>INS-{{ r.id }}</td><td>#{{ r.establishment }}</td><td>{{ r.province or '—' }} / {{ r.district or '—' }}</td>
+      <td>{{ r.type }}</td><td>{{ r.date }}</td><td>{{ r.status }}</td><td>{{ r.result }}</td>
+      <td>{% if r.synthetic %}<span class="tag tag-demo">demo</span>{% else %}<span class="tag tag-live">unflagged</span>{% endif %}</td>
+    </tr>{% endfor %}</table></div>{% endif %}</div>
+  <div class="card"><h2>Outstanding corrective actions <span class="small muted">ranked by urgency</span></h2>
+  {% if v.inspection.actions is none %}<div class="empty err">Unavailable (query failed)</div>
+  {% elif not v.inspection.actions %}<div class="empty">No outstanding actions</div>
+  {% else %}<div class="tw"><table>
+    <tr><th>Action</th><th>Responsible</th><th>Due</th><th>Status</th><th>Severity</th><th>Urgency (rule-based)</th><th>Source</th></tr>
+    {% for a in v.inspection.actions %}<tr>
+      <td>{{ a.description }}</td><td>{{ a.assigned_to }}</td><td>{{ a.due }}</td>
+      <td><span class="b {{ 'over' if a.overdue else 'high' }}">{{ a.status }}</span></td>
+      <td>{{ a.severity|title }}</td>
+      <td><span class="b {{ a.tone }}">{{ a.urgency }}</span> <span class="small muted" title="{{ a.why }}">{{ a.why }}</span></td>
+      <td>{% if a.synthetic %}<span class="tag tag-demo">demo</span>{% else %}<span class="tag tag-live">unflagged</span>{% endif %}</td>
+    </tr>{% endfor %}</table></div>{% endif %}</div>
+</div>
+<script id="dash-data" type="application/json">{{ {'province': v.census.province, 'district': v.census.district, 'size': v.census.size, 'activity': v.census.activity, 'status': v.inspection.status_chart, 'risk': v.inspection.risk_chart}|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

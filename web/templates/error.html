@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ code }}</h1><p class="sub">{{ message }}</p>
+<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('dashboard.index') }}">Back to dashboard</a>
+{% endblock %}

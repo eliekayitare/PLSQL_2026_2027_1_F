@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1><div class="sub">{{ subtitle }}</div></div></div>
+{% for n in notes or [] %}<div class="note">{{ n }}</div>{% endfor %}
+{% if context_kv %}<div class="card ctx"><dl class="kv">{% for k, v in context_kv %}<dt>{{ k }}</dt><dd>{{ v if v not in (none, '') else '—' }}</dd>{% endfor %}</dl></div>{% endif %}
+<form method="post" class="card formcard" data-loading novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% for k, v in (hidden or {}).items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  {% for f in fields %}{{ field(f) }}{% endfor %}
+  <button class="btn btn-primary" type="submit"><span class="spin" aria-hidden="true"></span>{{ submit_label or 'Save' }}</button>
+  <a class="btn btn-outline-secondary" href="{{ cancel_url }}">Cancel</a>
+</form>
+{% endblock %}

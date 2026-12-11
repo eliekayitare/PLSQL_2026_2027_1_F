@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1><div class="sub">Live figures from Oracle. Census statistics and inspection statistics are shown separately.</div></div>
+  <div class="btns">
+    <form method="post" action="{{ url_for('modules.analytics_refresh') }}" class="d-inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-secondary">Refresh now</button></form>
+    {% for k in ('inspections','findings','actions','risk') %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('modules.analytics_export', name=k) }}">CSV: {{ k }}</a>{% endfor %}
+  </div></div>
+{% if d.errors %}<div class="note">Some figures are unavailable: {{ d.errors.keys()|join(', ') }}.</div>{% endif %}
+{% if d.summary %}<div class="card"><b>Summary</b> <span class="tag tag-rule">CALCULATED BY FIXED RULES</span><ul class="mb-0 mt-2">{% for s in d.summary %}<li>{{ s }}</li>{% endfor %}</ul></div><br>{% endif %}
+
+{% macro chart(id, title, c, note='') %}
+<div class="card"><h2>{{ title }}</h2>{% if c is none %}<div class="empty err">Unavailable</div>
+ {% elif not c.labels or (c.data|sum) == 0 %}<div class="empty">No data</div>
+ {% else %}<div class="ch"><canvas id="{{ id }}"></canvas></div>{% if c.note %}<div class="chart-note">{{ c.note }}</div>{% endif %}{% endif %}
+ {% if note %}<div class="chart-note">{{ note }}</div>{% endif %}</div>
+{% endmacro %}
+
+<div class="section-head"><span class="tag tag-census">2017 CENSUS DATA</span><h2>Establishments ({{ '{:,}'.format(d.census_total) if d.census_total is not none else 'unavailable' }})</h2></div>
+<div class="note">Codes only: the database has no code descriptions, so none are invented.</div>
+<div class="grid">
+ {{ chart('a_prov', 'By province code', d.census.province) }}{{ chart('a_dist', 'By district code (top 15)', d.census.district) }}
+ {{ chart('a_size', 'By size code (SIZE2)', d.census.size) }}{{ chart('a_act', 'By economic activity code', d.census.activity) }}
+ {{ chart('a_age', 'Manager age band', d.census.age, 'Bands calculated from the MANAGER_AGE value; non-numeric values are Unknown.') }}
+ {{ chart('a_sex', 'Manager sex code', d.census.sex) }}
+</div>
+
+<div class="section-head"><span class="tag tag-live">INSPECTION RECORDS</span><h2>Inspections, findings, actions and risk</h2></div>
+{% if d.totals %}<div class="note">{{ d.totals.insp_n }} inspections ({{ d.totals.insp_synth_n }} flagged synthetic/demo by their notes), {{ d.totals.find_n }} findings, {{ d.totals.act_n }} corrective actions, {{ d.totals.risk_n }} risk assessments, {{ d.totals.fu_n }} follow-ups. Charts below count every stored record.</div>{% endif %}
+<div class="grid">
+ {{ chart('a_istat', 'Inspection progress (status)', d.inspection.insp_status) }}{{ chart('a_ires', 'Inspection overall result', d.inspection.insp_result) }}
+ {{ chart('a_imon', 'Inspections by scheduled month', d.inspection.insp_month) }}{{ chart('a_fsev', 'Findings by severity', d.inspection.find_severity) }}
+ {{ chart('a_fstat', 'Findings by status', d.inspection.find_status) }}{{ chart('a_fcat', 'Findings by category (top 10)', d.inspection.find_category) }}
+ {{ chart('a_astat', 'Corrective-action status', d.inspection.act_status, 'OVERDUE (calculated) = due date passed and not completed.') }}
+ {{ chart('a_fu', 'Follow-up results', d.inspection.fu_result) }}
+ {{ chart('a_risk', 'Risk level (latest assessment per inspection)', d.inspection.risk_level, 'Rule-based scores from CALCULATE_INSPECTION_RISK, not machine learning.') }}
+</div>
+<script id="ana-data" type="application/json">{{ {'a_prov': d.census.province, 'a_dist': d.census.district, 'a_size': d.census.size, 'a_act': d.census.activity, 'a_age': d.census.age, 'a_sex': d.census.sex,
+ 'a_istat': d.inspection.insp_status, 'a_ires': d.inspection.insp_result, 'a_imon': d.inspection.insp_month, 'a_fsev': d.inspection.find_severity, 'a_fstat': d.inspection.find_status,
+ 'a_fcat': d.inspection.find_category, 'a_astat': d.inspection.act_status, 'a_fu': d.inspection.fu_result, 'a_risk': d.inspection.risk_level}|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  if (!window.Chart) return;
+  var D = JSON.parse(document.getElementById('ana-data').textContent);
+  Chart.defaults.maintainAspectRatio = false;
+  var P = ['#2e6fd8','#13305a','#f79009','#12b76a','#d92d20','#7a5af8','#06aed4','#d9a400'];
+  var horiz = {a_act: 1, a_fcat: 1, a_dist: 0};
+  var pies = {a_prov: 1, a_istat: 1, a_astat: 1, a_risk: 1, a_fsev: 1, a_fstat: 1, a_fu: 1, a_ires: 1, a_sex: 1};
+  var colors = {a_risk: {'Low':'#12b76a','Medium':'#d9a400','High':'#f79009','Critical':'#d92d20'}, a_fsev: {'Low':'#12b76a','Medium':'#d9a400','High':'#f79009','Critical':'#d92d20'}};
+  Object.keys(D).forEach(function (id) {
+    var c = D[id], el = document.getElementById(id);
+    if (!c || !el || !c.labels || !c.labels.length) return;
+    if (pies[id]) {
+      var bg = colors[id] ? c.labels.map(function (l) { return colors[id][l] || '#98a2b3'; }) : P;
+      new Chart(el, {type: 'doughnut', data: {labels: c.labels, datasets: [{data: c.data, backgroundColor: bg, borderWidth: 0}]}, options: {plugins: {legend: {position: 'right', labels: {boxWidth: 12}}}}});
+    } else {
+      new Chart(el, {type: 'bar', data: {labels: c.labels, datasets: [{data: c.data, backgroundColor: '#2e6fd8', borderRadius: 4}]}, options: {indexAxis: horiz[id] ? 'y' : 'x', plugins: {legend: {display: false}}}});
+    }
+  });
+})();
+</script>
+{% endblock %}

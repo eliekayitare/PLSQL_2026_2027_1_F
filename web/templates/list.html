@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import table, pager, action_buttons %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1><div class="sub">{{ subtitle }}</div></div><div class="btns">{{ action_buttons(buttons) }}</div></div>
+{% for t in tags or [] %}<span class="tag {{ t[1] }}">{{ t[0] }}</span> {% endfor %}
+{% for n in notes or [] %}<div class="note">{{ n }}</div>{% endfor %}
+{% if filters %}
+<form method="get" class="filters card" data-loading>
+  {% for f in filters %}
+  <div class="fgroup"><label class="small muted" for="q_{{ f.name }}">{{ f.label }}</label>
+    {% if f.type == 'select' %}
+    <select class="form-select form-select-sm" id="q_{{ f.name }}" name="{{ f.name }}"><option value="">All</option>
+      {% for val, lab in f.options %}<option value="{{ val }}" {{ 'selected' if (val|string) == (f.value|string) }}>{{ lab }}</option>{% endfor %}</select>
+    {% else %}<input class="form-control form-control-sm" id="q_{{ f.name }}" name="{{ f.name }}" type="{{ 'date' if f.type == 'date' else 'text' }}" value="{{ f.value }}" placeholder="{{ f.placeholder or '' }}" autocomplete="off">{% endif %}
+  </div>{% endfor %}
+  <div class="fgroup fbtn"><button class="btn btn-sm btn-primary">Apply</button> <a class="btn btn-sm btn-outline-secondary" href="{{ request.path }}">Clear</a></div>
+</form>
+{% endif %}
+{% if error %}<div class="empty err">{{ error }}</div>
+{% else %}<div class="card list-card">{{ table(cols, rows, empty or 'No records found.') }}{{ pager(pager_obj) }}</div>{% endif %}
+{% endblock %}

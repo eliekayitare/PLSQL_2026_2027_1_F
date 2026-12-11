@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Database status</h1>
+<div class="alert alert-{{ 'success' if ok else 'warning' }}">{{ msg }}</div>
+<p class="sub">Read-only check (<code>SELECT 1 FROM DUAL</code>). No project tables are touched.</p>
+{% endblock %}

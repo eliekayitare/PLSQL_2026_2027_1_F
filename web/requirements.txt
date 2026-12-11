@@ -1,0 +1,6 @@
+Flask>=3.0,<4.0
+oracledb>=2.0
+python-dotenv>=1.0
+# Later stages (install when the Prediction Centre is built):
+# scikit-learn
+# pandas

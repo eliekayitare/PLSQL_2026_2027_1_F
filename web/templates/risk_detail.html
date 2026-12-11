@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import table, action_buttons %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }} <span class="tag tag-rule">RULE-BASED</span></h1><div class="sub">{{ subtitle }}</div></div>
+  <div class="btns">{{ action_buttons(buttons) }}</div></div>
+{% for s in sections %}
+{% for n in s.notes or [] %}<div class="note">{{ n }}</div>{% endfor %}
+<div class="card">{{ table(s.cols, s.rows, s.empty) }}</div>
+{% endfor %}
+{% if can_calc %}
+<div class="section-head"><h2>Calculate a new assessment</h2></div>
+<form method="post" action="{{ url_for('modules.risk_calculate', iid=iid) }}" class="card formcard" data-loading>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <p class="small muted">Runs the existing Oracle procedure CALCULATE_INSPECTION_RISK. It counts the inspection's findings by severity, failed checklist items,
+    findings requiring action and corrective actions not completed, saves one assessment row and records it in the audit history.</p>
+  {% if has_v1 %}<div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="rep" name="confirm_repeat" value="1">
+    <label class="form-check-label" for="rep">A RULE_BASED_V1 assessment already exists. I understand this adds another row.</label></div>{% endif %}
+  <button class="btn btn-primary" type="submit"><span class="spin"></span>Calculate risk</button>
+</form>
+{% elif current_user.role_key == 'analyst' %}<div class="note">This inspection is cancelled, so it cannot be assessed.</div>
+{% else %}<div class="note">Only Data Analysts can run the risk calculation (enforced by the Oracle procedure itself).</div>{% endif %}
+{% endblock %}

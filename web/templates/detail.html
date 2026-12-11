@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, table, action_buttons %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }} {% for t, c in badges or [] %}<span class="b {{ c }} ms-1">{{ t }}</span>{% endfor %}</h1><div class="sub">{{ subtitle }}</div></div>
+  <div class="btns">{{ action_buttons(buttons) }}{% if back_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ back_url }}">Back</a>{% endif %}</div></div>
+{% for n in notes or [] %}<div class="note">{{ n }}</div>{% endfor %}
+{% if kv %}<div class="card"><dl class="kv">{% for k, v, kind in kv %}<dt>{{ k }}</dt><dd>{% if v in (none, '') %}—{% elif kind == 'badge' %}{{ badge(v) }}{% elif kind == 'long' %}<span class="wrap-text">{{ v }}</span>{% else %}{{ v }}{% endif %}</dd>{% endfor %}</dl></div>{% endif %}
+{% for s in sections or [] %}
+<div class="section-head"><h2>{{ s.title }}</h2><div class="btns">{{ action_buttons(s.buttons) }}</div></div>
+{% for n in s.notes or [] %}<div class="note">{{ n }}</div>{% endfor %}
+<div class="card">{{ table(s.cols, s.rows, s.empty or 'None recorded.') }}</div>
+{% endfor %}
+{% endblock %}

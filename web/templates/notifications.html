@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import table, pager %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1><div class="sub">{{ subtitle }}</div></div>
+  <div class="btns">
+    <form method="post" action="{{ url_for('modules.notifications_read') }}" class="d-inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="notification_id" value="all"><button class="btn btn-sm btn-outline-secondary">Mark all as read</button></form>
+  </div></div>
+<span class="tag tag-live">YOUR NOTIFICATIONS</span>
+<form method="get" class="filters card mt-2"><div class="fgroup"><label class="small muted" for="s">Status</label>
+  <select id="s" name="status" class="form-select form-select-sm"><option value="">All</option>
+  <option value="UNREAD" {{ 'selected' if status == 'UNREAD' }}>Unread</option><option value="READ" {{ 'selected' if status == 'READ' }}>Read</option></select></div>
+  <div class="fgroup fbtn"><button class="btn btn-sm btn-primary">Apply</button></div></form>
+<div class="card list-card">{{ table(cols[:-1], rows, 'You have no notifications.') }}{{ pager(pager_obj) }}</div>
+{% if unread %}
+<div class="section-head"><h2>Mark individual messages as read</h2></div>
+<div class="card">
+{% for r in unread %}
+  <form method="post" action="{{ url_for('modules.notifications_read') }}" class="d-flex gap-2 align-items-center py-1">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="notification_id" value="{{ r.notification_id }}">
+    <button class="btn btn-sm btn-outline-primary">Mark read</button><span class="small">{{ r.created_at }} - {{ r.notification_message[:120] }}</span>
+  </form>{% endfor %}
+</div>{% endif %}
+{% endblock %}
