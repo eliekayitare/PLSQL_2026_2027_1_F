@@ -94,7 +94,7 @@ BEGIN
     VALUES ('HIGH_REJECT_RATE', 'WARNING',
             'Load of ' || :NEW.survey_year || ' rejected ' || :NEW.rows_rejected || ' rows ('
             || TO_CHAR(v_pct, 'FM990.00') || '%), above the limit of '
-            || TO_CHAR(util_pkg.get_param('MAX_REJECT_PCT'), 'FM990.0#') || '%.',
+            || RTRIM(TO_CHAR(util_pkg.get_param('MAX_REJECT_PCT'), 'FM990.99'), '.') || '%.',
             'LOAD_BATCH', :NEW.batch_id);
   END IF;
 END;
@@ -186,6 +186,7 @@ CREATE OR REPLACE PACKAGE BODY alert_pkg AS
     IF SQL%ROWCOUNT = 0 THEN
       RAISE_APPLICATION_ERROR(-20032, 'Alert ' || p_alert_id || ' does not exist or is already acknowledged.');
     END IF;
+    sec_pkg.log_event('UPDATE', 'ALERT', p_alert_id, 'Alert acknowledged');   -- shows in History
     COMMIT;
   END acknowledge;
 

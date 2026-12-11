@@ -23,7 +23,8 @@ st.set_page_config(page_title="Rwanda Youth Employment", page_icon="📊", layou
 # ------------------------------------------------------------------ database
 @st.cache_resource
 def pool():
-    return oracledb.create_pool(user="lfs_app", password=APP_PWD, dsn=DSN, min=1, max=4)
+    # ping_interval: a connection idle for 30 s is checked before use, so the site survives sleep / Oracle restarts
+    return oracledb.create_pool(user="lfs_app", password=APP_PWD, dsn=DSN, min=1, max=4, ping_interval=30)
 
 def call(name, *args, returns=None):
     """Call a package function (returns=cursor/number) or procedure (returns=None)."""
@@ -48,10 +49,13 @@ def safe(name, *args, returns=None):
         st.error(re.sub(r"^ORA-\d+: ", "", msg))   # e.g. "Role OFFICER is not allowed to do DATA_LOAD."
         return None
 
-@st.cache_data(ttl=600, show_spinner="Reading from Oracle...")
-def view(name, user):
-    """An answer view, through analysis_pkg (checks INDICATOR_VIEW, only whitelisted views)."""
-    return call("analysis_pkg.get_view", user, name, returns="cursor")
+@st.cache_data(ttl=600, show_spinner="Reading from Oracle (first time only)...")
+def view(name, _user):
+    """An answer view, through analysis_pkg (checks INDICATOR_VIEW, only whitelisted views).
+    Calculated once and shared by every user for 10 minutes (the leading _ keeps the user out of
+    the cache key); changed() clears it as soon as a rule or the data changes. The pages that use it
+    are shown only to roles that have INDICATOR_VIEW."""
+    return call("analysis_pkg.get_view", _user, name, returns="cursor")
 
 def changed():
     """After any change: forget cached views so every page shows the new numbers."""
@@ -71,16 +75,21 @@ def try_login():
     if not u or not p or S.get("last_try") == (u, p):   # nothing new to check: don't count it twice
         return
     S.last_try = (u, p)
-    try:
-        S.role = call("sec_pkg.login", u, p, returns="text")
+    try:                                   # all or nothing: both calls must work before the user is logged in
+        role = call("sec_pkg.login", u, p, returns="text")
+        actions = set(call("web_pkg.my_actions", u, returns="cursor").action_code)
     except oracledb.DatabaseError as e:
-        S.login_error = re.sub(r"^ORA-\d+: ", "", str(e).split("\n")[0])
+        msg = str(e).split("\n")[0]
+        S.login_error = (re.sub(r"^ORA-\d+: ", "", msg) if re.match(r"ORA-20\d\d\d", msg)
+                         else "The database is not reachable right now. Check that Oracle is running, then try again.")
+        S.pop("last_try", None)            # a connection problem is not a wrong password: allow the same try again
         return
-    S.user = u
-    S.actions = set(call("web_pkg.my_actions", u, returns="cursor").action_code)
+    S.user, S.role, S.actions = u, role, actions
     for k in ("last_try", "login_pwd", "login_error"):
         S.pop(k, None)
 
+if "user" in S and "actions" not in S:     # a half-finished login (e.g. connection lost): start again cleanly
+    S.clear()
 if "user" not in S:
     st.title("Rwanda Youth Employment & Labour Market Insights")
     st.caption("INSY 8311 final project - Rwigamba Irakoze Corban (20251SEN254)")
@@ -122,7 +131,12 @@ if "flash" in S:
 # ------------------------------------------------------------------ pages
 if page == "Dashboard":
     trend = view("V_Q1_TREND", U)
-    year = st.select_slider("Year", options=list(trend.survey_year), value=int(trend.survey_year.max()))
+    if trend.empty:
+        st.info("No survey data has been loaded yet. The admin loads it on the Data loading page.")
+        st.stop()
+    trend = trend.sort_values("survey_year")
+    years = [int(y) for y in trend.survey_year]
+    year = st.select_slider("Year", options=years, value=years[-1]) if len(years) > 1 else years[0]
     row = trend[trend.survey_year == year].iloc[0]
     c = st.columns(4)
     c[0].metric("Youth (16-30) unemployment", f"{row.youth_rate:.1f}%")
@@ -190,8 +204,12 @@ elif page == "Forecast":
         st.dataframe(bt)
         st.caption("2026-2028 are covered by the backtest; 2029-2030 show the direction only. "
                    "The forecast continues the past trend and cannot see new shocks.")
+    elif fc is not None:
+        st.info("No forecast yet. Load the survey data first (at least 5 years), then an analyst "
+                "clicks \"Run the forecast again\".")
 
 elif page == "Ask the system":
+    st.caption("Connected as LFS_AI: SELECT on the answer views only, so the AI can read but never change data.")
     q = st.text_input("Ask a question in plain words",
                       placeholder="Which district had the highest youth unemployment in 2025?")
     if q and safe("sec_pkg.authorize", U, "AI_ASK"):
@@ -208,7 +226,14 @@ elif page == "Ask the system":
 elif page == "Reports":
     reports = safe("report_pkg.list_reports", U, returns="cursor")
     if reports is not None:
-        st.dataframe(reports, hide_index=True)
+        if reports.empty:
+            st.info("No reports yet.")
+        icon = {"DRAFT": "📝", "SUBMITTED": "⏳", "APPROVED": "✅", "REJECTED": "❌"}
+        for r in reports.itertuples():                 # one readable card per report
+            with st.container(border=True):
+                st.markdown(f"#### {icon.get(r.status, '')} {r.title}")
+                st.caption(f"Report {r.report_id} · {r.status} · by {r.author} · {str(r.created_at)[:16]}")
+                st.write(r.summary or "")
     if can("REPORT_CREATE"):
         with st.expander("Write a new report"):
             with st.form("new_report", clear_on_submit=True):
@@ -245,6 +270,20 @@ elif page == "Alerts":
                 done(f"Alert {int(aid)} acknowledged.")
 
 elif page == "Data loading":
+    if can("DATA_LOAD"):
+        st.subheader("Load the survey data")
+        st.caption("Each year: the NISR CSV file -> staging (original text) -> 15 checks -> clean rows; "
+                   "bad rows are kept with their reason.")
+        if st.button("Load all survey years 2017-2025 (about 10 minutes)", type="primary"):
+            bar, results = st.progress(0.0, text="Starting..."), []
+            all_years = list(range(2017, 2026))
+            for i, y in enumerate(all_years):
+                bar.progress(i / len(all_years), text=f"Loading and cleaning {y} ({i + 1} of {len(all_years)})...")
+                b = safe("admin_pkg.load_year", U, y, returns="number")
+                results.append(f"{y} (batch {int(b)})" if b else f"{y} (failed)")
+            bar.progress(1.0, text="Done")
+            changed(); done("Loaded: " + ", ".join(results) + ". Next: analyst1 runs the forecast.")
+        st.divider()
     st.subheader("Load report: every staged row is loaded, rejected or excluded")
     st.dataframe(view("V_LOAD_REPORT", U), hide_index=True)
     st.subheader("Why rows were rejected")
