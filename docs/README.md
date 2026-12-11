@@ -75,7 +75,9 @@ The data is **mixed**: structured columns (dates, scores, ids) and free text suc
 We tested it two ways:
 
 1. **Matchday 6 (8–9 Dec 2026), a test on 18 real games**, using only data from before the
-   matchday: *[average error: model ___ cards, league average ___ cards]*
+   matchday. The model was off by 1.96 cards per match on average and the league average
+   by 1.94, with the model closer in 8 of the 18 games: a tie. Eighteen games are too few to
+   separate the two methods (one match had 9 cards).
 2. **Matchday 7 (19–20 Jan 2027), real forecasts.** All 18 were saved and locked on
    10 December 2026, five weeks before kick-off. The trigger refuses any change (ORA-20012),
    so they can be checked against the real games in January.
