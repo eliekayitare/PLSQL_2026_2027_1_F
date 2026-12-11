@@ -1,0 +1,213 @@
+====================================================================================================
+BUSINESS RULES REGISTER - Outage prevention advisor (Rwanda)
+Version 1, 2026-12-11. Source of truth: gen_business_rules.py. Same content is in table business_rule.
+====================================================================================================
+
+HOW TO READ: each rule has an id, a plain statement, where it is enforced, why it exists (basis) and its status.
+  basis : DESIGN project design | MODEL the load model | DATA nature of the data | DECISION agreed decision | GUIDE required by the course guide book
+  status: IMPLEMENTED already built and tested | PLANNED agreed, to be built in the next steps
+
+ZONING
+----------------------------------------------------------------------------------------------------
+BR01  Best zone wins  [DESIGN | IMPLEMENTED]
+    An activity is judged by its zoning group. If a sector holds several zones, the best rule among
+      them counts: Permitted beats Conditional, Conditional beats Prohibited.
+    Enforced by: View v_sector_group_verdict
+
+BR02  Zoning is simulated  [DATA | IMPLEMENTED]
+    All zoning comes from a density-based simulation plus published patterns, not from the official
+      plan. Every zoning row carries a source_tag and every answer carries notice N001.
+    Enforced by: Column source_tag; notice N001
+
+BR03  Conditional zoning returns its condition  [DESIGN | IMPLEMENTED]
+    When the best rule is Conditional, the condition text of the rule is shown with the answer.
+    Enforced by: PKG_ADVISOR.CHECK_ACTIVITY_AT_PLACE
+
+PLACE
+----------------------------------------------------------------------------------------------------
+BR04  Sector is the unit of place  [DESIGN | IMPLEMENTED]
+    A place is a sector (416 sectors in 30 districts). Sector names repeat, so the sector_id is the
+      key; the district is used only to tell equal names apart.
+    Enforced by: Table sector; PKG_RESOLVE.RESOLVE_SECTOR
+
+BR05  Official name before nickname  [DECISION | IMPLEMENTED]
+    A typed place is matched to official sector names first, then to nicknames (sector_alias). If it
+      still fits several sectors, the user is asked which one (E003). A district name alone returns
+      that district's sectors.
+    Enforced by: PKG_RESOLVE.RESOLVE_SECTOR
+
+BR06  Matching ignores case, accents and punctuation  [DESIGN | IMPLEMENTED]
+    Place and activity text is compared in a normalised form (lower case, accents and non-letters
+      removed).
+    Enforced by: PKG_RESOLVE.NORM_KEY
+
+ACTIVITY
+----------------------------------------------------------------------------------------------------
+BR07  Activity matching  [DESIGN | IMPLEMENTED]
+    An activity is found by exact name, then by every typed word appearing in the name (plural s
+      ignored). Several matches return the list (E005); none returns E004. The app may pass an
+      activity_id after the user picks.
+    Enforced by: PKG_RESOLVE.RESOLVE_ACTIVITY
+
+BR08  Peak power is the test value  [DESIGN | IMPLEMENTED]
+    The power gate compares the activity's peak_kw (not its typical kW) with the station. Activity
+      power values are typical simulated values, not measurements (notice N007).
+    Enforced by: PKG_ADVISOR; notice N007
+
+POWER
+----------------------------------------------------------------------------------------------------
+BR09  Serving station  [MODEL | IMPLEMENTED]
+    Each sector is served by the nearest grid station (sector_station). The latest model run is used
+      for its loading.
+    Enforced by: Tables sector_station, station_load_result, model_run
+
+BR10  Usable capacity is 80 percent  [MODEL | IMPLEMENTED]
+    Only 80 percent of a station's rated capacity counts as usable (parameter usable_fraction =
+      0.8). Headroom is usable capacity minus the estimated peak load.
+    Enforced by: Table model_parameter; model script
+
+BR11  Station status  [MODEL | IMPLEMENTED]
+    OVER when headroom is below zero; otherwise RED above 80 percent use of usable capacity, AMBER
+      above 55 percent, GREEN otherwise.
+    Enforced by: Column station_load_result.status
+
+BR12  Safe single load is half the headroom  [MODEL | IMPLEMENTED]
+    One new customer may take at most half of the station headroom (parameter single_customer_share
+      = 0.5). This is the safe_single_load_kw.
+    Enforced by: Table station_load_result; parameter single_customer_share
+
+BR13  Power test  [DECISION | IMPLEMENTED]
+    Peak at or below the safe single load: fits (YES). Above it but within the headroom: tight
+      (CONDITIONAL, only if no other large load arrives). Above the headroom: exceeds (NO).
+    Enforced by: PKG_ADVISOR; reasons POWER_FITS, POWER_TIGHT, POWER_EXCEEDS
+
+BR14  Overloaded station is at best conditional  [DECISION | IMPLEMENTED]
+    If the serving station is OVER, power never gives a plain NO and the best answer is CONDITIONAL
+      (reason STATION_OVER), because the 2004 grid map lacks later substations and understates
+      Kigali.
+    Enforced by: PKG_ADVISOR; reason STATION_OVER; notices N003, N005
+
+BR15  Results are a ranking, not exact kW  [DATA | IMPLEMENTED]
+    Station figures are model estimates (national peak 185.16 MW is unverified, diversity 1.15).
+      Answers always carry notices N002 and N003.
+    Enforced by: Table model_parameter; notices N002, N003
+
+VERDICT
+----------------------------------------------------------------------------------------------------
+BR16  How the verdict is formed  [DECISION | IMPLEMENTED]
+    Each check adds reason codes. Verdict is NO if any reason BLOCKS, else CONDITIONAL if any reason
+      is a CONDITION, else YES.
+    Enforced by: PKG_ADVISOR; table app_reason
+
+BR17  Notices always travel with answers  [DESIGN | IMPLEMENTED]
+    Every answer carries the standing notices (simulated zoning, estimated capacity, 2004 grid,
+      sector-level only, typical load), plus low-zoning-confidence and overloaded-station notices
+      when they apply.
+    Enforced by: PKG_ADVISOR; table app_notice
+
+BR18  Suggestions ranking  [DECISION | PLANNED]
+    Suggested places: Permitted before Conditional, then the user's district, then the most spare
+      capacity after the activity; stations in status OVER are left out.
+    Enforced by: PKG_ADVISOR.SUGGEST_PLACES_FOR_ACTIVITY
+
+AI
+----------------------------------------------------------------------------------------------------
+BR19  AI only picks approved tools  [DESIGN | IMPLEMENTED]
+    The AI never writes SQL. It picks one tool that exists and is enabled in ai_tool, and fills its
+      parameters. Unknown or disabled tools are refused (E001, E012).
+    Enforced by: Table ai_tool; backend check
+
+BR20  Units  [DECISION | PLANNED]
+    The AI converts MW and kVA to kW before the call. The database accepts kW only.
+    Enforced by: Backend; PKG_ADVISOR
+
+ERROR
+----------------------------------------------------------------------------------------------------
+BR21  Friendly errors only  [DESIGN | IMPLEMENTED]
+    Users see the message of an error code (app_error). The raw Oracle error is written only to
+      request_log.internal_detail.
+    Enforced by: PKG_ERRORS; table app_error
+
+LOG
+----------------------------------------------------------------------------------------------------
+BR22  Every request is logged  [DESIGN | IMPLEMENTED]
+    Each question writes a request_log row: text, tool, parameters, status, verdict, error code and
+      the full result.
+    Enforced by: PKG_ERRORS.LOG_START, LOG_FINISH
+
+USERS
+----------------------------------------------------------------------------------------------------
+BR23  Everyone is a guest; admin is recorded  [DECISION | PLANNED]
+    Visitors need no login and are treated as GUEST. The ADMIN role is held by recorded, authorised
+      people and is identified through the session context.
+    Enforced by: Tables app_user, context
+
+CONTRIB
+----------------------------------------------------------------------------------------------------
+BR24  Guests may contribute on an approved list of tables  [DECISION | PLANNED]
+    A guest may report a mismatch or add missing information only on the tables listed in
+      contributable_table, and only the allowed columns.
+    Enforced by: Table contributable_table; contribution trigger
+
+BR25  Guest data is published with a tag  [DECISION | PLANNED]
+    A guest contribution that does not affect verdicts (nicknames, station place names) is written
+      into the real table at once with source_tag GUEST_UNVERIFIED and shown as from guest, not
+      verified. Answers that use it carry a notice.
+    Enforced by: Trigger on guest changes; contributable_column.affects_verdict; notice N008
+
+BR26  Guest data does not change verdicts until verified  [DECISION | PLANNED]
+    A guest correction of a power value, a zoning group or a sector zone, and any new activity, is
+      stored as PENDING and is not written into the real table until an admin approves. Answers may
+      mention that a guest reported a different value, not verified.
+    Enforced by: contribution.applied; PKG_ADVISOR
+
+BR27  Unrelated or invalid input is refused  [GUIDE | PLANNED]
+    A contribution to a table not on the list, with an empty, nonsensical or out-of-range value (for
+      example negative power) is refused with a friendly error.
+    Enforced by: Validation trigger on contribution
+
+BR28  Submission rate limit  [DECISION | PLANNED]
+    A guest session may submit at most a set number of contributions per hour.
+    Enforced by: Rate-limit trigger
+
+BR29  Approve or reject  [DECISION | PLANNED]
+    An admin approves (tag becomes GUEST_VERIFIED) or rejects (old value is restored from history)
+      each contribution, with a note, name and time.
+    Enforced by: Review procedures; review trigger
+
+BR30  Verified data is protected from guests  [DECISION | PLANNED]
+    Guests cannot edit or delete rows that are verified.
+    Enforced by: Protection trigger
+
+BR34  Contributed values are checked against column rules  [DESIGN | PLANNED]
+    Each value a guest supplies is checked against the rules of its column (type, range, length,
+      allowed values, required on new rows) kept in contributable_column. Failing values are refused
+      with a friendly error.
+    Enforced by: Table contributable_column; validation trigger
+
+ADMIN
+----------------------------------------------------------------------------------------------------
+BR31  Admin edits within a scope  [DECISION | PLANNED]
+    An admin may add, change and approve data directly, but only through procedures, only on the
+      tables and columns of the admin scope, one row at a time, never on model results, run data,
+      tool definitions or table structure. Each edit is recorded as an admin edit.
+    Enforced by: Admin procedures; table admin_scope
+
+HISTORY
+----------------------------------------------------------------------------------------------------
+BR32  Every important change is recorded  [GUIDE | PLANNED]
+    Every insert, update or delete on the tracked tables, and every approval or rejection, writes a
+      change_history row: who, role, table, row, what changed (old and new value), when, and the
+      contribution it came from.
+    Enforced by: Audit triggers; table change_history
+
+DATA
+----------------------------------------------------------------------------------------------------
+BR33  Names and keys  [DESIGN | PLANNED]
+    Place and activity ids are the keys; nicknames are kept in sector_alias and computed in
+      normalised form by a trigger.
+    Enforced by: Tables sector_alias; normalise trigger
+
+====================================================================================================
+TOTAL 34 rules: 20 implemented, 14 planned.
+====================================================================================================
