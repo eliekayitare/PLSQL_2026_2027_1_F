@@ -30,7 +30,8 @@ Test users: `admin_laure`, `manager_david`, `analyst_grace`, and `old_analyst`
 ## 3. The data
 
 - 541,909 raw rows (1 Dec 2010 to 9 Dec 2011) loaded into `staging_retail` as text.
-- Cleaning is done by the view `v_checked_rows` and the package `pkg_data_load`.
+- Cleaning is done by the view `v_staging_checked` (marks each raw row as good or rejected, with the reason),
+  the view `v_good_rows` (the cleaned good rows) and the package `pkg_data_load`.
 
 | Result of the load | Rows |
 |---|---|
@@ -106,16 +107,32 @@ Screenshots: `08_triggers_part1.png`, `09_triggers_part2.png`, `10_audit_history
 | `pkg_invoice_actions` | add an invoice (rule 4) |
 | `pkg_alert_actions` | show and close alerts |
 | `pkg_forecast` | analyst: run and compare the forecast |
+| `pkg_rules` | the limits of the rules, in one place |
+
+## 7b. Changing a rule
+
+The limits that can change are in one package, `pkg_rules` (`sql/18_rules_package.sql`):
+`c_large_quantity` (5,000 units) for the large-quantity alert, and
+`c_forecast_change_pct` (50) for the forecast alerts. The trigger and the forecast
+read these numbers, so to change a limit you change one number and recompile.
+
+Live test (`sql/19_live_change_demo.sql`): with the forecast limit at 30 instead of 50,
+the same data gives 10 alerts instead of 2. The script then puts the limit back to 50.
+
+Screenshots: `21_rule_change_30.png`, `21_rule_change_back_50.png`.
 
 ## 8. Questions and answers
 
 | Question | View |
 |---|---|
-| Products with the highest quantities | in `sql/11_question_views.sql` |
-| Total sales value for each month | in `sql/11_question_views.sql` |
-| Countries with the highest sales | in `sql/11_question_views.sql` |
-| Products with the highest sales value | in `sql/11_question_views.sql` |
-| Demand over time and next period | `v_demand_series`, `pkg_forecast` |
+| Products with the highest quantities | `v_top_products_qty` |
+| Total sales value for each month | `v_monthly_sales` |
+| Countries with the highest sales | `v_sales_by_country` |
+| Products with the highest sales value | `v_top_products_value` |
+| Demand over time and next period | `v_monthly_product_demand`, `v_demand_series`, `pkg_forecast` |
+
+All of them read from `v_normal_sales`, which leaves out cancelled invoices (rule 5)
+and fee codes, so rule 5 is applied in one place.
 
 Screenshots: `11_question_answers_1.png`, `11_question_answers_2.png`.
 
@@ -183,6 +200,9 @@ Run each file in SQL Developer as the `retail_proj` user (F5, Run Script), in th
 7. `11_question_views.sql`, `12_sales_actions.sql`, `13_user_and_report_actions.sql`
 8. `14_forecast.sql`, `15_fix_descriptions.sql`
 9. `16_ai_views.sql`, `17_invoice_and_alert_actions.sql`
+10. `18_rules_package.sql` (run it before `09_triggers_part2.sql` and `14_forecast.sql` if you rebuild from scratch,
+    because the trigger and the forecast read it)
+11. `19_live_change_demo.sql` (demo of changing a rule, run in parts)
 
 The data file is not in this repository. Download it from the UCI link above.
 Passwords are never stored in the repository; the notebooks ask for them.
