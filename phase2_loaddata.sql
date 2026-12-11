@@ -1,14 +1,18 @@
 --======================================================================
 --@@@@@@@@@@@@@@@@@@load the real data and show the load report@@@@@@@@@@
 --======================================================================
-CREATE SEQUENCE seq_reject_id START WITH 1 INCREMENT BY 1;
-CREATE SEQUENCE seq_record_id START WITH 1 INCREMENT BY 1;
+--CREATE SEQUENCE seq_reject_id START WITH 1 INCREMENT BY 1;
+--CREATE SEQUENCE seq_record_id START WITH 1 INCREMENT BY 1;
 
--- 1. Create the directory
-CREATE OR REPLACE DIRECTORY cardio_dir AS 'C:\cardiovascular';
 
--- 2. Grant permission to your user (replace 'cardio' with your actual username shown in your SQL Developer connection)
-GRANT READ, WRITE ON DIRECTORY cardio_dir TO cardio_user;
+-- Create the Oracle directory object
+--CREATE OR REPLACE DIRECTORY cardio_dir
+--AS 'C:\cardiovascular';
+--
+---- Give CARDIO_USER permission to access it
+--GRANT READ, WRITE ON DIRECTORY cardio_dir
+--TO cardio_user;
+
 
 CREATE OR REPLACE PACKAGE pkg_load AS
     PROCEDURE run_load(p_user_id IN NUMBER);
