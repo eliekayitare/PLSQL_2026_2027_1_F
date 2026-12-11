@@ -1,8 +1,8 @@
 -- Part A (run as SYSTEM): the two read-only users used only by the AI
-create user ai_reader identified by "AUCA2025";
-grant create session to ai_reader;
-create user ai_student identified by "AUCA2025";
-grant create session to ai_student;
+-- create user ai_reader identified by "AUCA2025";
+-- grant create session to ai_reader;
+-- create user ai_student identified by "AUCA2025";
+-- grant create session to ai_student;
 
 
 
@@ -93,3 +93,49 @@ select cp.course_code, cp.presentation_code, w.week_no, w.actual_withdrawals,
        w.forecast_moving_avg, w.forecast_trend
 from withdrawal_forecast w
 join course_presentations cp on cp.course_pres_id = w.course_pres_id;
+
+
+-- Student views: only the logged-in student's rows, plus the averages of the presentations they are in
+create or replace view v_ai_my_scores as
+select * from v_ai_scores
+where student_id = (select pkg_ai_ctx.fn_student from dual);
+
+create or replace view v_ai_my_risk as
+select * from v_ai_risk
+where student_id = (select pkg_ai_ctx.fn_student from dual);
+
+
+create or replace view v_ai_my_presentations as
+select p.course_code, p.presentation_code, p.enrolled, p.withdrawn_pct, p.pass_pct,
+       (select round(avg(s.score), 1) from v_ai_scores s
+         where s.course_code = p.course_code and s.presentation_code = p.presentation_code
+           and s.is_banked = 0) as presentation_avg_score
+from v_ai_presentations p
+where (p.course_code, p.presentation_code) in
+      (select course_code, presentation_code from v_ai_enrollments
+        where student_id = (select pkg_ai_ctx.fn_student from dual));
+
+-- What each AI user may read
+grant select on v_ai_enrollments to ai_reader;
+grant select on v_ai_scores to ai_reader;
+grant select on v_ai_risk to ai_reader;
+grant select on v_ai_presentations to ai_reader;
+grant select on v_ai_score_stats to ai_reader;
+grant select on v_ai_forecast to ai_reader;
+grant select on v_ai_my_scores to ai_student;
+grant select on v_ai_my_risk to ai_student;
+grant select on v_ai_my_presentations to ai_student;
+grant execute on pkg_ai_ctx to ai_student;
+
+
+-- Writes each question to the history (called by the app after every AI answer)
+create or replace procedure pr_log_ai_query(p_user varchar2, p_question varchar2, p_sql varchar2) is
+begin
+    pkg_security.pr_check_access(p_user, 'ADMIN,TEACHER,STUDENT');
+    insert into audit_log(user_id, action_type, table_name, details, new_value)
+    values (pkg_security.fn_user_id(p_user), 'AI_QUERY', 'AI', substr(p_question, 1, 500), substr(p_sql, 1, 4000));
+end pr_log_ai_query;
+/
+
+select name, type, line, text from user_errors order by name, sequence;
+

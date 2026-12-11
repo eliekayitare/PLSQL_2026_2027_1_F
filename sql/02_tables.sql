@@ -8,8 +8,8 @@
 
 begin
   for t in (select column_value as n from table(sys.odcivarchar2list(
-      'WITHDRAWAL_FORECAST','RISK_FLAGS','AUDIT_LOG','APP_USERS','ROLES','SCORES',
-      'ENROLMENTS','STUDENTS','ASSESSMENTS','COURSE_PRESENTATIONS','COURSES',
+      'ALERTS','WITHDRAWAL_FORECAST','RISK_FLAGS','AUDIT_LOG','APP_USERS','ROLES','SCORES',
+      'ENROLLMENTS','STUDENTS','ASSESSMENTS','COURSE_PRESENTATIONS','COURSES',
       'REJECTED_ROWS','LOAD_REPORT','RISK_SETTINGS','NAME_POOL'))) loop
     begin
       execute immediate 'drop table ' || t.n || ' cascade constraints purge';
@@ -82,7 +82,7 @@ CREATE TABLE enrollments (
   reg_day           NUMBER(4),
   unreg_day         NUMBER(4), 
   result_mismatch   CHAR(1) DEFAULT 'N' NOT NULL, 
-  CONSTRAINT pk_enrolments PRIMARY KEY (enrolment_id),
+  CONSTRAINT pk_enrollments PRIMARY KEY (enrolment_id),
   CONSTRAINT fk_enr_student FOREIGN KEY (student_id)     REFERENCES students (student_id),
   CONSTRAINT fk_enr_cp      FOREIGN KEY (course_pres_id) REFERENCES course_presentations (course_pres_id),
   CONSTRAINT uq_enr_student_cp UNIQUE (student_id, course_pres_id),
@@ -164,7 +164,7 @@ create table risk_flags (
     risk_level   VARCHAR2(6) NOT NULL,
     flagged_at   TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL,
     CONSTRAINT pk_risk_flags PRIMARY KEY (flag_id),
-    CONSTRAINT fk_rf_enrolment FOREIGN KEY (enrolment_id) REFERENCES enrolments (enrolment_id),
+    CONSTRAINT fk_rf_enrolment FOREIGN KEY (enrolment_id) REFERENCES enrollments (enrolment_id),
     CONSTRAINT uq_rf_enrolment UNIQUE (enrolment_id),
     CONSTRAINT ck_rf_level CHECK (risk_level IN ('LOW','MEDIUM','HIGH'))
 );
@@ -226,7 +226,7 @@ CREATE TABLE name_pool (
 -- Indexes on foreign keys not already covered by a unique constraint
 -- ---------------------------------------------------------------------
 CREATE INDEX ix_asm_cp      ON assessments (course_pres_id);
-CREATE INDEX ix_enr_cp      ON enrolments (course_pres_id);
+CREATE INDEX ix_enr_cp      ON enrollments (course_pres_id);
 CREATE INDEX ix_sco_student ON scores (student_id);
 CREATE INDEX ix_usr_role    ON app_users (role_id);
 CREATE INDEX ix_usr_student ON app_users (student_id);

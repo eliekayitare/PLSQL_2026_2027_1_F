@@ -1,0 +1,10 @@
+oracledb
+pandas
+matplotlib
+openai
+python-dotenv
+streamlit
+jupyter
+
+
+
