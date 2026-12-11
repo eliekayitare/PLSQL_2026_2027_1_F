@@ -123,51 +123,51 @@ I built this so you can type a plain English question (e.g. *"average PM2.5 by c
 
 ## Screenshots
 
-Screenshots live in the `images/` folder. Start the website (`streamlit run app/app.py`, open `http://localhost:8501`) and, for the role-based shots, run `sql/demo_seed.sql` first so there is example data to show. All demo logins use the password **`AUCA2026`**. Save each PNG in `images/` with the exact name shown and it renders below.
+These are taken from the running website using the demo accounts listed above.
 
 ### 1. Login and registration
-![The login screen, where every user signs in and new residents can self-register on the Register tab.](images/login.png)
-*Where:* open `http://localhost:8501` while logged out — capture the **Login / Register** tabs.
+![Login and Register tabs](images/login.png)
+*Every user signs in on the Login tab (left). New residents can create their own account on the Register tab (right).*
 
-### 2. Resident — "My air quality" home
-![The resident home page showing colour-coded status cards for followed stations and a searchable table to follow new ones.](images/resident_stations.png)
-*Where:* log in as `resident1@aq.demo` → sidebar menu **Stations**.
+### 2. Resident: "My air quality" home
+![Resident home page with station status cards](images/resident_stations.png)
+*The home page for Resident One. Each followed station gets a colour-coded card with its latest PM2.5: Amaravati at 350 (very unhealthy), Visakhapatnam at 120 (unhealthy) and Aya Nagar, Delhi at 43 (good). Below the cards, the resident can search for more stations to follow.*
 
-### 3. Resident — alerts and notifications
-![The resident alerts page listing the automatic notifications raised when a followed station went over the PM2.5 limit.](images/resident_alert.png)
-*Where:* as `resident1@aq.demo` → menu **My alerts** (the seeded notifications appear here).
+### 3. Resident: alerts and notifications
+![Resident alerts and forecast warnings](images/resident_alert.png)
+*The resident's alerts page. The notifications at the top were created automatically by a trigger when two followed stations went over the PM2.5 limit of 60. The forecast warnings below come from the prediction step and flag days where a followed station is expected to stay above the limit.*
 
 ### 4. A business rule enforced in the website
-![A PL/SQL business rule surfaced in the UI: a resident cannot follow the same station twice, so the attempt is rejected with a clear error.](images/rule_blocked.png)
-*Where:* as `resident1@aq.demo` → **Stations** → pick a station you already follow and press **Follow** again → capture the red error message.
+![Error shown when following a station twice](images/rule_blocked.png)
+*A resident tries to follow station AP001 a second time. The rule lives in PL/SQL, not in the website: the package raises an error and the page simply shows its message, "You already follow this station."*
 
-### 5. Officer — add a reading (auto-opens an alert)
-![The officer Add reading form; entering a PM2.5 above the limit of 60 automatically opens an alert and notifies the station's followers.](images/officer_add_reading.png)
-*Where:* log in as `officer1@aq.demo` → menu **Add reading** (type a PM2.5 like 180 before the shot to show a value that will trigger an alert).
+### 5. Officer: add a reading
+![Officer Add reading form](images/officer_add_reading.png)
+*Officer One records a PM2.5 of 180 for station AP001. Because 180 is above the limit of 60, saving the reading also opens an alert and notifies everyone who follows that station, all through triggers.*
 
-### 6. Officer — load report (data cleaning)
-![The load report showing how many raw rows were read, kept, and rejected with the reason, which demonstrates the cleaning done in PL/SQL.](images/officer_load_report.png)
-*Where:* as `officer1@aq.demo` → menu **Load report**.
+### 6. Officer: load report (data cleaning)
+![Load report with rows read, loaded and rejected](images/officer_load_report.png)
+*The load report from the staging and cleaning step. All 230 stations were loaded. Of the 108,035 daily readings, 7,158 were rejected because every pollutant value was empty. Officer notes were also rejected for a stated reason, such as an unknown station, empty text or a missing station id. Rejected rows are kept, never deleted.*
 
-### 7. Admin — audit log (who changed what, when)
-![The admin audit log, written automatically by triggers whenever a threshold, status, user, alert, or reading changes.](images/admin_audit.png)
-*Where:* log in as `admin@aq.demo` → menu **Audit log**.
+### 7. Admin: audit log
+![Audit log of changes](images/admin_audit.png)
+*The audit log, filled automatically by triggers. It shows an admin deactivating and reactivating a user, an officer setting station MH006 to OFFLINE, and the PM2.5 limit being changed from 60 to 55 and back. Changed by is the application user who did it, and DB user is the database account that ran it.*
 
-### 8. Admin — forecast (two-method prediction)
-![The admin forecast page after a run, reporting how many forecasts were stored and which method won (moving average vs linear trend).](images/admin_forecast.png)
-*Where:* as `admin@aq.demo` → menu **Forecast** → press **Run forecast** → capture the result message.
+### 8. Admin: forecast
+![Forecast run result](images/admin_forecast.png)
+*The admin runs the 7-day PM2.5 forecast. Both methods are tested on the same past period, and the 7-day moving average won with an error of 10.119 against 11.262 for the linear trend. 742 forecasts were saved for 106 stations.*
 
 ### 9. Insights charts
-![The insights page with the analytical charts answering the project's business questions.](images/insights.png)
-*Where:* any logged-in user → menu **Insights**.
+![Most polluted cities and stations charts](images/insights.png)
+*Average PM2.5 by city and by station, highest first. Delhi is the most polluted city at about 110, nearly double the safe limit of 60. Every one of the top 10 stations is in Delhi.*
 
-### 10. Ask the data (question → SQL → answer)
-![The AI assistant turning a plain-English question into one read-only SQL SELECT and wording the answer from the returned rows.](images/ask_the_data.png)
-*Where:* any logged-in user → menu **Ask the data** → type e.g. *"average PM2.5 by city"*.
+### 10. Ask the data
+![AI answer for average PM2.5 by city](images/ask_the_data.png)
+*The question "average pm2.5 by city" in plain English. The AI writes one read-only SELECT on the `v_ai_readings` view, runs it as the read-only `ai` user, and words the answer from the returned rows. The SQL it ran can be opened under the answer.*
 
-### 11. Ask the data — it will not invent an answer
-![The AI asked about data the system does not hold (a city outside India): it finds no matching rows and says it cannot answer instead of making something up.](images/ai_out_of_scope.png)
-*Where:* menu **Ask the data** → ask for something not in the data, e.g. *"average PM2.5 in Paris"* → capture the "no data / cannot answer" reply.
+### 11. Ask the data: it does not invent answers
+![AI reply for a city outside the data](images/ai_out_of_scope.png)
+*Asked about Kigali, Rwanda, which is not in the data, the query returns no value, so the AI replies "Data does not answer." instead of making up a number.*
 
 ## Notes & limitations
 
