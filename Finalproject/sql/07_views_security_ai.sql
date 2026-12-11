@@ -9,7 +9,7 @@
 SET DEFINE OFF;
 SET SERVEROUTPUT ON SIZE UNLIMITED;
 
--- 1. View: Student Progress & Readiness Summary (Masks National ID)
+-- 1. View: Student Progress & Readiness Summary (Masks National ID, caps completion at 100%)
 CREATE OR REPLACE VIEW vw_student_progress_summary AS
 SELECT e.enrollment_id,
        s.full_name AS student_name,
@@ -19,7 +19,7 @@ SELECT e.enrollment_id,
        cp.transmission_type,
        e.completed_hours,
        e.required_hours,
-       ROUND((e.completed_hours / e.required_hours) * 100, 1) AS completion_pct,
+       LEAST(100, ROUND((e.completed_hours / e.required_hours) * 100, 1)) AS completion_pct,
        e.total_fee,
        e.amount_paid,
        e.tuition_balance,
@@ -94,14 +94,14 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
         DBMS_OUTPUT.PUT_LINE('AI ASSISTANT QUESTION: "' || p_question || '"');
         DBMS_OUTPUT.PUT_LINE('--------------------------------------------------------------------');
 
-        -- 1. Coaching Advice & Recommendations ("What advise can you give a high risk student?")
+        -- 1. Coaching Advice & Recommendations ("What advise/advice can you give a high risk student?")
         IF INSTR(v_q, 'advise') > 0 OR INSTR(v_q, 'advice') > 0 OR INSTR(v_q, 'tip') > 0 OR INSTR(v_q, 'improve') > 0 OR INSTR(v_q, 'recommend') > 0 OR INSTR(v_q, 'prepare') > 0 THEN
             v_found := TRUE;
             DBMS_OUTPUT.PUT_LINE('=== DSMS COACHING & ROAD-TEST READINESS ADVICE ===');
-            DBMS_OUTPUT.PUT_LINE(' 1. Complete All Required & Remedial Hours: Ensure 100% of logged hours (plus any +4h remedial hours after 2 failed mocks) are finished before booking.');
-            DBMS_OUTPUT.PUT_LINE(' 2. Target >= 75% on Mock Exams: Schedule focused 2-hour practical sessions on weak maneuvers (parallel parking, hill starts, roundabouts) before attempting the road test.');
+            DBMS_OUTPUT.PUT_LINE(' 1. Complete All Required & Remedial Hours: Finish 100% of logged hours (plus +4h remedial hours after 2 failed mocks) before booking.');
+            DBMS_OUTPUT.PUT_LINE(' 2. Target >= 75% on Mock Exams: Schedule focused 2-hour practical sessions on weak maneuvers (parallel parking, hill starts, roundabouts).');
             DBMS_OUTPUT.PUT_LINE(' 3. Train With Top-Rated Instructors: Pair high-risk learners with instructors holding the highest mock pass averages.');
-            DBMS_OUTPUT.PUT_LINE(' 4. Clear Tuition Balance Early: Road-test scheduling requires full tuition settlement.');
+            DBMS_OUTPUT.PUT_LINE(' 4. Clear Tuition Balance Early: Road-test booking requires full tuition settlement.');
             DBMS_OUTPUT.PUT_LINE('--- CURRENT HIGH-RISK STUDENTS NEEDING THIS INTERVENTION ---');
             FOR r IN (
                 SELECT student_name, completed_hours, required_hours, predicted_pass_prob, tuition_balance
@@ -112,7 +112,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
                 DBMS_OUTPUT.PUT_LINE(' -> ' || r.student_name || ': ' || r.completed_hours || '/' || r.required_hours || ' hrs | Pass Prob: ' || ROUND(r.predicted_pass_prob, 1) || '% | Balance Due: ' || TO_CHAR(r.tuition_balance, 'FM999,999,990') || ' RWF');
             END LOOP;
 
-        -- 2. Executive Summary / Management Report ("Give me a summary report" / "Overall status")
+        -- 2. Executive Summary / Management Report ("Summary report" / "Overall status")
         ELSIF INSTR(v_q, 'summary') > 0 OR INSTR(v_q, 'report') > 0 OR INSTR(v_q, 'overview') > 0 OR INSTR(v_q, 'dashboard') > 0 OR INSTR(v_q, 'status') > 0 THEN
             FOR r IN (
                 SELECT (SELECT COUNT(*) FROM students) AS total_students,
@@ -138,7 +138,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
             END LOOP;
 
         -- 3. Teacher / Instructor performance ("Who are the best teachers?" / "Instructor stats")
-        ELSIF INSTR(v_q, 'teacher') > 0 OR INSTR(v_q, 'instructor') > 0 OR INSTR(v_q, 'staff') > 0 OR INSTR(v_q, 'best') > 0 THEN
+        ELSIF INSTR(v_q, 'teacher') > 0 OR INSTR(v_q, 'instructor') > 0 OR INSTR(v_q, 'staff') > 0 THEN
             FOR r IN (
                 SELECT i.instructor_id,
                        u.full_name,
@@ -157,8 +157,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
                 DBMS_OUTPUT.PUT_LINE(' -> ' || r.full_name || ' (' || r.license_number || ', ' || r.specialization || '): Avg Mock = ' || NVL(TO_CHAR(r.avg_score), 'N/A') || '% | Passed ' || r.passed_mocks || '/' || r.total_mocks);
             END LOOP;
 
-        -- 4. High-Risk Students & Pass Predictions ("Which students are high risk?" / "Who is ready?")
-        ELSIF INSTR(v_q, 'risk') > 0 OR INSTR(v_q, 'predict') > 0 OR INSTR(v_q, 'ready') > 0 OR INSTR(v_q, 'remedial') > 0 THEN
+        -- 4. High-Risk Students Only ("Which students are high risk?")
+        ELSIF INSTR(v_q, 'risk') > 0 OR INSTR(v_q, 'predict') > 0 OR INSTR(v_q, 'remedial') > 0 THEN
             FOR r IN (
                 SELECT s.full_name,
                        e.enrollment_id,
@@ -168,6 +168,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
                 FROM pass_predictions pp
                 JOIN enrollments e ON e.enrollment_id = pp.enrollment_id
                 JOIN students s ON s.student_id = e.student_id
+                WHERE pp.risk_level = 'HIGH_RISK'
                 ORDER BY pp.predicted_pass_prob ASC NULLS LAST
             ) LOOP
                 v_found := TRUE;
@@ -210,7 +211,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
                 DBMS_OUTPUT.PUT_LINE(' -> [' || r.severity || ' | ' || r.alert_type || '] ' || r.message || ' (Resolved: ' || r.is_resolved || ')');
             END LOOP;
 
-        -- 7. Fleet Compliance & Vehicles ("How are the cars?" / "Any expired insurance?")
+        -- 7. Fleet Compliance & Vehicles ("Check fleet insurance status")
         ELSIF INSTR(v_q, 'fleet') > 0 OR INSTR(v_q, 'vehicle') > 0 OR INSTR(v_q, 'car') > 0 OR INSTR(v_q, 'insurance') > 0 OR INSTR(v_q, 'inspection') > 0 OR INSTR(v_q, 'repair') > 0 THEN
             FOR r IN (
                 SELECT plate_number, make_model, transmission_type, compliance_state, days_to_insurance_expiry, days_to_inspection_expiry
@@ -220,7 +221,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
                 DBMS_OUTPUT.PUT_LINE(' -> ' || r.plate_number || ' (' || r.make_model || ', ' || r.transmission_type || '): ' || r.compliance_state || ' | Ins: ' || r.days_to_insurance_expiry || 'd, Insp: ' || r.days_to_inspection_expiry || 'd');
             END LOOP;
 
-        -- 8. Tuition Revenue & Unpaid Balances ("How much revenue?" / "Who owes tuition?")
+        -- 8. Tuition Revenue & Unpaid Balances ("Show tuition revenue and balances")
         ELSIF INSTR(v_q, 'revenue') > 0 OR INSTR(v_q, 'tuition') > 0 OR INSTR(v_q, 'payment') > 0 OR INSTR(v_q, 'money') > 0 OR INSTR(v_q, 'balance') > 0 OR INSTR(v_q, 'fee') > 0 THEN
             FOR r IN (
                 SELECT (SELECT COUNT(*) FROM payments) AS cnt,
@@ -240,7 +241,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
                 DBMS_OUTPUT.PUT_LINE('    * Balance Due - ' || r.student_name || ': Paid ' || TO_CHAR(r.amount_paid, 'FM999,999,990') || '/' || TO_CHAR(r.total_fee, 'FM999,999,990') || ' RWF (Owes ' || TO_CHAR(r.tuition_balance, 'FM999,999,990') || ' RWF)');
             END LOOP;
 
-        -- 9. Course Packages ("What packages or prices do you offer?")
+        -- 9. Course Packages ("What courses do you offer?")
         ELSIF INSTR(v_q, 'package') > 0 OR INSTR(v_q, 'course') > 0 OR INSTR(v_q, 'price') > 0 OR INSTR(v_q, 'offer') > 0 THEN
             FOR r IN (
                 SELECT package_code, package_name, transmission_type, base_required_hours, tuition_fee
@@ -252,7 +253,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
                 DBMS_OUTPUT.PUT_LINE(' -> [' || r.package_code || '] ' || r.package_name || ' (' || r.transmission_type || '): ' || r.base_required_hours || ' hrs — ' || TO_CHAR(r.tuition_fee, 'FM999,999,990') || ' RWF');
             END LOOP;
 
-        -- 10. UK DVSA Top Test Centers ("Which test centers have the highest pass rate?")
+        -- 10. UK DVSA Top Test Centers ("Top test centers")
         ELSIF INSTR(v_q, 'center') > 0 OR INSTR(v_q, 'centre') > 0 OR INSTR(v_q, 'location') > 0 THEN
             FOR r IN (
                 SELECT center_rank, test_center, total_conducted, pass_rate_pct
@@ -263,7 +264,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
                 DBMS_OUTPUT.PUT_LINE(' -> Rank #' || r.center_rank || ' ' || r.test_center || ': ' || r.pass_rate_pct || '% pass rate (' || TO_CHAR(r.total_conducted, 'FM999,999,990') || ' tests)');
             END LOOP;
 
-        -- 11. UK DVSA Pass Rates by Age & Gender ("What are the DVSA pass rates by age and gender?")
+        -- 11. UK DVSA Pass Rates by Age & Gender
         ELSIF INSTR(v_q, 'dvsa') > 0 OR INSTR(v_q, 'age') > 0 OR INSTR(v_q, 'gender') > 0 OR INSTR(v_q, 'pass rate') > 0 OR INSTR(v_q, 'benchmark') > 0 THEN
             FOR r IN (
                 SELECT age_group, gender, weighted_pass_rate_pct
@@ -275,7 +276,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
                 DBMS_OUTPUT.PUT_LINE(' -> Cohort ' || r.age_group || ' (' || r.gender || '): ' || ROUND(NVL(r.weighted_pass_rate_pct, 0), 2) || '% pass rate');
             END LOOP;
 
-        -- 12. Student Progress & Lessons ("How far is student progress?" / "Who is enrolled?")
+        -- 12. Student Progress & Best Students ("Who are best students?" / "Student progress")
         ELSIF INSTR(v_q, 'progress') > 0 OR INSTR(v_q, 'hours') > 0 OR INSTR(v_q, 'student') > 0 OR INSTR(v_q, 'lesson') > 0 OR INSTR(v_q, 'enroll') > 0 THEN
             FOR r IN (
                 SELECT student_name, package_name, completed_hours, required_hours, completion_pct, risk_level
@@ -288,18 +289,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
         END IF;
 
         IF NOT v_found THEN
-            DBMS_OUTPUT.PUT_LINE('I can answer driving school questions about:');
-            DBMS_OUTPUT.PUT_LINE(' 1. Coaching Advice ("What advise can you give a high risk student?")');
-            DBMS_OUTPUT.PUT_LINE(' 2. Executive Summary Report ("Give me a summary report")');
-            DBMS_OUTPUT.PUT_LINE(' 3. Student Progress & Hours ("How far is student progress?")');
-            DBMS_OUTPUT.PUT_LINE(' 4. Instructor Performance ("Who are the best teachers?")');
-            DBMS_OUTPUT.PUT_LINE(' 5. Mock & Road Exam Results ("Show exam results")');
-            DBMS_OUTPUT.PUT_LINE(' 6. High-Risk Predictions ("Which students are high risk?")');
-            DBMS_OUTPUT.PUT_LINE(' 7. Fleet & Vehicle Compliance ("Check fleet insurance status")');
-            DBMS_OUTPUT.PUT_LINE(' 8. Tuition Revenue & Balances ("Show tuition revenue and balances")');
-            DBMS_OUTPUT.PUT_LINE(' 9. Open System Alerts ("What alerts are active?")');
-            DBMS_OUTPUT.PUT_LINE(' 10. Course Packages & Fees ("What courses do you offer?")');
-            DBMS_OUTPUT.PUT_LINE(' 11. UK DVSA Benchmarks ("DVSA pass rates by age/gender" or "Top test centers")');
+            DBMS_OUTPUT.PUT_LINE('Supported Natural-Language Prompts: summary report, coaching advice, student progress, best teachers, exam results, high risk students, fleet compliance, tuition revenue, active alerts, course packages, or DVSA pass rates.');
         END IF;
         DBMS_OUTPUT.PUT_LINE('--------------------------------------------------------------------');
     END ask_dsms;
@@ -316,8 +306,8 @@ ORDER BY object_type, object_name;
 
 -- Test Natural-Language AI Queries
 BEGIN
+  PKG_DSMS_AI_ASSISTANT.ask_dsms('summary report');
+  PKG_DSMS_AI_ASSISTANT.ask_dsms('Which students are high risk?');
   PKG_DSMS_AI_ASSISTANT.ask_dsms('What advise can you give a high risk student?');
-  PKG_DSMS_AI_ASSISTANT.ask_dsms('Give me a summary report');
-  PKG_DSMS_AI_ASSISTANT.ask_dsms('Who are the best teachers?');
 END;
 /
