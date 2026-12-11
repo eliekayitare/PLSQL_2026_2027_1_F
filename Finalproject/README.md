@@ -35,6 +35,11 @@ Run each script as `DSMS_DEV` on `XEPDB1` using Run Script (`F5`), in this order
 | 8 | `sql/08_testing_demo.sql` | End-to-End Integration & Business Gate Tests |
 | 9 | `sql/09_ai_security_check.sql` | Least-Privilege `AI_READER` Verification |
 
+### Running the Streamlit Web Portal
+
+1. Install Python dependencies: `pip install streamlit oracledb`
+2. Launch the portal from the project root: `python -m streamlit run app.py` (opens at `http://localhost:8501`)
+
 Notes:
 
 - `sql/08_testing_demo.sql` cleans its own demo records at the top of the script, so it can be re-run safely with `F5`.
