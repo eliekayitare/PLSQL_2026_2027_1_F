@@ -1,0 +1,383 @@
+
+-- ============================================================
+-- PROJECT: RWANDA COMMERCIAL ESTABLISHMENT FIRE SAFETY SYSTEM
+-- SCRIPT: 04_DATABASE_CONSTRAINTS_AND_BUSINESS_RULES.SQL
+-- PURPOSE:
+--   1. Verify project database tables.
+--   2. Inspect primary, foreign, unique and check constraints.
+--   3. Inspect table columns and data types.
+--   4. Verify triggers and PL/SQL program units.
+--   5. Identify existing business-rule implementation.
+--
+-- SAFETY: READ-ONLY. NO TABLES OR DATA ARE MODIFIED.
+-- ============================================================
+
+SET SERVEROUTPUT ON;
+SET FEEDBACK ON;
+SET LINESIZE 220;
+SET PAGESIZE 100;
+
+PROMPT
+PROMPT ============================================================
+PROMPT PART 1: PROJECT TABLE INVENTORY
+PROMPT ============================================================
+
+SELECT
+    TABLE_NAME,
+    NUM_ROWS,
+    STATUS
+FROM USER_TABLES
+WHERE TABLE_NAME IN (
+    'CENSUS_STAGING',
+    'ESTABLISHMENTS',
+    'ESTABLISHMENTS_CLEAN',
+    'APP_ROLES',
+    'APP_USERS',
+    'INSPECTORS',
+    'INSPECTIONS',
+    'INSPECTION_FINDINGS',
+    'CORRECTIVE_ACTIONS',
+    'INSPECTION_CHECKLIST_ITEMS',
+    'INSPECTION_EVIDENCE',
+    'FOLLOW_UP_INSPECTIONS',
+    'RISK_ASSESSMENTS',
+    'INSPECTION_SCHEDULES',
+    'INSPECTION_NOTIFICATIONS',
+    'AUDIT_HISTORY'
+)
+ORDER BY TABLE_NAME;
+
+PROMPT
+PROMPT ============================================================
+PROMPT PART 2: CONSTRAINT INVENTORY
+PROMPT ============================================================
+
+SELECT
+    TABLE_NAME,
+    CONSTRAINT_NAME,
+    CASE CONSTRAINT_TYPE
+        WHEN 'P' THEN 'PRIMARY KEY'
+        WHEN 'R' THEN 'FOREIGN KEY'
+        WHEN 'U' THEN 'UNIQUE'
+        WHEN 'C' THEN 'CHECK / NOT NULL'
+        ELSE CONSTRAINT_TYPE
+    END AS CONSTRAINT_TYPE,
+    STATUS,
+    VALIDATED,
+    R_CONSTRAINT_NAME
+FROM USER_CONSTRAINTS
+WHERE TABLE_NAME IN (
+    'ESTABLISHMENTS',
+    'ESTABLISHMENTS_CLEAN',
+    'APP_ROLES',
+    'APP_USERS',
+    'INSPECTORS',
+    'INSPECTIONS',
+    'INSPECTION_FINDINGS',
+    'CORRECTIVE_ACTIONS',
+    'INSPECTION_CHECKLIST_ITEMS',
+    'INSPECTION_EVIDENCE',
+    'FOLLOW_UP_INSPECTIONS',
+    'RISK_ASSESSMENTS',
+    'INSPECTION_SCHEDULES',
+    'INSPECTION_NOTIFICATIONS',
+    'AUDIT_HISTORY'
+)
+ORDER BY TABLE_NAME, CONSTRAINT_TYPE, CONSTRAINT_NAME;
+
+PROMPT
+PROMPT ============================================================
+PROMPT PART 3: CONSTRAINT COLUMN MAPPINGS
+PROMPT ============================================================
+
+SELECT
+    TABLE_NAME,
+    CONSTRAINT_NAME,
+    COLUMN_NAME,
+    POSITION
+FROM USER_CONS_COLUMNS
+WHERE TABLE_NAME IN (
+    'ESTABLISHMENTS',
+    'ESTABLISHMENTS_CLEAN',
+    'APP_ROLES',
+    'APP_USERS',
+    'INSPECTORS',
+    'INSPECTIONS',
+    'INSPECTION_FINDINGS',
+    'CORRECTIVE_ACTIONS',
+    'INSPECTION_CHECKLIST_ITEMS',
+    'INSPECTION_EVIDENCE',
+    'FOLLOW_UP_INSPECTIONS',
+    'RISK_ASSESSMENTS',
+    'INSPECTION_SCHEDULES',
+    'INSPECTION_NOTIFICATIONS',
+    'AUDIT_HISTORY'
+)
+ORDER BY TABLE_NAME, CONSTRAINT_NAME, POSITION;
+
+PROMPT
+PROMPT ============================================================
+PROMPT PART 4: PROJECT TABLE COLUMN DEFINITIONS
+PROMPT ============================================================
+
+SELECT
+    TABLE_NAME,
+    COLUMN_ID,
+    COLUMN_NAME,
+    DATA_TYPE,
+    DATA_LENGTH,
+    NULLABLE,
+    DATA_DEFAULT
+FROM USER_TAB_COLUMNS
+WHERE TABLE_NAME IN (
+    'APP_ROLES',
+    'APP_USERS',
+    'INSPECTORS',
+    'INSPECTIONS',
+    'INSPECTION_FINDINGS',
+    'CORRECTIVE_ACTIONS',
+    'INSPECTION_CHECKLIST_ITEMS',
+    'INSPECTION_EVIDENCE',
+    'FOLLOW_UP_INSPECTIONS',
+    'RISK_ASSESSMENTS',
+    'INSPECTION_SCHEDULES',
+    'INSPECTION_NOTIFICATIONS',
+    'AUDIT_HISTORY'
+)
+ORDER BY TABLE_NAME, COLUMN_ID;
+
+PROMPT
+PROMPT ============================================================
+PROMPT PART 5: TRIGGER INVENTORY
+PROMPT ============================================================
+
+SELECT
+    TRIGGER_NAME,
+    TABLE_NAME,
+    TRIGGER_TYPE,
+    TRIGGERING_EVENT,
+    STATUS
+FROM USER_TRIGGERS
+WHERE TABLE_NAME IN (
+    'APP_ROLES',
+    'APP_USERS',
+    'INSPECTORS',
+    'INSPECTIONS',
+    'INSPECTION_FINDINGS',
+    'CORRECTIVE_ACTIONS',
+    'INSPECTION_CHECKLIST_ITEMS',
+    'INSPECTION_EVIDENCE',
+    'FOLLOW_UP_INSPECTIONS',
+    'RISK_ASSESSMENTS',
+    'INSPECTION_SCHEDULES',
+    'INSPECTION_NOTIFICATIONS',
+    'AUDIT_HISTORY'
+)
+ORDER BY TABLE_NAME, TRIGGER_NAME;
+
+PROMPT
+PROMPT ============================================================
+PROMPT PART 6: PL/SQL PROGRAM UNIT INVENTORY
+PROMPT ============================================================
+
+SELECT
+    OBJECT_NAME,
+    OBJECT_TYPE,
+    STATUS,
+    LAST_DDL_TIME
+FROM USER_OBJECTS
+WHERE OBJECT_TYPE IN (
+    'PROCEDURE',
+    'FUNCTION',
+    'PACKAGE',
+    'PACKAGE BODY',
+    'TRIGGER'
+)
+AND (
+    OBJECT_NAME LIKE '%INSPECT%'
+    OR OBJECT_NAME LIKE '%FIRE%'
+    OR OBJECT_NAME LIKE '%AUDIT%'
+    OR OBJECT_NAME LIKE '%USER%'
+    OR OBJECT_NAME LIKE '%ROLE%'
+    OR OBJECT_NAME LIKE '%RISK%'
+    OR OBJECT_NAME LIKE '%ACTION%'
+    OR OBJECT_NAME LIKE '%FOLLOW%'
+    OR OBJECT_NAME LIKE '%NOTIF%'
+    OR OBJECT_NAME LIKE '%CHECK%'
+)
+ORDER BY OBJECT_TYPE, OBJECT_NAME;
+
+PROMPT
+PROMPT ============================================================
+PROMPT PART 7: INVALID PL/SQL OBJECTS
+PROMPT ============================================================
+
+SELECT
+    OBJECT_NAME,
+    OBJECT_TYPE,
+    STATUS
+FROM USER_OBJECTS
+WHERE STATUS = 'INVALID'
+AND OBJECT_TYPE IN (
+    'PROCEDURE',
+    'FUNCTION',
+    'PACKAGE',
+    'PACKAGE BODY',
+    'TRIGGER'
+)
+ORDER BY OBJECT_TYPE, OBJECT_NAME;
+
+
+PROMPT
+PROMPT ============================================================
+PROMPT PART 8: BUSINESS RULE IMPLEMENTATION CHECKLIST
+PROMPT ============================================================
+
+SELECT
+    1 AS RULE_NO,
+    'Only active, authorized users should perform protected operations'
+        AS BUSINESS_RULE,
+    'APP_USERS / APP_ROLES'
+        AS IMPLEMENTATION_AREA
+FROM DUAL
+
+UNION ALL
+
+SELECT
+    2,
+    'An inspection must reference an existing establishment',
+    'INSPECTIONS'
+FROM DUAL
+
+UNION ALL
+
+SELECT
+    3,
+    'An inspection must be assigned to a valid inspector',
+    'INSPECTIONS / INSPECTORS'
+FROM DUAL
+
+UNION ALL
+
+SELECT
+    4,
+    'Inspection findings must have valid severity and status values',
+    'INSPECTION_FINDINGS'
+FROM DUAL
+
+UNION ALL
+
+SELECT
+    5,
+    'Corrective actions must be linked to valid findings',
+    'CORRECTIVE_ACTIONS'
+FROM DUAL
+
+UNION ALL
+
+SELECT
+    6,
+    'Follow-up inspections must reference valid inspections or actions',
+    'FOLLOW_UP_INSPECTIONS'
+FROM DUAL
+
+UNION ALL
+
+SELECT
+    7,
+    'Risk assessments must have valid risk scores and classifications',
+    'RISK_ASSESSMENTS'
+FROM DUAL
+
+UNION ALL
+
+SELECT
+    8,
+    'Important record changes must be captured in audit history',
+    'AUDIT_HISTORY / TRIGGERS'
+FROM DUAL
+
+UNION ALL
+
+SELECT
+    9,
+    'Inspection evidence must reference a valid inspection or finding',
+    'INSPECTION_EVIDENCE'
+FROM DUAL
+
+ORDER BY 1;
+
+
+PROMPT
+PROMPT ============================================================
+PROMPT PART 9: DATABASE OBJECT SUMMARY
+PROMPT ============================================================
+
+SELECT
+    OBJECT_TYPE,
+    COUNT(*) AS OBJECT_COUNT
+FROM USER_OBJECTS
+WHERE OBJECT_NAME IN (
+    'APP_ROLES',
+    'APP_USERS',
+    'INSPECTORS',
+    'INSPECTIONS',
+    'INSPECTION_FINDINGS',
+    'CORRECTIVE_ACTIONS',
+    'INSPECTION_CHECKLIST_ITEMS',
+    'INSPECTION_EVIDENCE',
+    'FOLLOW_UP_INSPECTIONS',
+    'RISK_ASSESSMENTS',
+    'INSPECTION_SCHEDULES',
+    'INSPECTION_NOTIFICATIONS',
+    'AUDIT_HISTORY',
+    'SET_CURRENT_APP_USER'
+)
+GROUP BY OBJECT_TYPE
+ORDER BY OBJECT_TYPE;
+
+PROMPT
+PROMPT ============================================================
+PROMPT SCRIPT 04 DATABASE INVENTORY COMPLETED
+PROMPT NO DATABASE CHANGES WERE MADE.
+PROMPT ============================================================
+
+
+SELECT
+    CASE
+        WHEN CONSTRAINT_TYPE = 'P' THEN 'PRIMARY KEY'
+        WHEN CONSTRAINT_TYPE = 'R' THEN 'FOREIGN KEY'
+        WHEN CONSTRAINT_TYPE = 'U' THEN 'UNIQUE'
+        WHEN CONSTRAINT_TYPE = 'C' THEN 'CHECK / NOT NULL'
+    END AS CONSTRAINT_TYPE,
+    STATUS,
+    VALIDATED,
+    COUNT(*) AS TOTAL_CONSTRAINTS
+FROM USER_CONSTRAINTS
+WHERE TABLE_NAME IN (
+    'APP_ROLES',
+    'APP_USERS',
+    'AUDIT_HISTORY',
+    'ESTABLISHMENTS',
+    'ESTABLISHMENTS_CLEAN',
+    'INSPECTORS',
+    'INSPECTIONS',
+    'INSPECTION_FINDINGS',
+    'CORRECTIVE_ACTIONS',
+    'INSPECTION_CHECKLIST_ITEMS',
+    'INSPECTION_EVIDENCE',
+    'FOLLOW_UP_INSPECTIONS',
+    'RISK_ASSESSMENTS',
+    'INSPECTION_SCHEDULES',
+    'INSPECTION_NOTIFICATIONS'
+)
+GROUP BY CONSTRAINT_TYPE, STATUS, VALIDATED
+ORDER BY CONSTRAINT_TYPE;
+
+SELECT
+    OBJECT_NAME,
+    OBJECT_TYPE,
+    STATUS
+FROM USER_OBJECTS
+WHERE OBJECT_NAME = 'SET_CURRENT_APP_USER'
+  AND OBJECT_TYPE = 'PROCEDURE';
