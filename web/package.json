@@ -1,0 +1,13 @@
+{
+  "name": "food-safe-watch-web",
+  "version": "1.0.0",
+  "description": "Food Safe Watch - website (Option A). A screen over the PL/SQL packages; all rules stay in Oracle.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "oracledb": "^6.7.0"
+  }
+}

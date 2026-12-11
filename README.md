@@ -253,3 +253,17 @@ docs/charts/       chart images (made by the notebook)
 docs/screenshots/  proof of each step (all screenshots are in this folder)
 requirements.txt   Python packages for the notebook
 ```
+
+---
+
+## Website (Option A)
+
+The folder `web/` is a website over the same PL/SQL. It checks no rule itself: every button calls one
+procedure of `pkg_app`, `pkg_predict`, a view, or `pkg_ask` (as AI_READER), and the database accepts or
+refuses it. Built with Node.js and node-oracledb in thin mode (no Oracle client, no DLL).
+
+    cd web
+    npm install
+    npm start        then open http://localhost:3000
+
+Details: [web/README.md](web/README.md)

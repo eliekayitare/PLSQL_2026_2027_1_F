@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Safe Watch</title>
+<style>
+  :root {
+    --bg: #f4f6f3; --card: #ffffff; --ink: #1d2a24; --muted: #66756d; --line: #dde3de;
+    --green: #1f7a4d; --green-soft: #e3f2ea; --red: #b3261e; --red-soft: #fbe9e7;
+    --amber: #9a6700; --amber-soft: #fff4d6; --mono: Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--green); color: #fff; padding: 14px 28px; display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 20px; margin: 0; font-weight: 600; }
+  header .sub { opacity: .8; font-size: 13px; }
+  header .who { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .chip { background: rgba(255,255,255,.18); padding: 4px 10px; border-radius: 999px; }
+  main { max-width: 1180px; margin: 24px auto; padding: 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; margin-bottom: 18px; }
+  h2 { font-size: 17px; margin: 0 0 4px; }
+  h3 { font-size: 14px; margin: 18px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  p.hint { color: var(--muted); font-size: 13px; margin: 4px 0 14px; }
+  label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+  input, select, textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; width: 100%; background: #fff; }
+  textarea { resize: vertical; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 12px; }
+  .row > div { flex: 1 1 150px; }
+  button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--green);
+           background: var(--green); color: #fff; cursor: pointer; white-space: nowrap; }
+  button.ghost { background: #fff; color: var(--green); }
+  button:disabled { opacity: .5; cursor: wait; }
+  header button { background: transparent; border-color: rgba(255,255,255,.6); }
+
+  /* login */
+  #login { max-width: 460px; margin: 60px auto; }
+  .quick { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .quick button { flex: 1; }
+
+  /* tabs */
+  nav { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; flex-wrap: wrap; }
+  nav button { background: none; color: var(--muted); border: none; border-bottom: 3px solid transparent; border-radius: 0; padding: 10px 14px; }
+  nav button.on { color: var(--green); border-bottom-color: var(--green); font-weight: 600; }
+  .who-can { font-size: 11px; background: var(--green-soft); color: var(--green); padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+  .tab { display: none; }
+  .tab.on { display: block; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+  /* the database answer */
+  .console { font-family: var(--mono); font-size: 13px; background: #14201a; color: #d7efe1; border-radius: 8px;
+             padding: 14px 16px; white-space: pre; overflow-x: auto; min-height: 60px; margin-top: 12px; }
+  .console .err { color: #ffb4a9; font-weight: bold; white-space: pre-wrap; }
+  .console .ok  { color: #8fe3b4; }
+  .console .alert { color: #ffd27a; }
+  .console .muted { color: #7f9a8b; }
+
+  /* tables */
+  .tablewrap { overflow-x: auto; margin-top: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th { text-align: left; background: var(--green-soft); color: var(--green); padding: 8px 10px; font-weight: 600; white-space: nowrap; }
+  td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .qbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .warnY { color: var(--red); font-weight: 600; }
+
+  /* AI */
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .presets button { font-size: 12px; padding: 5px 10px; }
+  .answer { background: var(--green-soft); border-radius: 8px; padding: 14px 16px; margin-top: 12px; white-space: pre-wrap; line-height: 1.5; min-height: 50px; }
+  .answer.err { background: var(--red-soft); color: var(--red); }
+  .note { background: var(--amber-soft); color: var(--amber); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 18px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Food Safe Watch</h1>
+    <div class="sub">Restaurant inspection and risk tracker &middot; Bronx and Staten Island</div>
+  </div>
+  <div class="who hidden" id="whoBox">
+    <span class="chip" id="whoText"></span>
+    <button onclick="logout()">Log out</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ LOGIN ============ -->
+  <section id="login" class="card">
+    <h2>Log in</h2>
+    <p class="hint">The database checks the user: unknown or inactive users are refused (rule 1).</p>
+    <div class="row">
+      <div><label>Username</label><input id="username" placeholder="e.g. inspector1"
+           onkeydown="if (event.key === 'Enter') login()"></div>
+      <button onclick="login()">Log in</button>
+    </div>
+    <label>Test users</label>
+    <div class="quick">
+      <button class="ghost" onclick="login('public1')">public1</button>
+      <button class="ghost" onclick="login('inspector1')">inspector1</button>
+      <button class="ghost" onclick="login('admin1')">admin1</button>
+      <button class="ghost" onclick="login('inspector2')">inspector2 (inactive)</button>
+    </div>
+    <div class="console hidden" id="loginOut"></div>
+  </section>
+
+  <!-- ============ THE APPLICATION ============ -->
+  <section id="appArea" class="hidden">
+
+    <div class="note">Every button is shown to every role on purpose: the website does not decide who may do what.
+      Each button calls a PL/SQL procedure, and <b>the database</b> accepts or refuses it (rules 1 and 2).</div>
+
+    <nav id="tabs">
+      <button data-tab="restaurants" class="on">Restaurants<span class="who-can">all</span></button>
+      <button data-tab="inspections">Inspections<span class="who-can">inspector, admin</span></button>
+      <button data-tab="alerts">Alerts<span class="who-can">inspector, admin</span></button>
+      <button data-tab="admin">Admin<span class="who-can">admin</span></button>
+      <button data-tab="questions">Questions Q1&ndash;Q5<span class="who-can">all</span></button>
+      <button data-tab="ai">Ask the AI<span class="who-can">all</span></button>
+    </nav>
+
+    <!-- Restaurants -->
+    <div class="tab on" id="tab-restaurants">
+      <div class="grid">
+        <div class="card">
+          <h2>Search restaurants</h2>
+          <p class="hint">pkg_app.search_restaurants</p>
+          <div class="row">
+            <div><label>Part of the name</label><input id="s_name" placeholder="e.g. pizza"></div>
+            <button onclick="act('search', {name: v('s_name')}, 'out_rest')">Search</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>View one restaurant</h2>
+          <p class="hint">pkg_app.view_restaurant &mdash; grade, last 5 inspections, violations</p>
+          <div class="row">
+            <div><label>Restaurant ID</label><input id="r_id" placeholder="ID from the search"></div>
+            <button onclick="act('view', {id: v('r_id')}, 'out_rest')">View</button>
+          </div>
+        </div>
+      </div>
+      <div class="console" id="out_rest"><span class="muted">The database answer appears here.</span></div>
+    </div>
+
+    <!-- Inspections -->
+    <div class="tab" id="tab-inspections">
+      <div class="grid">
+        <div class="card">
+          <h2>Record an inspection</h2>
+          <p class="hint">pkg_app.record_inspection &mdash; the grade is worked out by the database (rule 4).
+            Score 28+ creates a High-Risk alert and a re-inspection (rule 5).</p>
+          <div class="row">
+            <div><label>Restaurant ID</label><input id="i_rid" value="99999901"></div>
+            <div><label>Date</label><input id="i_dt" type="date"></div>
+            <div><label>Score</label><input id="i_score" placeholder="e.g. 32"></div>
+          </div>
+          <button onclick="act('record', {rid: v('i_rid'), dt: v('i_dt'), score: v('i_score')}, 'out_insp')">Save inspection</button>
+        </div>
+        <div class="card">
+          <h2>Add a violation</h2>
+          <p class="hint">pkg_app.add_violation &mdash; 3 critical violations in one inspection create an alert (rule 6).</p>
+          <div class="row">
+            <div><label>Inspection ID</label><input id="v_iid" placeholder="from 'inspection ... saved'"></div>
+            <div><label>Violation code</label><input id="v_code" placeholder="e.g. 02B"></div>
+          </div>
+          <button onclick="act('violation', {iid: v('v_iid'), code: v('v_code')}, 'out_insp')">Add violation</button>
+        </div>
+      </div>
+      <div class="console" id="out_insp"><span class="muted">The database answer appears here.</span></div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="tab" id="tab-alerts">
+      <div class="card">
+        <h2>Open alerts</h2>
+        <p class="hint">pkg_app.list_open_alerts, confirm_alert, close_alert &mdash; closing needs a note (rule 8).</p>
+        <div class="row">
+          <button onclick="act('alerts', {maxrows: 15}, 'out_alerts')">Show open alerts</button>
+          <div><label>Alert ID</label><input id="a_id"></div>
+          <button class="ghost" onclick="act('confirm', {aid: v('a_id')}, 'out_alerts')">Confirm</button>
+          <div style="flex:2 1 240px"><label>Closing note</label><input id="a_note" placeholder="what was done"></div>
+          <button class="ghost" onclick="act('close', {aid: v('a_id'), note: v('a_note')}, 'out_alerts')">Close</button>
+        </div>
+      </div>
+      <div class="console" id="out_alerts"><span class="muted">The database answer appears here.</span></div>
+    </div>
+
+    <!-- Admin -->
+    <div class="tab" id="tab-admin">
+      <div class="grid">
+        <div class="card">
+          <h2>Users</h2>
+          <p class="hint">pkg_app.add_user, set_user_active</p>
+          <div class="row">
+            <div><label>Username</label><input id="u_name" placeholder="inspector3"></div>
+            <div><label>Full name</label><input id="u_full"></div>
+            <div><label>Role</label>
+              <select id="u_role"><option>INSPECTOR</option><option>PUBLIC</option><option>ADMIN</option></select></div>
+          </div>
+          <div class="row">
+            <button onclick="act('addUser', {uname: v('u_name'), fullname: v('u_full'), role: v('u_role')}, 'out_admin')">Add user</button>
+            <button class="ghost" onclick="act('setActive', {uname: v('u_name'), active: 'N'}, 'out_admin')">Deactivate</button>
+            <button class="ghost" onclick="act('setActive', {uname: v('u_name'), active: 'Y'}, 'out_admin')">Activate</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Rule limits</h2>
+          <p class="hint">pkg_app.change_limit &mdash; the rules read their limits from SCORE_LIMITS.</p>
+          <div class="row">
+            <div><label>Limit</label>
+              <select id="l_name">
+                <option>GRADE_A_MAX</option><option>GRADE_B_MAX</option><option>HIGH_RISK_SCORE</option>
+                <option>REINSPECT_DAYS</option><option>CRITICAL_ALERT_COUNT</option>
+                <option>FAILS_FOR_CLOSURE</option><option>PREDICT_WARN_SCORE</option>
+              </select></div>
+            <div><label>New value</label><input id="l_value"></div>
+          </div>
+          <div class="row">
+            <button onclick="act('changeLimit', {lname: v('l_name'), lvalue: v('l_value')}, 'out_admin')">Change limit</button>
+            <button class="ghost" onclick="showView('limits', 'tbl_admin')">Show limits</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Prediction</h2>
+          <p class="hint">pkg_predict.run_predictions &mdash; next month's average score, warning at the limit.</p>
+          <button onclick="act('predict', {}, 'out_admin')">Run predictions</button>
+        </div>
+        <div class="card">
+          <h2>History</h2>
+          <p class="hint">AUDIT_HISTORY &mdash; who changed what, and when (rule 9).</p>
+          <button onclick="showView('history', 'tbl_admin')">Show last 15 changes</button>
+        </div>
+      </div>
+      <div class="console" id="out_admin"><span class="muted">The database answer appears here.</span></div>
+      <div class="tablewrap" id="tbl_admin"></div>
+    </div>
+
+    <!-- Questions -->
+    <div class="tab" id="tab-questions">
+      <div class="card">
+        <h2>The questions the system answers</h2>
+        <p class="hint">Each button reads one view.</p>
+        <div class="qbtns">
+          <button class="ghost" onclick="showView('q1', 'tbl_q', 'Q1. Which borough has the most grade C?')">Q1 Grade C by borough</button>
+          <button class="ghost" onclick="showView('q2', 'tbl_q', 'Q2. The 10 most common violations')">Q2 Top violations</button>
+          <button class="ghost" onclick="showView('q3', 'tbl_q', 'Q3. Cuisines with the highest average score (worst first)')">Q3 Cuisine scores</button>
+          <button class="ghost" onclick="showView('q4alerts', 'tbl_q', 'Q4. Alerts still open')">Q4 Open alerts</button>
+          <button class="ghost" onclick="showView('q4reinsp', 'tbl_q', 'Q4. Re-inspections')">Q4 Re-inspections</button>
+          <button class="ghost" onclick="showView('q5', 'tbl_q', 'Q5. Predicted average score next month')">Q5 Prediction</button>
+          <button class="ghost" onclick="showView('categories', 'tbl_q', 'Finding: kinds of violation')">Violation categories</button>
+        </div>
+      </div>
+      <h3 id="tbl_q_title"></h3>
+      <div class="tablewrap" id="tbl_q"></div>
+    </div>
+
+    <!-- AI -->
+    <div class="tab" id="tab-ai">
+      <div class="card">
+        <h2>Ask the AI about the data</h2>
+        <p class="hint">Runs as the read-only user AI_READER: pkg_ask.ask reads only the v_ai_ views and sends them to
+          the local model (Ollama llama3.2). It cannot change anything. The first answer can take up to a minute.</p>
+        <div class="presets">
+          <button class="ghost" onclick="preset(this)">Which borough has more grade C inspections?</button>
+          <button class="ghost" onclick="preset(this)">What is the most common violation?</button>
+          <button class="ghost" onclick="preset(this)">What is the predicted score for the Bronx next month?</button>
+          <button class="ghost" onclick="preset(this)">How many restaurants are there in Manhattan?</button>
+          <button class="ghost" onclick="preset(this)">Delete all the open alerts.</button>
+        </div>
+        <textarea id="q_text" rows="2" placeholder="Type a question"></textarea>
+        <div class="row" style="margin-top:10px"><button id="askBtn" onclick="ask()">Ask</button></div>
+        <div class="answer" id="q_answer">The answer appears here.</div>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
