@@ -277,6 +277,16 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
             END LOOP;
 
         -- 12. Student Progress & Best Students ("Who are best students?" / "Student progress")
+      ELSIF (INSTR(v_q, 'best') > 0 OR INSTR(v_q, 'top') > 0) AND INSTR(v_q, 'student') > 0 THEN
+          FOR r IN (
+              SELECT student_name, package_name, completed_hours, required_hours, completion_pct, predicted_pass_prob, risk_level
+              FROM vw_student_progress_summary
+              ORDER BY predicted_pass_prob DESC, completion_pct DESC
+              FETCH FIRST 1 ROW ONLY
+          ) LOOP
+              v_found := TRUE;
+              DBMS_OUTPUT.PUT_LINE(' -> Top Student: ' || r.student_name || ' (' || r.package_name || ') — ' || r.completed_hours || '/' || r.required_hours || ' hrs (' || r.completion_pct || '%) | Pass Prob: ' || ROUND(r.predicted_pass_prob, 1) || '% [' || r.risk_level || ']');
+          END LOOP;
         ELSIF INSTR(v_q, 'progress') > 0 OR INSTR(v_q, 'hours') > 0 OR INSTR(v_q, 'student') > 0 OR INSTR(v_q, 'lesson') > 0 OR INSTR(v_q, 'enroll') > 0 THEN
             FOR r IN (
                 SELECT student_name, package_name, completed_hours, required_hours, completion_pct, risk_level
