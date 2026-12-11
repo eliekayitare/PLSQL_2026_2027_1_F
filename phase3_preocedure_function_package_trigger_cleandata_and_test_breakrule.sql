@@ -4,10 +4,10 @@
 -- first create procedures/functions/triggers
 
 CREATE SEQUENCE seq_patient_id START WITH 1000 INCREMENT BY 1;
-CREATE SEQUENCE seq_record_id START WITH 1 INCREMENT BY 1;
+--CREATE SEQUENCE seq_record_id START WITH 1 INCREMENT BY 1;
 CREATE SEQUENCE seq_prediction_id START WITH 1 INCREMENT BY 1;
 CREATE SEQUENCE seq_alert_id START WITH 1 INCREMENT BY 1;
-CREATE SEQUENCE seq_reject_id START WITH 1 INCREMENT BY 1;
+--CREATE SEQUENCE seq_reject_id START WITH 1 INCREMENT BY 1;
 CREATE SEQUENCE seq_audit_id START WITH 1 INCREMENT BY 1;
 
 
@@ -293,10 +293,13 @@ v_cardio  t_num_array := t_num_array();
 v_total   NUMBER := 0;
 v_loaded   NUMBER := 0;
 v_rejected   NUMBER := 0;
-v_batch_id   NUMBER := 2; 
+v_batch_id   NUMBER;
 v_bmi  NUMBER;
 
 BEGIN
+SELECT NVL(MAX(batch_id), 0) + 1
+INTO v_batch_id
+FROM LOAD_BATCHES;
 INSERT INTO LOAD_BATCHES (batch_id, file_name, load_start_time, status)
 VALUES (v_batch_id, 'cardio_cleaning_process', SYSTIMESTAMP, 'IN_PROGRESS');
 COMMIT;
@@ -590,5 +593,14 @@ END;
 /
 
 
-
-
+--INSERT INTO RISK_LEVELS
+--    (RISK_LEVEL_ID, LEVEL_NAME, MIN_SCORE, MAX_SCORE)
+--VALUES
+--    (2, 'Moderate', 40, 69);
+--
+--INSERT INTO RISK_LEVELS
+--    (RISK_LEVEL_ID, LEVEL_NAME, MIN_SCORE, MAX_SCORE)
+--VALUES
+--    (3, 'High', 70, 100);
+--
+--COMMIT;
