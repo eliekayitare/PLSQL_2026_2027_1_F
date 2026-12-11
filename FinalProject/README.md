@@ -4,6 +4,8 @@ Course: INSY 8311 Database Development with PL/SQL, AUCA. Group F.
 Author: Ishimwe Ghislain (20251SEN170).
 Database: Oracle 21c XE, pluggable database XEPDB1, SQL Developer. Python 3 and Streamlit for the interface.
 
+**Demo video (4 minutes 58 seconds):** [`VaxGap_demo_video.mp4`](VaxGap_demo_video.mp4) in this folder.
+
 ## 1. The problem
 
 Every year many children in the world miss the vaccines they need. Health workers often find out too late, because the numbers are in different places and nobody is warned in time.
@@ -250,4 +252,5 @@ Change the connection settings in `python/db.py` if your user or port is differe
 | `charts` | The six charts |
 | `erd_vaxgap.png` | The ERD (entity relationship diagram) |
 | `VaxGap_report.pdf` | The report |
+| `VaxGap_demo_video.mp4` | The demo video (4 minutes 58 seconds, with my voice) |
 | `screenshots` | The proof of every phase |
