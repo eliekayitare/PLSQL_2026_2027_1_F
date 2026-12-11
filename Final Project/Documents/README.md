@@ -2,7 +2,6 @@
 
 **Course:** INSY 8311 Database Development with PL/SQL, final project (AUCA)
 **Student:** Kagisha, ID 20251sen172
-**Field:** health. **Database:** Oracle 26ai Free (Docker, pluggable database `freepdb1`). **Application:** Python and Streamlit, which only call PL/SQL packages.
 
 ## 1. Problem
 In Rwandan health centres, people with diabetes, hypertension and related conditions are often found late, and High risk patients are lost after the first visit. NCD-CARE lets a nurse screen a patient, scores the diabetes risk automatically, creates a follow-up and an alert for High risk patients, lets the doctor decide on diagnosis, care plan and referral, and gives the district health manager anonymous summaries.
@@ -71,7 +70,32 @@ python seed_demo_data.py --count 80              # optional demo patients (remov
 | `check_ai_reader.py` | the assistant's database user is read-only |
 | `21_verify_database.sql` | the whole database in one grid |
 
-## 8. Project structure
+## 8. Screenshots
+The main screenshots are shown here. All 18 are in the folder `Screenshots/`.
+
+**Business rules tested** (`11_test_business_rules.sql`, PASS or FAIL per line)
+
+![Business rule tests](Screenshots/05_business_rules_tests.png)
+
+**The whole database verified in one grid** (`21_verify_database.sql`)
+
+![Database verification](Screenshots/07_verify_database.png)
+
+**The nurse records a screening and the system calculates the risk**
+
+![Screening](Screenshots/10_screening.png)
+
+**Comparison of the three prediction methods**
+
+![Method comparison](Screenshots/15_method_comparison.png)
+
+**District health manager (numbers only)**
+
+![District reports](Screenshots/17_district_reports.png)
+
+**More in `Screenshots/`:** `01_verify_tables.png`, `02_data_load.png`, `03_rejected_rows.png`, `04_security_tests.png`, `06_end_to_end.png`, `08_login.png`, `09_inactive_user_refused.png`, `11_nurse_referral_request.png`, `12_doctor_referral.png`, `13_analytics_trend.png`, `14_forecast.png`, `16_assistant.png`, `18_admin_users.png`.
+
+## 9. Project structure
 ```
 SQL/        00_admin_setup.sql ... 27_live_rule_change_demo.sql
 app.py chatbot.py forecast.py db.py        the dashboard, assistant and helpers
@@ -79,9 +103,10 @@ train_risk_model.py compare_methods.py score_screenings.py findings.py
 seed_demo_data.py shift_demo_dates.py check_ai_reader.py run.sh
 artifacts/  model, charts and comparison files created by the training
 docs/       BUSINESS_RULES.md, FINDINGS.md
+Screenshots/  18 screenshots of the tests and the application
 ```
 
-## 9. Limits
+## 10. Limits
 - The risk score is a screening aid, not a diagnosis; a doctor decides.
 - The model is trained on survey data from the United States (BRFSS 2015), not on Rwandan patients.
 - The demo patients and screenings are generated for the demonstration; their numbers are not real health statistics.
