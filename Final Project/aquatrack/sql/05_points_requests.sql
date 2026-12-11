@@ -279,6 +279,8 @@ END pkg_requests;
 /
 
 CREATE OR REPLACE PACKAGE BODY pkg_requests AS
+    c_min_desc_len CONSTANT PLS_INTEGER := 10;
+
     FUNCTION f_open_request_count(p_point_id IN NUMBER) RETURN NUMBER IS
         v_cnt NUMBER;
     BEGIN
@@ -327,8 +329,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_requests AS
             pkg_errors.raise_error(pkg_errors.c_open_request_exists);
         END IF;
 
-        IF p_description IS NULL OR LENGTH(TRIM(p_description)) < 3 THEN
-            pkg_errors.raise_error(pkg_errors.c_missing_closing_note, 'Request description is required');
+        IF p_description IS NULL OR LENGTH(TRIM(p_description)) < c_min_desc_len THEN
+            pkg_errors.raise_error(
+                pkg_errors.c_missing_closing_note,
+                'Fault description must be at least ' || c_min_desc_len || ' characters'
+            );
         END IF;
 
         v_origin := UPPER(TRIM(NVL(p_data_origin, 'APP_SUBMISSION')));

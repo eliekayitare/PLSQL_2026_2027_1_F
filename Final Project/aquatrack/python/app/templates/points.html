@@ -15,7 +15,7 @@
   <div class="card">
     <div class="card-header card-header-aqua">Register New Water Point</div>
     <div class="card-body">
-      <form method="post" action="{{ url_for('main.points') }}" class="row g-3">
+      <form method="post" action="{{ url_for('main.points') }}" class="row g-3" novalidate>
         <div class="col-md-4">
           <label for="regName" class="form-label small">Water Point Name</label>
           <input type="text" id="regName" name="point_name" class="form-control form-control-sm" required placeholder="Enter water point name">

@@ -31,6 +31,7 @@ ERROR_MESSAGES: dict[int, str] = {
 }
 
 _ORA_CODE_RE = re.compile(r"ORA-(\d{5})")
+_DESC_LEN_RE = re.compile(r"Fault description must be at least (\d+) characters", re.I)
 
 
 def load_project_env() -> None:
@@ -67,6 +68,10 @@ def map_oracle_error(exc: Exception) -> str:
     match = _ORA_CODE_RE.search(raw)
     if match:
         code = int(match.group(1))
+        if code == 20006:
+            desc_match = _DESC_LEN_RE.search(raw)
+            if desc_match:
+                return f"Fault description must be at least {desc_match.group(1)} characters."
         if code in ERROR_MESSAGES:
             return ERROR_MESSAGES[code]
     return "The database rejected this operation. Check your inputs or permissions and try again."

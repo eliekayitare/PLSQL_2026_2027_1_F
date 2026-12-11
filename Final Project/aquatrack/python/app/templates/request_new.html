@@ -14,7 +14,7 @@
           Only one open request is allowed per water point at a time.
         </p>
         {% if points_list %}
-        <form method="post" action="{{ url_for('requests_bp.new_request') }}">
+        <form method="post" action="{{ url_for('requests_bp.new_request') }}" novalidate>
           <div class="mb-3">
             <label for="point_id" class="form-label">Water Point</label>
             <select class="form-select" id="point_id" name="point_id" required>
@@ -27,7 +27,7 @@
           </div>
           <div class="mb-3">
             <label for="description" class="form-label">Fault Description</label>
-            <textarea class="form-control" id="description" name="description" rows="3" required minlength="3" placeholder="Describe the observed water point fault"></textarea>
+            <textarea class="form-control" id="description" name="description" rows="3" placeholder="Describe the observed water point fault (min 10 chars)"></textarea>
           </div>
           <button type="submit" class="btn btn-aqua">Submit Fault Report</button>
         </form>
