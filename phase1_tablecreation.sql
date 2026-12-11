@@ -194,9 +194,9 @@ CREATE INDEX idx_pred_model ON PREDICTIONS(model_id);
 ----===================== PROVE THAT TABLE AND CONSTRAINTS EXIST ====================================
 
 SELECT table_name,
-COUNT(CASE WHEN c.constraint_type = 'P' THEN 1 END) AS pk,
-COUNT(CASE WHEN c.constraint_type = 'R' THEN 1 END) AS fk,
-COUNT(CASE WHEN c.constraint_type = 'C' THEN 1 END) AS chk
+COUNT(CASE WHEN constraint_type = 'P' THEN 1 END) AS pk,
+COUNT(CASE WHEN constraint_type = 'R' THEN 1 END) AS fk,
+COUNT(CASE WHEN constraint_type = 'C' THEN 1 END) AS chk
 FROM user_constraints GROUP BY table_name ORDER BY table_name;
 
 
