@@ -65,6 +65,7 @@
           <thead><tr><th>#</th><th>Plot</th><th>Crop</th><th>Kg</th><th>Predicted</th><th>Yield t/ha</th><th>Status</th><th></th></tr></thead>
           <tbody>
           {% for h in harvests %}
+            {% set frozen = lock and lock.LOCKED == 'Y' and h.STATUS == 'APPROVED' and h.HARVEST_ID not in passes %}
             <tr>
               <td>{{ h.HARVEST_ID }}</td>
               <td>{{ h.PLOT_NO }}</td>
@@ -73,8 +74,8 @@
                 <form method="post" action="{{ url_for('entry_update', harvest_id=h.HARVEST_ID) }}" class="inline">
                   <input type="hidden" name="segment" value="{{ segment }}">
                   <input type="hidden" name="farmer"  value="{{ farmer_no }}">
-                  <input name="qty_kg" value="{{ h.QTY_KG if h.QTY_KG is not none }}" size="8" {% if h.STATUS == 'LOCKED' %}disabled{% endif %}>
-                  {% if h.STATUS != 'LOCKED' %}<button class="btn btn-small" type="submit">Save</button>{% endif %}
+                  <input name="qty_kg" value="{{ h.QTY_KG if h.QTY_KG is not none }}" size="8" {% if h.STATUS == 'LOCKED' or frozen %}disabled{% endif %}>
+                  {% if h.STATUS != 'LOCKED' and not frozen %}<button class="btn btn-small" type="submit">Save</button>{% endif %}
                 </form>
               </td>
               <td class="muted {{ 'too-high' if h.PREDICTED_KG and h.QTY_KG and (h.QTY_KG > 3 * h.PREDICTED_KG or h.QTY_KG * 3 < h.PREDICTED_KG) }}">
@@ -87,6 +88,14 @@
               <td>
                 {% if h.STATUS == 'LOCKED' %}
                   <span class="muted">locked</span>
+                {% elif frozen and h.HARVEST_ID in asked %}
+                  <span class="muted">&#128274; unlock requested</span>
+                {% elif frozen %}
+                  <span class="muted">&#128274; locked</span>
+                  {% if session.role == 'DATA_ENTRY' %} &middot;
+                  <a href="#unlock" onclick="pickUnlock({{ h.HARVEST_ID }})">request unlock</a>{% endif %}
+                {% elif h.HARVEST_ID in passes %}
+                  <span class="status status-approved">unlocked once</span>
                 {% elif h.HARVEST_ID in waiting %}
                   <span class="muted">delete requested</span>
                 {% elif session.role == 'DATA_ENTRY' %}
@@ -143,6 +152,54 @@
       <div class="card empty">
         <p>Choose a farmer on the left, or type a segment and farmer number.</p>
       </div>
+    {% endif %}
+
+    {% if unlock_choices or my_unlocks %}
+    <div class="card" id="unlock">
+      <h2>Unlock requests</h2>
+      {% if unlock_choices %}
+      <p class="muted">Checked records are locked. Choose the record, then explain what must change and why.
+        The supervisor checks the request first, then the administrator. Once approved, you can change that record once;
+        it then goes back to the supervisor for approval.</p>
+      <form method="post" action="{{ url_for('request_unlock') }}" class="unlock-form">
+        <label>Segment
+          <select id="ulSegment" required><option value="">Choose</option></select></label>
+        <label>Farmer
+          <select id="ulFarmer" required disabled><option value="">Choose</option></select></label>
+        <label>Crop (plot)
+          <select id="ulHarvest" name="harvest_id" required disabled><option value="">Choose</option></select></label>
+        <label class="wide">Reason
+          <textarea name="reason" rows="2" minlength="10" maxlength="400" required
+                    placeholder="What must be changed, and why (at least 10 characters)"></textarea></label>
+        <button class="btn" type="submit">Send request</button>
+      </form>
+      {% endif %}
+
+      {% if my_unlocks %}
+      <h3>My requests</h3>
+      <table class="table">
+        <thead><tr><th>#</th><th>Record</th><th>Reason</th><th>Status</th><th>Supervisor</th><th>Administrator</th></tr></thead>
+        <tbody>
+        {% for r in my_unlocks %}
+          <tr>
+            <td>{{ r.REQUEST_ID }}</td>
+            <td>{{ r.RECORD_INFO }}<br><span class="muted small">{{ r.REQUESTED_AT }}</span></td>
+            <td>{{ r.REASON }}</td>
+            <td>
+              {% if r.STATUS == 'WAITING' %}<span class="status status-pending">WITH THE SUPERVISOR</span>
+              {% elif r.STATUS == 'FORWARDED' %}<span class="status status-pending">WITH THE ADMINISTRATOR</span>
+              {% elif r.STATUS == 'APPROVED' %}<span class="status status-approved">APPROVED: CHANGE IT ONCE</span>
+              {% elif r.STATUS == 'USED' %}<span class="status status-locked">CHANGED</span>
+              {% else %}<span class="status status-rejected">REJECTED</span>{% endif %}
+            </td>
+            <td class="muted">{{ r.SUP_BY or '' }}{% if r.SUP_NOTE %}: {{ r.SUP_NOTE }}{% endif %}</td>
+            <td class="muted">{{ r.ADMIN_BY or '' }}{% if r.ADMIN_NOTE %}: {{ r.ADMIN_NOTE }}{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
     {% endif %}
 
     {% if reopened %}
@@ -230,4 +287,36 @@
     </div>
   </section>
 </div>
+{% if unlock_choices %}
+<script>
+  // segment -> farmer -> crop (plot): each list shows only what exists in the one before
+  const UL = {{ unlock_choices | tojson }};
+  const seg = document.getElementById('ulSegment'), far = document.getElementById('ulFarmer'),
+        har = document.getElementById('ulHarvest');
+  const fill = (sel, items) => {
+    sel.innerHTML = '<option value="">Choose</option>';
+    items.forEach(([v, t]) => sel.add(new Option(t, v)));
+    sel.disabled = items.length === 0;
+  };
+  const uniq = (arr) => [...new Map(arr.map(x => [x[0], x])).values()];
+  fill(seg, uniq(UL.map(r => [r.SEGMENT_ID, 'Segment ' + r.SEGMENT_ID])));
+  seg.addEventListener('change', () => {
+    fill(far, uniq(UL.filter(r => r.SEGMENT_ID == seg.value).map(r => [r.FARMER_NO, 'Farmer ' + r.FARMER_NO])));
+    fill(har, []);
+  });
+  far.addEventListener('change', () => {
+    fill(har, UL.filter(r => r.SEGMENT_ID == seg.value && r.FARMER_NO == far.value)
+                .map(r => [r.HARVEST_ID, `${r.CROP_NAME} (plot ${r.PLOT_NO}, ${Number(r.QTY_KG).toLocaleString()} kg)`]));
+  });
+  // "request unlock" next to a locked harvest: fill the three lists for it
+  function pickUnlock(id) {
+    const r = UL.find(x => x.HARVEST_ID == id);
+    if (!r) return;
+    seg.value = r.SEGMENT_ID; seg.dispatchEvent(new Event('change'));
+    far.value = r.FARMER_NO;  far.dispatchEvent(new Event('change'));
+    har.value = r.HARVEST_ID;
+    document.querySelector('#unlock textarea').focus();
+  }
+</script>
+{% endif %}
 {% endblock %}

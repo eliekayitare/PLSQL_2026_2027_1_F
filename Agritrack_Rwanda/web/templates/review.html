@@ -6,7 +6,7 @@
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(key)); } catch (e) {}
     const folds = document.querySelectorAll('details.fold');
-    if (Array.isArray(saved)) folds.forEach(d => { d.open = saved.includes(d.dataset.part); });
+    if (Array.isArray(saved)) folds.forEach(d => { d.open = saved.includes(d.dataset.part) || (d.dataset.part === 'unlocks' && d.hasAttribute('open')); });
     folds.forEach(d => d.addEventListener('toggle', () => {
       const open = [...folds].filter(x => x.open).map(x => x.dataset.part);
       try { localStorage.setItem(key, JSON.stringify(open)); } catch (e) {}
@@ -61,40 +61,105 @@
 <p><a href="{{ url_for('home') }}">&larr; Home</a></p>
 <h1>Review &amp; alerts</h1>
 <p class="muted">Flow: <span class="status status-pending">PENDING</span> &rarr;
-  the supervisor approves &rarr; <span class="status status-approved">APPROVED</span> &rarr; the weekly lock &rarr;
-  <span class="status status-locked">LOCKED</span>.
-  {% if admin %}You check what the supervisor approved, send back what looks wrong, lock the checked work and reopen a locked record.
+  the supervisor approves &rarr; <span class="status status-approved">APPROVED</span>. Checked records are frozen while the administrator has the data locked.
+  {% if admin %}You check what the supervisor approved, send back what looks wrong, lock the data, and decide on unlock requests.
   {% else %}A rejected harvest goes back to data entry with your reason and returns here once it is fixed.{% endif %}</p>
 
 <div class="review-stack">
 {# sections in order of importance for each role #}
-{% set order = ['lock', 'approved', 'notes', 'locked', 'pending', 'requests', 'alerts', 'refused', 'reviewed'] if admin else ['pending', 'notes', 'requests', 'alerts', 'approved', 'reviewed', 'refused', 'locked'] %}
+{% set order = ['lock', 'unlocks', 'approved', 'notes', 'locked', 'pending', 'requests', 'alerts', 'refused', 'reviewed'] if admin else ['pending', 'unlocks', 'notes', 'requests', 'alerts', 'approved', 'reviewed', 'refused', 'locked'] %}
 {# every list folds away; only the first one (the most important for this role) starts open.
    Click a title to open or close it; the page remembers your choice. #}
 {% for part in order %}
   {% if part == 'lock' %}
+  {% set locked = lock and lock.LOCKED == 'Y' %}
   <details class="card fold" data-part="{{ part }}" {% if loop.first %}open{% endif %}>
-    <summary><h2>Weekly lock <span class="count">{{ fmt(preview.TO_LOCK) }} ready</span></h2></summary>
-    <p class="muted">Every <strong>Sunday at 23:00</strong> Oracle locks all checked (APPROVED) harvests by itself.
-      A harvest with an open alert, delete request or note is kept open until it is settled.
-      Next automatic lock: <strong>{{ next_lock }}</strong>.</p>
-    <p>Ready to lock now: <strong>{{ fmt(preview.TO_LOCK) }}</strong>
-      &middot; kept open: {{ fmt(preview.APPROVED - preview.TO_LOCK) }}
-      &middot; still pending: {{ fmt(preview.PENDING) }}
-      &middot; already locked: {{ fmt(preview.LOCKED) }}</p>
-    <form method="post" action="{{ url_for('review_lock_now') }}"
-          onsubmit="return confirm('Lock {{ preview.TO_LOCK }} checked harvests now? Data entry can no longer change them.');">
-      <button class="btn" type="submit" {% if not preview.TO_LOCK %}disabled{% endif %}>Lock now</button>
-    </form>
-    {% if runs %}
-    <h3>Last lock runs</h3>
+    <summary><h2>Data lock <span class="count">{{ 'locked' if locked else 'unlocked' }}</span></h2></summary>
+    <p class="muted">While the data is locked, checked (approved) records cannot be changed or deleted, by any account,
+      on the website or directly in the database. New harvests can still be added and unchecked work continues.
+      A single record is unlocked only through a request approved by the supervisor and then by you.
+      The data is locked automatically every Sunday at 23:00. Next scheduled lock: <strong>{{ next_lock }}</strong>.</p>
+    <div class="lock-state">
+      {% if locked %}
+        <span class="lock-pill on">&#128274; Locked</span>
+        <span class="muted">since {{ lock.LOCKED_SINCE }}, by {{ lock.LOCKED_BY }}</span>
+      {% else %}
+        <span class="lock-pill off">&#128275; Unlocked</span>
+        <form method="post" action="{{ url_for('lock_data') }}"
+              onsubmit="return confirm('Lock the data? Checked records can then only be changed through an approved unlock request.');">
+          <button class="btn" type="submit">Lock now</button>
+        </form>
+      {% endif %}
+    </div>
+    {% if lock_history %}
+    <h3>Lock history</h3>
     <table class="table">
-      <thead><tr><th>#</th><th>When</th><th>By</th><th>How</th><th>Locked</th><th>Kept open</th></tr></thead>
+      <thead><tr><th>#</th><th>Locked</th><th>By</th><th>How</th><th>Unlocked</th><th>By</th><th>Reason</th></tr></thead>
       <tbody>
-      {% for r in runs %}
-        <tr><td>{{ r.RUN_ID }}</td><td>{{ r.RUN_AT }}</td><td>{{ r.RUN_BY }}</td>
-          <td>{{ 'automatic' if r.RUN_MODE == 'AUTO' else 'by hand' }}</td>
-          <td>{{ fmt(r.LOCKED_COUNT) }}</td><td>{{ fmt(r.HELD_COUNT) }}</td></tr>
+      {% for l in lock_history %}
+        <tr><td>{{ l.LOCK_ID }}</td><td>{{ l.LOCKED_AT }}</td><td>{{ l.LOCKED_BY }}</td>
+          <td>{{ 'scheduled' if l.LOCK_MODE == 'AUTO' else 'manual' }}</td>
+          <td>{{ l.UNLOCKED_AT or 'still locked' }}</td><td>{{ l.UNLOCKED_BY or '' }}</td>
+          <td class="muted">{{ l.UNLOCK_REASON or '' }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </details>
+
+  {% elif part == 'unlocks' %}
+  <details class="card fold" data-part="{{ part }}" {% if loop.first or unlock_open %}open{% endif %}>
+    <summary><h2>Unlock requests <span class="count {{ 'count-red' if unlock_open }}">{{ unlock_open|length }}</span></h2></summary>
+    <p class="muted">{% if admin %}Requests the supervisor has checked and forwarded to you. Approving unlocks that one
+      record for a single change.
+      {% else %}Data entry asks to change a checked record. Check it, then forward it to the administrator or reject it
+      with a reason.{% endif %}</p>
+    <table class="table">
+      <thead><tr><th>#</th><th>Record</th><th>District</th><th>Requested by</th><th>Reason</th>
+        {% if admin %}<th>Supervisor</th>{% endif %}<th></th></tr></thead>
+      <tbody>
+      {% for r in unlock_open %}
+        <tr>
+          <td>{{ r.REQUEST_ID }}</td>
+          <td>{{ r.RECORD_INFO }}<br><span class="muted small">harvest {{ r.HARVEST_ID }} &middot; {{ r.HARVEST_STATUS }}</span></td>
+          <td>{{ r.DISTRICT_NAME or '-' }}</td>
+          <td>{{ r.REQUESTED_BY }}<br><span class="muted small">{{ r.REQUESTED_AT }}</span></td>
+          <td><strong>{{ r.REASON }}</strong></td>
+          {% if admin %}<td class="muted">{{ r.SUP_BY }}{% if r.SUP_NOTE %}: {{ r.SUP_NOTE }}{% endif %}</td>{% endif %}
+          <td class="actions">
+            {% if supervisor %}
+              <form method="post" action="{{ url_for('decide_unlock', request_id=r.REQUEST_ID, decision='forward') }}" class="inline">
+                <input name="note" placeholder="Note (optional)" size="14">
+                <button class="btn btn-small" type="submit">Forward</button></form>
+            {% else %}
+              <form method="post" action="{{ url_for('decide_unlock', request_id=r.REQUEST_ID, decision='approve') }}" class="inline">
+                <button class="btn btn-small" type="submit">Approve and unlock</button></form>
+            {% endif %}
+            <form method="post" action="{{ url_for('decide_unlock', request_id=r.REQUEST_ID, decision='reject') }}" class="inline">
+              <input name="note" placeholder="Reason (required)" required minlength="5" size="14">
+              <button class="btn btn-small btn-danger" type="submit">Reject</button></form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="{{ 7 if admin else 6 }}" class="muted">No unlock requests waiting.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    {% if unlock_closed %}
+    <h3>Recent decisions</h3>
+    <table class="table">
+      <thead><tr><th>#</th><th>Record</th><th>Requested by</th><th>Decision</th><th>Supervisor</th><th>Administrator</th><th>When</th></tr></thead>
+      <tbody>
+      {% for r in unlock_closed %}
+        <tr>
+          <td>{{ r.REQUEST_ID }}</td><td>{{ r.RECORD_INFO }}</td><td>{{ r.REQUESTED_BY }}</td>
+          <td><span class="status {{ 'status-rejected' if r.STATUS == 'REJECTED' else 'status-approved' }}">
+            {{ {'APPROVED': 'APPROVED', 'USED': 'APPROVED, CHANGED', 'REJECTED': 'REJECTED'}[r.STATUS] }}</span></td>
+          <td class="muted">{{ r.SUP_BY or '' }}{% if r.SUP_NOTE %}: {{ r.SUP_NOTE }}{% endif %}</td>
+          <td class="muted">{{ r.ADMIN_BY or '' }}{% if r.ADMIN_NOTE %}: {{ r.ADMIN_NOTE }}{% endif %}</td>
+          <td class="muted">{{ r.DECIDED_AT }}</td>
+        </tr>
       {% endfor %}
       </tbody>
     </table>
@@ -302,10 +367,10 @@
   </details>
   {% elif part == 'approved' %}
   <details class="card fold" data-part="{{ part }}" {% if loop.first %}open{% endif %}>
-    <summary><h2>Approved, not yet locked <span class="count">{{ approved|length }}</span></h2></summary>
+    <summary><h2>Approved <span class="count">{{ approved|length }}</span></h2></summary>
     <p class="muted">{% if admin %}Check what the supervisor approved (see who approved it under "Last change").
-      Send back anything that looks wrong; the rest is locked by the weekly lock.
-      {% else %}Records people worked on. The weekly lock makes them final; send one back if it needs another look.{% endif %}</p>
+      Send back anything that looks wrong.
+      {% else %}Records people worked on. Send one back if it needs another look.{% endif %}</p>
     {% call(h) harvest_rows(approved) %}
       {% if supervisor %}
       {{ button(h, 'send_back', 'Send back', 'btn-light-border') }}
@@ -339,11 +404,11 @@
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(key)); } catch (e) {}
     const folds = document.querySelectorAll('details.fold');
-    if (Array.isArray(saved)) folds.forEach(d => { d.open = saved.includes(d.dataset.part); });
+    if (Array.isArray(saved)) folds.forEach(d => { d.open = saved.includes(d.dataset.part) || (d.dataset.part === 'unlocks' && d.hasAttribute('open')); });
     folds.forEach(d => d.addEventListener('toggle', () => {
       const open = [...folds].filter(x => x.open).map(x => x.dataset.part);
       try { localStorage.setItem(key, JSON.stringify(open)); } catch (e) {}
     }));
   })();
 </script>
-{% endblock %}
+{% endblock %}  

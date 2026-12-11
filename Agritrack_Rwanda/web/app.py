@@ -72,7 +72,13 @@ def staff_menu():
     """The staff links for the top bar (empty for a visitor)."""
     role = session.get("role")
     menu = [(name, page) for name, roles, page, _ in MENU if role and role in roles.split(",")]
-    return {"staff_menu": menu, "fmt": fmt, "suggested": SUGGESTED}
+    lock = None
+    if role:                                     # staff: is the data locked?
+        try:
+            lock = report("pkg_oversight.lock_info")[0]
+        except (oracledb.DatabaseError, IndexError):
+            lock = None
+    return {"staff_menu": menu, "fmt": fmt, "suggested": SUGGESTED, "lock": lock}
 
 
 # ---------------------------------------------------------------------
@@ -238,6 +244,7 @@ def entry():
     farmer_no = request.args.get("farmer", "").strip()
     district = request.args.get("district", "").strip()
     crops, districts, my_farmers, pending, rejected, requests, reopened = [], [], [], [], [], [], []
+    unlock_choices, my_unlocks = [], []
     farmer = plots = harvests = None
     try:
         crops = report("pkg_harvest.crop_list")
@@ -247,6 +254,10 @@ def entry():
         rejected = report("pkg_harvest.rejected_harvests")
         requests = report("pkg_request.my_requests")
         reopened = report("pkg_oversight.reopened_for_me")
+        if session.get("role") == "DATA_ENTRY":
+            my_unlocks = report("pkg_oversight.my_unlock_requests")
+            if get_db().cursor().callfunc("pkg_oversight.is_locked", str) == "Y":
+                unlock_choices = report("pkg_oversight.unlock_choices")
     except oracledb.DatabaseError as e:
         flash(oracle_message(e), "error")            # not allowed on this page at all
         return redirect(url_for("home"))
@@ -274,6 +285,9 @@ def entry():
     return render_template("entry.html", crops=crops, districts=districts, shown=shown,
                            my_farmers=my_farmers, pending=pending, rejected=rejected,
                            requests=requests, reopened=reopened,
+                           unlock_choices=unlock_choices, my_unlocks=my_unlocks,
+                           passes={r["HARVEST_ID"] for r in my_unlocks if r["STATUS"] == "APPROVED"},
+                           asked={r["HARVEST_ID"] for r in my_unlocks if r["STATUS"] in ("WAITING", "FORWARDED")},
                            waiting={r["HARVEST_ID"] for r in requests if r["STATUS"] == "PENDING"},
                            farmer=farmer, plots=plots, harvests=harvests, fmt=fmt,
                            segment=segment, farmer_no=farmer_no, today=date.today().isoformat())
@@ -371,9 +385,10 @@ def review():
             "notes":    report("pkg_oversight.open_notes"),
             "notes_done": report("pkg_oversight.closed_notes"),
         }
-        if session["role"] == "ADMIN":               # the weekly lock panel
-            lists["preview"] = report("pkg_oversight.lock_preview")[0]
-            lists["runs"] = report("pkg_oversight.lock_runs")
+        lists["unlock_open"] = report("pkg_oversight.open_unlock_requests")
+        lists["unlock_closed"] = report("pkg_oversight.closed_unlock_requests")
+        if session["role"] == "ADMIN":               # the data lock panel
+            lists["lock_history"] = report("pkg_oversight.lock_history")
             lists["next_lock"] = get_db().cursor().callfunc("pkg_oversight.next_lock", str)
     except oracledb.DatabaseError as e:
         flash(oracle_message(e), "error")           # e.g. DATA_ENTRY or ANALYST
@@ -442,12 +457,48 @@ def review_request(request_id, decision):
     return redirect(url_for("review"))
 
 
-@app.route("/review/lock-now", methods=["POST"])
+# ---------------------------------------------------------------------
+# The data lock (read-only mode) and unlock requests (PKG_OVERSIGHT)
+# ---------------------------------------------------------------------
+@app.route("/lock", methods=["POST"])
 @login_required
-def review_lock_now():
+def lock_data():
     try:
-        n = get_db().cursor().callfunc("pkg_oversight.lock_period", int, ["MANUAL"])
-        flash(f"{fmt(n)} checked harvests locked.", "info")
+        get_db().cursor().callproc("pkg_oversight.lock_data", ["MANUAL"])
+        flash("The data is locked. Checked records can now only be changed through an unlock request.", "info")
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")
+    return redirect(url_for("review"))
+
+
+@app.route("/unlock-request", methods=["POST"])
+@login_required
+def request_unlock():
+    """DATA_ENTRY: ask to unlock ONE checked record (chosen with the filters)."""
+    try:
+        n = get_db().cursor().callfunc("pkg_oversight.request_unlock", int, [
+            int(request.form.get("harvest_id") or 0), request.form.get("reason", "")])
+        flash(f"Unlock request {n} sent to your supervisor.", "info")
+    except oracledb.DatabaseError as e:
+        flash(oracle_message(e), "error")
+    return redirect(url_for("entry"))
+
+
+@app.route("/unlock-request/<int:request_id>/<decision>", methods=["POST"])
+@login_required
+def decide_unlock(request_id, decision):
+    """SUPERVISOR: forward / reject. ADMIN: approve (unlock that record) / reject."""
+    note = request.form.get("note", "") or None
+    decision = decision.upper()
+    try:
+        if session.get("role") == "SUPERVISOR":
+            get_db().cursor().callproc("pkg_oversight.supervisor_decide", [request_id, decision, note])
+            flash("Request forwarded to the administrator." if decision == "FORWARD"
+                  else "Request rejected. Data entry sees your reason.", "info")
+        else:
+            get_db().cursor().callproc("pkg_oversight.admin_decide", [request_id, decision, note])
+            flash("Request approved: that record can be changed once." if decision == "APPROVE"
+                  else "Request rejected. Data entry and the supervisor see your reason.", "info")
     except oracledb.DatabaseError as e:
         flash(oracle_message(e), "error")
     return redirect(url_for("review"))

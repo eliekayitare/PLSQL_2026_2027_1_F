@@ -31,6 +31,20 @@
   </header>
 
   <main class="page">
+    {% if lock and lock.LOCKED == 'Y' and session.role %}
+      <div class="lock-banner">
+        <div>
+          <strong>&#128274; Data locked</strong> since {{ lock.LOCKED_SINCE }} by {{ lock.LOCKED_BY }}{{ ' (scheduled weekly lock)' if lock.LOCK_MODE == 'AUTO' }}.
+          Checked records cannot be changed or deleted; new harvests can still be added.
+          {% if session.role == 'DATA_ENTRY' %}
+            To change a checked record, send an unlock request on the <a href="{{ url_for('entry') }}#unlock">Data entry</a> page.
+          {% endif %}
+        </div>
+        {% if session.role in ('SUPERVISOR', 'ADMIN') and lock.WAITING_FOR_ME %}
+          <a class="btn btn-small" href="{{ url_for('review') }}">{{ lock.WAITING_FOR_ME }} unlock request(s) waiting for you</a>
+        {% endif %}
+      </div>
+    {% endif %}
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}
         <div class="flash flash-{{ category }}">{{ message }}</div>
@@ -79,6 +93,7 @@
         setTimeout(function () { box.remove(); }, 500);
       });
     }, 3000);
+
 
     // ---------- Ask the AI side panel ----------
     const askPanel = document.getElementById('askPanel'), askShade = document.getElementById('askShade');

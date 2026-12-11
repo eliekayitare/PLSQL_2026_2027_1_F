@@ -1,4 +1,4 @@
-
+/* AgriTrack Rwanda - simple, calm design: green for farming, white space */
 :root {
   --green: #2f6b3a;
   --green-dark: #224f2b;
@@ -12,7 +12,7 @@
 }
 * { box-sizing: border-box; }
 body {
-  overflow-x: hidden;               
+  overflow-x: hidden;               /* the full-width picture may not add a side scroll */
   margin: 0;
   font-family: "Segoe UI", system-ui, sans-serif;
   color: var(--text);
@@ -269,7 +269,32 @@ details.fold > p:first-of-type { margin-top: 14px; }
   transform: scale(1.08) translateY(-4px);
   box-shadow: 0 14px 30px rgba(20,52,28,.22);
   border-color: var(--green);
-  z-index: 2;                                  
+  z-index: 2;                                   /* stays above its neighbours */
 }
 .kpis .kpi:hover .kpi-num { color: var(--green); }
 @media (prefers-reduced-motion: reduce) { .kpis .kpi.visible:hover { transform: none; } }
+
+/* ---------- data lock: read-only mode ---------- */
+.lock-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px;
+  background: #fff4d6; border: 1px solid #e9c46a; border-left: 5px solid #d9822b;
+  border-radius: 10px; padding: 12px 16px; margin-bottom: 18px;
+}
+.lock-banner a { color: var(--green-dark); font-weight: 600; }
+.locked-form { opacity: .45; cursor: not-allowed; }
+.locked-form * { cursor: not-allowed; }
+.lock-state { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 12px 0; }
+.lock-pill { font-weight: 700; padding: 6px 14px; border-radius: 20px; }
+.lock-pill.on  { background: #fff4d6; color: #9a5b00; border: 1px solid #e9c46a; }
+.lock-pill.off { background: var(--green-light); color: var(--green-dark); }
+.unlock-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; align-items: end; margin: 10px 0 16px; }
+.unlock-form label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--muted); }
+.unlock-form .wide { grid-column: 1 / -1; }
+.unlock-form button { justify-self: start; }
+@media (max-width: 700px) { .unlock-form { grid-template-columns: 1fr; } }
+.unlock-form select, .unlock-form textarea {
+  padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: .95rem; color: var(--text);
+  font-family: inherit; background: #fff;
+}
+.unlock-form select:disabled { background: #f3f5f3; }
+.lock-banner a.btn { color: #fff; }
