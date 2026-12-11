@@ -1,9 +1,59 @@
+# SokoTrust design system: forest green, champagne gold accents, ivory background.
+# The HTML parts use the same colours from app/style.css, which also paints the page ivory:
+# backgroundColor stays white because Streamlit uses it for table cells.
 [theme]
-primaryColor = "#257de0"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f4f6f9"
-textColor = "#191919"
-font = "sans serif"
+base = "light"
+primaryColor = "#263F32"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#282D29"
+linkColor = "#2E6B4A"
+borderColor = "#DFE3DA"
+baseRadius = "10px"
+showWidgetBorder = true
+dataframeBorderColor = "#E6E9E2"
+dataframeHeaderBackgroundColor = "#EEF2EC"
+dataframeHeaderTextColor = "#3D4A41"
+font = "Manrope, sans-serif"
+baseFontSize = 15
+headingFontWeights = [700, 700, 700, 600, 600, 600]
+headingFontSizes = ["1.6rem", "1.3rem", "1.1rem", "1rem", "1rem", "1rem"]
+
+# The font is stored in app/static, so the app also looks right without internet.
+[[theme.fontFaces]]
+family = "Manrope"
+url = "app/static/Manrope-400.ttf"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Manrope"
+url = "app/static/Manrope-500.ttf"
+weight = 500
+
+[[theme.fontFaces]]
+family = "Manrope"
+url = "app/static/Manrope-600.ttf"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Manrope"
+url = "app/static/Manrope-700.ttf"
+weight = 700
+
+[[theme.fontFaces]]
+family = "Manrope"
+url = "app/static/Manrope-800.ttf"
+weight = 800
+
+[theme.sidebar]
+backgroundColor = "#263F32"
+secondaryBackgroundColor = "#31503F"
+textColor = "#F8F6EF"
+borderColor = "#3D5C4A"
+
+[client]
+toolbarMode = "minimal"
 
 [server]
 headless = true
+enableStaticServing = true

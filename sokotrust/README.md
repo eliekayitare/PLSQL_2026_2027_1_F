@@ -44,7 +44,7 @@ sokotrust/
 │   └── run_all.sql                 installs everything
 ├── data/load_staging.py       CSV (or .csv.zip) → STG_* tables
 ├── tests/                     self-recording test suite (TEST_RESULTS), AI read-only test
-├── app/                       Streamlit app, AI assistant, unit tests
+├── app/                       Streamlit app (one file per role in dashboards/, look in ui.py and style.css), AI assistant, unit tests
 └── docs/                      architecture, rules, data adaptation, Trust Score, prediction,
                                AI, testing, Git, demo guide, report draft, ER diagrams
 ```

@@ -60,10 +60,21 @@ def query(sql, params=None, connection=None):
     """Run a SELECT and return a DataFrame with lower-case column names."""
     c = connection or conn()
     with c.cursor() as cur:
+        cur.arraysize = cur.prefetchrows = 2000      # fewer round trips for long lists
         cur.execute(sql, params or {})
         cols = [d[0].lower() for d in cur.description]
         rows = cur.fetchall()
     return pd.DataFrame(rows, columns=cols)
+
+
+@st.cache_data(ttl=60, show_spinner="Loading data...")
+def cached(sql, params=None):
+    """query() with a one-minute memory, for lists and statistics that several screens reuse.
+
+    Every successful change made in the app empties it, so users see the effect of their actions.
+    The key is the SQL plus its parameters: per-user queries must bind the user's id.
+    """
+    return query(sql, params)
 
 
 def scalar(sql, params=None):
@@ -101,11 +112,33 @@ def call(kind, name, *args, returns=int):
         return False, friendly(e)
 
 
+def transaction(work):
+    """Run several package calls as ONE transaction: all succeed or none does.
+
+    work(cursor) makes the calls. Returns (ok, value_or_message) like call().
+    """
+    c = conn()
+    try:
+        with c.cursor() as cur:
+            value = work(cur)
+        c.commit()
+        return True, value
+    except oracledb.DatabaseError as e:
+        c.rollback()
+        return False, friendly(e)
+
+
+def finish(ok, value, success):
+    """Show the result of a change. On success the page reloads with fresh data and the
+    message appears at the top; on failure Oracle's explanation is shown in place."""
+    if not ok:
+        st.error(value, icon=":material/error:")
+        return
+    st.session_state.flash = success.format(value=value)
+    cached.clear()
+    st.rerun()
+
+
 def act(kind, name, *args, success="Done.", returns=int):
-    """Call + show the outcome in the UI. Returns the value or None."""
-    ok, value = call(kind, name, *args, returns=returns)
-    if ok:
-        st.success(success.format(value=value))
-        return value if value is not None else True
-    st.error(value)
-    return None
+    """Call a package and show the outcome."""
+    finish(*call(kind, name, *args, returns=returns), success)
