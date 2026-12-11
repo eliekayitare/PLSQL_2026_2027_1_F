@@ -109,18 +109,20 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
         ELSIF INSTR(v_q, 'teacher') > 0 OR INSTR(v_q, 'instructor') > 0 OR INSTR(v_q, 'success') > 0 THEN
             FOR r IN (
                 SELECT i.instructor_id,
+                       u.full_name,
                        i.license_number,
                        i.specialization,
                        COUNT(m.mock_test_id) AS total_mocks,
                        SUM(CASE WHEN UPPER(m.result) = 'PASS' THEN 1 ELSE 0 END) AS passed_mocks,
                        ROUND(AVG(m.score), 1) AS avg_score
                 FROM instructors i
+                JOIN app_users u ON u.user_id = i.user_id
                 LEFT JOIN mock_tests m ON i.instructor_id = m.instructor_id
-                GROUP BY i.instructor_id, i.license_number, i.specialization
+                GROUP BY i.instructor_id, u.full_name, i.license_number, i.specialization
                 ORDER BY avg_score DESC NULLS LAST
             ) LOOP
                 v_found := TRUE;
-                DBMS_OUTPUT.PUT_LINE(' -> Instructor #' || r.instructor_id || ' (' || r.license_number || ', ' || r.specialization || '): Avg Mock = ' || NVL(TO_CHAR(r.avg_score), 'N/A') || '% | Passed ' || r.passed_mocks || '/' || r.total_mocks);
+                DBMS_OUTPUT.PUT_LINE(' -> ' || r.full_name || ' (' || r.license_number || ', ' || r.specialization || '): Avg Mock = ' || NVL(TO_CHAR(r.avg_score), 'N/A') || '% | Passed ' || r.passed_mocks || '/' || r.total_mocks);
             END LOOP;
 
         -- 3. UK DVSA Pass Rates by Age & Gender
@@ -193,4 +195,3 @@ BEGIN
   PKG_DSMS_AI_ASSISTANT.ask_dsms('Which students are high-risk?');
 END;
 /
-
