@@ -5,10 +5,12 @@ The website has NO business rules. Every action calls a PL/SQL procedure in
 pkg_land (or pkg_access for viewing), and shows Oracle's answer on the page:
 the OK message in green, or the PL/SQL error (ORA-200xx) in red.
 
-Run from the land_final folder:
-    streamlit run web/app.py
+Run from the land_final folder (Git Bash):
+    export LAND_DB_PASSWORD='your land_db password'
+    py -m streamlit run web/app.py
 """
 import datetime as dt
+import os
 
 import oracledb
 import pandas as pd
@@ -83,23 +85,49 @@ def lookup(table):
 
 
 # ---------------------------------------------------------------------------
-# Sign in
+# Connection: the land_db password comes from the LAND_DB_PASSWORD
+# environment variable, so end users never see it.
 # ---------------------------------------------------------------------------
-st.sidebar.title("Land Parcel Tracker")
-password = st.sidebar.text_input("land_db password", type="password")
-if not password:
-    st.info("Type the land_db password in the sidebar to start.")
+db_password = os.environ.get("LAND_DB_PASSWORD")
+if not db_password:
+    st.error("Set the LAND_DB_PASSWORD environment variable before starting the website.")
     st.stop()
-con = connect(password)
+con = connect(db_password)
 
+# ---------------------------------------------------------------------------
+# Login page: the check is done by PL/SQL (pkg_auth.login)
+# ---------------------------------------------------------------------------
+if "user" not in st.session_state:
+    st.title("Land Parcel Tracker")
+    st.caption("Rwanda land parcel registration and dispute tracking")
+    left, middle, right = st.columns([1, 1.2, 1])
+    with middle:
+        with st.form("login"):
+            st.subheader("Log in")
+            username = st.text_input("Username")
+            password = st.text_input("Password", type="password")
+            if st.form_submit_button("Log in", use_container_width=True):
+                with con.cursor() as cur:
+                    try:
+                        st.session_state.user = cur.callfunc("pkg_auth.login", str,
+                                                             [username, password])
+                        st.rerun()
+                    except oracledb.DatabaseError as e:
+                        st.error(e.args[0].message.splitlines()[0])
+    st.stop()
+
+user = st.session_state.user
 users = query("SELECT username FROM app_user ORDER BY username")["username"].tolist()
-user = st.sidebar.selectbox("Log in as", users)
 me = query("SELECT u.full_name, u.is_active, u.household_id, u.role_id "
            "FROM app_user u WHERE u.username = :u", u=user).iloc[0]
 roles = {v: k for k, v in lookup("role").items()}   # {role_id: role name}
-st.sidebar.write(f"**{me['full_name']}**")
+
+st.sidebar.title("Land Parcel Tracker")
+st.sidebar.write(f"**{me['full_name']}** ({user})")
 st.sidebar.write(f"Role: {roles.get(int(me['role_id']), me['role_id'])}")
-st.sidebar.write("Account: " + ("active" if me["is_active"] == "Y" else "INACTIVE"))
+if st.sidebar.button("Log out"):
+    del st.session_state.user
+    st.rerun()
 st.sidebar.caption("Every action is checked by PL/SQL, not by this website.")
 
 st.title("Land Parcel Tracker")
@@ -205,10 +233,18 @@ with tab_admin:
     with st.form("set_active"):
         st.subheader("Switch an account on or off")
         c1, c2 = st.columns(2)
-        target = c1.selectbox("User", users)
+        target = c1.selectbox("User", users, key="active_user")
         active = c2.radio("Active", ["Y", "N"], horizontal=True)
         if st.form_submit_button("Save"):
             call("pkg_land.set_user_active", [user, target, active])
+
+    with st.form("set_password"):
+        st.subheader("Set a user's password")
+        c1, c2 = st.columns(2)
+        pw_user = c1.selectbox("User", users, key="pw_user")
+        pw_new = c2.text_input("New password", type="password")
+        if st.form_submit_button("Set password"):
+            call("pkg_auth.set_password", [user, pw_user, pw_new])
 
     st.subheader("History")
     if st.button("Show the latest changes") and allowed("VIEW_HISTORY"):
