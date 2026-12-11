@@ -31,7 +31,7 @@ JOIN students s ON s.student_id = e.student_id
 JOIN course_packages cp ON cp.package_id = e.package_id
 LEFT JOIN pass_predictions pp ON pp.enrollment_id = e.enrollment_id;
 
--- 2. View: UK DVSA Historical Pass Rates by Age Group & Gender (122,400 rows)
+-- 2. View: UK DVSA Historical Pass Rates by Age Group & Gender
 CREATE OR REPLACE VIEW vw_dvsa_pass_rates_by_age_gender AS
 SELECT age_group,
        gender,
@@ -94,19 +94,33 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
         DBMS_OUTPUT.PUT_LINE('AI ASSISTANT QUESTION: "' || p_question || '"');
         DBMS_OUTPUT.PUT_LINE('--------------------------------------------------------------------');
 
-        -- 1. Student progress ("How far is my progress?")
-        IF INSTR(v_q, 'progress') > 0 OR INSTR(v_q, 'hours') > 0 OR INSTR(v_q, 'student') > 0 THEN
+        -- 1. Executive Summary / Management Report ("Give me a summary report" / "Overall status")
+        IF INSTR(v_q, 'summary') > 0 OR INSTR(v_q, 'report') > 0 OR INSTR(v_q, 'overview') > 0 OR INSTR(v_q, 'dashboard') > 0 OR INSTR(v_q, 'status') > 0 THEN
             FOR r IN (
-                SELECT student_name, completed_hours, required_hours, completion_pct, risk_level
-                FROM vw_student_progress_summary
-                ORDER BY completion_pct DESC NULLS LAST
+                SELECT (SELECT COUNT(*) FROM students) AS total_students,
+                       (SELECT COUNT(*) FROM enrollments WHERE status = 'ACTIVE') AS active_enr,
+                       (SELECT COUNT(*) FROM instructors) AS total_instructors,
+                       (SELECT COUNT(*) FROM vehicles WHERE status = 'AVAILABLE') AS avail_cars,
+                       (SELECT COUNT(*) FROM vehicles) AS total_cars,
+                       (SELECT COUNT(*) FROM lessons WHERE status = 'COMPLETED') AS completed_lessons,
+                       (SELECT COUNT(*) FROM alerts WHERE is_resolved = 'N') AS open_alerts,
+                       (SELECT NVL(SUM(amount), 0) FROM payments) AS total_collected,
+                       (SELECT NVL(SUM(tuition_balance), 0) FROM enrollments) AS total_balance,
+                       (SELECT COUNT(*) FROM hist_gov_driving_tests) AS dvsa_rows
+                FROM dual
             ) LOOP
                 v_found := TRUE;
-                DBMS_OUTPUT.PUT_LINE(' -> ' || r.student_name || ': ' || r.completed_hours || '/' || r.required_hours || ' hrs (' || ROUND(NVL(r.completion_pct, 0), 1) || '%) | Risk: ' || r.risk_level);
+                DBMS_OUTPUT.PUT_LINE('=== DSMS EXECUTIVE SUMMARY REPORT ===');
+                DBMS_OUTPUT.PUT_LINE(' -> Students & Enrollments : ' || r.total_students || ' registered (' || r.active_enr || ' active enrollments)');
+                DBMS_OUTPUT.PUT_LINE(' -> Teaching Staff & Fleet : ' || r.total_instructors || ' instructors | ' || r.avail_cars || '/' || r.total_cars || ' vehicles ready');
+                DBMS_OUTPUT.PUT_LINE(' -> Practical Lessons Done : ' || r.completed_lessons || ' completed sessions');
+                DBMS_OUTPUT.PUT_LINE(' -> Tuition Financials     : ' || TO_CHAR(r.total_collected, 'FM999,999,990') || ' RWF collected | ' || TO_CHAR(r.total_balance, 'FM999,999,990') || ' RWF pending');
+                DBMS_OUTPUT.PUT_LINE(' -> Open System Alerts     : ' || r.open_alerts || ' unresolved alerts requiring attention');
+                DBMS_OUTPUT.PUT_LINE(' -> DVSA Analytics Dataset : ' || TO_CHAR(r.dvsa_rows, 'FM999,999,990') || ' historical test records loaded');
             END LOOP;
 
-        -- 2. Teacher / Instructor success rates ("Who are the good teachers and their success rate?")
-        ELSIF INSTR(v_q, 'teacher') > 0 OR INSTR(v_q, 'instructor') > 0 OR INSTR(v_q, 'success') > 0 THEN
+        -- 2. Teacher / Instructor performance ("Who are the best teachers?" / "Instructor stats")
+        ELSIF INSTR(v_q, 'teacher') > 0 OR INSTR(v_q, 'instructor') > 0 OR INSTR(v_q, 'staff') > 0 OR INSTR(v_q, 'best') > 0 THEN
             FOR r IN (
                 SELECT i.instructor_id,
                        u.full_name,
@@ -125,8 +139,114 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
                 DBMS_OUTPUT.PUT_LINE(' -> ' || r.full_name || ' (' || r.license_number || ', ' || r.specialization || '): Avg Mock = ' || NVL(TO_CHAR(r.avg_score), 'N/A') || '% | Passed ' || r.passed_mocks || '/' || r.total_mocks);
             END LOOP;
 
-        -- 3. UK DVSA Pass Rates by Age & Gender
-        ELSIF INSTR(v_q, 'dvsa') > 0 OR INSTR(v_q, 'age') > 0 OR INSTR(v_q, 'gender') > 0 OR INSTR(v_q, 'pass rate') > 0 THEN
+        -- 3. High-Risk Students & Pass Predictions ("Which students are high-risk?" / "Who is ready?")
+        ELSIF INSTR(v_q, 'risk') > 0 OR INSTR(v_q, 'predict') > 0 OR INSTR(v_q, 'ready') > 0 OR INSTR(v_q, 'remedial') > 0 THEN
+            FOR r IN (
+                SELECT s.full_name,
+                       e.enrollment_id,
+                       ROUND(pp.predicted_pass_prob, 1) AS prob,
+                       pp.risk_level,
+                       e.completed_hours || '/' || e.required_hours AS hrs
+                FROM pass_predictions pp
+                JOIN enrollments e ON e.enrollment_id = pp.enrollment_id
+                JOIN students s ON s.student_id = e.student_id
+                ORDER BY pp.predicted_pass_prob ASC NULLS LAST
+            ) LOOP
+                v_found := TRUE;
+                DBMS_OUTPUT.PUT_LINE(' -> ' || r.full_name || ' (Enr #' || r.enrollment_id || ', ' || r.hrs || ' hrs): ' || r.prob || '% pass probability [' || r.risk_level || ']');
+            END LOOP;
+
+        -- 4. Mock & Road Exams ("Show exam results" / "Who passed or failed?")
+        ELSIF INSTR(v_q, 'exam') > 0 OR INSTR(v_q, 'test') > 0 OR INSTR(v_q, 'mock') > 0 OR INSTR(v_q, 'road') > 0 OR INSTR(v_q, 'fail') > 0 THEN
+            DBMS_OUTPUT.PUT_LINE('--- RECENT MOCK EXAMS ---');
+            FOR r IN (
+                SELECT s.full_name, m.score, m.result, TO_CHAR(m.test_date, 'YYYY-MM-DD') AS dt
+                FROM mock_tests m
+                JOIN enrollments e ON e.enrollment_id = m.enrollment_id
+                JOIN students s ON s.student_id = e.student_id
+                ORDER BY m.test_date DESC
+            ) LOOP
+                v_found := TRUE;
+                DBMS_OUTPUT.PUT_LINE(' -> [MOCK ' || r.dt || '] ' || r.full_name || ': ' || r.score || '% (' || r.result || ')');
+            END LOOP;
+            DBMS_OUTPUT.PUT_LINE('--- NATIONAL ROAD TESTS ---');
+            FOR r IN (
+                SELECT s.full_name, rt.attempt_number, rt.status, rt.test_center, TO_CHAR(rt.test_date, 'YYYY-MM-DD') AS dt
+                FROM road_tests rt
+                JOIN enrollments e ON e.enrollment_id = rt.enrollment_id
+                JOIN students s ON s.student_id = e.student_id
+                ORDER BY rt.test_date DESC
+            ) LOOP
+                v_found := TRUE;
+                DBMS_OUTPUT.PUT_LINE(' -> [ROAD ' || r.dt || '] ' || r.full_name || ' (Attempt #' || r.attempt_number || ' at ' || r.test_center || '): ' || r.status);
+            END LOOP;
+
+        -- 5. System Alerts ("What alerts or warnings are open?")
+        ELSIF INSTR(v_q, 'alert') > 0 OR INSTR(v_q, 'warning') > 0 OR INSTR(v_q, 'issue') > 0 OR INSTR(v_q, 'problem') > 0 THEN
+            FOR r IN (
+                SELECT alert_type, severity, message, is_resolved
+                FROM alerts
+                ORDER BY CASE severity WHEN 'CRITICAL' THEN 1 WHEN 'WARNING' THEN 2 ELSE 3 END, created_at DESC
+            ) LOOP
+                v_found := TRUE;
+                DBMS_OUTPUT.PUT_LINE(' -> [' || r.severity || ' | ' || r.alert_type || '] ' || r.message || ' (Resolved: ' || r.is_resolved || ')');
+            END LOOP;
+
+        -- 6. Fleet Compliance & Vehicles ("How are the cars?" / "Any expired insurance?")
+        ELSIF INSTR(v_q, 'fleet') > 0 OR INSTR(v_q, 'vehicle') > 0 OR INSTR(v_q, 'car') > 0 OR INSTR(v_q, 'insurance') > 0 OR INSTR(v_q, 'inspection') > 0 OR INSTR(v_q, 'repair') > 0 THEN
+            FOR r IN (
+                SELECT plate_number, make_model, transmission_type, compliance_state, days_to_insurance_expiry, days_to_inspection_expiry
+                FROM vw_fleet_compliance_status
+            ) LOOP
+                v_found := TRUE;
+                DBMS_OUTPUT.PUT_LINE(' -> ' || r.plate_number || ' (' || r.make_model || ', ' || r.transmission_type || '): ' || r.compliance_state || ' | Ins: ' || r.days_to_insurance_expiry || 'd, Insp: ' || r.days_to_inspection_expiry || 'd');
+            END LOOP;
+
+        -- 7. Tuition Revenue & Unpaid Balances ("How much revenue?" / "Who owes tuition?")
+        ELSIF INSTR(v_q, 'revenue') > 0 OR INSTR(v_q, 'tuition') > 0 OR INSTR(v_q, 'payment') > 0 OR INSTR(v_q, 'money') > 0 OR INSTR(v_q, 'balance') > 0 OR INSTR(v_q, 'fee') > 0 THEN
+            FOR r IN (
+                SELECT (SELECT COUNT(*) FROM payments) AS cnt,
+                       (SELECT NVL(SUM(amount), 0) FROM payments) AS paid,
+                       (SELECT NVL(SUM(tuition_balance), 0) FROM enrollments) AS bal
+                FROM dual
+            ) LOOP
+                v_found := TRUE;
+                DBMS_OUTPUT.PUT_LINE(' -> Total Payments: ' || r.cnt || ' | Collected: ' || TO_CHAR(r.paid, 'FM999,999,990') || ' RWF | Unpaid Balance: ' || TO_CHAR(r.bal, 'FM999,999,990') || ' RWF');
+            END LOOP;
+            FOR r IN (
+                SELECT student_name, amount_paid, total_fee, tuition_balance
+                FROM vw_student_progress_summary
+                WHERE tuition_balance > 0
+                ORDER BY tuition_balance DESC
+            ) LOOP
+                DBMS_OUTPUT.PUT_LINE('    * Balance Due - ' || r.student_name || ': Paid ' || TO_CHAR(r.amount_paid, 'FM999,999,990') || '/' || TO_CHAR(r.total_fee, 'FM999,999,990') || ' RWF (Owes ' || TO_CHAR(r.tuition_balance, 'FM999,999,990') || ' RWF)');
+            END LOOP;
+
+        -- 8. Course Packages ("What packages or prices do you offer?")
+        ELSIF INSTR(v_q, 'package') > 0 OR INSTR(v_q, 'course') > 0 OR INSTR(v_q, 'price') > 0 OR INSTR(v_q, 'offer') > 0 THEN
+            FOR r IN (
+                SELECT package_code, package_name, transmission_type, base_required_hours, tuition_fee
+                FROM course_packages
+                WHERE is_active = 'Y'
+                ORDER BY tuition_fee ASC
+            ) LOOP
+                v_found := TRUE;
+                DBMS_OUTPUT.PUT_LINE(' -> [' || r.package_code || '] ' || r.package_name || ' (' || r.transmission_type || '): ' || r.base_required_hours || ' hrs — ' || TO_CHAR(r.tuition_fee, 'FM999,999,990') || ' RWF');
+            END LOOP;
+
+        -- 9. UK DVSA Top Test Centers ("Which test centers have the highest pass rate?")
+        ELSIF INSTR(v_q, 'center') > 0 OR INSTR(v_q, 'centre') > 0 OR INSTR(v_q, 'location') > 0 THEN
+            FOR r IN (
+                SELECT center_rank, test_center, total_conducted, pass_rate_pct
+                FROM vw_dvsa_test_center_ranking
+                FETCH FIRST 5 ROWS ONLY
+            ) LOOP
+                v_found := TRUE;
+                DBMS_OUTPUT.PUT_LINE(' -> Rank #' || r.center_rank || ' ' || r.test_center || ': ' || r.pass_rate_pct || '% pass rate (' || TO_CHAR(r.total_conducted, 'FM999,999,990') || ' tests)');
+            END LOOP;
+
+        -- 10. UK DVSA Pass Rates by Age & Gender ("What are the DVSA pass rates by age and gender?")
+        ELSIF INSTR(v_q, 'dvsa') > 0 OR INSTR(v_q, 'age') > 0 OR INSTR(v_q, 'gender') > 0 OR INSTR(v_q, 'pass rate') > 0 OR INSTR(v_q, 'benchmark') > 0 THEN
             FOR r IN (
                 SELECT age_group, gender, weighted_pass_rate_pct
                 FROM vw_dvsa_pass_rates_by_age_gender
@@ -137,42 +257,30 @@ CREATE OR REPLACE PACKAGE BODY pkg_dsms_ai_assistant AS
                 DBMS_OUTPUT.PUT_LINE(' -> Cohort ' || r.age_group || ' (' || r.gender || '): ' || ROUND(NVL(r.weighted_pass_rate_pct, 0), 2) || '% pass rate');
             END LOOP;
 
-        -- 4. High-Risk Students
-        ELSIF INSTR(v_q, 'risk') > 0 OR INSTR(v_q, 'predict') > 0 THEN
+        -- 11. Student Progress & Lessons ("How far is student progress?" / "Who is enrolled?")
+        ELSIF INSTR(v_q, 'progress') > 0 OR INSTR(v_q, 'hours') > 0 OR INSTR(v_q, 'student') > 0 OR INSTR(v_q, 'lesson') > 0 OR INSTR(v_q, 'enroll') > 0 THEN
             FOR r IN (
-                SELECT enrollment_id, ROUND(predicted_pass_prob, 1) AS prob, risk_level
-                FROM pass_predictions
-                ORDER BY predicted_pass_prob ASC NULLS LAST
+                SELECT student_name, package_name, completed_hours, required_hours, completion_pct, risk_level
+                FROM vw_student_progress_summary
+                ORDER BY completion_pct DESC NULLS LAST
             ) LOOP
                 v_found := TRUE;
-                DBMS_OUTPUT.PUT_LINE(' -> Enrollment #' || r.enrollment_id || ': ' || r.prob || '% pass probability (' || r.risk_level || ')');
-            END LOOP;
-
-        -- 5. Fleet Compliance
-        ELSIF INSTR(v_q, 'fleet') > 0 OR INSTR(v_q, 'vehicle') > 0 OR INSTR(v_q, 'car') > 0 OR INSTR(v_q, 'insurance') > 0 THEN
-            FOR r IN (
-                SELECT plate_number, make_model, compliance_state, days_to_insurance_expiry
-                FROM vw_fleet_compliance_status
-            ) LOOP
-                v_found := TRUE;
-                DBMS_OUTPUT.PUT_LINE(' -> Vehicle ' || r.plate_number || ' (' || r.make_model || '): ' || r.compliance_state || ' (Ins days: ' || r.days_to_insurance_expiry || ')');
-            END LOOP;
-
-        -- 6. Tuition Revenue
-        ELSIF INSTR(v_q, 'revenue') > 0 OR INSTR(v_q, 'tuition') > 0 OR INSTR(v_q, 'payment') > 0 THEN
-            FOR r IN (
-                SELECT (SELECT COUNT(*) FROM payments) AS cnt,
-                       (SELECT NVL(SUM(amount), 0) FROM payments) AS paid,
-                       (SELECT NVL(SUM(tuition_balance), 0) FROM enrollments) AS bal
-                FROM dual
-            ) LOOP
-                v_found := TRUE;
-                DBMS_OUTPUT.PUT_LINE(' -> Payments Logged: ' || r.cnt || ' | Collected: ' || r.paid || ' RWF | Unpaid Balance: ' || r.bal || ' RWF');
+                DBMS_OUTPUT.PUT_LINE(' -> ' || r.student_name || ' (' || r.package_name || '): ' || r.completed_hours || '/' || r.required_hours || ' hrs (' || ROUND(NVL(r.completion_pct, 0), 1) || '%) | Risk: ' || r.risk_level);
             END LOOP;
         END IF;
 
         IF NOT v_found THEN
-            DBMS_OUTPUT.PUT_LINE('Supported Natural-Language Prompts: student progress, good teachers/instructors, DVSA pass rates by age/gender, high-risk students, fleet compliance, or tuition revenue.');
+            DBMS_OUTPUT.PUT_LINE('I can answer driving school questions about:');
+            DBMS_OUTPUT.PUT_LINE(' 1. Executive Summary Report ("Give me a summary report")');
+            DBMS_OUTPUT.PUT_LINE(' 2. Student Progress & Hours ("How far is student progress?")');
+            DBMS_OUTPUT.PUT_LINE(' 3. Instructor Performance ("Who are the best teachers?")');
+            DBMS_OUTPUT.PUT_LINE(' 4. Mock & Road Exam Results ("Show exam results")');
+            DBMS_OUTPUT.PUT_LINE(' 5. High-Risk Predictions ("Which students are high-risk?")');
+            DBMS_OUTPUT.PUT_LINE(' 6. Fleet & Vehicle Compliance ("Check fleet insurance status")');
+            DBMS_OUTPUT.PUT_LINE(' 7. Tuition Revenue & Balances ("Show tuition revenue and balances")');
+            DBMS_OUTPUT.PUT_LINE(' 8. Open System Alerts ("What alerts are active?")');
+            DBMS_OUTPUT.PUT_LINE(' 9. Course Packages & Fees ("What courses do you offer?")');
+            DBMS_OUTPUT.PUT_LINE(' 10. UK DVSA Benchmarks ("DVSA pass rates by age/gender" or "Top test centers")');
         END IF;
         DBMS_OUTPUT.PUT_LINE('--------------------------------------------------------------------');
     END ask_dsms;
@@ -189,9 +297,9 @@ ORDER BY object_type, object_name;
 
 -- Test Natural-Language AI Queries
 BEGIN
-  PKG_DSMS_AI_ASSISTANT.ask_dsms('How far is my progress?');
-  PKG_DSMS_AI_ASSISTANT.ask_dsms('Who are the good teachers and their success rate?');
-  PKG_DSMS_AI_ASSISTANT.ask_dsms('What are the DVSA pass rates by age and gender?');
-  PKG_DSMS_AI_ASSISTANT.ask_dsms('Which students are high-risk?');
+  PKG_DSMS_AI_ASSISTANT.ask_dsms('Give me a summary report');
+  PKG_DSMS_AI_ASSISTANT.ask_dsms('Who are the best teachers?');
+  PKG_DSMS_AI_ASSISTANT.ask_dsms('Show tuition revenue and unpaid balances');
+  PKG_DSMS_AI_ASSISTANT.ask_dsms('What alerts are open?');
 END;
 /
