@@ -1,0 +1,285 @@
+---------------------------------------
+package_name: PKG_PRODUCTION
+-------------------------------------
+CREATE OR REPLACE PACKAGE PKG_PRODUCTION AS
+
+    PROCEDURE RECORD_PRODUCTION (
+        P_RECORD_ID          IN NUMBER,
+        P_PLAN_ID            IN NUMBER,
+        P_QUANTITY_HARVESTED IN NUMBER,
+        P_REMAINING_QUANTITY IN NUMBER DEFAULT 0
+    );
+
+    PROCEDURE UPDATE_PRODUCTION (
+        P_RECORD_ID          IN NUMBER,
+        P_QUANTITY_HARVESTED IN NUMBER,
+        P_REMAINING_QUANTITY IN NUMBER
+    );
+
+    FUNCTION FN_TOTAL_SEASON_PRODUCTION (
+        P_SEASON_ID IN NUMBER
+    ) RETURN NUMBER;
+
+    FUNCTION FN_TOTAL_CROP_PRODUCTION (
+        P_CROP_ID IN NUMBER
+    ) RETURN NUMBER;
+
+END PKG_PRODUCTION;
+/
+
+CREATE OR REPLACE PACKAGE BODY PKG_PRODUCTION AS
+
+    PROCEDURE RECORD_PRODUCTION (
+        P_RECORD_ID          IN NUMBER,
+        P_PLAN_ID            IN NUMBER,
+        P_QUANTITY_HARVESTED IN NUMBER,
+        P_REMAINING_QUANTITY IN NUMBER DEFAULT 0
+    ) IS
+    BEGIN
+        PR_RECORD_PRODUCTION(
+            P_RECORD_ID,
+            P_PLAN_ID,
+            P_QUANTITY_HARVESTED,
+            P_REMAINING_QUANTITY
+        );
+    END RECORD_PRODUCTION;
+
+
+    PROCEDURE UPDATE_PRODUCTION (
+        P_RECORD_ID          IN NUMBER,
+        P_QUANTITY_HARVESTED IN NUMBER,
+        P_REMAINING_QUANTITY IN NUMBER
+    ) IS
+    BEGIN
+        PR_UPDATE_PRODUCTION(
+            P_RECORD_ID,
+            P_QUANTITY_HARVESTED,
+            P_REMAINING_QUANTITY
+        );
+    END UPDATE_PRODUCTION;
+
+
+    FUNCTION FN_TOTAL_SEASON_PRODUCTION (
+        P_SEASON_ID IN NUMBER
+    ) RETURN NUMBER IS
+        V_TOTAL NUMBER;
+    BEGIN
+        SELECT NVL(SUM(PR.QUANTITY_HARVESTED_KG), 0)
+        INTO   V_TOTAL
+        FROM   PRODUCTION_RECORD PR
+        JOIN   PRODUCTION_PLAN PP
+          ON   PR.PLAN_ID = PP.PLAN_ID
+        WHERE  PP.SEASON_ID = P_SEASON_ID;
+
+        RETURN V_TOTAL;
+    END FN_TOTAL_SEASON_PRODUCTION;
+
+
+    FUNCTION FN_TOTAL_CROP_PRODUCTION (
+        P_CROP_ID IN NUMBER
+    ) RETURN NUMBER IS
+        V_TOTAL NUMBER;
+    BEGIN
+        SELECT NVL(SUM(PR.QUANTITY_HARVESTED_KG), 0)
+        INTO   V_TOTAL
+        FROM   PRODUCTION_RECORD PR
+        JOIN   PRODUCTION_PLAN PP
+          ON   PR.PLAN_ID = PP.PLAN_ID
+        WHERE  PP.CROP_ID = P_CROP_ID;
+
+        RETURN V_TOTAL;
+    END FN_TOTAL_CROP_PRODUCTION;
+
+END PKG_PRODUCTION;
+/
+-------------------------------------------
+package-name:PKG_INVENTORY
+------------------------------------------
+CREATE OR REPLACE PACKAGE PKG_INVENTORY AS
+
+    PROCEDURE RECEIVE_STOCK (
+        P_MOVEMENT_ID  IN NUMBER,
+        P_WAREHOUSE_ID IN NUMBER,
+        P_CROP_ID      IN NUMBER,
+        P_USER_ID      IN NUMBER,
+        P_QUANTITY_KG  IN NUMBER
+    );
+
+    PROCEDURE ISSUE_STOCK (
+        P_MOVEMENT_ID  IN NUMBER,
+        P_WAREHOUSE_ID IN NUMBER,
+        P_CROP_ID      IN NUMBER,
+        P_USER_ID      IN NUMBER,
+        P_QUANTITY_KG  IN NUMBER
+    );
+
+END PKG_INVENTORY;
+/
+
+CREATE OR REPLACE PACKAGE BODY PKG_INVENTORY AS
+
+    PROCEDURE RECEIVE_STOCK (
+        P_MOVEMENT_ID  IN NUMBER,
+        P_WAREHOUSE_ID IN NUMBER,
+        P_CROP_ID      IN NUMBER,
+        P_USER_ID      IN NUMBER,
+        P_QUANTITY_KG  IN NUMBER
+    ) IS
+    BEGIN
+        PR_RECEIVE_STOCK(
+            P_MOVEMENT_ID,
+            P_WAREHOUSE_ID,
+            P_CROP_ID,
+            P_USER_ID,
+            P_QUANTITY_KG
+        );
+    END RECEIVE_STOCK;
+
+
+    PROCEDURE ISSUE_STOCK (
+        P_MOVEMENT_ID  IN NUMBER,
+        P_WAREHOUSE_ID IN NUMBER,
+        P_CROP_ID      IN NUMBER,
+        P_USER_ID      IN NUMBER,
+        P_QUANTITY_KG  IN NUMBER
+    ) IS
+    BEGIN
+        PR_ISSUE_STOCK(
+            P_MOVEMENT_ID,
+            P_WAREHOUSE_ID,
+            P_CROP_ID,
+            P_USER_ID,
+            P_QUANTITY_KG
+        );
+    END ISSUE_STOCK;
+
+END PKG_INVENTORY;
+/
+------------------------------------------
+package-name:PKG_DISTRIBUTION
+-----------------------------------------
+CREATE OR REPLACE PACKAGE PKG_DISTRIBUTION AS
+
+    PROCEDURE RECORD_POST_HARVEST_LOSS (
+        P_LOSS_ID                IN NUMBER,
+        P_RECORD_ID              IN NUMBER,
+        P_INSECT_DAMAGE_KG       IN NUMBER DEFAULT 0,
+        P_ANIMAL_DAMAGE_KG       IN NUMBER DEFAULT 0,
+        P_FALLEN_CROP_KG         IN NUMBER DEFAULT 0,
+        P_HARVESTING_LOSS_KG     IN NUMBER DEFAULT 0,
+        P_TRANSPORTATION_LOSS_KG IN NUMBER DEFAULT 0
+    );
+
+    PROCEDURE RECORD_DISTRIBUTION (
+        P_DISTRIBUTION_ID         IN NUMBER,
+        P_MOVEMENT_ID             IN NUMBER,
+        P_DESTINATION_LOCATION_ID IN NUMBER,
+        P_USER_ID                 IN NUMBER,
+        P_QUANTITY_DISTRIBUTED    IN NUMBER
+    );
+
+END PKG_DISTRIBUTION;
+/
+
+CREATE OR REPLACE PACKAGE BODY PKG_DISTRIBUTION AS
+
+    PROCEDURE RECORD_POST_HARVEST_LOSS (
+        P_LOSS_ID                IN NUMBER,
+        P_RECORD_ID              IN NUMBER,
+        P_INSECT_DAMAGE_KG       IN NUMBER DEFAULT 0,
+        P_ANIMAL_DAMAGE_KG       IN NUMBER DEFAULT 0,
+        P_FALLEN_CROP_KG         IN NUMBER DEFAULT 0,
+        P_HARVESTING_LOSS_KG     IN NUMBER DEFAULT 0,
+        P_TRANSPORTATION_LOSS_KG IN NUMBER DEFAULT 0
+    ) IS
+    BEGIN
+        PR_RECORD_POST_HARVEST_LOSS(
+            P_LOSS_ID,
+            P_RECORD_ID,
+            P_INSECT_DAMAGE_KG,
+            P_ANIMAL_DAMAGE_KG,
+            P_FALLEN_CROP_KG,
+            P_HARVESTING_LOSS_KG,
+            P_TRANSPORTATION_LOSS_KG
+        );
+    END RECORD_POST_HARVEST_LOSS;
+
+
+    PROCEDURE RECORD_DISTRIBUTION (
+        P_DISTRIBUTION_ID         IN NUMBER,
+        P_MOVEMENT_ID             IN NUMBER,
+        P_DESTINATION_LOCATION_ID IN NUMBER,
+        P_USER_ID                 IN NUMBER,
+        P_QUANTITY_DISTRIBUTED    IN NUMBER
+    ) IS
+    BEGIN
+        PR_RECORD_DISTRIBUTION(
+            P_DISTRIBUTION_ID,
+            P_MOVEMENT_ID,
+            P_DESTINATION_LOCATION_ID,
+            P_USER_ID,
+            P_QUANTITY_DISTRIBUTED
+        );
+    END RECORD_DISTRIBUTION;
+
+END PKG_DISTRIBUTION;
+/
+-----------------------------------
+package_name:
+
+SELECT
+    OBJECT_NAME,
+    OBJECT_TYPE,
+    STATUS
+FROM USER_OBJECTS
+WHERE OBJECT_NAME IN (
+    'PKG_PRODUCTION',
+    'PKG_INVENTORY',
+    'PKG_DISTRIBUTION'
+)
+ORDER BY OBJECT_NAME, OBJECT_TYPE;
+------------------------------------
+Check package compilation
+---------------------------
+SELECT
+    NAME,
+    TYPE,
+    LINE,
+    POSITION,
+    TEXT
+FROM USER_ERRORS
+WHERE NAME IN (
+    'PKG_PRODUCTION',
+    'PKG_INVENTORY',
+    'PKG_DISTRIBUTION'
+)
+ORDER BY NAME, SEQUENCE;
+
+----------------------------------------
+--Check compilation errors
+
+SELECT PKG_PRODUCTION.FN_TOTAL_SEASON_PRODUCTION(
+    (SELECT MIN(SEASON_ID) FROM AGRICULTURAL_SEASON)
+) AS TOTAL_SEASON_PRODUCTION_KG
+FROM DUAL;
+--------------------------------------
+--Test production functions
+SELECT PKG_PRODUCTION.FN_TOTAL_CROP_PRODUCTION(
+    (SELECT MIN(CROP_ID) FROM CROP)
+) AS TOTAL_CROP_PRODUCTION_KG
+FROM DUAL;
+-----------------------------------------
+--Test total production for an existing crop:
+
+BEGIN
+    PKG_PRODUCTION.RECORD_PRODUCTION(
+        P_RECORD_ID => 90001,
+        P_PLAN_ID => 1,
+        P_QUANTITY_HARVESTED => 500,
+        P_REMAINING_QUANTITY => 450
+    );
+END;
+/
+
+
+   
