@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T09:40:19.428892+00:00",
+  "generated_at": "2026-12-11T11:00:57.508333+00:00",
   "total_imported_points": 6108,
   "excluded_unknown_status_points": 0,
   "labeled_points_used": 6108,
@@ -34,6 +34,6 @@
   "strength_assessment": "Strong discrimination (ROC-AUC >= 0.80).",
   "points_scored": 6108,
   "points_flagged_at_0_70": 1253,
-  "run_id": "RUN-20261210094019-bcd25a",
+  "run_id": "RUN-20261211110057-10c651",
   "rows_written_to_oracle": 6108
 }

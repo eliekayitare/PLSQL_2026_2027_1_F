@@ -62,3 +62,14 @@
 | Live Ask INTITI evaluation (`run_eval.py`) | Executed against live `AI_READER` views + local Ollama (`llama3.2:3b`): **32/32** answerable + **12/12** refusals | **PASS** | 2026-12-10 |
 | Live notebook execution (`notebooks/analysis.ipynb`) | Executed via `nbclient` (`python3` kernel): `Data source mode: oracle_live \| Loaded points: 6108 \| Staged total: 6114` (`15` cells) | **PASS** | 2026-12-10 |
 | Live Citizen & Admin Playwright walkthroughs | Verified all routes in Chrome (`--mode=full` Admin + temporary Citizen: `/login`, `/dashboard`, `/points`, `/points/6108`, `/repair-priority`, filtered `/repair-priority/export.csv`, `/map`, `/api/map-points`, `/requests/new`, `/requests`, `/ask`, `/admin/users`, `/admin/audit`, `/admin/load`, mobile `375x812` zero overflow, Citizen `403 Access Restricted`, Citizen `BR5` rejection; plus `--mode=readonly` Grader Admin on cleanly rebuilt DB): `0` unexpected console errors, `0` page errors, `0` HTTP 500s, `0` demo labels | **PASS** | 2026-12-10 |
+
+## Fri 11 Dec 2026 — Pre-Flight Fixes, Demo Verification & Clean Post-Demo Rebuild
+
+| Check | Command / Evidence | Result | Date |
+|---|---|---|---|
+| Source & DB reconciliation (`6,108` + Ruhango `308/308`) | Verified `wpdx_enhanced.csv` (`6,114` rows, `6` pre-1950 Rulindo rows excluded -> `6,108` clean points: `3,735` Functional + `239` Needs repair + `2,134` Non-functional + `0` Unknown); confirmed all `308/308 (100.0%)` Ruhango rows carry `Non-Functional` | **PASS** | 2026-12-11 |
+| Demo harness (`demo/reset_demo.sh` & `demo/demo_check.py`) | Confirmed `reset_demo.sh` idempotent across consecutive runs and `demo_check.py` returned all **14 PASS** lines (`Step 01`–`Step 14`) after reverting Step 14 (`c_min_desc_len := 10`, `PKG_REQUESTS` `VALID`) | **PASS** | 2026-12-11 |
+| Post-demo clean Oracle rebuild (`01`–`10` + loader + ML) | Rebuilt schema cleanly (`RUN-20261211110057-10c651`): `6,108` `WPDX_IMPORT` water points, `6` rejected rows (`balance_diff=0`), `1` user (`grader@aquatrack.rw`), `0` `TEST_DATA` or demo rows, `1,253` `PREDICTED_RISK` alerts (`ROC-AUC 0.8547 > 0.7683` baseline) | **PASS** | 2026-12-11 |
+| SQL & `AI_READER` suites (`run_all_aquatrack_tests.sql`) | All 12 `BR1`–`BR11` + trigger + reconciliation scripts (`SAVEPOINT` rolled back) and `test_ai_reader_permissions.sql` (`SELECT=30`, `INSERT` `ORA-00942`) passed | **PASS** | 2026-12-11 |
+| Live Ask INTITI evaluation (`run_eval.py`) | Executed against live `AI_READER` views + local Ollama (`llama3.2:3b`): **32/32** answerable + **12/12** refusals | **PASS** | 2026-12-11 |
+| `pytest` unit, ML & route suite | `Final Project\.venv\Scripts\python.exe -m pytest tests/python -v` -> **14 passed in 15.54s** | **PASS** | 2026-12-11 |
