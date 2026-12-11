@@ -70,7 +70,7 @@ create table students (
 );
 
 
-CREATE TABLE enrolments (
+CREATE TABLE enrollments (
   enrolment_id      NUMBER GENERATED ALWAYS AS IDENTITY,
   student_id        NUMBER(10) NOT NULL,
   course_pres_id    NUMBER     NOT NULL,
