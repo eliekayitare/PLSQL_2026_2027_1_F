@@ -1,4 +1,4 @@
--- 03d_load_scores.sql
+-- 03c_load_scores.sql
 -- Stage C: load student scores with BULK COLLECT + FORALL (SAVE EXCEPTIONS)
 
 -- 0. Reset the targets of this stage
@@ -138,6 +138,9 @@ begin
     pr_load_scores;
 end;
 /
+
+-- the load is saved here: a script run is not saved until commit
+commit;
 
 select name, line, text from user_errors order by name, sequence;      -- expect no rows
 

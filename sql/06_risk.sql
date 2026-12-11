@@ -435,6 +435,7 @@ declare
     v_avg_a number;
     v_enr2 number;
     v_n number;
+    v_pts number;
 begin
     -- test 1: adding a score refreshes the risk by itself (trg_scores_risk)
     select f.enrolment_id, e.student_id, a.assessment_id, f.avg_score
@@ -448,13 +449,12 @@ begin
     select avg_score into v_avg_a from risk_flags where enrolment_id = v_enr;
     dbms_output.put_line('1 average score before: ' || nvl(to_char(v_avg_b), 'none') || ', after adding a score of 10: ' || nvl(to_char(v_avg_a), 'none'));
 
-    -- test 2: a student reaching HIGH creates an alert (limits lowered so one change is enough)
-    pkg_risk.pr_set_setting('admin', 'medium_from_points', 1);
-    pkg_risk.pr_set_setting('admin', 'high_from_points', 1);
-    select f.enrolment_id into v_enr2
+    -- test 2: a student reaching HIGH creates an alert (the HIGH limit is set one point above this student's points)
+    select f.enrolment_id, f.risk_points into v_enr2, v_pts
     from risk_flags f
     join enrollments e on e.enrolment_id = f.enrolment_id
-    where f.risk_points = 0 and e.num_prev_attempts = 0 and rownum = 1;
+    where e.num_prev_attempts = 0 and f.risk_level <> 'HIGH' and rownum = 1;
+    pkg_risk.pr_set_setting('admin', 'high_from_points', v_pts + 1);
     update enrollments set num_prev_attempts = 1 where enrolment_id = v_enr2;   -- fires trg_enrol_risk
     select count(*) into v_n from alerts where enrolment_id = v_enr2;
     dbms_output.put_line('2 alerts after the student reached HIGH: ' || v_n);
