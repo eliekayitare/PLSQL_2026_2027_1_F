@@ -44,9 +44,22 @@ SQL Developer and run it with F5, in this order:
 9. `08_views.sql` – views for the charts and for the AI
 10. `09_pkg_predict.sql` – the prediction
 11. `10_ai_user.sql` – read access for the AI user (the user itself is created once by the DBA)
+12. `11_login.sql` – passwords for the website login (asks for a demo password once)
+After that, open `notebook/analysis.ipynb`To open the website, run this from the land_final folder, then go to http://localhost:8501:
 
-After that, open `notebook/analysis.ipynb` in VS Code and click **Run All**. It asks for the passwords
+    py -m pip install streamlit
+    py -m streamlit run web/app.py
+
+Type the land_db password in the sidebar and choose a user under "Log in as". in VS Code and click **Run All**. It asks for the passwords
 when it needs them. No password is saved in any file, and the survey files are kept out of Git.
+To open the website, run this from the land_final folder, then go to http://localhost:8501:
+
+    py -m pip install streamlit
+    export LAND_DB_PASSWORD='the land_db password'
+    py -m streamlit run web/app.py
+
+Log in with a user from APP_USER (for example officer1). The database password is only given to
+the server through LAND_DB_PASSWORD; users never see it.
 
 ## How the database is designed
 
@@ -209,24 +222,21 @@ which view the answer came from. If the data can't answer, it says so instead of
 ![AI refused tables](screenshots/ai_3_refused.png)
 ![Ask your system](screenshots/ai_ask.png)
 
-## Using the system
 
-The system is used directly in SQL Developer, through the package `pkg_land` (Option B in the brief).
-You give your user name first, and every procedure answers with a plain sentence: either an `OK:` line
-saying what happened, or the exact reason it was refused.
+## Using the system (Option A: website)
 
-```sql
-SET SERVEROUTPUT ON
-EXEC pkg_land.open_dispute('officer1', 3);
--- OK: dispute ... opened on parcel 3. Parcel status is now DISPUTED.
-```
+The system is used through a small Streamlit website (`web/app.py`). It opens on a login page. The
+login is checked in PL/SQL by `pkg_auth.login`: it compares a SHA-256 hash of the password with the
+hash stored in APP_USER, so no password is ever stored as text. A wrong username or password gets the
+same message (ORA-20015), so nobody can guess usernames, and an inactive account is refused (ORA-20002).
 
-Officers use `register_parcel`, `register_existing_parcel`, `transfer_parcel`, `open_dispute` and
-`close_dispute`. Landowners use `request_transfer`. Administrators use `create_user` and `set_user_active`.
+After logging in, the user sees tabs for parcels, land officers, landowners, administrators and reports.
+The website has no business rules of its own. Every button calls a PL/SQL procedure in `pkg_land`
+(register, transfer, open and close disputes, request a transfer, create users, switch accounts on or off)
+or `pkg_auth.set_password`, and the viewing pages first ask `pkg_access` whether the role allows it.
+Whatever Oracle answers appears on the page: a green message when the action worked, a yellow warning
+for a high-risk transfer, or the red ORA-200xx error when a rule stopped it.
 
-## Limits of this project
-
-- The survey has no dates, so there is no trend over time.
-- One household stands in for one owner, because there are no names.
-- 15% of the rows had to be rejected, mostly because of units that can't be converted.
-- The second survey file (S3) is staged but not used yet.
+![Login page](screenshots/web_login.png)
+![Website](screenshots/web_ok.png)
+![Website refusing an action](screenshots/web_refused.png)
