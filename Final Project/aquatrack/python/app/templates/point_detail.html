@@ -9,13 +9,11 @@
       {{ 'WPdx Rwanda Dataset' if p.data_origin == 'WPDX_IMPORT' else 'App Submission' }}
     </span>
     <span class="badge ms-1 {% if p.imported_status == 'FUNCTIONAL' %}badge-status-functional{% elif p.imported_status == 'PARTIAL' %}badge-status-partial{% elif p.imported_status == 'NON_FUNCTIONAL' %}badge-status-nonfunctional{% else %}badge-status-unknown{% endif %}">
-      Imported: {{ p.imported_status }}
+      Imported status (WPdx): {{ p.imported_status }}
     </span>
-    {% if p.reported_status %}
     <span class="badge ms-1 {% if p.reported_status == 'FUNCTIONAL' %}badge-status-functional{% elif p.reported_status == 'PARTIAL' %}badge-status-partial{% elif p.reported_status == 'NON_FUNCTIONAL' %}badge-status-nonfunctional{% else %}badge-status-unknown{% endif %}">
-      Reported: {{ p.reported_status }}
+      Reported status (App): {{ p.reported_status or 'Not yet updated' }}
     </span>
-    {% endif %}
   </div>
   <a href="{{ url_for('requests_bp.new_request', point_id=p.point_id) }}" class="btn btn-aqua btn-sm">Report Fault</a>
 </div>
@@ -31,7 +29,10 @@
           <dt class="col-5">Source Type</dt><dd class="col-7">{{ p.source_type_label or 'Unknown' }}</dd>
           <dt class="col-5">Install Year</dt><dd class="col-7">{{ p.install_year or 'Unknown' }}</dd>
           <dt class="col-5">Coordinates</dt><dd class="col-7">{{ p.latitude }}, {{ p.longitude }}</dd>
-          <dt class="col-5">Last App Report</dt><dd class="col-7">{{ p.last_reported_at or 'Unknown' }}</dd>
+          <dt class="col-5">Imported Status (WPdx)</dt><dd class="col-7">{{ p.imported_status }} <span class="text-muted">(source record, immutable)</span></dd>
+          <dt class="col-5">Reported Status (App)</dt><dd class="col-7">{{ p.reported_status or 'Not yet updated in app' }}</dd>
+          <dt class="col-5">Effective Status</dt><dd class="col-7 fw-semibold">{{ p.effective_status }}</dd>
+          <dt class="col-5">Last App Report</dt><dd class="col-7">{{ p.last_reported_at or 'None recorded' }}</dd>
         </dl>
       </div>
     </div>
