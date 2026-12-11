@@ -1,0 +1,3 @@
+"SURVEY_YEAR","REJECTION_REASON","REJECTED_RECORDS"
+2022,"ORA-20215: Conflicting farmer type for the same source identifier",16
+2024,"ORA-20210: Negative storage loss kg",108

@@ -1,0 +1,907 @@
+"PREDICTION_ID","CROP_NAME","DISTRICT_NAME","PREDICTION_YEAR","SEASON_NAME","METHOD_NAME","PREDICTED_QUANTITY_KG","MAE","RMSE"
+461,"Paddy rice","Gisagara",2026,"B","Historical Persistence",10297227,34613.29,174888.62
+478,"Paddy rice","Nyagatare",2026,"B","Historical Persistence",9275500,34613.29,174888.62
+139,"Paddy rice","Rusizi",2026,"B","Historical Persistence",7563268,34613.29,174888.62
+257,"Paddy rice","Gatsibo",2026,"B","Historical Persistence",6407253,34613.29,174888.62
+266,"Paddy rice","Bugesera",2026,"B","Historical Persistence",6091792,34613.29,174888.62
+484,"Paddy rice","Kayonza",2026,"B","Historical Persistence",5548802,34613.29,174888.62
+719,"Other fodder crop (specify)","Bugesera",2026,"B","Historical Persistence",5300100,34613.29,174888.62
+39,"Paddy rice","Kirehe",2026,"B","Historical Persistence",3972450,34613.29,174888.62
+235,"Irish potato","Nyaruguru",2026,"B","Historical Persistence",3963020,34613.29,174888.62
+40,"Paddy rice","Ngoma",2026,"B","Historical Persistence",3951587,34613.29,174888.62
+351,"Paddy rice","Ruhango",2026,"B","Historical Persistence",3833867,34613.29,174888.62
+488,"Maize","Kirehe",2026,"B","Historical Persistence",3711476,34613.29,174888.62
+797,"Paddy rice","Huye",2026,"B","Historical Persistence",3339443,34613.29,174888.62
+145,"Napia grass for fodder","Rwamagana",2026,"B","Historical Persistence",2508015,34613.29,174888.62
+701,"Paddy rice","Rwamagana",2026,"B","Historical Persistence",2228740,34613.29,174888.62
+130,"Paddy rice","Nyanza",2026,"B","Historical Persistence",2183545,34613.29,174888.62
+355,"Paddy rice","Nyamasheke",2026,"B","Historical Persistence",1493825,34613.29,174888.62
+563,"Paddy rice","Gasabo",2026,"B","Historical Persistence",1238500,34613.29,174888.62
+252,"Maize","Nyagatare",2026,"B","Historical Persistence",1107632,34613.29,174888.62
+505,"Sugar cane","Nyarugenge",2026,"B","Historical Persistence",1051397,34613.29,174888.62
+702,"Other perennial crop (Specify).","Rwamagana",2026,"B","Historical Persistence",875000,34613.29,174888.62
+29,"Maize","Kayonza",2026,"B","Historical Persistence",833287,34613.29,174888.62
+367,"Maize","Gatsibo",2026,"B","Historical Persistence",773238,34613.29,174888.62
+372,"Soybean","Kirehe",2026,"B","Historical Persistence",710440,34613.29,174888.62
+353,"Paddy rice","Kamonyi",2026,"B","Historical Persistence",689163,34613.29,174888.62
+134,"Paddy rice","Muhanga",2026,"B","Historical Persistence",582864,34613.29,174888.62
+142,"Irish potato","Musanze",2026,"B","Historical Persistence",582469,34613.29,174888.62
+462,"Maize","Gisagara",2026,"B","Historical Persistence",563441,34613.29,174888.62
+564,"Paddy rice","Kicukiro",2026,"B","Historical Persistence",450000,34613.29,174888.62
+344,"Napia grass for fodder","Gasabo",2026,"B","Historical Persistence",435406,34613.29,174888.62
+138,"Cassava","Rusizi",2026,"B","Historical Persistence",379543,34613.29,174888.62
+12,"Other fodder crop (specify)","Rwamagana",2026,"B","Historical Persistence",347000,34613.29,174888.62
+491,"Pineapple","Ngoma",2026,"B","Historical Persistence",344859,34613.29,174888.62
+798,"Cassava","Ruhango",2026,"B","Historical Persistence",324790,34613.29,174888.62
+801,"Irish potato","Rubavu",2026,"B","Historical Persistence",320064,34613.29,174888.62
+44,"Napia grass for fodder","Bugesera",2026,"B","Historical Persistence",292385,34613.29,174888.62
+475,"Cooking banana","Rwamagana",2026,"B","Historical Persistence",285627,34613.29,174888.62
+365,"Cooking banana","Nyagatare",2026,"B","Historical Persistence",269205,34613.29,174888.62
+4,"Irish potato","Nyamagabe",2026,"B","Historical Persistence",255894,34613.29,174888.62
+31,"Other seasonal crops(specify).","Kayonza",2026,"B","Historical Persistence",252000,34613.29,174888.62
+24,"Cooking banana","Gatsibo",2026,"B","Historical Persistence",242913,34613.29,174888.62
+581,"Bush bean","Nyagatare",2026,"B","Historical Persistence",228703,34613.29,174888.62
+6,"Maize","Kamonyi",2026,"B","Historical Persistence",223947,34613.29,174888.62
+352,"Irish potato","Muhanga",2026,"B","Historical Persistence",210022,34613.29,174888.62
+454,"Cooking banana","Kirehe",2026,"B","Historical Persistence",201935,34613.29,174888.62
+814,"Cooking banana","Ngoma",2026,"B","Historical Persistence",201216,34613.29,174888.62
+203,"Irish potato","Nyabihu",2026,"B","Historical Persistence",194142,34613.29,174888.62
+374,"Cooking banana","Bugesera",2026,"B","Historical Persistence",189911,34613.29,174888.62
+256,"Soybean","Gatsibo",2026,"B","Historical Persistence",186433,34613.29,174888.62
+370,"Cassava","Kayonza",2026,"B","Historical Persistence",186094,34613.29,174888.62
+573,"Coffee","Nyamasheke",2026,"B","Historical Persistence",182524,34613.29,174888.62
+812,"Soybean","Nyagatare",2026,"B","Historical Persistence",182399,34613.29,174888.62
+369,"Cooking banana","Kayonza",2026,"B","Historical Persistence",180582,34613.29,174888.62
+569,"Maize","Nyamagabe",2026,"B","Historical Persistence",164810,34613.29,174888.62
+149,"Bush bean","Kayonza",2026,"B","Historical Persistence",158052,34613.29,174888.62
+593,"Other seasonal crops(specify).","Bugesera",2026,"B","Historical Persistence",150000,34613.29,174888.62
+844,"Banana for beer","Muhanga",2026,"B","Historical Persistence",148324,34613.29,174888.62
+37,"Pepper","Kirehe",2026,"B","Historical Persistence",147500,34613.29,174888.62
+239,"Maize","Ruhango",2026,"B","Historical Persistence",135883,34613.29,174888.62
+903,"Maize for fodder","Gasabo",2026,"B","Historical Persistence",135400,34613.29,174888.62
+245,"Napia grass for fodder","Gicumbi",2026,"B","Historical Persistence",134472,34613.29,174888.62
+591,"Banana for beer","Bugesera",2026,"B","Historical Persistence",131258,34613.29,174888.62
+45,"Pepper","Bugesera",2026,"B","Historical Persistence",130000,34613.29,174888.62
+152,"Avocado","Ngoma",2026,"B","Historical Persistence",126622,34613.29,174888.62
+474,"Sorghum","Rwamagana",2026,"B","Historical Persistence",111576,34613.29,174888.62
+2,"Napia grass for fodder","Huye",2026,"B","Historical Persistence",110430,34613.29,174888.62
+358,"Other seasonal crops(specify).","Rulindo",2026,"B","Historical Persistence",110000,34613.29,174888.62
+477,"Other fodder crop (specify)","Nyagatare",2026,"B","Historical Persistence",107870,34613.29,174888.62
+451,"Cassava","Kirehe",2026,"B","Historical Persistence",99177,34613.29,174888.62
+262,"Bush bean","Kirehe",2026,"B","Historical Persistence",97281,34613.29,174888.62
+647,"Cassava","Nyamasheke",2026,"B","Historical Persistence",93616,34613.29,174888.62
+697,"Irish potato","Gicumbi",2026,"B","Historical Persistence",92547,34613.29,174888.62
+140,"Irish potato","Rulindo",2026,"B","Historical Persistence",89868,34613.29,174888.62
+642,"Banana for beer","Ngororero",2026,"B","Historical Persistence",89440,34613.29,174888.62
+254,"Bush bean","Gatsibo",2026,"B","Historical Persistence",87481,34613.29,174888.62
+54,"Cassava","Gisagara",2026,"B","Historical Persistence",84135,34613.29,174888.62
+366,"Banana for beer","Nyagatare",2026,"B","Historical Persistence",83839,34613.29,174888.62
+300,"Banana for beer","Karongi",2026,"B","Historical Persistence",81722,34613.29,174888.62
+102,"Banana for beer","Gakenke",2026,"B","Historical Persistence",81551,34613.29,174888.62
+588,"Banana for beer","Ngoma",2026,"B","Historical Persistence",77777,34613.29,174888.62
+803,"Paddy rice","Gakenke",2026,"B","Historical Persistence",77482,34613.29,174888.62
+893,"Cassava","Rwamagana",2026,"B","Historical Persistence",77401,34613.29,174888.62
+788,"Banana for beer","Kirehe",2026,"B","Historical Persistence",77081,34613.29,174888.62
+592,"Maize","Bugesera",2026,"B","Historical Persistence",76763,34613.29,174888.62
+255,"Napia grass for fodder","Gatsibo",2026,"B","Historical Persistence",75350,34613.29,174888.62
+675,"Other fodder crop (specify)","Gasabo",2026,"B","Historical Persistence",75300,34613.29,174888.62
+398,"Banana for beer","Kamonyi",2026,"B","Historical Persistence",75123,34613.29,174888.62
+32,"Irish potato","Kayonza",2026,"B","Historical Persistence",72751,34613.29,174888.62
+813,"Pepper","Kayonza",2026,"B","Historical Persistence",72617,34613.29,174888.62
+177,"Cassava","Huye",2026,"B","Historical Persistence",71349,34613.29,174888.62
+466,"Cooking banana","Rubavu",2026,"B","Historical Persistence",68147,34613.29,174888.62
+463,"Paddy rice","Nyaruguru",2026,"B","Historical Persistence",67784,34613.29,174888.62
+710,"Napia grass for fodder","Kayonza",2026,"B","Historical Persistence",67621,34613.29,174888.62
+482,"Sorghum","Kayonza",2026,"B","Historical Persistence",66716,34613.29,174888.62
+265,"Cassava","Ngoma",2026,"B","Historical Persistence",66509,34613.29,174888.62
+70,"Cassava","Muhanga",2026,"B","Historical Persistence",64570,34613.29,174888.62
+141,"Paddy rice","Rulindo",2026,"B","Historical Persistence",63000,34613.29,174888.62
+155,"Bush bean","Bugesera",2026,"B","Historical Persistence",62683,34613.29,174888.62
+169,"Cassava","Nyanza",2026,"B","Historical Persistence",60944,34613.29,174888.62
+16,"Sweet potato","Rwamagana",2026,"B","Historical Persistence",60686,34613.29,174888.62
+720,"Cassava","Bugesera",2026,"B","Historical Persistence",60148,34613.29,174888.62
+459,"Napia grass","Nyanza",2026,"B","Historical Persistence",59353,34613.29,174888.62
+489,"Bush bean","Ngoma",2026,"B","Historical Persistence",58875,34613.29,174888.62
+706,"Avocado","Nyagatare",2026,"B","Historical Persistence",58571,34613.29,174888.62
+705,"Irish potato","Nyagatare",2026,"B","Historical Persistence",58450,34613.29,174888.62
+148,"Banana for beer","Gatsibo",2026,"B","Historical Persistence",57694,34613.29,174888.62
+529,"Onion","Rubavu",2026,"B","Historical Persistence",56384,34613.29,174888.62
+656,"Sweet potato","Gakenke",2026,"B","Historical Persistence",52573,34613.29,174888.62
+628,"Cassava","Karongi",2026,"B","Historical Persistence",51749,34613.29,174888.62
+568,"Maize","Huye",2026,"B","Historical Persistence",51664,34613.29,174888.62
+577,"Maize","Rwamagana",2026,"B","Historical Persistence",51213,34613.29,174888.62
+233,"Other annual crops (specify).","Gasabo",2026,"B","Historical Persistence",50500,34613.29,174888.62
+587,"Napia grass for fodder","Ngoma",2026,"B","Historical Persistence",50135,34613.29,174888.62
+126,"Maize","Gasabo",2026,"B","Historical Persistence",49900,34613.29,174888.62
+131,"Napia grass for fodder","Nyaruguru",2026,"B","Historical Persistence",49395,34613.29,174888.62
+804,"Wheat","Musanze",2026,"B","Historical Persistence",46852,34613.29,174888.62
+567,"Sweet potato","Nyaruguru",2026,"B","Historical Persistence",46603,34613.29,174888.62
+723,"Napia grass for fodder","Nyarugenge",2026,"B","Historical Persistence",46414,34613.29,174888.62
+20,"Water melon","Rwamagana",2026,"B","Historical Persistence",46100,34613.29,174888.62
+534,"Sweet potato","Ngororero",2026,"B","Historical Persistence",45979,34613.29,174888.62
+686,"Paddy rice","Nyamagabe",2026,"B","Historical Persistence",45440,34613.29,174888.62
+889,"Sweet potato","Gicumbi",2026,"B","Historical Persistence",44199,34613.29,174888.62
+843,"Sweet potato","Muhanga",2026,"B","Historical Persistence",43841,34613.29,174888.62
+47,"Coffee","Bugesera",2026,"B","Historical Persistence",43566,34613.29,174888.62
+494,"Dessert banana","Bugesera",2026,"B","Historical Persistence",43132,34613.29,174888.62
+480,"Tomato","Gatsibo",2026,"B","Historical Persistence",41725,34613.29,174888.62
+363,"Bush bean","Rwamagana",2026,"B","Historical Persistence",41686,34613.29,174888.62
+887,"Irish potato","Burera",2026,"B","Historical Persistence",41017,34613.29,174888.62
+481,"Napia grass","Gatsibo",2026,"B","Historical Persistence",41000,34613.29,174888.62
+805,"Napia grass for fodder","Musanze",2026,"B","Historical Persistence",40550,34613.29,174888.62
+243,"Maize","Rulindo",2026,"B","Historical Persistence",40147,34613.29,174888.62
+585,"Onion","Kayonza",2026,"B","Historical Persistence",40000,34613.29,174888.62
+258,"Sorghum","Gatsibo",2026,"B","Historical Persistence",39747,34613.29,174888.62
+397,"Cassava","Kamonyi",2026,"B","Historical Persistence",39702,34613.29,174888.62
+237,"Banana for beer","Ruhango",2026,"B","Historical Persistence",39238,34613.29,174888.62
+111,"Banana for beer","Rwamagana",2026,"B","Historical Persistence",38869,34613.29,174888.62
+634,"Irish potato","Rutsiro",2026,"B","Historical Persistence",38862,34613.29,174888.62
+562,"Sorghum","Kirehe",2026,"B","Historical Persistence",38862,34613.29,174888.62
+493,"Sorghum","Ngoma",2026,"B","Historical Persistence",37898,34613.29,174888.62
+807,"Sorghum","Gicumbi",2026,"B","Historical Persistence",36325,34613.29,174888.62
+95,"Sweet potato","Rulindo",2026,"B","Historical Persistence",36021,34613.29,174888.62
+253,"Pepper","Nyagatare",2026,"B","Historical Persistence",36000,34613.29,174888.62
+128,"Cooking banana","Gasabo",2026,"B","Historical Persistence",35696,34613.29,174888.62
+583,"Dessert banana","Gatsibo",2026,"B","Historical Persistence",35614,34613.29,174888.62
+302,"Banana for beer","Rutsiro",2026,"B","Historical Persistence",35572,34613.29,174888.62
+14,"Cabbage","Rwamagana",2026,"B","Historical Persistence",35440,34613.29,174888.62
+88,"Sweet potato","Nyamasheke",2026,"B","Historical Persistence",35184,34613.29,174888.62
+714,"Other annual crops (specify).","Ngoma",2026,"B","Historical Persistence",35000,34613.29,174888.62
+793,"Sweet potato","Gasabo",2026,"B","Historical Persistence",34346,34613.29,174888.62
+770,"Banana for beer","Rulindo",2026,"B","Historical Persistence",34004,34613.29,174888.62
+34,"Lemongrass","Kayonza",2026,"B","Historical Persistence",34000,34613.29,174888.62
+578,"Avocado","Rwamagana",2026,"B","Historical Persistence",33990,34613.29,174888.62
+476,"Dessert banana","Rwamagana",2026,"B","Historical Persistence",33967,34613.29,174888.62
+129,"Bush bean","Kicukiro",2026,"B","Historical Persistence",33787,34613.29,174888.62
+825,"Banana for beer","Nyarugenge",2026,"B","Historical Persistence",33182,34613.29,174888.62
+133,"Wheat","Nyamagabe",2026,"B","Historical Persistence",32550,34613.29,174888.62
+33,"Rosemary","Kayonza",2026,"B","Historical Persistence",32300,34613.29,174888.62
+800,"Macadamia","Karongi",2026,"B","Historical Persistence",32255,34613.29,174888.62
+625,"Sweet potato","Kamonyi",2026,"B","Historical Persistence",32148,34613.29,174888.62
+661,"Sweet potato","Burera",2026,"B","Historical Persistence",31538,34613.29,174888.62
+685,"Amaranth","Huye",2026,"B","Historical Persistence",30769,34613.29,174888.62
+364,"Maize for fodder","Rwamagana",2026,"B","Historical Persistence",30000,34613.29,174888.62
+8,"Maize","Rubavu",2026,"B","Historical Persistence",29058,34613.29,174888.62
+100,"Dessert banana","Gakenke",2026,"B","Historical Persistence",29031,34613.29,174888.62
+404,"Sweet potato","Karongi",2026,"B","Historical Persistence",28608,34613.29,174888.62
+457,"Avocado","Kicukiro",2026,"B","Historical Persistence",28500,34613.29,174888.62
+618,"Sweet potato","Nyamagabe",2026,"B","Historical Persistence",28057,34613.29,174888.62
+362,"Cooking banana","Gicumbi",2026,"B","Historical Persistence",27844,34613.29,174888.62
+316,"Sugar cane","Nyamasheke",2026,"B","Historical Persistence",27580,34613.29,174888.62
+794,"Eggplant","Gasabo",2026,"B","Historical Persistence",27038,34613.29,174888.62
+742,"Banana for beer","Nyamagabe",2026,"B","Historical Persistence",26652,34613.29,174888.62
+758,"Carrot","Nyabihu",2026,"B","Historical Persistence",26290,34613.29,174888.62
+652,"Cassava","Rulindo",2026,"B","Historical Persistence",26281,34613.29,174888.62
+830,"Banana for beer","Kicukiro",2026,"B","Historical Persistence",26248,34613.29,174888.62
+456,"Napia grass for fodder","Kicukiro",2026,"B","Historical Persistence",25560,34613.29,174888.62
+368,"Irish potato","Gatsibo",2026,"B","Historical Persistence",25463,34613.29,174888.62
+156,"French beans","Bugesera",2026,"B","Historical Persistence",25328,34613.29,174888.62
+734,"Cassava","Nyaruguru",2026,"B","Historical Persistence",25157,34613.29,174888.62
+30,"Banana for beer","Kayonza",2026,"B","Historical Persistence",25065,34613.29,174888.62
+468,"Other perennial crop (Specify).","Rusizi",2026,"B","Historical Persistence",25000,34613.29,174888.62
+267,"Maize for fodder","Bugesera",2026,"B","Historical Persistence",25000,34613.29,174888.62
+290,"Cooking banana","Muhanga",2026,"B","Historical Persistence",24846,34613.29,174888.62
+103,"Cassava","Gakenke",2026,"B","Historical Persistence",24776,34613.29,174888.62
+565,"Banana for beer","Nyanza",2026,"B","Historical Persistence",24708,34613.29,174888.62
+691,"Sweet potato","Rusizi",2026,"B","Historical Persistence",24569,34613.29,174888.62
+896,"Cassava","Gatsibo",2026,"B","Historical Persistence",24277,34613.29,174888.62
+782,"Sweet potato","Gatsibo",2026,"B","Historical Persistence",24084,34613.29,174888.62
+469,"Bush bean","Rusizi",2026,"B","Historical Persistence",23962,34613.29,174888.62
+109,"Banana for beer","Gicumbi",2026,"B","Historical Persistence",23716,34613.29,174888.62
+635,"Sweet potato","Rubavu",2026,"B","Historical Persistence",23587,34613.29,174888.62
+435,"Sweet potato","Musanze",2026,"B","Historical Persistence",23582,34613.29,174888.62
+677,"Sorghum","Gasabo",2026,"B","Historical Persistence",23305,34613.29,174888.62
+839,"Cassava","Nyamagabe",2026,"B","Historical Persistence",22759,34613.29,174888.62
+371,"Water melon","Kayonza",2026,"B","Historical Persistence",22500,34613.29,174888.62
+22,"Napia grass for fodder","Nyagatare",2026,"B","Historical Persistence",22290,34613.29,174888.62
+678,"Avocado","Gasabo",2026,"B","Historical Persistence",22235,34613.29,174888.62
+201,"Sugar cane","Rubavu",2026,"B","Historical Persistence",22144,34613.29,174888.62
+112,"Sorghum","Nyagatare",2026,"B","Historical Persistence",22024,34613.29,174888.62
+818,"Macadamia","Bugesera",2026,"B","Historical Persistence",21850,34613.29,174888.62
+55,"Banana for beer","Gisagara",2026,"B","Historical Persistence",21811,34613.29,174888.62
+432,"Cooking banana","Gakenke",2026,"B","Historical Persistence",21604,34613.29,174888.62
+171,"Sweet potato","Nyanza",2026,"B","Historical Persistence",21592,34613.29,174888.62
+345,"Dessert banana","Gasabo",2026,"B","Historical Persistence",21126,34613.29,174888.62
+715,"Sweet potato","Ngoma",2026,"B","Historical Persistence",21013,34613.29,174888.62
+473,"Climbing bean","Gicumbi",2026,"B","Historical Persistence",20959,34613.29,174888.62
+383,"Sweet potato","Gisagara",2026,"B","Historical Persistence",20804,34613.29,174888.62
+289,"Taro","Muhanga",2026,"B","Historical Persistence",20766,34613.29,174888.62
+417,"Sweet potato","Nyabihu",2026,"B","Historical Persistence",20307,34613.29,174888.62
+508,"Sweet potato","Huye",2026,"B","Historical Persistence",20245,34613.29,174888.62
+291,"Dessert banana","Muhanga",2026,"B","Historical Persistence",20075,34613.29,174888.62
+690,"Orange","Rusizi",2026,"B","Historical Persistence",20057,34613.29,174888.62
+687,"Napia grass for fodder","Ruhango",2026,"B","Historical Persistence",20040,34613.29,174888.62
+41,"Maize for fodder","Ngoma",2026,"B","Historical Persistence",20000,34613.29,174888.62
+681,"Banana for beer","Gasabo",2026,"B","Historical Persistence",19563,34613.29,174888.62
+250,"Tomato","Rwamagana",2026,"B","Historical Persistence",18994,34613.29,174888.62
+670,"Climbing bean","Kirehe",2026,"B","Historical Persistence",18586,34613.29,174888.62
+210,"Banana for beer","Rusizi",2026,"B","Historical Persistence",18534,34613.29,174888.62
+528,"Cabbage","Rubavu",2026,"B","Historical Persistence",18173,34613.29,174888.62
+855,"Banana for beer","Rubavu",2026,"B","Historical Persistence",18122,34613.29,174888.62
+676,"Pepper","Gasabo",2026,"B","Historical Persistence",17924,34613.29,174888.62
+680,"French beans","Gasabo",2026,"B","Historical Persistence",17620,34613.29,174888.62
+498,"Sweet potato","Bugesera",2026,"B","Historical Persistence",17553,34613.29,174888.62
+242,"Cooking banana","Rulindo",2026,"B","Historical Persistence",17445,34613.29,174888.62
+699,"Pepper","Rwamagana",2026,"B","Historical Persistence",17330,34613.29,174888.62
+350,"Bush bean","Ruhango",2026,"B","Historical Persistence",17178,34613.29,174888.62
+136,"Other fodder crop (specify)","Rubavu",2026,"B","Historical Persistence",17000,34613.29,174888.62
+648,"Banana for beer","Nyamasheke",2026,"B","Historical Persistence",16856,34613.29,174888.62
+21,"Dessert banana","Nyagatare",2026,"B","Historical Persistence",16842,34613.29,174888.62
+824,"Cooking banana","Nyarugenge",2026,"B","Historical Persistence",16695,34613.29,174888.62
+357,"Climbing bean","Rulindo",2026,"B","Historical Persistence",16615,34613.29,174888.62
+328,"Sorghum","Burera",2026,"B","Historical Persistence",16560,34613.29,174888.62
+557,"Cassava","Nyagatare",2026,"B","Historical Persistence",16410,34613.29,174888.62
+703,"Sweet pepper","Rwamagana",2026,"B","Historical Persistence",16308,34613.29,174888.62
+77,"Sweet potato","Rutsiro",2026,"B","Historical Persistence",16285,34613.29,174888.62
+424,"Cooking banana","Rusizi",2026,"B","Historical Persistence",16121,34613.29,174888.62
+260,"French beans","Kayonza",2026,"B","Historical Persistence",16000,34613.29,174888.62
+42,"Maize","Ngoma",2026,"B","Historical Persistence",15902,34613.29,174888.62
+808,"Pineapple","Rwamagana",2026,"B","Historical Persistence",15822,34613.29,174888.62
+490,"Dessert banana","Ngoma",2026,"B","Historical Persistence",15781,34613.29,174888.62
+160,"Sorghum","Bugesera",2026,"B","Historical Persistence",15686,34613.29,174888.62
+1,"Dessert banana","Nyaruguru",2026,"B","Historical Persistence",15594,34613.29,174888.62
+895,"Cabbage","Nyagatare",2026,"B","Historical Persistence",15540,34613.29,174888.62
+682,"Bush bean","Nyanza",2026,"B","Historical Persistence",15518,34613.29,174888.62
+574,"Wheat","Rulindo",2026,"B","Historical Persistence",15391,34613.29,174888.62
+662,"Climbing bean","Burera",2026,"B","Historical Persistence",15366,34613.29,174888.62
+356,"Dessert banana","Rulindo",2026,"B","Historical Persistence",15359,34613.29,174888.62
+500,"Taro","Bugesera",2026,"B","Historical Persistence",15063,34613.29,174888.62
+586,"French beans","Kirehe",2026,"B","Historical Persistence",15000,34613.29,174888.62
+391,"Sweet potato","Ruhango",2026,"B","Historical Persistence",14628,34613.29,174888.62
+73,"Cooking banana","Kamonyi",2026,"B","Historical Persistence",14425,34613.29,174888.62
+347,"Cooking banana","Nyanza",2026,"B","Historical Persistence",14328,34613.29,174888.62
+246,"Other seasonal vegetables(specify)","Gicumbi",2026,"B","Historical Persistence",14322,34613.29,174888.62
+524,"Cassava","Rutsiro",2026,"B","Historical Persistence",14279,34613.29,174888.62
+346,"Sugar cane","Gasabo",2026,"B","Historical Persistence",14178,34613.29,174888.62
+373,"Amaranth","Ngoma",2026,"B","Historical Persistence",14017,34613.29,174888.62
+452,"Irish potato","Kirehe",2026,"B","Historical Persistence",14004,34613.29,174888.62
+795,"Cooking banana","Kicukiro",2026,"B","Historical Persistence",14002,34613.29,174888.62
+259,"Avocado","Kayonza",2026,"B","Historical Persistence",13715,34613.29,174888.62
+756,"Napia grass for fodder","Rutsiro",2026,"B","Historical Persistence",13710,34613.29,174888.62
+348,"Dessert banana","Nyanza",2026,"B","Historical Persistence",13466,34613.29,174888.62
+18,"Irish potato","Rwamagana",2026,"B","Historical Persistence",13435,34613.29,174888.62
+695,"Other pulse(specify)","Musanze",2026,"B","Historical Persistence",13432,34613.29,174888.62
+195,"Napia grass for fodder","Karongi",2026,"B","Historical Persistence",13267,34613.29,174888.62
+27,"Dessert banana","Kayonza",2026,"B","Historical Persistence",13053,34613.29,174888.62
+11,"Dessert banana","Gicumbi",2026,"B","Historical Persistence",13012,34613.29,174888.62
+200,"Carrot","Rubavu",2026,"B","Historical Persistence",12935,34613.29,174888.62
+827,"Cassava","Gasabo",2026,"B","Historical Persistence",12705,34613.29,174888.62
+338,"Dessert banana","Kirehe",2026,"B","Historical Persistence",12669,34613.29,174888.62
+626,"Dessert banana","Kamonyi",2026,"B","Historical Persistence",12303,34613.29,174888.62
+283,"Dessert banana","Gisagara",2026,"B","Historical Persistence",12137,34613.29,174888.62
+360,"Other seasonal crops(specify).","Gicumbi",2026,"B","Historical Persistence",12060,34613.29,174888.62
+339,"Taro","Kirehe",2026,"B","Historical Persistence",12034,34613.29,174888.62
+509,"Sorghum","Huye",2026,"B","Historical Persistence",11931,34613.29,174888.62
+700,"Macadamia","Rwamagana",2026,"B","Historical Persistence",11855,34613.29,174888.62
+606,"Cooking banana","Gisagara",2026,"B","Historical Persistence",11849,34613.29,174888.62
+692,"Maize","Rusizi",2026,"B","Historical Persistence",11810,34613.29,174888.62
+163,"Cassava","Nyarugenge",2026,"B","Historical Persistence",11808,34613.29,174888.62
+123,"Sweet potato","Kirehe",2026,"B","Historical Persistence",11753,34613.29,174888.62
+151,"Coffee","Kirehe",2026,"B","Historical Persistence",11742,34613.29,174888.62
+486,"Sweet potato","Kayonza",2026,"B","Historical Persistence",11665,34613.29,174888.62
+407,"Dessert banana","Rutsiro",2026,"B","Historical Persistence",11602,34613.29,174888.62
+538,"Napia grass for fodder","Rusizi",2026,"B","Historical Persistence",11400,34613.29,174888.62
+217,"Climbing bean","Musanze",2026,"B","Historical Persistence",11396,34613.29,174888.62
+696,"Wheat","Gicumbi",2026,"B","Historical Persistence",11340,34613.29,174888.62
+223,"Cassava","Gicumbi",2026,"B","Historical Persistence",11246,34613.29,174888.62
+727,"Dessert banana","Kicukiro",2026,"B","Historical Persistence",11075,34613.29,174888.62
+492,"French beans","Ngoma",2026,"B","Historical Persistence",11014,34613.29,174888.62
+904,"Tomato","Gasabo",2026,"B","Historical Persistence",11000,34613.29,174888.62
+876,"Taro","Gakenke",2026,"B","Historical Persistence",10938,34613.29,174888.62
+535,"Dessert banana","Ngororero",2026,"B","Historical Persistence",10840,34613.29,174888.62
+527,"Sugar cane","Rutsiro",2026,"B","Historical Persistence",10801,34613.29,174888.62
+711,"Coffee","Ngoma",2026,"B","Historical Persistence",10795,34613.29,174888.62
+113,"Sweet potato","Nyagatare",2026,"B","Historical Persistence",10675,34613.29,174888.62
+51,"Sweet potato","Kicukiro",2026,"B","Historical Persistence",10625,34613.29,174888.62
+875,"Climbing bean","Gakenke",2026,"B","Historical Persistence",10611,34613.29,174888.62
+520,"Taro","Karongi",2026,"B","Historical Persistence",10533,34613.29,174888.62
+525,"Cooking banana","Rutsiro",2026,"B","Historical Persistence",10531,34613.29,174888.62
+815,"Other fodder crop (specify)","Ngoma",2026,"B","Historical Persistence",10500,34613.29,174888.62
+278,"Sorghum","Nyanza",2026,"B","Historical Persistence",10405,34613.29,174888.62
+717,"Orange","Bugesera",2026,"B","Historical Persistence",10400,34613.29,174888.62
+361,"Cabbage","Gicumbi",2026,"B","Historical Persistence",10244,34613.29,174888.62
+597,"Cassava","Kicukiro",2026,"B","Historical Persistence",10157,34613.29,174888.62
+399,"Taro","Kamonyi",2026,"B","Historical Persistence",10122,34613.29,174888.62
+172,"Bush bean","Gisagara",2026,"B","Historical Persistence",10115,34613.29,174888.62
+310,"Taro","Ngororero",2026,"B","Historical Persistence",9918,34613.29,174888.62
+17,"Cucumber","Rwamagana",2026,"B","Historical Persistence",9830,34613.29,174888.62
+544,"Sugar cane","Gakenke",2026,"B","Historical Persistence",9803,34613.29,174888.62
+35,"Geranium","Kayonza",2026,"B","Historical Persistence",9500,34613.29,174888.62
+191,"Sugar cane","Kamonyi",2026,"B","Historical Persistence",9500,34613.29,174888.62
+905,"Bush bean","Gasabo",2026,"B","Historical Persistence",9302,34613.29,174888.62
+865,"Irish potato","Ngororero",2026,"B","Historical Persistence",9212,34613.29,174888.62
+238,"Dessert banana","Ruhango",2026,"B","Historical Persistence",9176,34613.29,174888.62
+178,"Banana for beer","Huye",2026,"B","Historical Persistence",8875,34613.29,174888.62
+185,"Eggplant","Muhanga",2026,"B","Historical Persistence",8450,34613.29,174888.62
+810,"Amaranth","Rwamagana",2026,"B","Historical Persistence",8361,34613.29,174888.62
+575,"French beans","Rulindo",2026,"B","Historical Persistence",8335,34613.29,174888.62
+707,"Pumpkin","Gatsibo",2026,"B","Historical Persistence",8294,34613.29,174888.62
+326,"Cooking banana","Burera",2026,"B","Historical Persistence",8120,34613.29,174888.62
+282,"Napia grass for fodder","Nyanza",2026,"B","Historical Persistence",7920,34613.29,174888.62
+792,"Soybean for fodder","Gasabo",2026,"B","Historical Persistence",7800,34613.29,174888.62
+684,"Avocado","Nyanza",2026,"B","Historical Persistence",7788,34613.29,174888.62
+334,"Tomato","Nyagatare",2026,"B","Historical Persistence",7725,34613.29,174888.62
+773,"Irish potato","Gakenke",2026,"B","Historical Persistence",7624,34613.29,174888.62
+81,"Eggplant","Rubavu",2026,"B","Historical Persistence",7515,34613.29,174888.62
+277,"Maize","Nyanza",2026,"B","Historical Persistence",7456,34613.29,174888.62
+75,"Cooking banana","Karongi",2026,"B","Historical Persistence",7436,34613.29,174888.62
+831,"Tomato","Nyanza",2026,"B","Historical Persistence",7429,34613.29,174888.62
+809,"Eggplant","Rwamagana",2026,"B","Historical Persistence",7422,34613.29,174888.62
+460,"Amaranth","Nyanza",2026,"B","Historical Persistence",7386,34613.29,174888.62
+850,"Climbing bean","Karongi",2026,"B","Historical Persistence",7360,34613.29,174888.62
+643,"Cassava","Ngororero",2026,"B","Historical Persistence",7356,34613.29,174888.62
+409,"Taro","Rutsiro",2026,"B","Historical Persistence",7334,34613.29,174888.62
+349,"Bush bean","Huye",2026,"B","Historical Persistence",7308,34613.29,174888.62
+396,"Sugar cane","Muhanga",2026,"B","Historical Persistence",7245,34613.29,174888.62
+709,"Other fodder crop (specify)","Kayonza",2026,"B","Historical Persistence",7150,34613.29,174888.62
+737,"Cooking banana","Huye",2026,"B","Historical Persistence",7050,34613.29,174888.62
+359,"Pepper","Rulindo",2026,"B","Historical Persistence",7000,34613.29,174888.62
+663,"Napia grass for fodder","Burera",2026,"B","Historical Persistence",6996,34613.29,174888.62
+771,"Sorghum","Rulindo",2026,"B","Historical Persistence",6959,34613.29,174888.62
+639,"Maize","Nyabihu",2026,"B","Historical Persistence",6923,34613.29,174888.62
+125,"Irish potato","Ngoma",2026,"B","Historical Persistence",6906,34613.29,174888.62
+211,"Cooking banana","Nyamasheke",2026,"B","Historical Persistence",6857,34613.29,174888.62
+285,"Dessert banana","Huye",2026,"B","Historical Persistence",6848,34613.29,174888.62
+725,"Cabbage","Gasabo",2026,"B","Historical Persistence",6814,34613.29,174888.62
+576,"Onion","Gicumbi",2026,"B","Historical Persistence",6800,34613.29,174888.62
+23,"Macadamia","Nyagatare",2026,"B","Historical Persistence",6770,34613.29,174888.62
+667,"Climbing bean","Gatsibo",2026,"B","Historical Persistence",6762,34613.29,174888.62
+194,"Dessert banana","Karongi",2026,"B","Historical Persistence",6611,34613.29,174888.62
+829,"Taro","Kicukiro",2026,"B","Historical Persistence",6567,34613.29,174888.62
+325,"Banana for beer","Burera",2026,"B","Historical Persistence",6523,34613.29,174888.62
+150,"Orange","Kayonza",2026,"B","Historical Persistence",6500,34613.29,174888.62
+161,"Sweet potato","Nyarugenge",2026,"B","Historical Persistence",6441,34613.29,174888.62
+483,"Pineapple","Kayonza",2026,"B","Historical Persistence",6400,34613.29,174888.62
+857,"Garlic","Rubavu",2026,"B","Historical Persistence",6400,34613.29,174888.62
+584,"Other fodder crop (specify)","Gatsibo",2026,"B","Historical Persistence",6400,34613.29,174888.62
+46,"Tomato","Bugesera",2026,"B","Historical Persistence",6347,34613.29,174888.62
+297,"Bush bean","Kamonyi",2026,"B","Historical Persistence",6311,34613.29,174888.62
+598,"Sorghum","Kicukiro",2026,"B","Historical Persistence",6190,34613.29,174888.62
+106,"Carrot","Musanze",2026,"B","Historical Persistence",6092,34613.29,174888.62
+240,"Dessert banana","Rubavu",2026,"B","Historical Persistence",6087,34613.29,174888.62
+309,"Cooking banana","Ngororero",2026,"B","Historical Persistence",6045,34613.29,174888.62
+848,"Sorghum","Kamonyi",2026,"B","Historical Persistence",6003,34613.29,174888.62
+28,"Palm","Kayonza",2026,"B","Historical Persistence",6000,34613.29,174888.62
+566,"Banana for beer","Nyaruguru",2026,"B","Historical Persistence",5984,34613.29,174888.62
+412,"Climbing bean","Rubavu",2026,"B","Historical Persistence",5894,34613.29,174888.62
+862,"Maize","Ngororero",2026,"B","Historical Persistence",5889,34613.29,174888.62
+376,"Groundnut","Bugesera",2026,"B","Historical Persistence",5888,34613.29,174888.62
+154,"Climbing bean","Ngoma",2026,"B","Historical Persistence",5878,34613.29,174888.62
+604,"Sorghum","Gisagara",2026,"B","Historical Persistence",5875,34613.29,174888.62
+467,"Maize for fodder","Rubavu",2026,"B","Historical Persistence",5800,34613.29,174888.62
+385,"Climbing bean","Nyaruguru",2026,"B","Historical Persistence",5787,34613.29,174888.62
+897,"Taro","Gatsibo",2026,"B","Historical Persistence",5733,34613.29,174888.62
+197,"Climbing bean","Rutsiro",2026,"B","Historical Persistence",5685,34613.29,174888.62
+764,"Coffee","Rusizi",2026,"B","Historical Persistence",5638,34613.29,174888.62
+820,"Irish potato","Bugesera",2026,"B","Historical Persistence",5591,34613.29,174888.62
+336,"Tomato","Kayonza",2026,"B","Historical Persistence",5515,34613.29,174888.62
+90,"Climbing bean","Nyamasheke",2026,"B","Historical Persistence",5490,34613.29,174888.62
+189,"Tomato","Kamonyi",2026,"B","Historical Persistence",5305,34613.29,174888.62
+82,"Climbing bean","Ngororero",2026,"B","Historical Persistence",5220,34613.29,174888.62
+878,"Pineapple","Gakenke",2026,"B","Historical Persistence",5134,34613.29,174888.62
+799,"Cooking banana","Ruhango",2026,"B","Historical Persistence",5113,34613.29,174888.62
+530,"Cassava","Rubavu",2026,"B","Historical Persistence",5112,34613.29,174888.62
+279,"Taro","Nyanza",2026,"B","Historical Persistence",5090,34613.29,174888.62
+36,"Wheat","Kirehe",2026,"B","Historical Persistence",5000,34613.29,174888.62
+582,"Pineapple","Nyagatare",2026,"B","Historical Persistence",5000,34613.29,174888.62
+261,"Patchouli","Kayonza",2026,"B","Historical Persistence",5000,34613.29,174888.62
+867,"Taro","Rusizi",2026,"B","Historical Persistence",4875,34613.29,174888.62
+502,"Dessert banana","Nyarugenge",2026,"B","Historical Persistence",4868,34613.29,174888.62
+204,"Climbing bean","Nyabihu",2026,"B","Historical Persistence",4782,34613.29,174888.62
+471,"Desmodium","Musanze",2026,"B","Historical Persistence",4700,34613.29,174888.62
+713,"Soybean","Ngoma",2026,"B","Historical Persistence",4600,34613.29,174888.62
+50,"Maize","Kicukiro",2026,"B","Historical Persistence",4585,34613.29,174888.62
+884,"Sugar cane","Musanze",2026,"B","Historical Persistence",4566,34613.29,174888.62
+796,"Cooking banana","Nyaruguru",2026,"B","Historical Persistence",4542,34613.29,174888.62
+546,"Cooking banana","Musanze",2026,"B","Historical Persistence",4522,34613.29,174888.62
+624,"Napia grass for fodder","Muhanga",2026,"B","Historical Persistence",4473,34613.29,174888.62
+640,"Wheat","Nyabihu",2026,"B","Historical Persistence",4467,34613.29,174888.62
+880,"Maize","Musanze",2026,"B","Historical Persistence",4393,34613.29,174888.62
+343,"Soybean","Gasabo",2026,"B","Historical Persistence",4388,34613.29,174888.62
+516,"Climbing bean","Muhanga",2026,"B","Historical Persistence",4354,34613.29,174888.62
+7,"Napia grass for fodder","Rubavu",2026,"B","Historical Persistence",4300,34613.29,174888.62
+220,"Sorghum","Musanze",2026,"B","Historical Persistence",4287,34613.29,174888.62
+389,"Sorghum","Nyamagabe",2026,"B","Historical Persistence",4253,34613.29,174888.62
+241,"Macadamia","Nyamasheke",2026,"B","Historical Persistence",4194,34613.29,174888.62
+162,"Bush bean","Nyarugenge",2026,"B","Historical Persistence",4102,34613.29,174888.62
+464,"Climbing bean","Nyamagabe",2026,"B","Historical Persistence",4074,34613.29,174888.62
+10,"Rosemary","Rulindo",2026,"B","Historical Persistence",4050,34613.29,174888.62
+601,"Eggplant","Kicukiro",2026,"B","Historical Persistence",4032,34613.29,174888.62
+127,"Macadamia","Gasabo",2026,"B","Historical Persistence",4012,34613.29,174888.62
+49,"Onion","Gasabo",2026,"B","Historical Persistence",4000,34613.29,174888.62
+3,"Other seasonal vegetables(specify)","Huye",2026,"B","Historical Persistence",4000,34613.29,174888.62
+19,"Mango","Rwamagana",2026,"B","Historical Persistence",4000,34613.29,174888.62
+295,"Pineapple","Muhanga",2026,"B","Historical Persistence",3892,34613.29,174888.62
+834,"Tomato","Gisagara",2026,"B","Historical Persistence",3876,34613.29,174888.62
+828,"Irish potato","Gasabo",2026,"B","Historical Persistence",3870,34613.29,174888.62
+619,"Cooking banana","Nyamagabe",2026,"B","Historical Persistence",3827,34613.29,174888.62
+183,"Taro","Ruhango",2026,"B","Historical Persistence",3825,34613.29,174888.62
+778,"Maize","Burera",2026,"B","Historical Persistence",3783,34613.29,174888.62
+607,"Taro","Gisagara",2026,"B","Historical Persistence",3725,34613.29,174888.62
+553,"Maize","Gicumbi",2026,"B","Historical Persistence",3708,34613.29,174888.62
+379,"Tomato","Kicukiro",2026,"B","Historical Persistence",3700,34613.29,174888.62
+425,"Dessert banana","Rusizi",2026,"B","Historical Persistence",3688,34613.29,174888.62
+665,"Bush bean","Gicumbi",2026,"B","Historical Persistence",3637,34613.29,174888.62
+315,"Dessert banana","Nyamasheke",2026,"B","Historical Persistence",3619,34613.29,174888.62
+571,"Sugar cane","Rusizi",2026,"B","Historical Persistence",3572,34613.29,174888.62
+620,"Dessert banana","Nyamagabe",2026,"B","Historical Persistence",3516,34613.29,174888.62
+590,"Onion","Ngoma",2026,"B","Historical Persistence",3500,34613.29,174888.62
+89,"Taro","Nyamasheke",2026,"B","Historical Persistence",3486,34613.29,174888.62
+218,"Pumpkin","Musanze",2026,"B","Historical Persistence",3444,34613.29,174888.62
+835,"Napia grass","Nyaruguru",2026,"B","Historical Persistence",3425,34613.29,174888.62
+722,"Taro","Nyarugenge",2026,"B","Historical Persistence",3424,34613.29,174888.62
+698,"Amaranth","Gicumbi",2026,"B","Historical Persistence",3416,34613.29,174888.62
+693,"Coffee","Rulindo",2026,"B","Historical Persistence",3298,34613.29,174888.62
+263,"Tree tomato","Ngoma",2026,"B","Historical Persistence",3295,34613.29,174888.62
+872,"Eggplant","Nyamasheke",2026,"B","Historical Persistence",3238,34613.29,174888.62
+733,"Sorghum","Nyaruguru",2026,"B","Historical Persistence",3232,34613.29,174888.62
+48,"Cabbage","Nyarugenge",2026,"B","Historical Persistence",3200,34613.29,174888.62
+157,"Avocado","Bugesera",2026,"B","Historical Persistence",3200,34613.29,174888.62
+537,"Climbing bean","Rusizi",2026,"B","Historical Persistence",3177,34613.29,174888.62
+84,"Napia grass for fodder","Ngororero",2026,"B","Historical Persistence",3150,34613.29,174888.62
+570,"Sweet pepper","Karongi",2026,"B","Historical Persistence",3137,34613.29,174888.62
+319,"Bush bean","Rulindo",2026,"B","Historical Persistence",3122,34613.29,174888.62
+270,"Sorghum","Nyarugenge",2026,"B","Historical Persistence",2939,34613.29,174888.62
+182,"Sorghum","Ruhango",2026,"B","Historical Persistence",2901,34613.29,174888.62
+873,"Sugar cane","Rulindo",2026,"B","Historical Persistence",2900,34613.29,174888.62
+589,"Tomato","Ngoma",2026,"B","Historical Persistence",2887,34613.29,174888.62
+838,"Coffee","Nyamagabe",2026,"B","Historical Persistence",2870,34613.29,174888.62
+249,"Carrot","Rwamagana",2026,"B","Historical Persistence",2821,34613.29,174888.62
+83,"Eggplant","Ngororero",2026,"B","Historical Persistence",2811,34613.29,174888.62
+205,"Cooking banana","Nyabihu",2026,"B","Historical Persistence",2790,34613.29,174888.62
+777,"Banana for beer","Musanze",2026,"B","Historical Persistence",2736,34613.29,174888.62
+332,"Sugar cane","Gicumbi",2026,"B","Historical Persistence",2717,34613.29,174888.62
+101,"Coffee","Gakenke",2026,"B","Historical Persistence",2710,34613.29,174888.62
+629,"Sorghum","Karongi",2026,"B","Historical Persistence",2703,34613.29,174888.62
+811,"Onion","Rwamagana",2026,"B","Historical Persistence",2640,34613.29,174888.62
+311,"Sugar cane","Ngororero",2026,"B","Historical Persistence",2634,34613.29,174888.62
+236,"Coffee","Ruhango",2026,"B","Historical Persistence",2557,34613.29,174888.62
+886,"Cabbage","Musanze",2026,"B","Historical Persistence",2520,34613.29,174888.62
+846,"Soybean","Kamonyi",2026,"B","Historical Persistence",2519,34613.29,174888.62
+558,"Coffee","Gatsibo",2026,"B","Historical Persistence",2506,34613.29,174888.62
+487,"Levendine","Kayonza",2026,"B","Historical Persistence",2500,34613.29,174888.62
+219,"Tree tomato","Musanze",2026,"B","Historical Persistence",2469,34613.29,174888.62
+248,"Other fodder crop (specify)","Gicumbi",2026,"B","Historical Persistence",2450,34613.29,174888.62
+547,"Dessert banana","Musanze",2026,"B","Historical Persistence",2417,34613.29,174888.62
+181,"Climbing bean","Ruhango",2026,"B","Historical Persistence",2414,34613.29,174888.62
+472,"Maize for fodder","Musanze",2026,"B","Historical Persistence",2400,34613.29,174888.62
+392,"Soybean","Ruhango",2026,"B","Historical Persistence",2398,34613.29,174888.62
+449,"Coffee","Nyagatare",2026,"B","Historical Persistence",2397,34613.29,174888.62
+556,"Taro","Nyagatare",2026,"B","Historical Persistence",2386,34613.29,174888.62
+97,"Eggplant","Rulindo",2026,"B","Historical Persistence",2363,34613.29,174888.62
+408,"Maize","Rutsiro",2026,"B","Historical Persistence",2362,34613.29,174888.62
+531,"Banana for beer","Nyabihu",2026,"B","Historical Persistence",2349,34613.29,174888.62
+836,"Climbing bean","Huye",2026,"B","Historical Persistence",2330,34613.29,174888.62
+826,"Tomato","Nyarugenge",2026,"B","Historical Persistence",2321,34613.29,174888.62
+384,"Soybean","Gisagara",2026,"B","Historical Persistence",2265,34613.29,174888.62
+170,"Coffee","Nyanza",2026,"B","Historical Persistence",2253,34613.29,174888.62
+25,"Groundnut","Gatsibo",2026,"B","Historical Persistence",2253,34613.29,174888.62
+438,"Eggplant","Musanze",2026,"B","Historical Persistence",2250,34613.29,174888.62
+15,"Spinach","Rwamagana",2026,"B","Historical Persistence",2250,34613.29,174888.62
+548,"Tomato","Musanze",2026,"B","Historical Persistence",2246,34613.29,174888.62
+517,"Bush bean","Muhanga",2026,"B","Historical Persistence",2239,34613.29,174888.62
+654,"Tomato","Rulindo",2026,"B","Historical Persistence",2233,34613.29,174888.62
+168,"Climbing bean","Nyanza",2026,"B","Historical Persistence",2232,34613.29,174888.62
+410,"Eggplant","Rutsiro",2026,"B","Historical Persistence",2225,34613.29,174888.62
+783,"Eggplant","Gatsibo",2026,"B","Historical Persistence",2200,34613.29,174888.62
+501,"Soybean","Bugesera",2026,"B","Historical Persistence",2157,34613.29,174888.62
+688,"Groundnut","Ruhango",2026,"B","Historical Persistence",2102,34613.29,174888.62
+549,"Cabbage","Burera",2026,"B","Historical Persistence",2044,34613.29,174888.62
+62,"Coffee","Huye",2026,"B","Historical Persistence",2026,34613.29,174888.62
+286,"Tripsacum","Ruhango",2026,"B","Historical Persistence",2025,34613.29,174888.62
+512,"Tree tomato","Huye",2026,"B","Historical Persistence",2000,34613.29,174888.62
+694,"Avocado","Musanze",2026,"B","Historical Persistence",2000,34613.29,174888.62
+108,"Wheat","Burera",2026,"B","Historical Persistence",1987,34613.29,174888.62
+608,"Climbing bean","Gisagara",2026,"B","Historical Persistence",1980,34613.29,174888.62
+572,"Soybean","Rusizi",2026,"B","Historical Persistence",1952,34613.29,174888.62
+901,"Taro","Ngoma",2026,"B","Historical Persistence",1939,34613.29,174888.62
+333,"Taro","Gicumbi",2026,"B","Historical Persistence",1936,34613.29,174888.62
+906,"Soybean","Kicukiro",2026,"B","Historical Persistence",1935,34613.29,174888.62
+860,"Dessert banana","Nyabihu",2026,"B","Historical Persistence",1920,34613.29,174888.62
+776,"Cabbage","Gakenke",2026,"B","Historical Persistence",1916,34613.29,174888.62
+439,"Carrot","Burera",2026,"B","Historical Persistence",1910,34613.29,174888.62
+447,"Groundnut","Nyagatare",2026,"B","Historical Persistence",1908,34613.29,174888.62
+52,"Soybean","Nyanza",2026,"B","Historical Persistence",1877,34613.29,174888.62
+519,"Irish potato","Kamonyi",2026,"B","Historical Persistence",1866,34613.29,174888.62
+669,"Taro","Kayonza",2026,"B","Historical Persistence",1842,34613.29,174888.62
+433,"Maize","Gakenke",2026,"B","Historical Persistence",1834,34613.29,174888.62
+526,"Coffee","Rutsiro",2026,"B","Historical Persistence",1807,34613.29,174888.62
+269,"Eggplant","Nyarugenge",2026,"B","Historical Persistence",1800,34613.29,174888.62
+13,"Passion fruits","Rwamagana",2026,"B","Historical Persistence",1760,34613.29,174888.62
+617,"Avocado","Huye",2026,"B","Historical Persistence",1750,34613.29,174888.62
+600,"French beans","Kicukiro",2026,"B","Historical Persistence",1750,34613.29,174888.62
+744,"Taro","Nyamagabe",2026,"B","Historical Persistence",1743,34613.29,174888.62
+708,"Mandoline","Kayonza",2026,"B","Historical Persistence",1733,34613.29,174888.62
+308,"Tree tomato","Nyabihu",2026,"B","Historical Persistence",1726,34613.29,174888.62
+594,"Eggplant","Bugesera",2026,"B","Historical Persistence",1720,34613.29,174888.62
+228,"Climbing bean","Nyagatare",2026,"B","Historical Persistence",1718,34613.29,174888.62
+301,"Eggplant","Karongi",2026,"B","Historical Persistence",1713,34613.29,174888.62
+5,"Pea","Nyamagabe",2026,"B","Historical Persistence",1711,34613.29,174888.62
+329,"Tomato","Burera",2026,"B","Historical Persistence",1695,34613.29,174888.62
+124,"Pineapple","Kirehe",2026,"B","Historical Persistence",1680,34613.29,174888.62
+446,"Eggplant","Gicumbi",2026,"B","Historical Persistence",1679,34613.29,174888.62
+284,"Taro","Nyaruguru",2026,"B","Historical Persistence",1665,34613.29,174888.62
+774,"Napia grass for fodder","Gakenke",2026,"B","Historical Persistence",1658,34613.29,174888.62
+323,"Napia grass","Musanze",2026,"B","Historical Persistence",1645,34613.29,174888.62
+766,"Eggplant","Rusizi",2026,"B","Historical Persistence",1640,34613.29,174888.62
+521,"Irish potato","Karongi",2026,"B","Historical Persistence",1625,34613.29,174888.62
+280,"Irish potato","Nyanza",2026,"B","Historical Persistence",1618,34613.29,174888.62
+465,"Coffee","Karongi",2026,"B","Historical Persistence",1609,34613.29,174888.62
+59,"Cabbage","Nyaruguru",2026,"B","Historical Persistence",1555,34613.29,174888.62
+312,"Tomato","Rusizi",2026,"B","Historical Persistence",1554,34613.29,174888.62
+26,"Sugar cane","Gatsibo",2026,"B","Historical Persistence",1500,34613.29,174888.62
+503,"Maize","Nyarugenge",2026,"B","Historical Persistence",1449,34613.29,174888.62
+92,"Pineapple","Nyamasheke",2026,"B","Historical Persistence",1440,34613.29,174888.62
+74,"Eggplant","Kamonyi",2026,"B","Historical Persistence",1400,34613.29,174888.62
+856,"Coffee","Rubavu",2026,"B","Historical Persistence",1400,34613.29,174888.62
+244,"Passion fruits","Musanze",2026,"B","Historical Persistence",1350,34613.29,174888.62
+712,"Eggplant","Ngoma",2026,"B","Historical Persistence",1348,34613.29,174888.62
+296,"Climbing bean","Kamonyi",2026,"B","Historical Persistence",1332,34613.29,174888.62
+736,"Coffee","Nyaruguru",2026,"B","Historical Persistence",1309,34613.29,174888.62
+234,"Sweet pepper","Gasabo",2026,"B","Historical Persistence",1307,34613.29,174888.62
+636,"Beet root","Rubavu",2026,"B","Historical Persistence",1300,34613.29,174888.62
+739,"Eggplant","Huye",2026,"B","Historical Persistence",1294,34613.29,174888.62
+202,"Pea","Rubavu",2026,"B","Historical Persistence",1292,34613.29,174888.62
+479,"Papaya","Nyagatare",2026,"B","Historical Persistence",1290,34613.29,174888.62
+832,"Coffee","Gisagara",2026,"B","Historical Persistence",1276,34613.29,174888.62
+579,"Groundnut","Rwamagana",2026,"B","Historical Persistence",1267,34613.29,174888.62
+863,"Coffee","Ngororero",2026,"B","Historical Persistence",1257,34613.29,174888.62
+623,"Soybean","Muhanga",2026,"B","Historical Persistence",1225,34613.29,174888.62
+276,"Napia grass","Kicukiro",2026,"B","Historical Persistence",1200,34613.29,174888.62
+674,"Cucumber","Gasabo",2026,"B","Historical Persistence",1200,34613.29,174888.62
+533,"Cabbage","Ngororero",2026,"B","Historical Persistence",1200,34613.29,174888.62
+305,"Soybean","Rubavu",2026,"B","Historical Persistence",1186,34613.29,174888.62
+704,"Soybean","Rwamagana",2026,"B","Historical Persistence",1180,34613.29,174888.62
+320,"Onion","Rulindo",2026,"B","Historical Persistence",1180,34613.29,174888.62
+292,"Maize","Muhanga",2026,"B","Historical Persistence",1168,34613.29,174888.62
+76,"Bush bean","Karongi",2026,"B","Historical Persistence",1164,34613.29,174888.62
+298,"Coffee","Kamonyi",2026,"B","Historical Persistence",1145,34613.29,174888.62
+485,"Groundnut","Kayonza",2026,"B","Historical Persistence",1126,34613.29,174888.62
+386,"Maize","Nyaruguru",2026,"B","Historical Persistence",1125,34613.29,174888.62
+653,"Napia grass","Rulindo",2026,"B","Historical Persistence",1118,34613.29,174888.62
+716,"Groundnut","Ngoma",2026,"B","Historical Persistence",1108,34613.29,174888.62
+858,"Napia grass","Rubavu",2026,"B","Historical Persistence",1088,34613.29,174888.62
+511,"Tomato","Huye",2026,"B","Historical Persistence",1087,34613.29,174888.62
+428,"Cabbage","Rusizi",2026,"B","Historical Persistence",1070,34613.29,174888.62
+683,"Other seasonal vegetables(specify)","Nyanza",2026,"B","Historical Persistence",1070,34613.29,174888.62
+888,"Dessert banana","Burera",2026,"B","Historical Persistence",1068,34613.29,174888.62
+65,"Pineapple","Nyamagabe",2026,"B","Historical Persistence",1059,34613.29,174888.62
+342,"Passion fruits","Ngoma",2026,"B","Historical Persistence",1056,34613.29,174888.62
+414,"Cauliflower","Rubavu",2026,"B","Historical Persistence",1040,34613.29,174888.62
+224,"Taro","Rwamagana",2026,"B","Historical Persistence",1030,34613.29,174888.62
+440,"Napia grass","Burera",2026,"B","Historical Persistence",1020,34613.29,174888.62
+274,"Taro","Gasabo",2026,"B","Historical Persistence",1014,34613.29,174888.62
+507,"Groundnut","Nyanza",2026,"B","Historical Persistence",1012,34613.29,174888.62
+86,"Bush bean","Nyamasheke",2026,"B","Historical Persistence",1002,34613.29,174888.62
+900,"Tobacco","Kayonza",2026,"B","Historical Persistence",1000,34613.29,174888.62
+422,"Wheat","Ngororero",2026,"B","Historical Persistence",992,34613.29,174888.62
+275,"Amaranth","Gasabo",2026,"B","Historical Persistence",988,34613.29,174888.62
+403,"Soybean","Karongi",2026,"B","Historical Persistence",977,34613.29,174888.62
+760,"Brocolli","Nyabihu",2026,"B","Historical Persistence",970,34613.29,174888.62
+894,"Coffee","Rwamagana",2026,"B","Historical Persistence",956,34613.29,174888.62
+72,"Avocado","Muhanga",2026,"B","Historical Persistence",950,34613.29,174888.62
+781,"Eggplant","Nyagatare",2026,"B","Historical Persistence",945,34613.29,174888.62
+67,"Tomato","Nyamagabe",2026,"B","Historical Persistence",904,34613.29,174888.62
+543,"Other fodder crop (specify)","Rulindo",2026,"B","Historical Persistence",900,34613.29,174888.62
+419,"Pea","Nyabihu",2026,"B","Historical Persistence",900,34613.29,174888.62
+609,"Eggplant","Gisagara",2026,"B","Historical Persistence",897,34613.29,174888.62
+775,"Bush bean","Gakenke",2026,"B","Historical Persistence",889,34613.29,174888.62
+132,"Soybean","Nyaruguru",2026,"B","Historical Persistence",885,34613.29,174888.62
+455,"Pumpkin","Ngoma",2026,"B","Historical Persistence",883,34613.29,174888.62
+215,"Eggplant","Gakenke",2026,"B","Historical Persistence",879,34613.29,174888.62
+175,"Eggplant","Nyaruguru",2026,"B","Historical Persistence",870,34613.29,174888.62
+671,"Tomato","Kirehe",2026,"B","Historical Persistence",870,34613.29,174888.62
+510,"Irish potato","Huye",2026,"B","Historical Persistence",867,34613.29,174888.62
+869,"Soybean","Nyamasheke",2026,"B","Historical Persistence",865,34613.29,174888.62
+787,"Groundnut","Kirehe",2026,"B","Historical Persistence",859,34613.29,174888.62
+80,"Bush bean","Rubavu",2026,"B","Historical Persistence",858,34613.29,174888.62
+324,"Onion","Musanze",2026,"B","Historical Persistence",850,34613.29,174888.62
+61,"Soybean","Huye",2026,"B","Historical Persistence",848,34613.29,174888.62
+68,"Eggplant","Ruhango",2026,"B","Historical Persistence",833,34613.29,174888.62
+645,"Tree tomato","Rusizi",2026,"B","Historical Persistence",832,34613.29,174888.62
+206,"Passion fruits","Nyabihu",2026,"B","Historical Persistence",831,34613.29,174888.62
+337,"Eggplant","Kayonza",2026,"B","Historical Persistence",825,34613.29,174888.62
+63,"Pineapple","Huye",2026,"B","Historical Persistence",824,34613.29,174888.62
+749,"Carrot","Muhanga",2026,"B","Historical Persistence",810,34613.29,174888.62
+657,"Napia grass","Gakenke",2026,"B","Historical Persistence",805,34613.29,174888.62
+637,"Tomato","Rubavu",2026,"B","Historical Persistence",800,34613.29,174888.62
+816,"Cucumber","Bugesera",2026,"B","Historical Persistence",800,34613.29,174888.62
+668,"Cabbage","Gatsibo",2026,"B","Historical Persistence",800,34613.29,174888.62
+38,"Carrot","Kirehe",2026,"B","Historical Persistence",800,34613.29,174888.62
+437,"Taro","Musanze",2026,"B","Historical Persistence",791,34613.29,174888.62
+641,"Cassava","Nyabihu",2026,"B","Historical Persistence",776,34613.29,174888.62
+144,"Pea","Gicumbi",2026,"B","Historical Persistence",758,34613.29,174888.62
+753,"Soybean","Rutsiro",2026,"B","Historical Persistence",756,34613.29,174888.62
+198,"Bush bean","Rutsiro",2026,"B","Historical Persistence",751,34613.29,174888.62
+229,"Carrot","Nyagatare",2026,"B","Historical Persistence",720,34613.29,174888.62
+176,"Taro","Huye",2026,"B","Historical Persistence",711,34613.29,174888.62
+9,"Taro","Rulindo",2026,"B","Historical Persistence",702,34613.29,174888.62
+306,"Leek","Rubavu",2026,"B","Historical Persistence",700,34613.29,174888.62
+448,"Amaranth","Nyagatare",2026,"B","Historical Persistence",700,34613.29,174888.62
+499,"Other perennial crop (Specify).","Bugesera",2026,"B","Historical Persistence",700,34613.29,174888.62
+400,"Groundnut","Kamonyi",2026,"B","Historical Persistence",695,34613.29,174888.62
+536,"Soybean","Ngororero",2026,"B","Historical Persistence",693,34613.29,174888.62
+767,"Tomato","Nyamasheke",2026,"B","Historical Persistence",673,34613.29,174888.62
+387,"Tomato","Nyaruguru",2026,"B","Historical Persistence",672,34613.29,174888.62
+540,"Sweet pepper","Rusizi",2026,"B","Historical Persistence",667,34613.29,174888.62
+497,"Climbing bean","Bugesera",2026,"B","Historical Persistence",662,34613.29,174888.62
+751,"Maize","Karongi",2026,"B","Historical Persistence",658,34613.29,174888.62
+135,"Other perennial crop (Specify).","Kamonyi",2026,"B","Historical Persistence",658,34613.29,174888.62
+899,"Coffee","Kayonza",2026,"B","Historical Persistence",654,34613.29,174888.62
+789,"Sun flower","Ngoma",2026,"B","Historical Persistence",653,34613.29,174888.62
+649,"Tree tomato","Nyamasheke",2026,"B","Historical Persistence",650,34613.29,174888.62
+779,"Pea","Burera",2026,"B","Historical Persistence",611,34613.29,174888.62
+354,"Sorghum","Rusizi",2026,"B","Historical Persistence",611,34613.29,174888.62
+146,"French beans","Rwamagana",2026,"B","Historical Persistence",605,34613.29,174888.62
+58,"Bush bean","Nyaruguru",2026,"B","Historical Persistence",604,34613.29,174888.62
+208,"Passion fruits","Ngororero",2026,"B","Historical Persistence",601,34613.29,174888.62
+621,"Maize for fodder","Nyamagabe",2026,"B","Historical Persistence",600,34613.29,174888.62
+761,"Napia grass for fodder","Nyabihu",2026,"B","Historical Persistence",600,34613.29,174888.62
+755,"Cabbage","Rutsiro",2026,"B","Historical Persistence",600,34613.29,174888.62
+772,"Passion fruits","Rulindo",2026,"B","Historical Persistence",595,34613.29,174888.62
+650,"Groundnut","Nyamasheke",2026,"B","Historical Persistence",590,34613.29,174888.62
+167,"Climbing bean","Gasabo",2026,"B","Historical Persistence",589,34613.29,174888.62
+523,"Pineapple","Karongi",2026,"B","Historical Persistence",586,34613.29,174888.62
+429,"Passion fruits","Rusizi",2026,"B","Historical Persistence",585,34613.29,174888.62
+395,"Coffee","Muhanga",2026,"B","Historical Persistence",582,34613.29,174888.62
+335,"Climbing bean","Kayonza",2026,"B","Historical Persistence",582,34613.29,174888.62
+87,"Maize","Nyamasheke",2026,"B","Historical Persistence",576,34613.29,174888.62
+853,"Wheat","Rutsiro",2026,"B","Historical Persistence",567,34613.29,174888.62
+288,"Yams","Ruhango",2026,"B","Historical Persistence",550,34613.29,174888.62
+450,"Soybean","Kayonza",2026,"B","Historical Persistence",536,34613.29,174888.62
+166,"Carrot","Gasabo",2026,"B","Historical Persistence",536,34613.29,174888.62
+513,"Eggplant","Nyamagabe",2026,"B","Historical Persistence",534,34613.29,174888.62
+143,"Apple","Musanze",2026,"B","Historical Persistence",530,34613.29,174888.62
+196,"Tripsacum","Karongi",2026,"B","Historical Persistence",530,34613.29,174888.62
+728,"Amaranth","Kicukiro",2026,"B","Historical Persistence",528,34613.29,174888.62
+551,"Cassava","Burera",2026,"B","Historical Persistence",526,34613.29,174888.62
+747,"Pumpkin","Muhanga",2026,"B","Historical Persistence",505,34613.29,174888.62
+522,"Pea","Karongi",2026,"B","Historical Persistence",505,34613.29,174888.62
+299,"Onion","Kamonyi",2026,"B","Historical Persistence",500,34613.29,174888.62
+227,"Tripsacum","Rwamagana",2026,"B","Historical Persistence",500,34613.29,174888.62
+627,"Pineapple","Kamonyi",2026,"B","Historical Persistence",471,34613.29,174888.62
+845,"Tripsacum","Muhanga",2026,"B","Historical Persistence",470,34613.29,174888.62
+321,"Soybean","Gakenke",2026,"B","Historical Persistence",467,34613.29,174888.62
+431,"Carrot","Rulindo",2026,"B","Historical Persistence",460,34613.29,174888.62
+247,"Tree tomato","Gicumbi",2026,"B","Historical Persistence",458,34613.29,174888.62
+745,"Setaria","Nyamagabe",2026,"B","Historical Persistence",450,34613.29,174888.62
+631,"Cabbage","Karongi",2026,"B","Historical Persistence",442,34613.29,174888.62
+377,"Soybean","Nyarugenge",2026,"B","Historical Persistence",433,34613.29,174888.62
+331,"Soybean","Gicumbi",2026,"B","Historical Persistence",429,34613.29,174888.62
+190,"Sweet pepper","Kamonyi",2026,"B","Historical Persistence",425,34613.29,174888.62
+413,"Sorghum","Rubavu",2026,"B","Historical Persistence",423,34613.29,174888.62
+659,"Garlic","Musanze",2026,"B","Historical Persistence",410,34613.29,174888.62
+443,"Tomato","Gicumbi",2026,"B","Historical Persistence",408,34613.29,174888.62
+605,"Groundnut","Gisagara",2026,"B","Historical Persistence",407,34613.29,174888.62
+580,"Sun flower","Rwamagana",2026,"B","Historical Persistence",402,34613.29,174888.62
+646,"Other seasonal vegetables(specify)","Rusizi",2026,"B","Historical Persistence",390,34613.29,174888.62
+96,"Soybean","Rulindo",2026,"B","Historical Persistence",390,34613.29,174888.62
+430,"Amaranth","Rulindo",2026,"B","Historical Persistence",386,34613.29,174888.62
+231,"Chia seeds","Kirehe",2026,"B","Historical Persistence",382,34613.29,174888.62
+79,"Pea","Rutsiro",2026,"B","Historical Persistence",381,34613.29,174888.62
+817,"Cauliflower","Bugesera",2026,"B","Historical Persistence",380,34613.29,174888.62
+664,"Carrot","Gicumbi",2026,"B","Historical Persistence",380,34613.29,174888.62
+281,"Carrot","Nyanza",2026,"B","Historical Persistence",380,34613.29,174888.62
+187,"Tomato","Muhanga",2026,"B","Historical Persistence",373,34613.29,174888.62
+532,"Cabbage","Nyabihu",2026,"B","Historical Persistence",370,34613.29,174888.62
+470,"Cabbage","Rulindo",2026,"B","Historical Persistence",369,34613.29,174888.62
+225,"Tree tomato","Rwamagana",2026,"B","Historical Persistence",363,34613.29,174888.62
+423,"Bush bean","Ngororero",2026,"B","Historical Persistence",362,34613.29,174888.62
+436,"Bush bean","Musanze",2026,"B","Historical Persistence",361,34613.29,174888.62
+890,"Napia grass","Gicumbi",2026,"B","Historical Persistence",360,34613.29,174888.62
+104,"Sorghum","Gakenke",2026,"B","Historical Persistence",359,34613.29,174888.62
+327,"Bush bean","Burera",2026,"B","Historical Persistence",353,34613.29,174888.62
+868,"Irish potato","Rusizi",2026,"B","Historical Persistence",344,34613.29,174888.62
+394,"Irish potato","Ruhango",2026,"B","Historical Persistence",336,34613.29,174888.62
+458,"Eggplant","Nyanza",2026,"B","Historical Persistence",333,34613.29,174888.62
+822,"Cabbage","Bugesera",2026,"B","Historical Persistence",333,34613.29,174888.62
+833,"Sun flower","Gisagara",2026,"B","Historical Persistence",327,34613.29,174888.62
+164,"Irish potato","Nyarugenge",2026,"B","Historical Persistence",325,34613.29,174888.62
+110,"Climbing bean","Rwamagana",2026,"B","Historical Persistence",321,34613.29,174888.62
+644,"Onion","Ngororero",2026,"B","Historical Persistence",320,34613.29,174888.62
+193,"Napia grass","Kamonyi",2026,"B","Historical Persistence",320,34613.29,174888.62
+882,"Cassava","Musanze",2026,"B","Historical Persistence",309,34613.29,174888.62
+271,"Pumpkin","Gasabo",2026,"B","Historical Persistence",306,34613.29,174888.62
+264,"Papaya","Ngoma",2026,"B","Historical Persistence",306,34613.29,174888.62
+340,"Sun flower","Kirehe",2026,"B","Historical Persistence",304,34613.29,174888.62
+679,"Orange","Gasabo",2026,"B","Historical Persistence",300,34613.29,174888.62
+542,"Onion","Nyamasheke",2026,"B","Historical Persistence",300,34613.29,174888.62
+390,"Cabbage","Nyamagabe",2026,"B","Historical Persistence",300,34613.29,174888.62
+158,"Other annual crops (specify).","Bugesera",2026,"B","Historical Persistence",300,34613.29,174888.62
+375,"Celery","Bugesera",2026,"B","Historical Persistence",300,34613.29,174888.62
+495,"Mandoline","Bugesera",2026,"B","Historical Persistence",300,34613.29,174888.62
+444,"Groundnut","Gicumbi",2026,"B","Historical Persistence",294,34613.29,174888.62
+658,"Pea","Musanze",2026,"B","Historical Persistence",286,34613.29,174888.62
+757,"Onion","Nyabihu",2026,"B","Historical Persistence",285,34613.29,174888.62
+426,"Groundnut","Rusizi",2026,"B","Historical Persistence",284,34613.29,174888.62
+434,"Spinach","Gakenke",2026,"B","Historical Persistence",280,34613.29,174888.62
+514,"Sugar cane","Ruhango",2026,"B","Historical Persistence",280,34613.29,174888.62
+416,"Pyrethrum","Nyabihu",2026,"B","Historical Persistence",276,34613.29,174888.62
+754,"Sorghum","Rutsiro",2026,"B","Historical Persistence",273,34613.29,174888.62
+60,"Wheat","Nyaruguru",2026,"B","Historical Persistence",272,34613.29,174888.62
+107,"Taro","Burera",2026,"B","Historical Persistence",270,34613.29,174888.62
+837,"Other fodder crop (specify)","Huye",2026,"B","Historical Persistence",270,34613.29,174888.62
+230,"Pumpkin","Nyagatare",2026,"B","Historical Persistence",264,34613.29,174888.62
+790,"Chia seeds","Ngoma",2026,"B","Historical Persistence",263,34613.29,174888.62
+802,"Pea","Rulindo",2026,"B","Historical Persistence",255,34613.29,174888.62
+651,"Avocado","Nyamasheke",2026,"B","Historical Persistence",255,34613.29,174888.62
+595,"Climbing bean","Nyarugenge",2026,"B","Historical Persistence",255,34613.29,174888.62
+871,"Amaranth","Nyamasheke",2026,"B","Historical Persistence",255,34613.29,174888.62
+188,"Cabbage","Muhanga",2026,"B","Historical Persistence",255,34613.29,174888.62
+207,"Avocado","Nyabihu",2026,"B","Historical Persistence",255,34613.29,174888.62
+99,"Garlic","Rulindo",2026,"B","Historical Persistence",250,34613.29,174888.62
+859,"Tree tomato","Rubavu",2026,"B","Historical Persistence",250,34613.29,174888.62
+114,"Onion","Nyagatare",2026,"B","Historical Persistence",250,34613.29,174888.62
+147,"Lemon","Nyagatare",2026,"B","Historical Persistence",250,34613.29,174888.62
+752,"Tree tomato","Karongi",2026,"B","Historical Persistence",250,34613.29,174888.62
+806,"Other fodder crop (specify)","Musanze",2026,"B","Historical Persistence",250,34613.29,174888.62
+666,"Coffee","Gicumbi",2026,"B","Historical Persistence",249,34613.29,174888.62
+105,"Sweet pepper","Gakenke",2026,"B","Historical Persistence",245,34613.29,174888.62
+216,"Amaranth","Gakenke",2026,"B","Historical Persistence",245,34613.29,174888.62
+415,"Taro","Rubavu",2026,"B","Historical Persistence",242,34613.29,174888.62
+192,"Cabbage","Kamonyi",2026,"B","Historical Persistence",238,34613.29,174888.62
+864,"Amaranth","Ngororero",2026,"B","Historical Persistence",236,34613.29,174888.62
+304,"Tomato","Rutsiro",2026,"B","Historical Persistence",235,34613.29,174888.62
+823,"Papaya","Bugesera",2026,"B","Historical Persistence",228,34613.29,174888.62
+180,"Bush bean","Nyamagabe",2026,"B","Historical Persistence",221,34613.29,174888.62
+891,"Passion fruits","Gicumbi",2026,"B","Historical Persistence",220,34613.29,174888.62
+273,"Coffee","Gasabo",2026,"B","Historical Persistence",217,34613.29,174888.62
+762,"Tomato","Ngororero",2026,"B","Historical Persistence",212,34613.29,174888.62
+763,"Macadamia","Ngororero",2026,"B","Historical Persistence",210,34613.29,174888.62
+378,"Papaya","Gasabo",2026,"B","Historical Persistence",207,34613.29,174888.62
+314,"Guava","Rusizi",2026,"B","Historical Persistence",200,34613.29,174888.62
+232,"Avocado","Kirehe",2026,"B","Historical Persistence",200,34613.29,174888.62
+214,"Napia grass for fodder","Rulindo",2026,"B","Historical Persistence",200,34613.29,174888.62
+866,"Pea","Ngororero",2026,"B","Historical Persistence",194,34613.29,174888.62
+741,"Soybean","Nyamagabe",2026,"B","Historical Persistence",193,34613.29,174888.62
+879,"Wheat","Gakenke",2026,"B","Historical Persistence",186,34613.29,174888.62
+731,"Onion","Nyanza",2026,"B","Historical Persistence",181,34613.29,174888.62
+272,"Groundnut","Gasabo",2026,"B","Historical Persistence",180,34613.29,174888.62
+122,"Beet root","Kayonza",2026,"B","Historical Persistence",180,34613.29,174888.62
+504,"Pumpkin","Nyarugenge",2026,"B","Historical Persistence",178,34613.29,174888.62
+765,"Yams","Rusizi",2026,"B","Historical Persistence",175,34613.29,174888.62
+892,"Avocado","Gicumbi",2026,"B","Historical Persistence",170,34613.29,174888.62
+381,"Sun flower","Nyanza",2026,"B","Historical Persistence",169,34613.29,174888.62
+427,"Pepper","Rusizi",2026,"B","Historical Persistence",165,34613.29,174888.62
+841,"Tomato","Ruhango",2026,"B","Historical Persistence",162,34613.29,174888.62
+738,"Pea","Huye",2026,"B","Historical Persistence",161,34613.29,174888.62
+746,"Pepper","Ruhango",2026,"B","Historical Persistence",150,34613.29,174888.62
+173,"Irish potato","Gisagara",2026,"B","Historical Persistence",150,34613.29,174888.62
+303,"Napia grass","Rutsiro",2026,"B","Historical Persistence",150,34613.29,174888.62
+735,"Pea","Nyaruguru",2026,"B","Historical Persistence",149,34613.29,174888.62
+612,"Groundnut","Huye",2026,"B","Historical Persistence",147,34613.29,174888.62
+847,"Pumpkin","Kamonyi",2026,"B","Historical Persistence",140,34613.29,174888.62
+453,"Pea","Kirehe",2026,"B","Historical Persistence",140,34613.29,174888.62
+602,"Pea","Nyanza",2026,"B","Historical Persistence",138,34613.29,174888.62
+791,"Sun flower","Bugesera",2026,"B","Historical Persistence",137,34613.29,174888.62
+64,"Orange","Huye",2026,"B","Historical Persistence",135,34613.29,174888.62
+633,"Carrot","Karongi",2026,"B","Historical Persistence",135,34613.29,174888.62
+541,"Irish potato","Nyamasheke",2026,"B","Historical Persistence",134,34613.29,174888.62
+388,"Passion fruits","Huye",2026,"B","Historical Persistence",130,34613.29,174888.62
+726,"Passion fruits","Gasabo",2026,"B","Historical Persistence",130,34613.29,174888.62
+137,"Other perennial crop (Specify).","Rubavu",2026,"B","Historical Persistence",128,34613.29,174888.62
+318,"Pepper","Nyamasheke",2026,"B","Historical Persistence",124,34613.29,174888.62
+57,"Yams","Gisagara",2026,"B","Historical Persistence",120,34613.29,174888.62
+655,"Sweet pepper","Rulindo",2026,"B","Historical Persistence",120,34613.29,174888.62
+851,"Passion fruits","Karongi",2026,"B","Historical Persistence",120,34613.29,174888.62
+251,"Celery","Rwamagana",2026,"B","Historical Persistence",120,34613.29,174888.62
+852,"Tomato","Karongi",2026,"B","Historical Persistence",120,34613.29,174888.62
+445,"Guava","Gicumbi",2026,"B","Historical Persistence",120,34613.29,174888.62
+406,"Wheat","Karongi",2026,"B","Historical Persistence",119,34613.29,174888.62
+420,"Taro","Nyabihu",2026,"B","Historical Persistence",117,34613.29,174888.62
+721,"Groundnut","Nyarugenge",2026,"B","Historical Persistence",117,34613.29,174888.62
+78,"Sweet pepper","Rutsiro",2026,"B","Historical Persistence",115,34613.29,174888.62
+740,"Sun flower","Huye",2026,"B","Historical Persistence",114,34613.29,174888.62
+877,"Pea","Gakenke",2026,"B","Historical Persistence",112,34613.29,174888.62
+515,"Cabbage","Ruhango",2026,"B","Historical Persistence",111,34613.29,174888.62
+819,"Other pulse(specify)","Bugesera",2026,"B","Historical Persistence",110,34613.29,174888.62
+672,"Eggplant","Kirehe",2026,"B","Historical Persistence",108,34613.29,174888.62
+630,"Groundnut","Karongi",2026,"B","Historical Persistence",106,34613.29,174888.62
+496,"Onion","Bugesera",2026,"B","Historical Persistence",100,34613.29,174888.62
+780,"Leek","Nyagatare",2026,"B","Historical Persistence",100,34613.29,174888.62
+750,"Carrot","Kamonyi",2026,"B","Historical Persistence",100,34613.29,174888.62
+559,"Millet","Gatsibo",2026,"B","Historical Persistence",100,34613.29,174888.62
+199,"Carrot","Rutsiro",2026,"B","Historical Persistence",96,34613.29,174888.62
+518,"Onion","Muhanga",2026,"B","Historical Persistence",94,34613.29,174888.62
+861,"Tomato","Nyabihu",2026,"B","Historical Persistence",90,34613.29,174888.62
+545,"Tomato","Gakenke",2026,"B","Historical Persistence",88,34613.29,174888.62
+842,"Carrot","Ruhango",2026,"B","Historical Persistence",85,34613.29,174888.62
+718,"Lemon","Bugesera",2026,"B","Historical Persistence",85,34613.29,174888.62
+689,"Other annual crops (specify).","Rubavu",2026,"B","Historical Persistence",84,34613.29,174888.62
+870,"Sorghum","Nyamasheke",2026,"B","Historical Persistence",81,34613.29,174888.62
+226,"Tobacco","Rwamagana",2026,"B","Historical Persistence",80,34613.29,174888.62
+116,"Chia seeds","Gatsibo",2026,"B","Historical Persistence",80,34613.29,174888.62
+638,"Coffee","Nyabihu",2026,"B","Historical Persistence",78,34613.29,174888.62
+729,"Climbing bean","Kicukiro",2026,"B","Historical Persistence",77,34613.29,174888.62
+784,"Pepper","Gatsibo",2026,"B","Historical Persistence",75,34613.29,174888.62
+382,"Pumpkin","Nyanza",2026,"B","Historical Persistence",75,34613.29,174888.62
+632,"Amaranth","Karongi",2026,"B","Historical Persistence",75,34613.29,174888.62
+341,"Napia grass for fodder","Kirehe",2026,"B","Historical Persistence",75,34613.29,174888.62
+118,"Pea","Gatsibo",2026,"B","Historical Persistence",75,34613.29,174888.62
+785,"Pea","Kayonza",2026,"B","Historical Persistence",74,34613.29,174888.62
+506,"Groundnut","Kicukiro",2026,"B","Historical Persistence",73,34613.29,174888.62
+555,"Papaya","Rwamagana",2026,"B","Historical Persistence",72,34613.29,174888.62
+743,"Other cereal(specify)","Nyamagabe",2026,"B","Historical Persistence",71,34613.29,174888.62
+554,"Pea","Rwamagana",2026,"B","Historical Persistence",71,34613.29,174888.62
+411,"Strawberry","Rutsiro",2026,"B","Historical Persistence",70,34613.29,174888.62
+613,"Yams","Huye",2026,"B","Historical Persistence",70,34613.29,174888.62
+552,"Avocado","Burera",2026,"B","Historical Persistence",70,34613.29,174888.62
+293,"Pea","Muhanga",2026,"B","Historical Persistence",70,34613.29,174888.62
+874,"Groundnut","Rulindo",2026,"B","Historical Persistence",70,34613.29,174888.62
+184,"Pineapple","Ruhango",2026,"B","Historical Persistence",70,34613.29,174888.62
+821,"Pea","Bugesera",2026,"B","Historical Persistence",70,34613.29,174888.62
+768,"Pumpkin","Nyamasheke",2026,"B","Historical Persistence",67,34613.29,174888.62
+393,"Sun flower","Ruhango",2026,"B","Historical Persistence",66,34613.29,174888.62
+418,"Bush bean","Nyabihu",2026,"B","Historical Persistence",63,34613.29,174888.62
+442,"Garlic","Burera",2026,"B","Historical Persistence",60,34613.29,174888.62
+53,"Pineapple","Nyanza",2026,"B","Historical Persistence",60,34613.29,174888.62
+287,"Onion","Ruhango",2026,"B","Historical Persistence",60,34613.29,174888.62
+268,"Mango","Bugesera",2026,"B","Historical Persistence",60,34613.29,174888.62
+93,"Carrot","Nyamasheke",2026,"B","Historical Persistence",60,34613.29,174888.62
+849,"Avocado","Kamonyi",2026,"B","Historical Persistence",59,34613.29,174888.62
+673,"Pea","Ngoma",2026,"B","Historical Persistence",58,34613.29,174888.62
+401,"Pea","Kamonyi",2026,"B","Historical Persistence",56,34613.29,174888.62
+660,"Cucumber","Musanze",2026,"B","Historical Persistence",55,34613.29,174888.62
+120,"Napia grass","Kayonza",2026,"B","Historical Persistence",53,34613.29,174888.62
+421,"Eggplant","Nyabihu",2026,"B","Historical Persistence",53,34613.29,174888.62
+599,"Macadamia","Kicukiro",2026,"B","Historical Persistence",50,34613.29,174888.62
+614,"Tobacco","Huye",2026,"B","Historical Persistence",50,34613.29,174888.62
+622,"Yams","Nyamagabe",2026,"B","Historical Persistence",50,34613.29,174888.62
+902,"Yams","Bugesera",2026,"B","Historical Persistence",50,34613.29,174888.62
+317,"Cabbage","Nyamasheke",2026,"B","Historical Persistence",50,34613.29,174888.62
+43,"Other perennial crop (Specify).","Ngoma",2026,"B","Historical Persistence",50,34613.29,174888.62
+159,"Leek","Bugesera",2026,"B","Historical Persistence",50,34613.29,174888.62
+786,"Chia seeds","Kayonza",2026,"B","Historical Persistence",48,34613.29,174888.62
+730,"Coffee","Kicukiro",2026,"B","Historical Persistence",48,34613.29,174888.62
+885,"Pyrethrum","Musanze",2026,"B","Historical Persistence",46,34613.29,174888.62
+615,"Pepper","Huye",2026,"B","Historical Persistence",40,34613.29,174888.62
+294,"Wheat","Muhanga",2026,"B","Historical Persistence",40,34613.29,174888.62
+748,"Sorghum","Muhanga",2026,"B","Historical Persistence",38,34613.29,174888.62
+209,"Pepper","Ngororero",2026,"B","Historical Persistence",38,34613.29,174888.62
+840,"Pea","Ruhango",2026,"B","Historical Persistence",38,34613.29,174888.62
+560,"Sun flower","Kayonza",2026,"B","Historical Persistence",38,34613.29,174888.62
+179,"Pumpkin","Huye",2026,"B","Historical Persistence",38,34613.29,174888.62
+121,"Papaya","Kayonza",2026,"B","Historical Persistence",32,34613.29,174888.62
+732,"Onion","Gisagara",2026,"B","Historical Persistence",30,34613.29,174888.62
+539,"Cucumber","Rusizi",2026,"B","Historical Persistence",30,34613.29,174888.62
+213,"Other seasonal vegetables(specify)","Rulindo",2026,"B","Historical Persistence",30,34613.29,174888.62
+119,"Sweet pepper","Gatsibo",2026,"B","Historical Persistence",30,34613.29,174888.62
+212,"Napia grass for fodder","Nyamasheke",2026,"B","Historical Persistence",30,34613.29,174888.62
+71,"Groundnut","Muhanga",2026,"B","Historical Persistence",29,34613.29,174888.62
+322,"Groundnut","Gakenke",2026,"B","Historical Persistence",28,34613.29,174888.62
+153,"Pepper","Ngoma",2026,"B","Historical Persistence",25,34613.29,174888.62
+307,"Pyrethrum","Rubavu",2026,"B","Historical Persistence",25,34613.29,174888.62
+724,"Pea","Gasabo",2026,"B","Historical Persistence",23,34613.29,174888.62
+881,"Amaranth","Musanze",2026,"B","Historical Persistence",22,34613.29,174888.62
+174,"Other pulse(specify)","Gisagara",2026,"B","Historical Persistence",20,34613.29,174888.62
+405,"Pumpkin","Karongi",2026,"B","Historical Persistence",20,34613.29,174888.62
+769,"Yams","Nyamasheke",2026,"B","Historical Persistence",20,34613.29,174888.62
+898,"French beans","Gatsibo",2026,"B","Historical Persistence",20,34613.29,174888.62
+616,"French beans","Huye",2026,"B","Historical Persistence",20,34613.29,174888.62
+91,"Other fodder crop (specify)","Nyamasheke",2026,"B","Historical Persistence",20,34613.29,174888.62
+550,"Soybean","Burera",2026,"B","Historical Persistence",20,34613.29,174888.62
+56,"Amaranth","Gisagara",2026,"B","Historical Persistence",18,34613.29,174888.62
+221,"Amaranth","Burera",2026,"B","Historical Persistence",17,34613.29,174888.62
+313,"Pea","Rusizi",2026,"B","Historical Persistence",15,34613.29,174888.62
+561,"Millet","Kayonza",2026,"B","Historical Persistence",15,34613.29,174888.62
+596,"Pepper","Nyarugenge",2026,"B","Historical Persistence",15,34613.29,174888.62
+883,"Soybean","Musanze",2026,"B","Historical Persistence",14,34613.29,174888.62
+94,"Pea","Nyamasheke",2026,"B","Historical Persistence",12,34613.29,174888.62
+69,"Black eggplant","Ruhango",2026,"B","Historical Persistence",12,34613.29,174888.62
+611,"Sun flower","Nyaruguru",2026,"B","Historical Persistence",11,34613.29,174888.62
+759,"Pumpkin","Nyabihu",2026,"B","Historical Persistence",10,34613.29,174888.62
+441,"Sun flower","Burera",2026,"B","Historical Persistence",10,34613.29,174888.62
+854,"Other fodder crop (specify)","Rutsiro",2026,"B","Historical Persistence",10,34613.29,174888.62
+117,"Sun flower","Gatsibo",2026,"B","Historical Persistence",10,34613.29,174888.62
+610,"Pepper","Gisagara",2026,"B","Historical Persistence",10,34613.29,174888.62
+330,"Pumpkin","Burera",2026,"B","Historical Persistence",8,34613.29,174888.62
+98,"Sun flower","Rulindo",2026,"B","Historical Persistence",7,34613.29,174888.62
+66,"Carrot","Nyamagabe",2026,"B","Historical Persistence",6,34613.29,174888.62
+85,"Small red bean","Rusizi",2026,"B","Historical Persistence",5,34613.29,174888.62
+603,"Tobacco","Nyanza",2026,"B","Historical Persistence",5,34613.29,174888.62
+115,"Rosemary","Nyagatare",2026,"B","Historical Persistence",5,34613.29,174888.62
+402,"Pepper","Kamonyi",2026,"B","Historical Persistence",3,34613.29,174888.62
+222,"Sun flower","Gicumbi",2026,"B","Historical Persistence",2,34613.29,174888.62
+165,"Coffee","Nyarugenge",2026,"B","Historical Persistence",2,34613.29,174888.62
+186,"Small red bean","Muhanga",2026,"B","Historical Persistence",2,34613.29,174888.62
+380,"Sun flower","Kicukiro",2026,"B","Historical Persistence",1,34613.29,174888.62

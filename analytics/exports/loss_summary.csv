@@ -1,0 +1,1838 @@
+"SURVEY_YEAR","SEASON_NAME","DISTRICT_NAME","CROP_NAME","TOTAL_RECORDS","AVAILABLE_PERCENTAGES","HIGH_LOSS_RECORDS","AVERAGE_RECORD_LOSS_PCT","MAXIMUM_LOSS_PERCENTAGE"
+2022,"B","Bugesera","Amaranth",2,2,0,0,0
+2022,"B","Bugesera","Avocado",3,3,0,0,0
+2022,"B","Bugesera","Banana for beer",134,131,1,0.2,26.52
+2022,"B","Bugesera","Bush bean",445,441,1,0.25,64.5
+2022,"B","Bugesera","Cabbage",3,3,0,0,0
+2022,"B","Bugesera","Cassava",170,128,1,0.22,28.57
+2022,"B","Bugesera","Chia seeds",3,3,0,0,0
+2022,"B","Bugesera","Climbing bean",5,5,0,0.72,3.61
+2022,"B","Bugesera","Coffee",14,13,0,0,0
+2022,"B","Bugesera","Cooking banana",132,132,0,0,0
+2022,"B","Bugesera","Cucumber",2,2,0,0,0
+2022,"B","Bugesera","Dessert banana",111,108,0,0,0
+2022,"B","Bugesera","Eggplant",4,4,0,0.26,1.04
+2022,"B","Bugesera","French beans",3,3,0,0,0
+2022,"B","Bugesera","Groundnut",105,105,0,0,0
+2022,"B","Bugesera","Irish potato",23,22,0,0,0
+2022,"B","Bugesera","Macadamia",14,14,0,0,0
+2022,"B","Bugesera","Maize",390,379,0,0.02,8.45
+2022,"B","Bugesera","Napia grass",2,2,0,0,0
+2022,"B","Bugesera","Napia grass for fodder",8,8,0,0,0
+2022,"B","Bugesera","Onion",1,1,0,0,0
+2022,"B","Bugesera","Orange",4,4,0,0,0
+2022,"B","Bugesera","Other fodder crop (specify)",8,8,0,0,0
+2022,"B","Bugesera","Other perennial crop (Specify).",1,1,0,0,0
+2022,"B","Bugesera","Other seasonal crops(specify).",1,1,0,0,0
+2022,"B","Bugesera","Paddy rice",20,20,0,0.27,1.25
+2022,"B","Bugesera","Palm",3,3,0,0,0
+2022,"B","Bugesera","Papaya",10,10,0,0,0
+2022,"B","Bugesera","Pea",1,1,0,0,0
+2022,"B","Bugesera","Sorghum",146,134,0,0.11,3.03
+2022,"B","Bugesera","Soybean",59,58,0,0.27,6.98
+2022,"B","Bugesera","Sun flower",9,9,0,0,0
+2022,"B","Bugesera","Sweet pepper",1,1,0,0,0
+2022,"B","Bugesera","Sweet potato",57,53,0,0,0
+2022,"B","Bugesera","Taro",21,19,0,0,0
+2022,"B","Bugesera","Tomato",5,5,0,1.25,6.25
+2022,"B","Bugesera","Tree tomato",1,1,0,0,0
+2022,"B","Bugesera","Yams",1,1,0,0,0
+2022,"B","Burera","Banana for beer",30,30,0,0,0
+2022,"B","Burera","Bush bean",10,9,0,0,0
+2022,"B","Burera","Cabbage",1,1,0,0,0
+2022,"B","Burera","Carrot",1,1,0,0,0
+2022,"B","Burera","Cassava",7,6,0,0,0
+2022,"B","Burera","Climbing bean",201,201,0,0.03,1
+2022,"B","Burera","Cooking banana",30,30,0,0,0
+2022,"B","Burera","Dessert banana",9,9,0,0,0
+2022,"B","Burera","Irish potato",92,91,0,0.07,6.67
+2022,"B","Burera","Maize",62,61,0,0,0
+2022,"B","Burera","Maize for fodder",1,1,0,0,0
+2022,"B","Burera","Millet",1,1,0,0,0
+2022,"B","Burera","Napia grass for fodder",4,4,0,0,0
+2022,"B","Burera","Onion",2,2,0,0,0
+2022,"B","Burera","Pea",21,21,0,0,0
+2022,"B","Burera","Pumpkin",1,1,0,0,0
+2022,"B","Burera","Pyrethrum",1,1,0,0,0
+2022,"B","Burera","Sorghum",158,158,0,0.21,5.66
+2022,"B","Burera","Sweet potato",48,42,0,0,0
+2022,"B","Burera","Taro",2,0,0,,
+2022,"B","Burera","Tomato",4,4,0,0,0
+2022,"B","Burera","Tree tomato",1,1,0,0,0
+2022,"B","Burera","Wheat",19,19,0,0.04,0.74
+2022,"B","Gakenke","Amaranth",1,1,0,0,0
+2022,"B","Gakenke","Avocado",1,1,0,0,0
+2022,"B","Gakenke","Banana for beer",250,249,0,0.05,12.38
+2022,"B","Gakenke","Bush bean",42,40,0,0,0
+2022,"B","Gakenke","Cabbage",1,1,0,6.25,6.25
+2022,"B","Gakenke","Carrot",1,1,0,0,0
+2022,"B","Gakenke","Cassava",133,117,0,0,0
+2022,"B","Gakenke","Climbing bean",255,255,0,0.03,3.03
+2022,"B","Gakenke","Coffee",37,34,0,0,0
+2022,"B","Gakenke","Cooking banana",139,138,0,0,0
+2022,"B","Gakenke","Dessert banana",210,209,0,0,0
+2022,"B","Gakenke","Eggplant",5,5,0,0,0
+2022,"B","Gakenke","Groundnut",2,2,0,0,0
+2022,"B","Gakenke","Irish potato",56,56,0,0.32,18.18
+2022,"B","Gakenke","Maize",78,77,0,0,0
+2022,"B","Gakenke","Napia grass",2,2,0,0,0
+2022,"B","Gakenke","Napia grass for fodder",1,1,0,0,0
+2022,"B","Gakenke","Other fodder crop (specify)",1,1,0,0,0
+2022,"B","Gakenke","Paddy rice",1,1,0,0,0
+2022,"B","Gakenke","Pea",13,13,0,0,0
+2022,"B","Gakenke","Pepper",3,2,0,0,0
+2022,"B","Gakenke","Pineapple",5,5,0,0,0
+2022,"B","Gakenke","Sorghum",11,11,0,0,0
+2022,"B","Gakenke","Soybean",44,44,0,0.21,9.09
+2022,"B","Gakenke","Sugar cane",15,15,0,0.12,1.74
+2022,"B","Gakenke","Sweet pepper",1,1,0,0,0
+2022,"B","Gakenke","Sweet potato",174,151,0,0,0
+2022,"B","Gakenke","Taro",102,93,0,0,0
+2022,"B","Gakenke","Tomato",5,5,0,0,0
+2022,"B","Gakenke","Wheat",6,6,0,0,0
+2022,"B","Gasabo","Avocado",2,2,0,0.05,0.05
+2022,"B","Gasabo","Banana for beer",78,76,0,0.05,4
+2022,"B","Gasabo","Bush bean",116,114,0,0,0
+2022,"B","Gasabo","Cabbage",7,7,0,0.07,0.48
+2022,"B","Gasabo","Cassava",66,49,0,0,0
+2022,"B","Gasabo","Climbing bean",13,13,0,0,0
+2022,"B","Gasabo","Coffee",10,10,0,0,0
+2022,"B","Gasabo","Cooking banana",80,79,0,0,0
+2022,"B","Gasabo","Dessert banana",80,79,0,0,0
+2022,"B","Gasabo","Eggplant",7,7,0,0,0
+2022,"B","Gasabo","French beans",1,1,0,0,0
+2022,"B","Gasabo","Groundnut",11,11,0,0,0
+2022,"B","Gasabo","Irish potato",41,41,0,0,0
+2022,"B","Gasabo","Macadamia",1,1,0,0,0
+2022,"B","Gasabo","Maize",108,105,0,0,0
+2022,"B","Gasabo","Maize for fodder",7,7,0,1.24,2.89
+2022,"B","Gasabo","Mucuna",2,2,0,0,0
+2022,"B","Gasabo","Napia grass for fodder",17,17,0,0.02,0.33
+2022,"B","Gasabo","Other annual crops (specify).",1,1,0,0,0
+2022,"B","Gasabo","Other fodder crop (specify)",8,7,0,0.16,1.11
+2022,"B","Gasabo","Paddy rice",3,3,0,0.38,1.01
+2022,"B","Gasabo","Passion fruits",1,1,0,0.72,0.72
+2022,"B","Gasabo","Pea",4,4,0,0,0
+2022,"B","Gasabo","Pumpkin",1,1,0,0,0
+2022,"B","Gasabo","Sorghum",118,118,0,0.69,5.56
+2022,"B","Gasabo","Soybean",31,29,0,0,0
+2022,"B","Gasabo","Soybean for fodder",2,2,0,0,0
+2022,"B","Gasabo","Sugar cane",1,1,0,2.38,2.38
+2022,"B","Gasabo","Sweet pepper",1,1,0,3.23,3.23
+2022,"B","Gasabo","Sweet potato",48,44,0,0,0
+2022,"B","Gasabo","Taro",8,7,0,0,0
+2022,"B","Gasabo","Tomato",6,6,1,6.34,20
+2022,"B","Gasabo","Yams",1,1,0,0,0
+2022,"B","Gatsibo","Banana for beer",171,171,0,0.11,19.23
+2022,"B","Gatsibo","Bush bean",329,329,0,0.21,12
+2022,"B","Gatsibo","Cabbage",2,2,0,0,0
+2022,"B","Gatsibo","Cassava",52,50,0,0,0
+2022,"B","Gatsibo","Chia seeds",6,6,0,0.57,1.13
+2022,"B","Gatsibo","Climbing bean",49,49,0,0.04,1.97
+2022,"B","Gatsibo","Coffee",55,55,0,0,0
+2022,"B","Gatsibo","Cooking banana",296,296,0,0,0
+2022,"B","Gatsibo","Dessert banana",215,215,0,0,0
+2022,"B","Gatsibo","Eggplant",2,2,0,0,0
+2022,"B","Gatsibo","Groundnut",60,60,0,0.01,0.88
+2022,"B","Gatsibo","Irish potato",92,91,0,0.33,7.5
+2022,"B","Gatsibo","Maize",305,302,0,0.02,1.43
+2022,"B","Gatsibo","Maize for fodder",1,1,0,0,0
+2022,"B","Gatsibo","Millet",7,7,0,0,0
+2022,"B","Gatsibo","Napia grass for fodder",7,7,0,0,0
+2022,"B","Gatsibo","Onion",1,1,0,0,0
+2022,"B","Gatsibo","Other fodder crop (specify)",3,3,0,0,0
+2022,"B","Gatsibo","Paddy rice",7,7,0,0.33,1.58
+2022,"B","Gatsibo","Pea",4,4,0,0,0
+2022,"B","Gatsibo","Sorghum",157,157,0,0.13,2.33
+2022,"B","Gatsibo","Soybean",56,56,0,0.03,0.67
+2022,"B","Gatsibo","Sugar cane",1,1,0,0,0
+2022,"B","Gatsibo","Sun flower",6,6,0,0,0
+2022,"B","Gatsibo","Sweet potato",43,37,0,0,0
+2022,"B","Gatsibo","Taro",25,25,0,0,0
+2022,"B","Gatsibo","Tomato",4,4,0,0,0
+2022,"B","Gatsibo","Tree tomato",2,2,0,0,0
+2022,"B","Gicumbi","Amaranth",1,1,0,0,0
+2022,"B","Gicumbi","Banana for beer",64,63,1,0.68,42.86
+2022,"B","Gicumbi","Bush bean",41,40,0,0.43,6.25
+2022,"B","Gicumbi","Cabbage",3,3,0,0,0
+2022,"B","Gicumbi","Carrot",1,1,0,2.38,2.38
+2022,"B","Gicumbi","Cassava",46,35,0,0,0
+2022,"B","Gicumbi","Chia seeds",3,3,0,1.61,3.23
+2022,"B","Gicumbi","Climbing bean",197,197,1,0.35,25
+2022,"B","Gicumbi","Coffee",11,9,0,0,0
+2022,"B","Gicumbi","Cooking banana",95,92,0,0,0
+2022,"B","Gicumbi","Dessert banana",89,87,0,0.17,7.36
+2022,"B","Gicumbi","Eggplant",1,1,0,0,0
+2022,"B","Gicumbi","Groundnut",11,11,0,0,0
+2022,"B","Gicumbi","Irish potato",99,97,1,0.58,54.17
+2022,"B","Gicumbi","Maize",116,112,1,0.54,21.74
+2022,"B","Gicumbi","Napia grass for fodder",15,15,0,0,0
+2022,"B","Gicumbi","Onion",1,1,0,0,0
+2022,"B","Gicumbi","Pea",38,37,0,0.1,3.75
+2022,"B","Gicumbi","Sorghum",284,283,0,0.5,11.76
+2022,"B","Gicumbi","Soybean",9,8,0,0,0
+2022,"B","Gicumbi","Sweet potato",154,127,0,0,0.36
+2022,"B","Gicumbi","Taro",10,9,0,0,0
+2022,"B","Gicumbi","Tomato",1,1,0,0,0
+2022,"B","Gicumbi","Tree tomato",2,2,0,0,0
+2022,"B","Gicumbi","Wheat",4,4,0,0.11,0.45
+2022,"B","Gisagara","Amaranth",1,1,0,0,0
+2022,"B","Gisagara","Avocado",1,1,0,0,0
+2022,"B","Gisagara","Banana for beer",140,139,1,0.6,83.33
+2022,"B","Gisagara","Beet root",1,1,0,0,0
+2022,"B","Gisagara","Bush bean",221,221,0,0.07,5.26
+2022,"B","Gisagara","Cassava",178,158,0,0,0
+2022,"B","Gisagara","Climbing bean",46,46,0,0,0
+2022,"B","Gisagara","Coffee",9,9,0,0,0
+2022,"B","Gisagara","Cooking banana",89,89,0,0,0
+2022,"B","Gisagara","Dessert banana",132,130,0,0,0
+2022,"B","Gisagara","Eggplant",2,2,0,0,0
+2022,"B","Gisagara","French beans",1,1,0,0,0
+2022,"B","Gisagara","Groundnut",13,13,0,0,0
+2022,"B","Gisagara","Irish potato",8,8,0,0.83,6.67
+2022,"B","Gisagara","Letus",1,1,0,0,0
+2022,"B","Gisagara","Maize",99,94,0,0.05,4.29
+2022,"B","Gisagara","Napia grass for fodder",3,3,0,0,0
+2022,"B","Gisagara","Onion",2,1,0,0,0
+2022,"B","Gisagara","Paddy rice",24,24,0,0.8,4
+2022,"B","Gisagara","Pea",3,3,0,0,0
+2022,"B","Gisagara","Pumpkin",2,2,0,0,0
+2022,"B","Gisagara","Small red bean",2,2,0,0,0
+2022,"B","Gisagara","Sorghum",115,114,0,0,0
+2022,"B","Gisagara","Soybean",122,121,0,0.01,1.64
+2022,"B","Gisagara","Sun flower",42,42,0,0,0
+2022,"B","Gisagara","Sweet potato",48,47,0,0,0
+2022,"B","Gisagara","Taro",36,35,0,0,0
+2022,"B","Gisagara","Tobacco",1,1,0,0,0
+2022,"B","Gisagara","Tomato",6,6,0,0,0
+2022,"B","Gisagara","Yams",3,3,0,0,0
+2022,"B","Huye","Amaranth",2,2,0,0,0
+2022,"B","Huye","Banana for beer",103,103,0,0,0
+2022,"B","Huye","Bush bean",136,134,0,0,0
+2022,"B","Huye","Cabbage",1,1,0,0,0
+2022,"B","Huye","Carrot",2,2,0,0,0
+2022,"B","Huye","Cassava",141,108,0,0,0
+2022,"B","Huye","Climbing bean",107,106,0,0,0
+2022,"B","Huye","Coffee",33,33,0,0,0
+2022,"B","Huye","Cooking banana",90,89,0,0,0
+2022,"B","Huye","Dessert banana",113,113,0,0,0
+2022,"B","Huye","Eggplant",2,2,0,0,0
+2022,"B","Huye","Groundnut",9,9,0,0,0
+2022,"B","Huye","Irish potato",17,17,0,0,0
+2022,"B","Huye","Maize",76,70,0,0,0
+2022,"B","Huye","Napia grass",1,1,0,0,0
+2022,"B","Huye","Napia grass for fodder",5,5,0,0,0
+2022,"B","Huye","Onion",2,2,0,0,0
+2022,"B","Huye","Other seasonal vegetables(specify)",1,1,0,0,0
+2022,"B","Huye","Paddy rice",18,18,0,2.95,16.67
+2022,"B","Huye","Pea",4,3,0,0,0
+2022,"B","Huye","Pineapple",1,1,0,0,0
+2022,"B","Huye","Sorghum",165,165,0,0.05,3.33
+2022,"B","Huye","Soybean",118,118,0,0.02,1.79
+2022,"B","Huye","Sun flower",26,26,0,0,0
+2022,"B","Huye","Sweet potato",71,66,0,0,0
+2022,"B","Huye","Taro",62,55,0,0,0
+2022,"B","Huye","Tomato",2,2,0,0,0
+2022,"B","Kamonyi","Banana for beer",174,173,0,0,0
+2022,"B","Kamonyi","Bush bean",206,205,0,0.05,3.33
+2022,"B","Kamonyi","Cabbage",2,1,0,0,0
+2022,"B","Kamonyi","Carrot",2,2,0,0,0
+2022,"B","Kamonyi","Cassava",203,136,0,0,0
+2022,"B","Kamonyi","Chia seeds",1,1,0,0,0
+2022,"B","Kamonyi","Climbing bean",56,56,0,0,0
+2022,"B","Kamonyi","Coffee",43,42,0,0,0
+2022,"B","Kamonyi","Cooking banana",102,102,0,0,0
+2022,"B","Kamonyi","Cucumber",1,1,0,0,0
+2022,"B","Kamonyi","Dessert banana",123,122,0,0,0
+2022,"B","Kamonyi","Eggplant",4,3,0,0,0
+2022,"B","Kamonyi","Groundnut",24,24,0,0,0
+2022,"B","Kamonyi","Irish potato",22,22,0,0,0
+2022,"B","Kamonyi","Maize",156,151,0,0.28,14.29
+2022,"B","Kamonyi","Maize for fodder",2,2,0,0,0
+2022,"B","Kamonyi","Napia grass for fodder",8,8,0,0,0
+2022,"B","Kamonyi","Onion",2,2,0,0,0
+2022,"B","Kamonyi","Other fodder crop (specify)",1,1,0,0,0
+2022,"B","Kamonyi","Other perennial crop (Specify).",3,3,0,0,0
+2022,"B","Kamonyi","Paddy rice",2,2,0,0.3,0.5
+2022,"B","Kamonyi","Passion fruits",1,0,0,,
+2022,"B","Kamonyi","Pea",8,8,0,0.13,1
+2022,"B","Kamonyi","Pepper",2,2,0,0,0
+2022,"B","Kamonyi","Pineapple",11,10,0,0,0
+2022,"B","Kamonyi","Sorghum",67,67,1,0.52,24.05
+2022,"B","Kamonyi","Soybean",169,169,0,0,0
+2022,"B","Kamonyi","Sugar cane",8,8,0,0,0
+2022,"B","Kamonyi","Sun flower",1,1,0,0,0
+2022,"B","Kamonyi","Sweet potato",81,75,0,0,0
+2022,"B","Kamonyi","Taro",47,37,0,0,0
+2022,"B","Kamonyi","Tomato",6,6,0,0.61,3.64
+2022,"B","Kamonyi","Tree tomato",2,2,0,0,0
+2022,"B","Kamonyi","Yams",2,2,0,0,0
+2022,"B","Karongi","Avocado",1,1,0,0,0
+2022,"B","Karongi","Banana for beer",120,120,0,0.15,4.07
+2022,"B","Karongi","Bush bean",50,50,0,0.17,2.27
+2022,"B","Karongi","Cabbage",5,5,0,0.14,0.71
+2022,"B","Karongi","Carrot",3,3,0,0.89,1.38
+2022,"B","Karongi","Cassava",81,56,0,0.52,4.69
+2022,"B","Karongi","Climbing bean",145,145,0,0.35,5
+2022,"B","Karongi","Coffee",18,18,0,0,0
+2022,"B","Karongi","Cooking banana",37,37,0,0.08,1.95
+2022,"B","Karongi","Dessert banana",68,68,0,0.29,6.19
+2022,"B","Karongi","Eggplant",6,6,0,0.17,1.04
+2022,"B","Karongi","French beans",1,1,0,0,0
+2022,"B","Karongi","Irish potato",38,37,0,0.49,4.69
+2022,"B","Karongi","Macadamia",1,1,0,0.29,0.29
+2022,"B","Karongi","Maize",25,24,0,0.16,2
+2022,"B","Karongi","Napia grass for fodder",8,8,0,0,0
+2022,"B","Karongi","Onion",2,2,0,0,0
+2022,"B","Karongi","Pea",21,21,0,0.21,2.5
+2022,"B","Karongi","Pineapple",1,1,0,0,0
+2022,"B","Karongi","Pumpkin",1,1,0,2.5,2.5
+2022,"B","Karongi","Sorghum",38,38,0,0.28,3.62
+2022,"B","Karongi","Soybean",49,49,0,0.08,2.38
+2022,"B","Karongi","Sugar cane",1,1,0,0,0
+2022,"B","Karongi","Sweet pepper",1,1,0,5.88,5.88
+2022,"B","Karongi","Sweet potato",78,71,0,0.13,1.33
+2022,"B","Karongi","Taro",51,49,0,0.09,1.31
+2022,"B","Karongi","Tea",1,0,0,,
+2022,"B","Karongi","Tripsacum",1,1,0,0,0
+2022,"B","Karongi","Wheat",4,4,0,0,0
+2022,"B","Kayonza","Avocado",5,5,0,0,0
+2022,"B","Kayonza","Banana for beer",64,64,0,0.21,7.02
+2022,"B","Kayonza","Bush bean",305,304,0,0.82,14.29
+2022,"B","Kayonza","Cabbage",1,1,0,0,0
+2022,"B","Kayonza","Cassava",84,65,0,0.06,3.27
+2022,"B","Kayonza","Chia seeds",32,32,0,0.37,9.09
+2022,"B","Kayonza","Climbing bean",6,6,0,0.8,1.67
+2022,"B","Kayonza","Coffee",11,11,0,1.73,5.41
+2022,"B","Kayonza","Cooking banana",163,161,0,0.01,0.32
+2022,"B","Kayonza","Cucumber",1,1,0,0,0
+2022,"B","Kayonza","Dessert banana",116,115,0,0.12,6.25
+2022,"B","Kayonza","Eggplant",5,5,0,0,0
+2022,"B","Kayonza","French beans",3,3,0,0.3,0.91
+2022,"B","Kayonza","Geranium",4,4,0,0,0
+2022,"B","Kayonza","Groundnut",31,30,0,0.34,6.25
+2022,"B","Kayonza","Irish potato",90,90,0,0.6,9.09
+2022,"B","Kayonza","Lemongrass",5,5,0,0,0
+2022,"B","Kayonza","Levendine",1,1,0,0,0
+2022,"B","Kayonza","Maize",322,316,0,0.25,7.69
+2022,"B","Kayonza","Maize for fodder",1,1,0,0,0
+2022,"B","Kayonza","Mandoline",1,1,0,0,0
+2022,"B","Kayonza","Mango",4,1,0,0,0
+2022,"B","Kayonza","Millet",5,5,0,4.55,11.76
+2022,"B","Kayonza","Mint",1,1,0,0,0
+2022,"B","Kayonza","Mucuna",3,3,0,0,0
+2022,"B","Kayonza","Napia grass for fodder",8,8,0,0.08,0.56
+2022,"B","Kayonza","Onion",1,1,0,0,0
+2022,"B","Kayonza","Orange",2,2,0,0,0
+2022,"B","Kayonza","Other fodder crop (specify)",12,12,0,0.02,0.13
+2022,"B","Kayonza","Other perennial crop (Specify).",1,1,0,0,0
+2022,"B","Kayonza","Other seasonal crops(specify).",2,2,0,0,0
+2022,"B","Kayonza","Paddy rice",11,11,0,0.86,2.65
+2022,"B","Kayonza","Palm",11,11,0,0,0
+2022,"B","Kayonza","Passion fruits",5,4,0,0,0
+2022,"B","Kayonza","Patchouli",3,3,0,0,0
+2022,"B","Kayonza","Pea",3,3,0,0.64,1.92
+2022,"B","Kayonza","Pepper",5,5,0,0,0
+2022,"B","Kayonza","Pineapple",2,2,0,0,0
+2022,"B","Kayonza","Pumpkin",4,4,0,0,0
+2022,"B","Kayonza","Rosemary",6,4,0,0,0
+2022,"B","Kayonza","Small red bean",1,1,0,0,0
+2022,"B","Kayonza","Sorghum",190,189,0,0.61,5.58
+2022,"B","Kayonza","Soybean",20,20,0,0.79,6.25
+2022,"B","Kayonza","Sugar cane",2,2,0,0,0
+2022,"B","Kayonza","Sun flower",15,14,0,1.01,6.52
+2022,"B","Kayonza","Sweet pepper",2,1,0,2.7,2.7
+2022,"B","Kayonza","Sweet potato",62,58,0,0.26,5
+2022,"B","Kayonza","Taro",17,13,0,0,0
+2022,"B","Kayonza","Tomato",4,4,0,1.42,5.67
+2022,"B","Kayonza","Tree tomato",3,3,0,0.28,0.83
+2022,"B","Kayonza","Vetiver",3,1,0,0,0
+2022,"B","Kayonza","Water melon",1,0,0,,
+2022,"B","Kayonza","Yams",1,1,0,0,0
+2022,"B","Kicukiro","Amaranth",3,3,0,0,0
+2022,"B","Kicukiro","Banana for beer",43,43,0,0.1,2.72
+2022,"B","Kicukiro","Black eggplant",1,1,0,0,0
+2022,"B","Kicukiro","Bush bean",105,104,0,0.48,5
+2022,"B","Kicukiro","Cassava",60,51,0,0,0
+2022,"B","Kicukiro","Chia seeds",2,2,0,0.5,1
+2022,"B","Kicukiro","Climbing bean",3,3,0,0,0
+2022,"B","Kicukiro","Cooking banana",60,60,0,0,0
+2022,"B","Kicukiro","Desmodium",1,1,0,0,0
+2022,"B","Kicukiro","Dessert banana",51,51,0,0.04,2.11
+2022,"B","Kicukiro","Eggplant",2,2,0,1.98,2.99
+2022,"B","Kicukiro","Groundnut",10,10,0,0,0
+2022,"B","Kicukiro","Irish potato",2,2,0,0,0
+2022,"B","Kicukiro","Maize",103,103,0,0.33,10
+2022,"B","Kicukiro","Napia grass",1,1,0,0,0
+2022,"B","Kicukiro","Napia grass for fodder",3,3,0,0,0
+2022,"B","Kicukiro","Orange",1,1,0,0,0
+2022,"B","Kicukiro","Other seasonal crops(specify).",1,1,0,0,0
+2022,"B","Kicukiro","Paddy rice",1,1,0,0.05,0.05
+2022,"B","Kicukiro","Passion fruits",1,1,0,0,0
+2022,"B","Kicukiro","Pumpkin",1,1,0,0,0
+2022,"B","Kicukiro","Sorghum",65,65,1,1.14,21.05
+2022,"B","Kicukiro","Soybean",25,25,0,0.58,7.14
+2022,"B","Kicukiro","Sugar cane",8,7,0,0,0
+2022,"B","Kicukiro","Sweet potato",28,28,0,0.01,0.23
+2022,"B","Kicukiro","Taro",35,34,0,0,0
+2022,"B","Kicukiro","Tomato",4,4,1,6.82,21.93
+2022,"B","Kirehe","Banana for beer",195,195,0,0,0
+2022,"B","Kirehe","Bush bean",273,273,0,0.03,3.33
+2022,"B","Kirehe","Cabbage",1,1,0,0,0
+2022,"B","Kirehe","Carrot",1,1,0,0,0
+2022,"B","Kirehe","Cassava",47,46,0,0.08,3.5
+2022,"B","Kirehe","Chia seeds",15,15,0,0,0
+2022,"B","Kirehe","Climbing bean",143,143,0,0.08,5.26
+2022,"B","Kirehe","Coffee",26,26,0,0,0
+2022,"B","Kirehe","Cooking banana",259,259,0,0,0
+2022,"B","Kirehe","Dessert banana",141,141,0,0,0
+2022,"B","Kirehe","Eggplant",1,1,0,0,0
+2022,"B","Kirehe","French beans",1,1,0,0,0
+2022,"B","Kirehe","Groundnut",31,30,0,0,0
+2022,"B","Kirehe","Irish potato",63,63,0,0,0
+2022,"B","Kirehe","Maize",74,70,0,0,0
+2022,"B","Kirehe","Millet",1,1,0,0,0
+2022,"B","Kirehe","Napia grass for fodder",1,1,0,0,0
+2022,"B","Kirehe","Other perennial crop (Specify).",1,1,0,0,0
+2022,"B","Kirehe","Paddy rice",6,6,0,0.26,1.57
+2022,"B","Kirehe","Passion fruits",2,2,0,0,0
+2022,"B","Kirehe","Pea",8,8,0,0,0
+2022,"B","Kirehe","Sorghum",257,256,0,0.17,3.85
+2022,"B","Kirehe","Soybean",29,29,0,0,0
+2022,"B","Kirehe","Sun flower",11,11,0,0,0
+2022,"B","Kirehe","Sweet pepper",1,1,0,0,0
+2022,"B","Kirehe","Sweet potato",22,18,0,0,0
+2022,"B","Kirehe","Taro",27,26,0,0,0
+2022,"B","Kirehe","Tobacco",1,1,0,1.67,1.67
+2022,"B","Kirehe","Tomato",3,2,0,0,0
+2022,"B","Kirehe","Wheat",1,1,0,0,0
+2022,"B","Muhanga","Amaranth",1,1,0,0,0
+2022,"B","Muhanga","Banana for beer",201,201,0,0,0
+2022,"B","Muhanga","Bush bean",69,68,0,0,0
+2022,"B","Muhanga","Cabbage",3,3,0,0,0
+2022,"B","Muhanga","Carrot",3,3,0,0,0
+2022,"B","Muhanga","Cassava",100,70,0,0,0
+2022,"B","Muhanga","Climbing bean",113,113,0,0,0
+2022,"B","Muhanga","Coffee",9,9,0,0,0
+2022,"B","Muhanga","Cooking banana",102,102,0,0,0
+2022,"B","Muhanga","Dessert banana",132,131,0,0,0
+2022,"B","Muhanga","Eggplant",8,8,0,0,0
+2022,"B","Muhanga","Irish potato",3,3,0,0,0
+2022,"B","Muhanga","Maize",26,25,0,0,0
+2022,"B","Muhanga","Napia grass",4,4,0,0,0
+2022,"B","Muhanga","Napia grass for fodder",7,7,0,0,0
+2022,"B","Muhanga","Other annual crops (specify).",1,1,0,0,0
+2022,"B","Muhanga","Other fodder crop (specify)",1,1,0,0,0
+2022,"B","Muhanga","Other perennial crop (Specify).",1,1,0,0,0
+2022,"B","Muhanga","Paddy rice",3,3,0,0,0
+2022,"B","Muhanga","Passion fruits",1,1,0,0,0
+2022,"B","Muhanga","Pea",5,5,0,0,0
+2022,"B","Muhanga","Pineapple",3,3,0,0,0
+2022,"B","Muhanga","Sorghum",1,1,0,0,0
+2022,"B","Muhanga","Soybean",76,76,0,0,0
+2022,"B","Muhanga","Sugar cane",3,3,0,0,0
+2022,"B","Muhanga","Sweet pepper",1,1,0,0,0
+2022,"B","Muhanga","Sweet potato",124,117,0,0,0
+2022,"B","Muhanga","Taro",92,84,0,0,0
+2022,"B","Muhanga","Tomato",1,0,0,,
+2022,"B","Muhanga","Wheat",1,1,0,0,0
+2022,"B","Musanze","Amaranth",1,1,0,0,0
+2022,"B","Musanze","Banana for beer",28,28,0,0,0
+2022,"B","Musanze","Bush bean",13,12,0,0,0
+2022,"B","Musanze","Cabbage",3,3,0,0,0
+2022,"B","Musanze","Carrot",2,2,0,0,0
+2022,"B","Musanze","Cassava",6,5,0,0,0
+2022,"B","Musanze","Cauliflower",1,1,0,0,0
+2022,"B","Musanze","Climbing bean",184,184,0,0.02,1.63
+2022,"B","Musanze","Cooking banana",36,36,0,0,0
+2022,"B","Musanze","Dessert banana",39,39,0,0,0
+2022,"B","Musanze","Eggplant",10,10,0,0,0
+2022,"B","Musanze","Garlic",3,3,0,0,0
+2022,"B","Musanze","Irish potato",144,143,0,0.11,7.14
+2022,"B","Musanze","Leek",1,1,0,0,0
+2022,"B","Musanze","Maize",132,124,0,0,0
+2022,"B","Musanze","Maize for fodder",4,4,0,0,0
+2022,"B","Musanze","Napia grass for fodder",3,3,0,0,0
+2022,"B","Musanze","Onion",2,2,0,0,0
+2022,"B","Musanze","Pea",15,15,0,0,0
+2022,"B","Musanze","Pumpkin",5,5,0,0,0
+2022,"B","Musanze","Pyrethrum",29,13,0,0,0
+2022,"B","Musanze","Sorghum",26,26,0,0.08,1.41
+2022,"B","Musanze","Soybean",2,2,0,0,0
+2022,"B","Musanze","Sugar cane",13,12,0,0,0
+2022,"B","Musanze","Sweet potato",62,55,0,0,0
+2022,"B","Musanze","Taro",18,16,0,0,0
+2022,"B","Musanze","Tobacco",1,0,0,,
+2022,"B","Musanze","Tomato",4,4,0,1.75,6.06
+2022,"B","Musanze","Tree tomato",6,3,0,0,0
+2022,"B","Musanze","Wheat",14,14,0,0,0
+2022,"B","Ngoma","Amaranth",6,6,0,0,0
+2022,"B","Ngoma","Banana for beer",173,173,0,0,0
+2022,"B","Ngoma","Beet root",1,1,0,0,0
+2022,"B","Ngoma","Bush bean",283,283,0,0.24,2.63
+2022,"B","Ngoma","Cabbage",4,4,0,0,0
+2022,"B","Ngoma","Carrot",3,3,0,0,0
+2022,"B","Ngoma","Cassava",74,72,0,0,0
+2022,"B","Ngoma","Chia seeds",110,109,3,3.08,20
+2022,"B","Ngoma","Climbing bean",54,54,0,0.12,2.91
+2022,"B","Ngoma","Coffee",28,28,0,0.07,0.96
+2022,"B","Ngoma","Cooking banana",239,239,0,0,0
+2022,"B","Ngoma","Dessert banana",152,149,0,0,0
+2022,"B","Ngoma","Eggplant",3,3,0,0,0
+2022,"B","Ngoma","French beans",5,5,0,0,0
+2022,"B","Ngoma","Garlic",1,1,0,0,0
+2022,"B","Ngoma","Groundnut",40,40,0,0.05,0.69
+2022,"B","Ngoma","Irish potato",48,46,0,0,0
+2022,"B","Ngoma","Lemon",1,1,0,0,0
+2022,"B","Ngoma","Maize",123,115,0,0.02,2
+2022,"B","Ngoma","Millet",2,2,0,0,0
+2022,"B","Ngoma","Napia grass for fodder",7,7,0,0,0
+2022,"B","Ngoma","Onion",1,1,0,0,0
+2022,"B","Ngoma","Other annual crops (specify).",4,4,0,0,0
+2022,"B","Ngoma","Other fodder crop (specify)",1,1,0,0,0
+2022,"B","Ngoma","Paddy rice",8,8,0,1.06,3.03
+2022,"B","Ngoma","Passion fruits",2,2,0,0,0
+2022,"B","Ngoma","Pineapple",4,4,0,0,0
+2022,"B","Ngoma","Small red bean",1,1,0,0,0
+2022,"B","Ngoma","Sorghum",119,117,0,0.36,4.76
+2022,"B","Ngoma","Soybean",45,44,0,0.97,6.19
+2022,"B","Ngoma","Sugar cane",1,1,0,0,0
+2022,"B","Ngoma","Sun flower",40,40,0,0.41,6.67
+2022,"B","Ngoma","Sweet pepper",1,1,0,0,0
+2022,"B","Ngoma","Sweet potato",35,31,0,0,0
+2022,"B","Ngoma","Taro",12,12,0,0,0
+2022,"B","Ngoma","Tomato",5,5,0,0,0
+2022,"B","Ngoma","Tree tomato",2,2,0,0,0
+2022,"B","Ngoma","Tripsacum",1,1,0,0,0
+2022,"B","Ngororero","Amaranth",1,1,0,0,0
+2022,"B","Ngororero","Banana for beer",169,169,0,0,0
+2022,"B","Ngororero","Bush bean",22,21,0,0,0
+2022,"B","Ngororero","Cabbage",4,4,0,0,0
+2022,"B","Ngororero","Carrot",2,2,0,0,0
+2022,"B","Ngororero","Cassava",46,26,0,0,0
+2022,"B","Ngororero","Climbing bean",144,144,0,0,0
+2022,"B","Ngororero","Coffee",1,1,0,0,0
+2022,"B","Ngororero","Cooking banana",70,70,0,0,0
+2022,"B","Ngororero","Dessert banana",109,109,0,0,0
+2022,"B","Ngororero","Eggplant",2,2,0,0,0
+2022,"B","Ngororero","Irish potato",46,46,0,0,0
+2022,"B","Ngororero","Maize",100,99,0,0,0
+2022,"B","Ngororero","Napia grass for fodder",2,2,0,0,0
+2022,"B","Ngororero","Passion fruits",1,1,0,0,0
+2022,"B","Ngororero","Pea",9,8,0,0,0
+2022,"B","Ngororero","Pepper",1,1,0,0,0
+2022,"B","Ngororero","Pineapple",1,1,0,0,0
+2022,"B","Ngororero","Sorghum",3,3,0,0,0
+2022,"B","Ngororero","Soybean",60,58,0,0,0
+2022,"B","Ngororero","Sugar cane",9,8,0,0,0
+2022,"B","Ngororero","Sweet potato",118,117,0,0,0
+2022,"B","Ngororero","Taro",60,57,0,0,0
+2022,"B","Ngororero","Tomato",4,4,0,0,0
+2022,"B","Ngororero","Wheat",27,26,0,0,0
+2022,"B","Nyabihu","Avocado",5,2,0,0,0
+2022,"B","Nyabihu","Banana for beer",27,26,0,0,0
+2022,"B","Nyabihu","Bush bean",3,3,0,0,0
+2022,"B","Nyabihu","Cabbage",4,4,0,0,0
+2022,"B","Nyabihu","Carrot",15,15,0,0,0
+2022,"B","Nyabihu","Cassava",18,14,0,0,0
+2022,"B","Nyabihu","Climbing bean",84,83,0,0,0
+2022,"B","Nyabihu","Coffee",2,2,0,0,0
+2022,"B","Nyabihu","Cooking banana",12,11,0,0,0
+2022,"B","Nyabihu","Dessert banana",26,26,0,0,0
+2022,"B","Nyabihu","Irish potato",191,191,0,0.4,13.04
+2022,"B","Nyabihu","Maize",94,93,0,0,0
+2022,"B","Nyabihu","Maize for fodder",15,15,0,0,0
+2022,"B","Nyabihu","Napia grass",1,1,0,0,0
+2022,"B","Nyabihu","Onion",3,3,0,0,0
+2022,"B","Nyabihu","Papaya",1,1,0,0,0
+2022,"B","Nyabihu","Pea",16,16,0,0,0
+2022,"B","Nyabihu","Pyrethrum",35,5,0,0,0
+2022,"B","Nyabihu","Soybean",8,8,0,0,0
+2022,"B","Nyabihu","Sweet potato",104,82,0,0.05,3.96
+2022,"B","Nyabihu","Taro",2,1,0,0,0
+2022,"B","Nyabihu","Tree tomato",7,4,0,0,0
+2022,"B","Nyabihu","Wheat",36,36,0,0,0
+2022,"B","Nyagatare","Avocado",8,8,0,0,0
+2022,"B","Nyagatare","Banana for beer",91,90,0,0,0
+2022,"B","Nyagatare","Brocolli",1,1,0,0,0
+2022,"B","Nyagatare","Bush bean",394,393,0,0.07,9.09
+2022,"B","Nyagatare","Cabbage",1,0,0,,
+2022,"B","Nyagatare","Cassava",25,23,0,0,0
+2022,"B","Nyagatare","Chia seeds",15,15,0,0,0
+2022,"B","Nyagatare","Climbing bean",26,26,0,0,0
+2022,"B","Nyagatare","Coffee",3,2,0,0,0
+2022,"B","Nyagatare","Cooking banana",128,127,0,0,0
+2022,"B","Nyagatare","Dessert banana",97,96,0,0,0
+2022,"B","Nyagatare","Eggplant",2,2,0,0,0
+2022,"B","Nyagatare","French beans",1,1,0,0,0
+2022,"B","Nyagatare","Groundnut",70,70,0,0,0
+2022,"B","Nyagatare","Irish potato",21,21,0,0,0
+2022,"B","Nyagatare","Macadamia",4,3,0,0,0
+2022,"B","Nyagatare","Maize",356,355,0,0.02,3.43
+2022,"B","Nyagatare","Mango",3,3,0,0,0
+2022,"B","Nyagatare","Napia grass",1,1,0,0,0
+2022,"B","Nyagatare","Napia grass for fodder",1,1,0,0,0
+2022,"B","Nyagatare","Onion",4,4,0,0,0
+2022,"B","Nyagatare","Orange",1,1,0,0,0
+2022,"B","Nyagatare","Other fodder crop (specify)",6,6,0,0,0
+2022,"B","Nyagatare","Other seasonal crops(specify).",6,6,0,0,0
+2022,"B","Nyagatare","Paddy rice",7,7,0,1.79,12.5
+2022,"B","Nyagatare","Papaya",1,1,0,0,0
+2022,"B","Nyagatare","Passion fruits",2,2,0,0,0
+2022,"B","Nyagatare","Pea",3,3,0,0,0
+2022,"B","Nyagatare","Pepper",1,1,0,0,0
+2022,"B","Nyagatare","Pineapple",1,1,0,0,0
+2022,"B","Nyagatare","Sorghum",103,101,0,0.04,1.56
+2022,"B","Nyagatare","Soybean",71,71,0,0,0
+2022,"B","Nyagatare","Sugar cane",4,3,0,0,0
+2022,"B","Nyagatare","Sweet potato",19,18,0,0.37,6.67
+2022,"B","Nyagatare","Taro",3,3,0,0,0
+2022,"B","Nyagatare","Tomato",5,5,0,1.4,4.26
+2022,"B","Nyagatare","Tree tomato",2,2,0,0,0
+2022,"B","Nyamagabe","Avocado",1,1,0,0,0
+2022,"B","Nyamagabe","Banana for beer",84,84,0,0,0
+2022,"B","Nyamagabe","Bush bean",7,7,0,0,0
+2022,"B","Nyamagabe","Cabbage",1,1,0,0,0
+2022,"B","Nyamagabe","Cassava",48,38,0,0.01,0.25
+2022,"B","Nyamagabe","Climbing bean",138,138,0,0,0
+2022,"B","Nyamagabe","Coffee",18,18,0,0,0
+2022,"B","Nyamagabe","Cooking banana",29,29,0,0,0
+2022,"B","Nyamagabe","Dessert banana",40,40,0,0,0
+2022,"B","Nyamagabe","Eggplant",6,5,0,0,0
+2022,"B","Nyamagabe","Irish potato",63,63,0,0,0.13
+2022,"B","Nyamagabe","Maize",33,33,0,0,0
+2022,"B","Nyamagabe","Maize for fodder",1,1,0,0,0
+2022,"B","Nyamagabe","Other seasonal crops(specify).",1,1,0,0,0
+2022,"B","Nyamagabe","Paddy rice",6,5,0,0,0
+2022,"B","Nyamagabe","Pea",47,47,0,0,0
+2022,"B","Nyamagabe","Pineapple",2,2,0,0,0
+2022,"B","Nyamagabe","Sorghum",75,75,0,0,0.31
+2022,"B","Nyamagabe","Soybean",41,41,0,0,0
+2022,"B","Nyamagabe","Sweet potato",90,86,0,0,0
+2022,"B","Nyamagabe","Taro",22,21,0,0,0
+2022,"B","Nyamagabe","Tripsacum",1,1,0,0,0
+2022,"B","Nyamagabe","Wheat",37,37,0,0,0
+2022,"B","Nyamasheke","Amaranth",1,1,0,0,0
+2022,"B","Nyamasheke","Avocado",3,3,1,8.74,22.22
+2022,"B","Nyamasheke","Banana for beer",139,137,0,0.19,7.41
+2022,"B","Nyamasheke","Bush bean",43,43,0,0.13,5.56
+2022,"B","Nyamasheke","Cassava",144,125,0,0.21,12.5
+2022,"B","Nyamasheke","Climbing bean",139,139,0,0.13,5.66
+2022,"B","Nyamasheke","Coffee",79,78,0,0.24,9.68
+2022,"B","Nyamasheke","Cooking banana",95,92,0,0,0
+2022,"B","Nyamasheke","Dessert banana",108,107,0,0,0
+2022,"B","Nyamasheke","Eggplant",4,4,0,1.25,5
+2022,"B","Nyamasheke","Groundnut",24,24,0,0.05,1.2
+2022,"B","Nyamasheke","Irish potato",5,5,0,0,0
+2022,"B","Nyamasheke","Macadamia",2,2,0,12.49,12.49
+2022,"B","Nyamasheke","Maize",30,30,0,0,0
+2022,"B","Nyamasheke","Orange",1,1,0,0,0
+2022,"B","Nyamasheke","Other tubers(specify)",1,1,0,0,0
+2022,"B","Nyamasheke","Paddy rice",5,5,0,1.42,2.5
+2022,"B","Nyamasheke","Pea",13,13,0,0,0
+2022,"B","Nyamasheke","Pineapple",1,1,0,0,0
+2022,"B","Nyamasheke","Small red bean",1,1,0,0,0
+2022,"B","Nyamasheke","Sorghum",3,3,0,0,0
+2022,"B","Nyamasheke","Soybean",65,65,0,0.52,12.2
+2022,"B","Nyamasheke","Sugar cane",14,14,0,0,0
+2022,"B","Nyamasheke","Sweet potato",75,72,0,0,0
+2022,"B","Nyamasheke","Taro",5,5,0,0,0
+2022,"B","Nyamasheke","Tomato",2,2,0,3.15,6.29
+2022,"B","Nyamasheke","Tree tomato",2,1,0,0,0
+2022,"B","Nyanza","Amaranth",3,3,0,0,0
+2022,"B","Nyanza","Banana for beer",161,160,0,0,0
+2022,"B","Nyanza","Bush bean",233,233,0,0.1,4.76
+2022,"B","Nyanza","Cassava",179,139,0,0.01,0.74
+2022,"B","Nyanza","Cauliflower",2,2,0,0,0
+2022,"B","Nyanza","Chia seeds",1,1,0,0,0
+2022,"B","Nyanza","Climbing bean",73,73,0,0,0
+2022,"B","Nyanza","Coffee",35,35,0,0,0
+2022,"B","Nyanza","Cooking banana",65,65,0,0,0
+2022,"B","Nyanza","Dessert banana",112,111,0,0,0
+2022,"B","Nyanza","Eggplant",3,3,0,0,0
+2022,"B","Nyanza","French beans",1,1,0,0,0
+2022,"B","Nyanza","Groundnut",32,32,0,0,0
+2022,"B","Nyanza","Irish potato",15,15,0,0,0
+2022,"B","Nyanza","Maize",167,161,0,0,0
+2022,"B","Nyanza","Napia grass",1,1,0,0,0
+2022,"B","Nyanza","Napia grass for fodder",6,6,0,0,0
+2022,"B","Nyanza","Onion",2,2,0,0.58,1.15
+2022,"B","Nyanza","Paddy rice",7,7,0,1.1,2.44
+2022,"B","Nyanza","Pea",2,2,0,0,0
+2022,"B","Nyanza","Pepper",1,1,0,0,0
+2022,"B","Nyanza","Pineapple",2,2,0,0,0
+2022,"B","Nyanza","Small red bean",1,1,0,0,0
+2022,"B","Nyanza","Sorghum",124,124,0,0,0
+2022,"B","Nyanza","Soybean",112,112,0,0.02,2.59
+2022,"B","Nyanza","Sun flower",16,16,0,0,0
+2022,"B","Nyanza","Sweet pepper",1,1,0,0,0
+2022,"B","Nyanza","Sweet potato",68,61,0,0,0
+2022,"B","Nyanza","Taro",62,56,0,0,0
+2022,"B","Nyanza","Tomato",8,8,0,0,0
+2022,"B","Nyanza","Yams",3,3,0,0,0
+2022,"B","Nyarugenge","Amaranth",6,6,0,0,0
+2022,"B","Nyarugenge","Banana for beer",57,56,0,0,0
+2022,"B","Nyarugenge","Bush bean",127,126,0,0.01,0.91
+2022,"B","Nyarugenge","Cabbage",1,1,0,0,0
+2022,"B","Nyarugenge","Cassava",40,23,0,0,0
+2022,"B","Nyarugenge","Chia seeds",1,1,0,0,0
+2022,"B","Nyarugenge","Climbing bean",4,4,0,0,0
+2022,"B","Nyarugenge","Coffee",2,1,0,0,0
+2022,"B","Nyarugenge","Cooking banana",63,62,1,0.37,22.73
+2022,"B","Nyarugenge","Dessert banana",60,57,0,0,0
+2022,"B","Nyarugenge","Eggplant",2,2,0,0,0
+2022,"B","Nyarugenge","Groundnut",5,5,0,0,0
+2022,"B","Nyarugenge","Irish potato",3,3,0,0,0
+2022,"B","Nyarugenge","Maize",100,97,0,0.03,1.67
+2022,"B","Nyarugenge","Mandoline",1,1,0,0,0
+2022,"B","Nyarugenge","Napia grass",2,2,0,0,0
+2022,"B","Nyarugenge","Napia grass for fodder",3,3,0,0,0
+2022,"B","Nyarugenge","Orange",1,1,0,0,0
+2022,"B","Nyarugenge","Pepper",1,1,0,0,0
+2022,"B","Nyarugenge","Sorghum",28,28,0,0.02,0.59
+2022,"B","Nyarugenge","Soybean",22,22,0,0,0
+2022,"B","Nyarugenge","Sweet pepper",1,1,0,0,0
+2022,"B","Nyarugenge","Sweet potato",20,20,0,0,0
+2022,"B","Nyarugenge","Taro",15,14,0,0,0
+2022,"B","Nyarugenge","Tomato",14,13,0,1.29,7.86
+2022,"B","Nyaruguru","Amaranth",1,1,0,0,0
+2022,"B","Nyaruguru","Banana for beer",64,63,0,0.11,2.67
+2022,"B","Nyaruguru","Bush bean",25,25,0,0.21,3.57
+2022,"B","Nyaruguru","Cabbage",3,3,0,0,0
+2022,"B","Nyaruguru","Carrot",1,1,0,0,0
+2022,"B","Nyaruguru","Cassava",86,72,0,0.03,0.63
+2022,"B","Nyaruguru","Chia seeds",1,1,0,3.33,3.33
+2022,"B","Nyaruguru","Climbing bean",123,123,0,0.75,5.95
+2022,"B","Nyaruguru","Coffee",35,34,0,0,0
+2022,"B","Nyaruguru","Cooking banana",45,45,0,0,0
+2022,"B","Nyaruguru","Dessert banana",62,62,0,0.03,1.43
+2022,"B","Nyaruguru","Eggplant",1,1,0,0,0
+2022,"B","Nyaruguru","Groundnut",1,1,0,0,0
+2022,"B","Nyaruguru","Irish potato",56,56,0,0.52,15
+2022,"B","Nyaruguru","Maize",8,8,0,0.54,2.5
+2022,"B","Nyaruguru","Napia grass for fodder",12,12,0,0,0
+2022,"B","Nyaruguru","Pea",19,19,0,0.47,4.55
+2022,"B","Nyaruguru","Sorghum",68,68,0,1.58,10
+2022,"B","Nyaruguru","Soybean",37,37,0,1.34,10
+2022,"B","Nyaruguru","Sugar cane",1,0,0,,
+2022,"B","Nyaruguru","Sweet potato",77,75,0,0.28,8.33
+2022,"B","Nyaruguru","Taro",11,8,0,0,0
+2022,"B","Nyaruguru","Tree tomato",3,2,0,0,0
+2022,"B","Nyaruguru","Wheat",5,5,0,0,0
+2022,"B","Rubavu","Amaranth",1,1,0,0,0
+2022,"B","Rubavu","Banana for beer",54,53,0,0,0
+2022,"B","Rubavu","Beet root",2,2,0,0,0
+2022,"B","Rubavu","Bush bean",23,23,0,0,0
+2022,"B","Rubavu","Cabbage",8,8,0,0,0
+2022,"B","Rubavu","Carrot",10,10,0,0,0
+2022,"B","Rubavu","Cassava",22,22,0,0,0
+2022,"B","Rubavu","Climbing bean",114,114,0,0,0
+2022,"B","Rubavu","Coffee",8,8,0,0,0
+2022,"B","Rubavu","Cooking banana",35,35,0,0,0
+2022,"B","Rubavu","Cucumber",1,0,0,,
+2022,"B","Rubavu","Dessert banana",28,26,0,0,0
+2022,"B","Rubavu","Eggplant",5,5,0,0,0
+2022,"B","Rubavu","Garlic",5,5,0,0,0
+2022,"B","Rubavu","Irish potato",146,145,0,0.07,4.03
+2022,"B","Rubavu","Leek",5,5,0,0,0
+2022,"B","Rubavu","Maize",83,79,0,0,0
+2022,"B","Rubavu","Maize for fodder",5,5,0,0,0
+2022,"B","Rubavu","Napia grass",2,2,0,0,0
+2022,"B","Rubavu","Onion",14,14,1,3.57,50
+2022,"B","Rubavu","Other annual crops (specify).",2,2,0,0,0
+2022,"B","Rubavu","Other fodder crop (specify)",6,6,0,0,0
+2022,"B","Rubavu","Pea",10,10,0,0,0
+2022,"B","Rubavu","Pumpkin",1,1,0,0,0
+2022,"B","Rubavu","Sorghum",9,9,0,0,0
+2022,"B","Rubavu","Soybean",32,32,0,0,0
+2022,"B","Rubavu","Sugar cane",13,13,0,0,0
+2022,"B","Rubavu","Sweet pepper",3,3,0,0,0
+2022,"B","Rubavu","Sweet potato",22,22,0,0,0
+2022,"B","Rubavu","Taro",10,7,0,0,0
+2022,"B","Rubavu","Tomato",1,1,0,0,0
+2022,"B","Ruhango","Amaranth",1,1,0,0,0
+2022,"B","Ruhango","Banana for beer",145,145,1,0.22,31.43
+2022,"B","Ruhango","Beet root",1,1,0,0,0
+2022,"B","Ruhango","Bush bean",193,193,0,0,0
+2022,"B","Ruhango","Carrot",1,1,0,0,0
+2022,"B","Ruhango","Cassava",206,109,0,0,0
+2022,"B","Ruhango","Climbing bean",110,110,1,0.44,48.39
+2022,"B","Ruhango","Coffee",21,20,0,0,0
+2022,"B","Ruhango","Cooking banana",65,64,0,0,0
+2022,"B","Ruhango","Dessert banana",120,120,0,0,0
+2022,"B","Ruhango","Eggplant",3,3,0,0,0
+2022,"B","Ruhango","French beans",1,1,0,0,0
+2022,"B","Ruhango","Groundnut",31,31,0,0,0
+2022,"B","Ruhango","Irish potato",28,27,0,0.06,1.52
+2022,"B","Ruhango","Leek",1,1,0,0,0
+2022,"B","Ruhango","Maize",48,46,0,0,0
+2022,"B","Ruhango","Napia grass",2,2,0,0,0
+2022,"B","Ruhango","Napia grass for fodder",12,11,0,0,0
+2022,"B","Ruhango","Onion",1,1,0,0,0
+2022,"B","Ruhango","Paddy rice",22,22,0,0.42,2.81
+2022,"B","Ruhango","Pea",6,6,0,0,0
+2022,"B","Ruhango","Pepper",3,3,0,0,0
+2022,"B","Ruhango","Pineapple",1,1,0,0,0
+2022,"B","Ruhango","Sorghum",70,70,0,0,0
+2022,"B","Ruhango","Soybean",182,182,0,0.02,4.35
+2022,"B","Ruhango","Sugar cane",9,9,0,0,0
+2022,"B","Ruhango","Sun flower",8,7,0,0,0
+2022,"B","Ruhango","Sweet pepper",1,1,0,0,0
+2022,"B","Ruhango","Sweet potato",70,60,0,0,0
+2022,"B","Ruhango","Taro",55,49,0,0,0
+2022,"B","Ruhango","Tomato",9,8,0,0,0
+2022,"B","Ruhango","Tree tomato",1,1,0,0,0
+2022,"B","Rulindo","Amaranth",5,5,0,0,0
+2022,"B","Rulindo","Banana for beer",119,119,0,0,0
+2022,"B","Rulindo","Beet root",1,1,0,0,0
+2022,"B","Rulindo","Brocolli",1,1,0,0,0
+2022,"B","Rulindo","Bush bean",67,67,0,0,0
+2022,"B","Rulindo","Cabbage",5,5,0,0,0
+2022,"B","Rulindo","Carrot",1,1,0,0,0
+2022,"B","Rulindo","Cassava",93,76,0,0,0
+2022,"B","Rulindo","Celery",1,1,0,3.7,3.7
+2022,"B","Rulindo","Climbing bean",146,146,0,0,0
+2022,"B","Rulindo","Coffee",7,7,0,0,0
+2022,"B","Rulindo","Cooking banana",81,81,0,0,0
+2022,"B","Rulindo","Dessert banana",101,101,0,0,0
+2022,"B","Rulindo","Eggplant",7,7,0,0,0
+2022,"B","Rulindo","Groundnut",1,1,0,0,0
+2022,"B","Rulindo","Irish potato",73,73,0,0.3,10
+2022,"B","Rulindo","Leek",1,1,0,0,0
+2022,"B","Rulindo","Letus",1,1,0,0,0
+2022,"B","Rulindo","Maize",52,52,0,0,0
+2022,"B","Rulindo","Napia grass for fodder",3,2,0,0,0
+2022,"B","Rulindo","Other perennial crop (Specify).",2,2,0,6.45,12.89
+2022,"B","Rulindo","Other seasonal vegetables(specify)",2,2,0,0.28,0.55
+2022,"B","Rulindo","Paddy rice",1,1,0,0.16,0.16
+2022,"B","Rulindo","Pea",12,12,0,0,0
+2022,"B","Rulindo","Pepper",3,2,0,2,4
+2022,"B","Rulindo","Pumpkin",1,1,0,0,0
+2022,"B","Rulindo","Rosemary",1,1,0,0.07,0.07
+2022,"B","Rulindo","Sorghum",137,137,0,0.01,0.59
+2022,"B","Rulindo","Soybean",22,22,0,0,0
+2022,"B","Rulindo","Spinach",2,2,0,0,0
+2022,"B","Rulindo","Sugar cane",1,1,0,0,0
+2022,"B","Rulindo","Sun flower",1,1,0,0,0
+2022,"B","Rulindo","Sweet potato",111,95,0,0,0
+2022,"B","Rulindo","Taro",4,3,0,0,0
+2022,"B","Rulindo","Tobacco",1,1,0,0,0
+2022,"B","Rulindo","Tomato",3,3,0,4.76,14.29
+2022,"B","Rulindo","Tree tomato",3,3,0,0,0
+2022,"B","Rulindo","Wheat",6,6,0,0.04,0.07
+2022,"B","Rusizi","Amaranth",1,1,0,0,0
+2022,"B","Rusizi","Banana for beer",107,105,0,0,0
+2022,"B","Rusizi","Bush bean",201,201,0,0.04,3.85
+2022,"B","Rusizi","Cabbage",1,1,0,0,0
+2022,"B","Rusizi","Cassava",339,309,0,0.06,3.18
+2022,"B","Rusizi","Chia seeds",1,1,0,0,0
+2022,"B","Rusizi","Climbing bean",90,90,0,0.02,1.67
+2022,"B","Rusizi","Coffee",69,69,0,0,0
+2022,"B","Rusizi","Cooking banana",74,74,0,0,0
+2022,"B","Rusizi","Dessert banana",51,48,0,0,0
+2022,"B","Rusizi","Eggplant",2,2,0,0,0
+2022,"B","Rusizi","Groundnut",15,15,0,0,0
+2022,"B","Rusizi","Irish potato",3,3,0,0,0
+2022,"B","Rusizi","Maize",58,54,0,0.04,2
+2022,"B","Rusizi","Napia grass for fodder",1,1,0,0,0
+2022,"B","Rusizi","Orange",8,7,0,0,0
+2022,"B","Rusizi","Other perennial crop (Specify).",1,1,0,0,0
+2022,"B","Rusizi","Other seasonal vegetables(specify)",1,1,0,0,0
+2022,"B","Rusizi","Paddy rice",7,7,0,0.75,2.13
+2022,"B","Rusizi","Passion fruits",3,2,0,0,0
+2022,"B","Rusizi","Pea",6,5,0,0,0
+2022,"B","Rusizi","Pepper",2,2,0,0,0
+2022,"B","Rusizi","Rosemary",1,1,0,0,0
+2022,"B","Rusizi","Sorghum",14,14,0,0.84,11.76
+2022,"B","Rusizi","Soybean",68,68,0,0.11,3.33
+2022,"B","Rusizi","Sugar cane",10,10,0,0,0
+2022,"B","Rusizi","Sweet pepper",1,1,0,0,0
+2022,"B","Rusizi","Sweet potato",64,64,0,0,0
+2022,"B","Rusizi","Taro",48,45,0,0,0
+2022,"B","Rusizi","Tomato",5,5,0,0,0
+2022,"B","Rusizi","Tree tomato",3,3,0,1.04,3.13
+2022,"B","Rusizi","Tripsacum",1,1,0,0,0
+2022,"B","Rusizi","Yams",1,1,0,0,0
+2022,"B","Rutsiro","Avocado",1,1,0,0,0
+2022,"B","Rutsiro","Banana for beer",97,97,0,0,0
+2022,"B","Rutsiro","Bush bean",22,20,0,0,0
+2022,"B","Rutsiro","Cabbage",1,1,0,0,0
+2022,"B","Rutsiro","Cassava",50,40,0,0,0
+2022,"B","Rutsiro","Climbing bean",95,94,0,0.1,6
+2022,"B","Rutsiro","Coffee",41,40,0,0,0
+2022,"B","Rutsiro","Cooking banana",39,39,0,0,0
+2022,"B","Rutsiro","Dessert banana",68,68,0,0,0
+2022,"B","Rutsiro","Eggplant",2,2,0,0,0
+2022,"B","Rutsiro","Irish potato",91,91,0,0.15,3.36
+2022,"B","Rutsiro","Maize",40,39,0,0,0
+2022,"B","Rutsiro","Napia grass",5,5,0,0,0
+2022,"B","Rutsiro","Napia grass for fodder",5,5,0,0,0
+2022,"B","Rutsiro","Passion fruits",5,5,0,0,0
+2022,"B","Rutsiro","Pea",46,46,0,0,0
+2022,"B","Rutsiro","Pineapple",5,5,0,0,0
+2022,"B","Rutsiro","Sorghum",3,3,0,0,0
+2022,"B","Rutsiro","Soybean",44,43,0,0,0
+2022,"B","Rutsiro","Sugar cane",8,8,0,0,0
+2022,"B","Rutsiro","Sun flower",1,1,0,0,0
+2022,"B","Rutsiro","Sweet potato",63,50,0,0,0
+2022,"B","Rutsiro","Taro",26,25,0,0.04,0.88
+2022,"B","Rutsiro","Tree tomato",3,0,0,,
+2022,"B","Rutsiro","Wheat",8,8,0,0,0
+2022,"B","Rwamagana","Amaranth",2,2,0,0,0
+2022,"B","Rwamagana","Avocado",1,1,0,0,0
+2022,"B","Rwamagana","Banana for beer",176,175,0,0,0
+2022,"B","Rwamagana","Bush bean",317,316,0,0,0
+2022,"B","Rwamagana","Cabbage",1,1,0,0,0
+2022,"B","Rwamagana","Carrot",1,1,0,0,0
+2022,"B","Rwamagana","Cassava",77,68,0,0,0
+2022,"B","Rwamagana","Chia seeds",27,27,0,0,0
+2022,"B","Rwamagana","Climbing bean",16,16,0,0,0
+2022,"B","Rwamagana","Coffee",19,19,0,0,0
+2022,"B","Rwamagana","Cooking banana",293,289,1,0.07,20
+2022,"B","Rwamagana","Desmodium",1,1,0,0,0
+2022,"B","Rwamagana","Dessert banana",237,233,0,0,0
+2022,"B","Rwamagana","Eggplant",11,10,0,0,0
+2022,"B","Rwamagana","French beans",1,1,0,0,0
+2022,"B","Rwamagana","Groundnut",51,49,0,0,0
+2022,"B","Rwamagana","Guava",1,1,0,0,0
+2022,"B","Rwamagana","Irish potato",87,85,1,0.43,20
+2022,"B","Rwamagana","Macadamia",7,7,0,0.29,2.04
+2022,"B","Rwamagana","Maize",225,219,0,0,0
+2022,"B","Rwamagana","Mango",1,1,0,0,0
+2022,"B","Rwamagana","Millet",1,1,0,0,0
+2022,"B","Rwamagana","Napia grass",1,1,0,0,0
+2022,"B","Rwamagana","Napia grass for fodder",30,30,0,0,0
+2022,"B","Rwamagana","Onion",2,1,0,0,0
+2022,"B","Rwamagana","Other annual crops (specify).",1,1,0,0,0
+2022,"B","Rwamagana","Other fodder crop (specify)",9,8,0,0,0
+2022,"B","Rwamagana","Other perennial crop (Specify).",2,2,0,0,0
+2022,"B","Rwamagana","Other seasonal vegetables(specify)",1,1,0,0,0
+2022,"B","Rwamagana","Paddy rice",8,8,0,0,0
+2022,"B","Rwamagana","Papaya",2,2,0,0,0
+2022,"B","Rwamagana","Passion fruits",8,6,0,0.11,0.67
+2022,"B","Rwamagana","Pea",7,7,0,0,0
+2022,"B","Rwamagana","Pineapple",4,4,0,0,0
+2022,"B","Rwamagana","Pumpkin",3,3,0,0,0
+2022,"B","Rwamagana","Sorghum",273,271,1,0.18,50
+2022,"B","Rwamagana","Soybean",27,27,0,0,0
+2022,"B","Rwamagana","Sun flower",2,2,0,0,0
+2022,"B","Rwamagana","Sweet pepper",6,6,1,7.14,42.86
+2022,"B","Rwamagana","Sweet potato",86,63,0,0,0
+2022,"B","Rwamagana","Taro",38,32,0,0,0
+2022,"B","Rwamagana","Tomato",9,9,0,0.99,6.67
+2022,"B","Rwamagana","Tree tomato",2,2,0,0,0
+2024,"B","Bugesera","Avocado",1,1,0,0,0
+2024,"B","Bugesera","Banana for beer",140,140,0,0.18,16.28
+2024,"B","Bugesera","Bush bean",503,503,0,0.12,11.11
+2024,"B","Bugesera","Cabbage",1,1,0,0,0
+2024,"B","Bugesera","Cassava",182,166,0,0,0
+2024,"B","Bugesera","Cauliflower",1,1,0,0,0
+2024,"B","Bugesera","Celery",1,1,0,0,0
+2024,"B","Bugesera","Climbing bean",7,7,0,0,0
+2024,"B","Bugesera","Coffee",10,10,0,0,0
+2024,"B","Bugesera","Cooking banana",152,149,0,0,0
+2024,"B","Bugesera","Cucumber",1,1,0,0,0
+2024,"B","Bugesera","Dessert banana",127,127,0,0,0
+2024,"B","Bugesera","Eggplant",3,3,0,0,0
+2024,"B","Bugesera","French beans",4,4,0,0,0
+2024,"B","Bugesera","Groundnut",165,165,0,0.01,1.9
+2024,"B","Bugesera","Irish potato",29,29,0,0.34,10
+2024,"B","Bugesera","Leek",1,1,0,0,0
+2024,"B","Bugesera","Lemon",2,2,0,0,0
+2024,"B","Bugesera","Macadamia",8,8,0,0,0
+2024,"B","Bugesera","Maize",418,418,0,0.01,3
+2024,"B","Bugesera","Maize for fodder",2,2,0,0,0
+2024,"B","Bugesera","Mandoline",1,1,0,0,0
+2024,"B","Bugesera","Mango",2,2,0,0,0
+2024,"B","Bugesera","Napia grass for fodder",11,11,0,0,0
+2024,"B","Bugesera","Onion",2,2,0,0,0
+2024,"B","Bugesera","Orange",4,4,0,0,0
+2024,"B","Bugesera","Other annual crops (specify).",3,2,0,0,0
+2024,"B","Bugesera","Other fodder crop (specify)",13,13,0,0,0
+2024,"B","Bugesera","Other perennial crop (Specify).",3,3,0,2.33,6.98
+2024,"B","Bugesera","Other pulse(specify)",1,1,0,0,0
+2024,"B","Bugesera","Other seasonal crops(specify).",1,1,0,0,0
+2024,"B","Bugesera","Paddy rice",16,16,0,0.6,2.26
+2024,"B","Bugesera","Papaya",1,1,0,0,0
+2024,"B","Bugesera","Pea",3,3,0,0,0
+2024,"B","Bugesera","Pepper",1,1,0,0,0
+2024,"B","Bugesera","Sorghum",108,108,0,0.26,13.51
+2024,"B","Bugesera","Soybean",35,35,0,0.15,5.31
+2024,"B","Bugesera","Sun flower",11,11,0,0,0
+2024,"B","Bugesera","Sweet potato",46,43,0,0.15,6.25
+2024,"B","Bugesera","Taro",30,30,0,0,0
+2024,"B","Bugesera","Tomato",8,8,0,0.09,0.71
+2024,"B","Bugesera","Yams",1,1,0,0,0
+2024,"B","Burera","Amaranth",1,1,0,0,0
+2024,"B","Burera","Avocado",1,1,0,0,0
+2024,"B","Burera","Banana for beer",24,24,0,0,0
+2024,"B","Burera","Bush bean",20,20,0,0,0
+2024,"B","Burera","Cabbage",2,2,0,0,0
+2024,"B","Burera","Carrot",4,4,0,0,0
+2024,"B","Burera","Cassava",4,3,0,0,0
+2024,"B","Burera","Climbing bean",211,211,0,0,0
+2024,"B","Burera","Cooking banana",62,61,0,0,0
+2024,"B","Burera","Dessert banana",11,11,0,0,0
+2024,"B","Burera","Garlic",1,1,0,0,0
+2024,"B","Burera","Irish potato",123,123,0,0.04,4.76
+2024,"B","Burera","Maize",91,91,0,0,0
+2024,"B","Burera","Napia grass",4,4,0,0,0
+2024,"B","Burera","Napia grass for fodder",9,9,0,0,0
+2024,"B","Burera","Pea",41,41,0,0,0
+2024,"B","Burera","Pumpkin",1,1,0,0,0
+2024,"B","Burera","Sorghum",118,118,0,0,0
+2024,"B","Burera","Soybean",1,1,0,0,0
+2024,"B","Burera","Sun flower",1,1,0,0,0
+2024,"B","Burera","Sweet potato",162,145,0,0,0
+2024,"B","Burera","Taro",4,3,0,0,0
+2024,"B","Burera","Tomato",2,2,0,0,0
+2024,"B","Burera","Wheat",17,17,0,0,0
+2024,"B","Gakenke","Amaranth",1,1,0,0,0
+2024,"B","Gakenke","Banana for beer",160,158,1,1.24,35.47
+2024,"B","Gakenke","Bush bean",33,33,0,0.43,4.13
+2024,"B","Gakenke","Cabbage",4,4,0,0,0
+2024,"B","Gakenke","Cassava",78,56,0,0.08,1.67
+2024,"B","Gakenke","Climbing bean",201,201,0,0.31,3.41
+2024,"B","Gakenke","Coffee",29,28,0,0,0
+2024,"B","Gakenke","Cooking banana",115,114,0,0,0
+2024,"B","Gakenke","Dessert banana",138,137,1,0.49,42.42
+2024,"B","Gakenke","Eggplant",5,5,0,0,0
+2024,"B","Gakenke","Groundnut",1,1,0,0,0
+2024,"B","Gakenke","Irish potato",32,32,0,0.28,5.88
+2024,"B","Gakenke","Maize",53,53,0,0.59,7.14
+2024,"B","Gakenke","Napia grass",2,1,0,0,0
+2024,"B","Gakenke","Napia grass for fodder",4,4,0,0,0
+2024,"B","Gakenke","Paddy rice",2,2,0,2.07,3.31
+2024,"B","Gakenke","Pea",14,14,0,0,0
+2024,"B","Gakenke","Pineapple",7,7,0,0,0
+2024,"B","Gakenke","Sorghum",6,6,0,2.88,8.33
+2024,"B","Gakenke","Soybean",17,17,0,0.2,1.82
+2024,"B","Gakenke","Spinach",1,1,0,0,0
+2024,"B","Gakenke","Sugar cane",29,29,0,0,0
+2024,"B","Gakenke","Sweet pepper",2,2,0,0,0
+2024,"B","Gakenke","Sweet potato",169,161,0,0.03,2.78
+2024,"B","Gakenke","Taro",62,57,0,0.08,4.62
+2024,"B","Gakenke","Tomato",1,1,0,0,0
+2024,"B","Gakenke","Wheat",2,2,0,0,0
+2024,"B","Gasabo","Amaranth",5,5,0,0,0
+2024,"B","Gasabo","Avocado",6,6,0,0,0
+2024,"B","Gasabo","Banana for beer",85,85,0,0.09,7.62
+2024,"B","Gasabo","Bush bean",149,149,0,0.01,0.41
+2024,"B","Gasabo","Cabbage",3,3,0,0,0
+2024,"B","Gasabo","Carrot",1,1,0,0,0
+2024,"B","Gasabo","Cassava",109,92,0,0,0
+2024,"B","Gasabo","Climbing bean",18,18,0,0,0
+2024,"B","Gasabo","Coffee",5,5,0,0,0
+2024,"B","Gasabo","Cooking banana",111,111,0,0,0
+2024,"B","Gasabo","Cucumber",1,1,0,0,0
+2024,"B","Gasabo","Dessert banana",110,109,0,0,0
+2024,"B","Gasabo","Eggplant",12,12,0,0.34,3.08
+2024,"B","Gasabo","French beans",4,4,0,0.02,0.09
+2024,"B","Gasabo","Groundnut",16,16,0,0,0
+2024,"B","Gasabo","Irish potato",19,19,0,0.57,8.06
+2024,"B","Gasabo","Macadamia",3,3,0,0,0
+2024,"B","Gasabo","Maize",132,132,0,0.07,2
+2024,"B","Gasabo","Maize for fodder",5,5,0,0.01,0.03
+2024,"B","Gasabo","Napia grass for fodder",16,16,0,0,0
+2024,"B","Gasabo","Onion",1,1,0,0,0
+2024,"B","Gasabo","Orange",1,1,0,0,0
+2024,"B","Gasabo","Other annual crops (specify).",1,1,0,0,0
+2024,"B","Gasabo","Other fodder crop (specify)",8,8,0,0,0
+2024,"B","Gasabo","Paddy rice",4,4,0,0.45,1.67
+2024,"B","Gasabo","Papaya",1,1,0,0,0
+2024,"B","Gasabo","Passion fruits",1,1,0,0,0
+2024,"B","Gasabo","Pea",2,2,0,0,0
+2024,"B","Gasabo","Pepper",1,1,0,0,0
+2024,"B","Gasabo","Pumpkin",2,2,0,0,0
+2024,"B","Gasabo","Sorghum",101,101,0,0.16,3.33
+2024,"B","Gasabo","Soybean",29,29,0,0.01,0.06
+2024,"B","Gasabo","Soybean for fodder",1,1,0,0.06,0.06
+2024,"B","Gasabo","Sugar cane",6,6,0,0,0
+2024,"B","Gasabo","Sweet pepper",4,4,0,0,0
+2024,"B","Gasabo","Sweet potato",93,93,0,0,0
+2024,"B","Gasabo","Taro",8,6,0,0,0
+2024,"B","Gasabo","Tomato",3,3,0,0.77,2.31
+2024,"B","Gatsibo","Banana for beer",134,133,0,0,0
+2024,"B","Gatsibo","Bush bean",368,368,0,0.14,5
+2024,"B","Gatsibo","Cabbage",2,2,0,4.17,8.33
+2024,"B","Gatsibo","Cassava",68,68,0,0,0
+2024,"B","Gatsibo","Chia seeds",1,1,0,0,0
+2024,"B","Gatsibo","Climbing bean",64,64,0,0.27,2.78
+2024,"B","Gatsibo","Coffee",34,34,0,0,0
+2024,"B","Gatsibo","Cooking banana",252,251,0,0.01,0.5
+2024,"B","Gatsibo","Dessert banana",184,184,0,0,0
+2024,"B","Gatsibo","Eggplant",2,2,0,0,0
+2024,"B","Gatsibo","French beans",1,1,0,0,0
+2024,"B","Gatsibo","Groundnut",64,64,0,0.04,2.73
+2024,"B","Gatsibo","Irish potato",55,55,0,1.07,13.89
+2024,"B","Gatsibo","Maize",276,276,0,0.2,7.89
+2024,"B","Gatsibo","Millet",1,1,0,0,0
+2024,"B","Gatsibo","Napia grass",2,2,0,0,0
+2024,"B","Gatsibo","Napia grass for fodder",8,8,0,0,0
+2024,"B","Gatsibo","Other fodder crop (specify)",2,2,0,0,0
+2024,"B","Gatsibo","Paddy rice",7,7,0,1.02,4.55
+2024,"B","Gatsibo","Pea",1,1,0,0,0
+2024,"B","Gatsibo","Pepper",1,1,0,0,0
+2024,"B","Gatsibo","Pumpkin",1,1,0,0,0
+2024,"B","Gatsibo","Sorghum",161,161,1,0.39,23.95
+2024,"B","Gatsibo","Soybean",33,33,0,0.23,4.17
+2024,"B","Gatsibo","Sugar cane",1,1,0,0,0
+2024,"B","Gatsibo","Sun flower",1,1,0,0,0
+2024,"B","Gatsibo","Sweet pepper",1,1,0,0,0
+2024,"B","Gatsibo","Sweet potato",91,80,0,0,0
+2024,"B","Gatsibo","Taro",20,18,0,0,0
+2024,"B","Gatsibo","Tomato",11,11,0,1,4.41
+2024,"B","Gicumbi","Amaranth",3,3,0,0,0
+2024,"B","Gicumbi","Avocado",1,1,0,0,0
+2024,"B","Gicumbi","Banana for beer",101,101,0,0,0
+2024,"B","Gicumbi","Bush bean",81,81,0,0.14,2.33
+2024,"B","Gicumbi","Cabbage",5,5,0,0.83,3.85
+2024,"B","Gicumbi","Carrot",2,2,0,0,0
+2024,"B","Gicumbi","Cassava",38,32,0,0.06,1.79
+2024,"B","Gicumbi","Climbing bean",211,211,0,0.24,9.09
+2024,"B","Gicumbi","Coffee",8,8,0,0,0
+2024,"B","Gicumbi","Cooking banana",101,100,0,0,0
+2024,"B","Gicumbi","Dessert banana",129,129,0,0.1,6.62
+2024,"B","Gicumbi","Eggplant",3,3,0,0,0
+2024,"B","Gicumbi","Groundnut",18,18,0,0,0
+2024,"B","Gicumbi","Guava",1,1,0,10.94,10.94
+2024,"B","Gicumbi","Irish potato",70,70,0,0.44,6.58
+2024,"B","Gicumbi","Maize",105,105,0,0.06,4.55
+2024,"B","Gicumbi","Napia grass",1,1,0,0,0
+2024,"B","Gicumbi","Napia grass for fodder",13,13,0,0,0
+2024,"B","Gicumbi","Onion",6,6,0,0.45,2.67
+2024,"B","Gicumbi","Other fodder crop (specify)",1,1,0,0,0
+2024,"B","Gicumbi","Other seasonal crops(specify).",1,1,0,0,0
+2024,"B","Gicumbi","Other seasonal vegetables(specify)",1,1,0,0,0
+2024,"B","Gicumbi","Passion fruits",2,2,0,0,0
+2024,"B","Gicumbi","Pea",28,28,0,0,0
+2024,"B","Gicumbi","Sorghum",204,204,0,0.37,10
+2024,"B","Gicumbi","Soybean",9,9,0,0,0
+2024,"B","Gicumbi","Sugar cane",2,2,0,0,0
+2024,"B","Gicumbi","Sun flower",1,1,0,0,0
+2024,"B","Gicumbi","Sweet potato",169,152,0,0.27,12.5
+2024,"B","Gicumbi","Taro",7,5,0,0,0
+2024,"B","Gicumbi","Tomato",2,2,0,0,0
+2024,"B","Gicumbi","Tree tomato",2,2,0,0,0
+2024,"B","Gicumbi","Wheat",18,18,0,0.56,6.25
+2024,"B","Gisagara","Amaranth",1,1,0,0,0
+2024,"B","Gisagara","Banana for beer",137,137,0,0,0
+2024,"B","Gisagara","Bush bean",297,297,0,0.5,6.25
+2024,"B","Gisagara","Cassava",223,197,0,0,0
+2024,"B","Gisagara","Climbing bean",75,75,0,0.81,6.25
+2024,"B","Gisagara","Coffee",22,22,0,0,0
+2024,"B","Gisagara","Cooking banana",56,56,0,0,0
+2024,"B","Gisagara","Dessert banana",116,116,0,0,0
+2024,"B","Gisagara","Eggplant",3,3,0,0,0
+2024,"B","Gisagara","Groundnut",20,20,0,0,0
+2024,"B","Gisagara","Irish potato",1,1,0,0,0
+2024,"B","Gisagara","Maize",136,136,0,0.14,7.63
+2024,"B","Gisagara","Onion",1,1,0,0,0
+2024,"B","Gisagara","Other pulse(specify)",1,1,0,0,0
+2024,"B","Gisagara","Paddy rice",22,22,0,0.6,3.77
+2024,"B","Gisagara","Pepper",1,1,0,0,0
+2024,"B","Gisagara","Pineapple",1,0,0,,
+2024,"B","Gisagara","Sorghum",99,99,0,0.11,2.63
+2024,"B","Gisagara","Soybean",59,59,0,0.27,9.09
+2024,"B","Gisagara","Sun flower",52,52,1,0.6,20
+2024,"B","Gisagara","Sweet potato",120,110,0,0,0
+2024,"B","Gisagara","Taro",39,39,0,0,0
+2024,"B","Gisagara","Tomato",5,5,0,1.3,6.25
+2024,"B","Gisagara","Yams",1,1,0,0,0
+2024,"B","Huye","Amaranth",4,4,0,0,0
+2024,"B","Huye","Avocado",1,1,0,0,0
+2024,"B","Huye","Banana for beer",68,68,0,0,0
+2024,"B","Huye","Bush bean",144,144,0,0.28,10
+2024,"B","Huye","Cassava",84,67,0,0,0
+2024,"B","Huye","Climbing bean",132,132,0,0.16,2.67
+2024,"B","Huye","Coffee",29,29,0,0,0
+2024,"B","Huye","Cooking banana",49,49,0,0,0
+2024,"B","Huye","Dessert banana",54,54,1,0.54,29.03
+2024,"B","Huye","Eggplant",8,8,0,0,0
+2024,"B","Huye","French beans",1,1,0,0,0
+2024,"B","Huye","Groundnut",7,7,0,0,0
+2024,"B","Huye","Irish potato",6,6,0,0,0
+2024,"B","Huye","Maize",79,79,0,0.02,0.5
+2024,"B","Huye","Napia grass for fodder",2,2,0,0,0
+2024,"B","Huye","Orange",1,1,0,0,0
+2024,"B","Huye","Other fodder crop (specify)",1,1,0,0,0
+2024,"B","Huye","Other seasonal vegetables(specify)",1,1,0,0,0
+2024,"B","Huye","Paddy rice",25,25,0,0.91,2.51
+2024,"B","Huye","Passion fruits",1,1,0,0,0
+2024,"B","Huye","Pea",13,13,0,0,0
+2024,"B","Huye","Pepper",1,1,0,0,0
+2024,"B","Huye","Pineapple",1,1,0,0,0
+2024,"B","Huye","Pumpkin",2,2,0,0,0
+2024,"B","Huye","Sorghum",122,122,0,0.1,3.13
+2024,"B","Huye","Soybean",71,71,0,0.46,10
+2024,"B","Huye","Sun flower",17,17,0,0,0
+2024,"B","Huye","Sweet potato",101,101,0,0.08,8.33
+2024,"B","Huye","Taro",5,5,0,0,0
+2024,"B","Huye","Tobacco",1,1,0,0,0
+2024,"B","Huye","Tomato",4,4,0,2.78,11.11
+2024,"B","Huye","Tree tomato",1,1,0,0,0
+2024,"B","Huye","Yams",1,1,0,0,0
+2024,"B","Kamonyi","Avocado",1,1,0,0,0
+2024,"B","Kamonyi","Banana for beer",186,185,6,1.43,48.28
+2024,"B","Kamonyi","Bush bean",241,241,0,0.24,6.67
+2024,"B","Kamonyi","Cabbage",1,1,0,0,0
+2024,"B","Kamonyi","Carrot",2,2,0,0,0
+2024,"B","Kamonyi","Cassava",157,110,0,0.01,1.11
+2024,"B","Kamonyi","Climbing bean",79,79,0,0.18,4.38
+2024,"B","Kamonyi","Coffee",29,29,0,0.43,4.76
+2024,"B","Kamonyi","Cooking banana",82,82,0,0,0
+2024,"B","Kamonyi","Desmodium",1,0,0,,
+2024,"B","Kamonyi","Dessert banana",111,111,0,0,0
+2024,"B","Kamonyi","Eggplant",2,2,0,0.98,1.96
+2024,"B","Kamonyi","Groundnut",51,51,0,0.28,9.09
+2024,"B","Kamonyi","Irish potato",9,9,0,0,0
+2024,"B","Kamonyi","Maize",135,135,0,0.08,4.76
+2024,"B","Kamonyi","Napia grass",1,1,0,0,0
+2024,"B","Kamonyi","Onion",1,1,0,0,0
+2024,"B","Kamonyi","Other perennial crop (Specify).",1,1,0,0,0
+2024,"B","Kamonyi","Paddy rice",3,3,0,0.41,0.9
+2024,"B","Kamonyi","Pea",6,6,0,0,0
+2024,"B","Kamonyi","Pepper",1,1,0,0,0
+2024,"B","Kamonyi","Pineapple",1,1,0,0,0
+2024,"B","Kamonyi","Pumpkin",2,2,0,0,0
+2024,"B","Kamonyi","Sorghum",78,78,0,0.22,3.7
+2024,"B","Kamonyi","Soybean",94,94,0,0.17,9.09
+2024,"B","Kamonyi","Sugar cane",4,3,0,0,0
+2024,"B","Kamonyi","Sweet pepper",2,2,0,1,2
+2024,"B","Kamonyi","Sweet potato",137,133,1,0.51,33.33
+2024,"B","Kamonyi","Taro",39,36,0,0,0
+2024,"B","Kamonyi","Tomato",12,12,2,7.32,21.25
+2024,"B","Karongi","Amaranth",1,1,0,0,0
+2024,"B","Karongi","Banana for beer",192,190,1,0.8,21.98
+2024,"B","Karongi","Bush bean",53,53,0,0.26,6.25
+2024,"B","Karongi","Cabbage",2,2,0,0,0
+2024,"B","Karongi","Carrot",1,1,0,0,0
+2024,"B","Karongi","Cassava",79,60,0,0,0
+2024,"B","Karongi","Climbing bean",202,202,0,0.29,9.09
+2024,"B","Karongi","Coffee",18,18,0,0,0
+2024,"B","Karongi","Cooking banana",53,53,0,0,0
+2024,"B","Karongi","Dessert banana",77,76,0,0.03,2.17
+2024,"B","Karongi","Eggplant",11,11,0,0,0
+2024,"B","Karongi","Groundnut",4,4,0,0,0
+2024,"B","Karongi","Irish potato",8,6,0,0,0
+2024,"B","Karongi","Macadamia",3,3,0,0,0
+2024,"B","Karongi","Maize",34,34,0,0,0
+2024,"B","Karongi","Napia grass for fodder",13,13,0,0,0
+2024,"B","Karongi","Papaya",1,0,0,,
+2024,"B","Karongi","Passion fruits",2,2,0,0,0
+2024,"B","Karongi","Pea",13,13,0,0,0
+2024,"B","Karongi","Pineapple",1,1,0,0,0
+2024,"B","Karongi","Pumpkin",1,1,0,0,0
+2024,"B","Karongi","Sorghum",50,50,0,0.3,4.76
+2024,"B","Karongi","Soybean",63,63,0,0.08,4.76
+2024,"B","Karongi","Sweet pepper",2,2,0,0,0
+2024,"B","Karongi","Sweet potato",156,144,0,0.02,2.7
+2024,"B","Karongi","Taro",44,40,0,0,0
+2024,"B","Karongi","Tomato",1,1,0,0,0
+2024,"B","Karongi","Tree tomato",1,1,0,0,0
+2024,"B","Karongi","Tripsacum",2,2,0,0,0
+2024,"B","Karongi","Wheat",3,3,0,0,0
+2024,"B","Kayonza","Avocado",12,12,0,0,0
+2024,"B","Kayonza","Banana for beer",83,83,0,0,0
+2024,"B","Kayonza","Beet root",1,1,0,0,0
+2024,"B","Kayonza","Bush bean",266,266,0,0.11,2.22
+2024,"B","Kayonza","Cassava",124,122,0,0,0
+2024,"B","Kayonza","Chia seeds",2,2,0,0,0
+2024,"B","Kayonza","Climbing bean",5,5,0,0.07,0.33
+2024,"B","Kayonza","Coffee",11,11,0,0,0
+2024,"B","Kayonza","Cooking banana",149,149,1,0.24,35.62
+2024,"B","Kayonza","Dessert banana",103,103,0,0,0
+2024,"B","Kayonza","Eggplant",1,1,0,0,0
+2024,"B","Kayonza","French beans",1,1,0,0.63,0.63
+2024,"B","Kayonza","Geranium",2,2,0,0,0
+2024,"B","Kayonza","Groundnut",28,28,0,0,0
+2024,"B","Kayonza","Irish potato",33,33,0,0,0
+2024,"B","Kayonza","Lemongrass",7,7,0,0,0
+2024,"B","Kayonza","Levendine",1,1,0,0,0
+2024,"B","Kayonza","Maize",158,158,0,0.02,1.25
+2024,"B","Kayonza","Mandoline",1,1,0,0,0
+2024,"B","Kayonza","Millet",2,2,0,0,0
+2024,"B","Kayonza","Napia grass",1,1,0,0,0
+2024,"B","Kayonza","Napia grass for fodder",8,8,0,0,0
+2024,"B","Kayonza","Onion",1,1,0,0,0
+2024,"B","Kayonza","Orange",1,1,0,0,0
+2024,"B","Kayonza","Other fodder crop (specify)",2,2,0,0,0
+2024,"B","Kayonza","Other seasonal crops(specify).",1,1,0,0,0
+2024,"B","Kayonza","Paddy rice",19,19,0,1.06,9.57
+2024,"B","Kayonza","Palm",6,6,0,0,0
+2024,"B","Kayonza","Papaya",3,3,0,0,0
+2024,"B","Kayonza","Patchouli",5,5,0,0,0
+2024,"B","Kayonza","Pea",2,2,0,0,0
+2024,"B","Kayonza","Pepper",10,10,0,0,0
+2024,"B","Kayonza","Pineapple",1,1,0,0,0
+2024,"B","Kayonza","Rosemary",8,8,0,0,0
+2024,"B","Kayonza","Sorghum",179,179,0,0.13,3.85
+2024,"B","Kayonza","Soybean",11,11,0,0,0
+2024,"B","Kayonza","Sun flower",3,3,0,0,0
+2024,"B","Kayonza","Sweet potato",37,37,0,0,0
+2024,"B","Kayonza","Taro",15,15,0,0,0
+2024,"B","Kayonza","Tobacco",1,1,0,0,0
+2024,"B","Kayonza","Tomato",3,3,0,0.63,1.89
+2024,"B","Kayonza","Water melon",2,2,0,0,0
+2024,"B","Kicukiro","Amaranth",2,2,0,0,0
+2024,"B","Kicukiro","Avocado",2,2,0,0,0
+2024,"B","Kicukiro","Banana for beer",50,50,0,0.2,4.76
+2024,"B","Kicukiro","Bush bean",108,108,0,0.07,1.93
+2024,"B","Kicukiro","Cassava",61,60,1,0.95,23.81
+2024,"B","Kicukiro","Climbing bean",2,2,0,0,0
+2024,"B","Kicukiro","Coffee",1,1,0,0,0
+2024,"B","Kicukiro","Cooking banana",48,48,0,0,0
+2024,"B","Kicukiro","Dessert banana",46,46,0,0.26,5.17
+2024,"B","Kicukiro","Eggplant",2,2,0,0,0
+2024,"B","Kicukiro","French beans",1,1,0,0,0
+2024,"B","Kicukiro","Groundnut",9,9,0,0,0
+2024,"B","Kicukiro","Macadamia",2,1,0,0,0
+2024,"B","Kicukiro","Maize",73,73,0,0.09,2.35
+2024,"B","Kicukiro","Napia grass",1,1,0,0,0
+2024,"B","Kicukiro","Napia grass for fodder",4,4,0,0,0
+2024,"B","Kicukiro","Paddy rice",1,1,0,0,0
+2024,"B","Kicukiro","Sorghum",41,41,0,0.78,13.89
+2024,"B","Kicukiro","Soybean",10,10,0,0,0
+2024,"B","Kicukiro","Sun flower",1,1,0,0,0
+2024,"B","Kicukiro","Sweet potato",9,9,0,0,0
+2024,"B","Kicukiro","Taro",61,61,0,0,0
+2024,"B","Kicukiro","Tomato",2,2,0,2.02,2.61
+2024,"B","Kirehe","Avocado",1,1,0,0,0
+2024,"B","Kirehe","Banana for beer",174,174,1,0.29,31.71
+2024,"B","Kirehe","Bush bean",279,279,0,0.26,10
+2024,"B","Kirehe","Carrot",1,1,0,0,0
+2024,"B","Kirehe","Cassava",81,81,0,0,0.34
+2024,"B","Kirehe","Chia seeds",4,4,0,0,0
+2024,"B","Kirehe","Climbing bean",216,216,0,0.2,7.14
+2024,"B","Kirehe","Coffee",58,58,0,0,0
+2024,"B","Kirehe","Cooking banana",250,250,0,0,0
+2024,"B","Kirehe","Dessert banana",131,130,0,0,0
+2024,"B","Kirehe","Eggplant",1,1,0,0,0
+2024,"B","Kirehe","French beans",1,1,0,0.33,0.33
+2024,"B","Kirehe","Groundnut",45,45,0,0,0
+2024,"B","Kirehe","Irish potato",53,53,0,0.24,12.5
+2024,"B","Kirehe","Maize",78,78,0,0.07,5.56
+2024,"B","Kirehe","Napia grass for fodder",1,1,0,0,0
+2024,"B","Kirehe","Paddy rice",6,6,0,0.72,4.24
+2024,"B","Kirehe","Pea",4,4,0,0,0
+2024,"B","Kirehe","Pepper",6,6,0,0,0
+2024,"B","Kirehe","Pineapple",2,2,0,0,0
+2024,"B","Kirehe","Sorghum",148,148,0,0.13,3.33
+2024,"B","Kirehe","Soybean",16,16,0,1.17,16.67
+2024,"B","Kirehe","Sun flower",10,10,0,0,0
+2024,"B","Kirehe","Sweet potato",30,28,0,0,0
+2024,"B","Kirehe","Taro",70,68,0,0,0
+2024,"B","Kirehe","Tomato",2,2,0,0,0
+2024,"B","Kirehe","Tree tomato",1,0,0,,
+2024,"B","Kirehe","Wheat",1,1,0,0.2,0.2
+2024,"B","Muhanga","Avocado",2,2,0,0,0
+2024,"B","Muhanga","Banana for beer",239,239,4,1.29,25.81
+2024,"B","Muhanga","Bush bean",98,98,0,0,0
+2024,"B","Muhanga","Cabbage",2,2,0,0,0
+2024,"B","Muhanga","Carrot",1,1,0,0,0
+2024,"B","Muhanga","Cassava",137,92,0,0,0.13
+2024,"B","Muhanga","Climbing bean",119,119,0,0,0
+2024,"B","Muhanga","Coffee",18,18,0,0,0
+2024,"B","Muhanga","Cooking banana",120,120,0,0,0
+2024,"B","Muhanga","Dessert banana",148,147,3,0.88,23.81
+2024,"B","Muhanga","Eggplant",5,5,0,0,0
+2024,"B","Muhanga","Groundnut",3,3,0,0,0
+2024,"B","Muhanga","Irish potato",10,10,0,0,0
+2024,"B","Muhanga","Maize",47,47,0,0,0
+2024,"B","Muhanga","Napia grass for fodder",12,12,0,0,0
+2024,"B","Muhanga","Onion",4,4,0,0,0
+2024,"B","Muhanga","Paddy rice",11,11,0,0.18,2
+2024,"B","Muhanga","Passion fruits",1,0,0,,
+2024,"B","Muhanga","Pea",12,12,0,0,0
+2024,"B","Muhanga","Pineapple",3,3,0,0,0
+2024,"B","Muhanga","Pumpkin",3,3,0,0,0
+2024,"B","Muhanga","Small red bean",1,1,0,0,0
+2024,"B","Muhanga","Sorghum",2,2,0,0,0
+2024,"B","Muhanga","Soybean",91,91,0,0,0
+2024,"B","Muhanga","Sugar cane",3,3,0,0,0
+2024,"B","Muhanga","Sweet potato",194,189,0,0.06,11.11
+2024,"B","Muhanga","Taro",107,106,0,0,0
+2024,"B","Muhanga","Tomato",2,2,0,1.3,2.59
+2024,"B","Muhanga","Tripsacum",1,1,0,0,0
+2024,"B","Muhanga","Wheat",1,1,0,0,0
+2024,"B","Musanze","Amaranth",1,1,0,0,0
+2024,"B","Musanze","Apple",1,1,0,0,0
+2024,"B","Musanze","Avocado",1,1,0,0,0
+2024,"B","Musanze","Banana for beer",30,29,0,0.53,15.38
+2024,"B","Musanze","Bush bean",8,8,0,0,0
+2024,"B","Musanze","Cabbage",1,1,0,0,0
+2024,"B","Musanze","Carrot",8,8,0,0,0
+2024,"B","Musanze","Cassava",6,6,0,0,0
+2024,"B","Musanze","Climbing bean",184,184,0,0.07,3.52
+2024,"B","Musanze","Cooking banana",33,31,0,0,0
+2024,"B","Musanze","Cucumber",2,2,0,0,0
+2024,"B","Musanze","Desmodium",2,2,0,0,0
+2024,"B","Musanze","Dessert banana",40,37,0,0,0
+2024,"B","Musanze","Eggplant",3,3,0,0,0
+2024,"B","Musanze","Garlic",3,3,0,0,0
+2024,"B","Musanze","Irish potato",83,83,0,0.58,16.57
+2024,"B","Musanze","Maize",71,71,0,0,0
+2024,"B","Musanze","Maize for fodder",2,2,0,0,0
+2024,"B","Musanze","Napia grass",3,3,0,0,0
+2024,"B","Musanze","Napia grass for fodder",4,3,0,0,0
+2024,"B","Musanze","Onion",2,2,0,0,0
+2024,"B","Musanze","Other fodder crop (specify)",2,1,0,0,0
+2024,"B","Musanze","Other pulse(specify)",2,2,0,0,0
+2024,"B","Musanze","Passion fruits",1,1,0,0,0
+2024,"B","Musanze","Pea",6,6,0,0,0
+2024,"B","Musanze","Pumpkin",3,3,0,0,0
+2024,"B","Musanze","Pyrethrum",11,4,0,0,0
+2024,"B","Musanze","Sorghum",63,63,0,0.47,4.76
+2024,"B","Musanze","Soybean",2,2,0,0,0
+2024,"B","Musanze","Sugar cane",15,14,0,0,0
+2024,"B","Musanze","Sweet potato",76,76,0,0,0
+2024,"B","Musanze","Taro",10,10,0,0,0
+2024,"B","Musanze","Tomato",4,4,0,5.87,15.38
+2024,"B","Musanze","Tree tomato",7,5,0,0,0
+2024,"B","Musanze","Wheat",4,4,0,0,0
+2024,"B","Ngoma","Amaranth",7,7,0,0.62,0.72
+2024,"B","Ngoma","Avocado",7,6,0,0,0
+2024,"B","Ngoma","Banana for beer",221,221,0,0.11,5.88
+2024,"B","Ngoma","Bush bean",355,355,0,0.39,9.09
+2024,"B","Ngoma","Cassava",202,196,0,0.13,7.5
+2024,"B","Ngoma","Chia seeds",3,3,0,0.41,1.22
+2024,"B","Ngoma","Climbing bean",62,62,0,0.41,4.35
+2024,"B","Ngoma","Coffee",46,43,0,0,0
+2024,"B","Ngoma","Cooking banana",272,271,0,0,0
+2024,"B","Ngoma","Dessert banana",179,179,0,0,0
+2024,"B","Ngoma","Eggplant",2,2,0,0,0
+2024,"B","Ngoma","French beans",1,1,0,0,0
+2024,"B","Ngoma","Groundnut",61,61,1,0.67,20
+2024,"B","Ngoma","Irish potato",33,33,0,0.73,6.41
+2024,"B","Ngoma","Maize",134,134,1,0.8,60
+2024,"B","Ngoma","Maize for fodder",1,1,0,0,0
+2024,"B","Ngoma","Napia grass for fodder",9,9,0,0,0
+2024,"B","Ngoma","Onion",1,1,0,0,0
+2024,"B","Ngoma","Other annual crops (specify).",1,1,0,0,0
+2024,"B","Ngoma","Other fodder crop (specify)",2,2,0,0,0
+2024,"B","Ngoma","Other perennial crop (Specify).",1,1,0,0,0
+2024,"B","Ngoma","Paddy rice",9,9,0,0.28,1.41
+2024,"B","Ngoma","Papaya",3,3,0,0,0
+2024,"B","Ngoma","Passion fruits",1,1,0,0,0
+2024,"B","Ngoma","Pea",2,2,0,0,0
+2024,"B","Ngoma","Pepper",1,1,0,0,0
+2024,"B","Ngoma","Pineapple",16,14,0,0.37,4.76
+2024,"B","Ngoma","Pumpkin",5,5,0,0,0
+2024,"B","Ngoma","Sorghum",125,125,0,0.81,4.67
+2024,"B","Ngoma","Soybean",29,29,0,0.71,6.98
+2024,"B","Ngoma","Sun flower",47,47,2,1.85,33.33
+2024,"B","Ngoma","Sweet potato",60,59,0,0,0
+2024,"B","Ngoma","Taro",15,12,0,0,0
+2024,"B","Ngoma","Tomato",6,6,0,4.71,10.36
+2024,"B","Ngoma","Tree tomato",6,6,0,0,0
+2024,"B","Ngororero","Amaranth",1,1,0,0.12,0.12
+2024,"B","Ngororero","Banana for beer",209,209,10,2.51,58.33
+2024,"B","Ngororero","Bush bean",21,21,0,0.52,7.69
+2024,"B","Ngororero","Cabbage",1,1,0,0.17,0.17
+2024,"B","Ngororero","Cassava",58,40,0,0.02,0.67
+2024,"B","Ngororero","Climbing bean",192,192,0,0.07,6.67
+2024,"B","Ngororero","Coffee",13,11,0,0,0
+2024,"B","Ngororero","Cooking banana",54,54,0,0,0
+2024,"B","Ngororero","Dessert banana",104,104,1,1.02,100
+2024,"B","Ngororero","Eggplant",11,10,0,0.06,0.56
+2024,"B","Ngororero","Irish potato",29,29,1,1.7,20
+2024,"B","Ngororero","Macadamia",2,2,0,0,0
+2024,"B","Ngororero","Maize",138,138,0,0.11,2.78
+2024,"B","Ngororero","Napia grass for fodder",5,5,0,0,0
+2024,"B","Ngororero","Onion",2,2,0,0,0
+2024,"B","Ngororero","Passion fruits",3,2,0,0,0
+2024,"B","Ngororero","Pea",19,19,0,0,0
+2024,"B","Ngororero","Pepper",1,1,0,0,0
+2024,"B","Ngororero","Soybean",62,62,0,0.03,1.85
+2024,"B","Ngororero","Sugar cane",7,7,0,2.8,19.61
+2024,"B","Ngororero","Sweet potato",264,238,2,0.25,22.22
+2024,"B","Ngororero","Taro",68,61,0,0.01,0.73
+2024,"B","Ngororero","Tomato",1,1,0,0,0
+2024,"B","Ngororero","Wheat",8,8,0,0,0
+2024,"B","Nyabihu","Avocado",1,1,0,0,0
+2024,"B","Nyabihu","Banana for beer",27,26,0,0,0
+2024,"B","Nyabihu","Brocolli",2,2,0,0,0
+2024,"B","Nyabihu","Bush bean",2,2,0,0,0
+2024,"B","Nyabihu","Cabbage",2,2,0,0,0
+2024,"B","Nyabihu","Carrot",9,9,0,0,0
+2024,"B","Nyabihu","Cassava",7,5,0,0,0
+2024,"B","Nyabihu","Climbing bean",80,79,0,0,0
+2024,"B","Nyabihu","Coffee",1,1,0,0,0
+2024,"B","Nyabihu","Cooking banana",14,14,0,0,0
+2024,"B","Nyabihu","Dessert banana",19,19,1,1.17,22.22
+2024,"B","Nyabihu","Eggplant",1,1,0,0,0
+2024,"B","Nyabihu","Irish potato",142,142,0,0.41,10
+2024,"B","Nyabihu","Maize",133,133,0,0,0
+2024,"B","Nyabihu","Napia grass for fodder",3,3,0,0,0
+2024,"B","Nyabihu","Onion",1,1,0,0,0
+2024,"B","Nyabihu","Passion fruits",2,2,0,0,0
+2024,"B","Nyabihu","Pea",28,28,0,0,0
+2024,"B","Nyabihu","Pumpkin",1,1,0,0,0
+2024,"B","Nyabihu","Pyrethrum",34,10,0,0,0
+2024,"B","Nyabihu","Sweet potato",119,99,0,0,0
+2024,"B","Nyabihu","Taro",2,2,0,0,0
+2024,"B","Nyabihu","Tomato",1,1,0,0,0
+2024,"B","Nyabihu","Tree tomato",2,2,0,0,0
+2024,"B","Nyabihu","Wheat",32,32,0,0,0
+2024,"B","Nyagatare","Amaranth",1,1,0,0,0
+2024,"B","Nyagatare","Avocado",13,13,0,0.6,0.84
+2024,"B","Nyagatare","Banana for beer",96,95,1,0.76,23.88
+2024,"B","Nyagatare","Bush bean",473,473,0,0.69,10
+2024,"B","Nyagatare","Cabbage",4,4,0,0,0
+2024,"B","Nyagatare","Carrot",1,1,0,0,0
+2024,"B","Nyagatare","Cassava",29,24,0,0.02,0.55
+2024,"B","Nyagatare","Climbing bean",26,26,0,0.8,3.95
+2024,"B","Nyagatare","Coffee",5,5,0,0,0
+2024,"B","Nyagatare","Cooking banana",160,159,0,0,0
+2024,"B","Nyagatare","Dessert banana",92,92,0,0,0
+2024,"B","Nyagatare","Eggplant",2,2,0,0,0
+2024,"B","Nyagatare","Groundnut",57,57,0,0.46,16.67
+2024,"B","Nyagatare","Irish potato",12,12,0,0.41,3.01
+2024,"B","Nyagatare","Leek",1,1,0,0,0
+2024,"B","Nyagatare","Lemon",1,1,0,0,0
+2024,"B","Nyagatare","Macadamia",2,2,0,0,0
+2024,"B","Nyagatare","Maize",504,504,0,0.28,5
+2024,"B","Nyagatare","Napia grass for fodder",3,3,0,0,0
+2024,"B","Nyagatare","Onion",1,1,0,0,0
+2024,"B","Nyagatare","Other fodder crop (specify)",5,5,0,0,0
+2024,"B","Nyagatare","Paddy rice",11,11,0,1.32,12.5
+2024,"B","Nyagatare","Papaya",2,2,0,2.09,4.17
+2024,"B","Nyagatare","Pepper",8,8,0,1.43,6.67
+2024,"B","Nyagatare","Pineapple",1,1,0,0,0
+2024,"B","Nyagatare","Pumpkin",5,5,0,0,0
+2024,"B","Nyagatare","Rosemary",1,1,0,0,0
+2024,"B","Nyagatare","Sorghum",53,53,0,0.62,7.66
+2024,"B","Nyagatare","Soybean",34,34,0,0.46,4.35
+2024,"B","Nyagatare","Sugar cane",1,0,0,,
+2024,"B","Nyagatare","Sweet potato",49,49,0,0.04,1.8
+2024,"B","Nyagatare","Taro",8,7,0,0,0
+2024,"B","Nyagatare","Tomato",2,2,0,0,0
+2024,"B","Nyamagabe","Banana for beer",75,75,1,0.33,25
+2024,"B","Nyamagabe","Bush bean",21,21,0,0,0
+2024,"B","Nyamagabe","Cabbage",1,1,0,0,0
+2024,"B","Nyamagabe","Carrot",1,1,0,0,0
+2024,"B","Nyamagabe","Cassava",42,28,0,0,0
+2024,"B","Nyamagabe","Climbing bean",169,169,0,0,0
+2024,"B","Nyamagabe","Coffee",30,30,0,0,0
+2024,"B","Nyamagabe","Cooking banana",33,33,0,0,0
+2024,"B","Nyamagabe","Dessert banana",26,26,0,0,0
+2024,"B","Nyamagabe","Eggplant",6,6,0,0,0
+2024,"B","Nyamagabe","Irish potato",33,33,0,0.37,12.35
+2024,"B","Nyamagabe","Maize",33,33,0,0,0
+2024,"B","Nyamagabe","Maize for fodder",2,2,0,0,0
+2024,"B","Nyamagabe","Other cereal(specify)",4,4,0,0,0
+2024,"B","Nyamagabe","Paddy rice",2,2,0,0,0
+2024,"B","Nyamagabe","Pea",31,31,0,0,0
+2024,"B","Nyamagabe","Pineapple",1,1,0,0,0
+2024,"B","Nyamagabe","Setaria",3,2,0,0,0
+2024,"B","Nyamagabe","Sorghum",107,107,0,0.03,2.67
+2024,"B","Nyamagabe","Soybean",25,25,0,0,0
+2024,"B","Nyamagabe","Sweet potato",169,156,0,0,0
+2024,"B","Nyamagabe","Taro",26,24,0,0,0
+2024,"B","Nyamagabe","Tomato",2,2,0,0,0
+2024,"B","Nyamagabe","Wheat",28,28,0,0,0
+2024,"B","Nyamagabe","Yams",1,1,0,0,0
+2024,"B","Nyamasheke","Amaranth",3,3,0,0,0
+2024,"B","Nyamasheke","Avocado",2,2,0,0,0
+2024,"B","Nyamasheke","Banana for beer",95,95,2,2.11,100
+2024,"B","Nyamasheke","Bush bean",45,45,0,0,0
+2024,"B","Nyamasheke","Cabbage",1,1,0,0,0
+2024,"B","Nyamasheke","Carrot",1,1,0,0,0
+2024,"B","Nyamasheke","Cassava",200,162,0,0,0
+2024,"B","Nyamasheke","Climbing bean",159,159,0,0.01,0.91
+2024,"B","Nyamasheke","Coffee",71,70,0,0,0
+2024,"B","Nyamasheke","Cooking banana",61,61,0,0,0
+2024,"B","Nyamasheke","Dessert banana",60,60,0,0,0
+2024,"B","Nyamasheke","Eggplant",12,12,0,0,0
+2024,"B","Nyamasheke","Groundnut",20,20,0,0,0
+2024,"B","Nyamasheke","Irish potato",3,3,0,0,0
+2024,"B","Nyamasheke","Macadamia",1,1,0,0,0
+2024,"B","Nyamasheke","Maize",22,22,0,0,0
+2024,"B","Nyamasheke","Napia grass for fodder",2,1,0,0,0
+2024,"B","Nyamasheke","Onion",1,1,0,3.33,3.33
+2024,"B","Nyamasheke","Other fodder crop (specify)",1,1,0,0,0
+2024,"B","Nyamasheke","Paddy rice",6,6,0,0.94,2.3
+2024,"B","Nyamasheke","Pea",1,1,0,0,0
+2024,"B","Nyamasheke","Pepper",1,1,0,0,0
+2024,"B","Nyamasheke","Pineapple",1,1,0,0,0
+2024,"B","Nyamasheke","Pumpkin",1,1,0,0,0
+2024,"B","Nyamasheke","Sorghum",2,2,0,0,0
+2024,"B","Nyamasheke","Soybean",38,38,0,0,0
+2024,"B","Nyamasheke","Sugar cane",6,6,0,0,0
+2024,"B","Nyamasheke","Sweet potato",137,134,0,0,0
+2024,"B","Nyamasheke","Taro",33,31,0,0,0
+2024,"B","Nyamasheke","Tomato",3,3,0,0,0
+2024,"B","Nyamasheke","Tree tomato",3,2,0,0,0
+2024,"B","Nyamasheke","Yams",1,1,0,0,0
+2024,"B","Nyanza","Amaranth",2,2,0,0,0
+2024,"B","Nyanza","Avocado",1,1,0,0,0
+2024,"B","Nyanza","Banana for beer",117,116,2,0.77,39.61
+2024,"B","Nyanza","Bush bean",276,276,0,0.21,11.11
+2024,"B","Nyanza","Carrot",1,1,0,0,0
+2024,"B","Nyanza","Cassava",194,145,0,0,0
+2024,"B","Nyanza","Climbing bean",81,81,0,0.03,2.22
+2024,"B","Nyanza","Coffee",26,24,0,0,0
+2024,"B","Nyanza","Cooking banana",88,88,0,0,0
+2024,"B","Nyanza","Dessert banana",100,100,0,0,0
+2024,"B","Nyanza","Eggplant",2,2,0,0,0
+2024,"B","Nyanza","Groundnut",39,39,0,0.03,1.08
+2024,"B","Nyanza","Irish potato",7,7,0,0,0
+2024,"B","Nyanza","Maize",152,152,0,0.17,18.18
+2024,"B","Nyanza","Napia grass",3,3,0,0,0
+2024,"B","Nyanza","Napia grass for fodder",5,5,0,0,0
+2024,"B","Nyanza","Onion",1,1,0,0,0
+2024,"B","Nyanza","Other seasonal vegetables(specify)",1,1,0,0,0
+2024,"B","Nyanza","Paddy rice",28,28,0,0.28,1.92
+2024,"B","Nyanza","Pea",10,10,0,0,0
+2024,"B","Nyanza","Pepper",1,0,0,,
+2024,"B","Nyanza","Pineapple",1,1,0,0,0
+2024,"B","Nyanza","Pumpkin",1,1,0,0,0
+2024,"B","Nyanza","Sorghum",149,149,0,0.31,12.5
+2024,"B","Nyanza","Soybean",67,67,0,0,0
+2024,"B","Nyanza","Sun flower",15,15,0,0.95,7.14
+2024,"B","Nyanza","Sweet potato",95,91,0,0.06,5.56
+2024,"B","Nyanza","Taro",66,66,0,0,0
+2024,"B","Nyanza","Tobacco",1,1,0,0,0
+2024,"B","Nyanza","Tomato",10,10,0,4.02,13.89
+2024,"B","Nyarugenge","Banana for beer",46,46,0,0.61,7.05
+2024,"B","Nyarugenge","Bush bean",81,81,0,0.49,8.47
+2024,"B","Nyarugenge","Cabbage",1,1,0,0,0
+2024,"B","Nyarugenge","Cassava",72,65,0,0.62,9.09
+2024,"B","Nyarugenge","Climbing bean",6,6,0,0.32,1.89
+2024,"B","Nyarugenge","Coffee",1,1,0,0,0
+2024,"B","Nyarugenge","Cooking banana",42,42,0,0,0
+2024,"B","Nyarugenge","Dessert banana",37,37,0,0,0
+2024,"B","Nyarugenge","Eggplant",1,1,0,0,0
+2024,"B","Nyarugenge","Groundnut",8,8,0,0,0
+2024,"B","Nyarugenge","Irish potato",1,1,0,0,0
+2024,"B","Nyarugenge","Maize",45,45,0,0.21,2.94
+2024,"B","Nyarugenge","Napia grass for fodder",2,2,0,0,0
+2024,"B","Nyarugenge","Pepper",1,1,0,0,0
+2024,"B","Nyarugenge","Pumpkin",3,3,0,0,0
+2024,"B","Nyarugenge","Sorghum",22,22,0,0.6,4.29
+2024,"B","Nyarugenge","Soybean",9,9,0,0,0
+2024,"B","Nyarugenge","Sugar cane",9,9,0,0,0
+2024,"B","Nyarugenge","Sweet potato",35,33,0,0,0
+2024,"B","Nyarugenge","Taro",9,9,0,0,0
+2024,"B","Nyarugenge","Tomato",7,7,0,2.8,14.29
+2024,"B","Nyaruguru","Banana for beer",49,48,0,0,0
+2024,"B","Nyaruguru","Bush bean",24,24,0,0,0
+2024,"B","Nyaruguru","Cabbage",4,4,0,0,0
+2024,"B","Nyaruguru","Cassava",95,88,0,0,0
+2024,"B","Nyaruguru","Climbing bean",131,131,0,0,0
+2024,"B","Nyaruguru","Coffee",18,18,0,0,0
+2024,"B","Nyaruguru","Cooking banana",38,38,0,0,0
+2024,"B","Nyaruguru","Dessert banana",38,38,0,0,0
+2024,"B","Nyaruguru","Eggplant",4,4,0,0,0
+2024,"B","Nyaruguru","Irish potato",43,43,0,0,0
+2024,"B","Nyaruguru","Maize",8,8,0,0,0
+2024,"B","Nyaruguru","Napia grass",2,2,0,0,0
+2024,"B","Nyaruguru","Napia grass for fodder",6,6,0,0,0
+2024,"B","Nyaruguru","Paddy rice",2,2,0,0,0
+2024,"B","Nyaruguru","Pea",11,11,0,0,0
+2024,"B","Nyaruguru","Sorghum",77,77,0,0.02,0.68
+2024,"B","Nyaruguru","Soybean",15,15,0,0,0
+2024,"B","Nyaruguru","Sun flower",1,1,0,0,0
+2024,"B","Nyaruguru","Sweet potato",128,125,0,0,0
+2024,"B","Nyaruguru","Taro",20,12,0,0,0
+2024,"B","Nyaruguru","Tomato",1,1,0,0,0
+2024,"B","Nyaruguru","Tree tomato",1,0,0,,
+2024,"B","Nyaruguru","Wheat",4,4,0,0,0
+2024,"B","Rubavu","Banana for beer",24,24,0,0,0
+2024,"B","Rubavu","Beet root",2,2,0,0,0
+2024,"B","Rubavu","Bush bean",28,28,0,0,0
+2024,"B","Rubavu","Cabbage",15,15,0,0,0
+2024,"B","Rubavu","Carrot",6,6,0,0,0
+2024,"B","Rubavu","Cassava",9,8,0,0,0
+2024,"B","Rubavu","Cauliflower",2,2,0,0,0
+2024,"B","Rubavu","Climbing bean",127,127,0,0.02,1.96
+2024,"B","Rubavu","Coffee",10,10,0,0,0
+2024,"B","Rubavu","Cooking banana",32,30,0,0,0
+2024,"B","Rubavu","Dessert banana",19,19,0,0,0
+2024,"B","Rubavu","Eggplant",6,6,0,0,0
+2024,"B","Rubavu","Garlic",7,7,0,0,0
+2024,"B","Rubavu","Irish potato",126,126,0,0.09,8
+2024,"B","Rubavu","Leek",2,2,0,0,0
+2024,"B","Rubavu","Maize",51,49,0,0.02,1.1
+2024,"B","Rubavu","Maize for fodder",6,6,0,0,0
+2024,"B","Rubavu","Napia grass",3,3,0,0,0
+2024,"B","Rubavu","Napia grass for fodder",4,4,0,0,0
+2024,"B","Rubavu","Onion",13,13,0,0,0
+2024,"B","Rubavu","Other annual crops (specify).",1,1,0,4.76,4.76
+2024,"B","Rubavu","Other fodder crop (specify)",2,2,0,0,0
+2024,"B","Rubavu","Other perennial crop (Specify).",1,1,1,53.91,53.91
+2024,"B","Rubavu","Pea",19,19,0,0,0
+2024,"B","Rubavu","Pyrethrum",19,2,0,0,0
+2024,"B","Rubavu","Sorghum",3,3,0,0,0
+2024,"B","Rubavu","Soybean",9,9,0,0.61,4.76
+2024,"B","Rubavu","Sugar cane",7,7,0,0,0
+2024,"B","Rubavu","Sweet potato",42,42,0,0,0
+2024,"B","Rubavu","Taro",4,4,0,0,0
+2024,"B","Rubavu","Tomato",2,2,0,0,0
+2024,"B","Rubavu","Tree tomato",1,1,0,0,0
+2024,"B","Ruhango","Banana for beer",160,155,0,0.4,15.5
+2024,"B","Ruhango","Black eggplant",1,1,0,0,0
+2024,"B","Ruhango","Bush bean",176,176,0,0.01,1.14
+2024,"B","Ruhango","Cabbage",1,1,0,0,0
+2024,"B","Ruhango","Carrot",2,2,0,0,0
+2024,"B","Ruhango","Cassava",207,104,0,0,0.26
+2024,"B","Ruhango","Climbing bean",86,86,0,0,0
+2024,"B","Ruhango","Coffee",31,30,0,0,0
+2024,"B","Ruhango","Cooking banana",53,53,0,0,0
+2024,"B","Ruhango","Dessert banana",89,85,0,0,0
+2024,"B","Ruhango","Eggplant",3,3,0,0,0
+2024,"B","Ruhango","Groundnut",66,66,0,0,0
+2024,"B","Ruhango","Irish potato",2,2,0,0,0
+2024,"B","Ruhango","Maize",50,50,0,0,0
+2024,"B","Ruhango","Napia grass for fodder",11,10,0,0,0
+2024,"B","Ruhango","Onion",1,1,0,0,0
+2024,"B","Ruhango","Paddy rice",10,10,0,0.05,0.14
+2024,"B","Ruhango","Pea",7,7,0,0,0
+2024,"B","Ruhango","Pepper",1,1,0,0,0
+2024,"B","Ruhango","Pineapple",1,1,0,0,0
+2024,"B","Ruhango","Sorghum",72,72,0,0,0
+2024,"B","Ruhango","Soybean",102,102,0,0.02,1.92
+2024,"B","Ruhango","Sugar cane",2,2,0,0,0
+2024,"B","Ruhango","Sun flower",4,4,0,0,0
+2024,"B","Ruhango","Sweet potato",111,108,0,0.08,8.33
+2024,"B","Ruhango","Taro",23,21,0,0,0
+2024,"B","Ruhango","Tomato",1,1,0,0,0
+2024,"B","Ruhango","Tripsacum",1,1,0,0,0
+2024,"B","Ruhango","Yams",2,2,0,0,0
+2024,"B","Rulindo","Amaranth",5,5,0,1.05,5.26
+2024,"B","Rulindo","Banana for beer",100,99,3,2.28,64.32
+2024,"B","Rulindo","Bush bean",68,68,0,0.88,7.14
+2024,"B","Rulindo","Cabbage",4,4,0,0,0
+2024,"B","Rulindo","Carrot",2,2,0,0,0
+2024,"B","Rulindo","Cassava",50,36,0,0,0
+2024,"B","Rulindo","Climbing bean",112,112,0,0.26,6.98
+2024,"B","Rulindo","Coffee",16,16,0,0,0
+2024,"B","Rulindo","Cooking banana",90,86,0,0,0
+2024,"B","Rulindo","Dessert banana",94,94,1,0.65,32.76
+2024,"B","Rulindo","Eggplant",11,11,0,0,0
+2024,"B","Rulindo","French beans",2,2,0,5.88,11.76
+2024,"B","Rulindo","Garlic",1,1,0,0,0
+2024,"B","Rulindo","Groundnut",4,4,0,0,0
+2024,"B","Rulindo","Irish potato",41,41,0,0.31,6
+2024,"B","Rulindo","Maize",62,62,0,0.36,6.98
+2024,"B","Rulindo","Napia grass",2,2,0,0,0
+2024,"B","Rulindo","Napia grass for fodder",1,1,0,0,0
+2024,"B","Rulindo","Onion",3,3,0,0,0
+2024,"B","Rulindo","Other fodder crop (specify)",1,1,0,1.11,1.11
+2024,"B","Rulindo","Other seasonal crops(specify).",1,1,0,0,0
+2024,"B","Rulindo","Other seasonal vegetables(specify)",1,1,0,0,0
+2024,"B","Rulindo","Paddy rice",1,1,0,0,0
+2024,"B","Rulindo","Passion fruits",3,3,0,0.32,0.95
+2024,"B","Rulindo","Pea",13,13,0,0,0
+2024,"B","Rulindo","Pepper",2,2,0,0,0
+2024,"B","Rulindo","Rosemary",3,2,0,0,0
+2024,"B","Rulindo","Sorghum",81,81,0,0.46,5.88
+2024,"B","Rulindo","Soybean",15,15,0,0.22,3.33
+2024,"B","Rulindo","Sugar cane",4,4,0,0,0
+2024,"B","Rulindo","Sun flower",2,2,0,0,0
+2024,"B","Rulindo","Sweet pepper",1,1,0,0,0
+2024,"B","Rulindo","Sweet potato",109,92,0,0.27,4.76
+2024,"B","Rulindo","Taro",11,6,0,0,0
+2024,"B","Rulindo","Tomato",1,1,0,1.79,1.79
+2024,"B","Rulindo","Wheat",4,4,0,0.09,0.34
+2024,"B","Rusizi","Banana for beer",82,82,1,0.73,29.41
+2024,"B","Rusizi","Bush bean",231,231,1,0.4,33.33
+2024,"B","Rusizi","Cabbage",3,3,0,0,0
+2024,"B","Rusizi","Cassava",344,329,0,0,0
+2024,"B","Rusizi","Climbing bean",79,79,0,0,0
+2024,"B","Rusizi","Coffee",76,73,0,0.11,3.08
+2024,"B","Rusizi","Cooking banana",68,68,2,1.17,27.78
+2024,"B","Rusizi","Cucumber",1,1,0,0,0
+2024,"B","Rusizi","Dessert banana",46,46,1,0.54,25
+2024,"B","Rusizi","Eggplant",4,4,0,0,0
+2024,"B","Rusizi","Groundnut",12,12,0,0,0
+2024,"B","Rusizi","Guava",1,1,0,0,0
+2024,"B","Rusizi","Irish potato",3,3,0,0,0
+2024,"B","Rusizi","Maize",38,38,1,0.8,25
+2024,"B","Rusizi","Napia grass for fodder",2,2,0,0,0
+2024,"B","Rusizi","Orange",5,5,0,3.61,5.81
+2024,"B","Rusizi","Other perennial crop (Specify).",1,1,0,0,0
+2024,"B","Rusizi","Other seasonal vegetables(specify)",2,2,0,0,0
+2024,"B","Rusizi","Paddy rice",7,7,0,1.65,5.34
+2024,"B","Rusizi","Passion fruits",4,4,0,0,0
+2024,"B","Rusizi","Pea",2,2,0,0,0
+2024,"B","Rusizi","Pepper",2,2,0,0,0
+2024,"B","Rusizi","Small red bean",1,1,0,0,0
+2024,"B","Rusizi","Sorghum",3,3,0,3.57,5.36
+2024,"B","Rusizi","Soybean",34,34,0,0.47,8.33
+2024,"B","Rusizi","Sugar cane",6,6,0,0.39,2.35
+2024,"B","Rusizi","Sweet pepper",3,3,0,0,0
+2024,"B","Rusizi","Sweet potato",74,59,0,0,0
+2024,"B","Rusizi","Taro",29,28,0,0,0
+2024,"B","Rusizi","Tomato",2,2,0,0,0
+2024,"B","Rusizi","Tree tomato",2,2,0,0,0
+2024,"B","Rusizi","Tripsacum",1,0,0,,
+2024,"B","Rusizi","Yams",3,3,0,0,0
+2024,"B","Rutsiro","Banana for beer",121,121,4,1.5,47.62
+2024,"B","Rutsiro","Bush bean",20,20,0,0.29,5.88
+2024,"B","Rutsiro","Cabbage",1,1,0,0,0
+2024,"B","Rutsiro","Carrot",1,1,0,0,0
+2024,"B","Rutsiro","Cassava",72,69,0,0,0
+2024,"B","Rutsiro","Climbing bean",126,126,0,0.14,8.33
+2024,"B","Rutsiro","Coffee",32,31,0,0,0
+2024,"B","Rutsiro","Cooking banana",56,56,0,0,0
+2024,"B","Rutsiro","Dessert banana",79,79,1,0.45,35.71
+2024,"B","Rutsiro","Eggplant",3,3,0,0,0
+2024,"B","Rutsiro","Irish potato",81,81,1,0.6,28.57
+2024,"B","Rutsiro","Maize",45,45,0,0,0
+2024,"B","Rutsiro","Napia grass",1,1,0,0,0
+2024,"B","Rutsiro","Napia grass for fodder",6,6,0,0,0
+2024,"B","Rutsiro","Other fodder crop (specify)",1,1,0,0,0
+2024,"B","Rutsiro","Pea",23,23,0,0,0
+2024,"B","Rutsiro","Sorghum",7,7,0,0,0
+2024,"B","Rutsiro","Soybean",34,34,0,0.22,3.03
+2024,"B","Rutsiro","Strawberry",1,1,0,0,0
+2024,"B","Rutsiro","Sugar cane",11,9,0,0,0
+2024,"B","Rutsiro","Sweet pepper",1,1,0,0,0
+2024,"B","Rutsiro","Sweet potato",88,82,0,0.2,16.67
+2024,"B","Rutsiro","Taro",22,22,0,0,0
+2024,"B","Rutsiro","Tomato",2,2,0,5.6,8.33
+2024,"B","Rutsiro","Wheat",4,4,0,0,0
+2024,"B","Rwamagana","Amaranth",4,4,0,0,0
+2024,"B","Rwamagana","Avocado",28,23,0,0,0
+2024,"B","Rwamagana","Banana for beer",71,71,0,0,0
+2024,"B","Rwamagana","Bush bean",246,246,0,0.02,3.33
+2024,"B","Rwamagana","Cabbage",6,6,0,0,0
+2024,"B","Rwamagana","Carrot",8,8,0,0,0
+2024,"B","Rwamagana","Cassava",87,85,0,0,0
+2024,"B","Rwamagana","Celery",1,1,0,0,0
+2024,"B","Rwamagana","Climbing bean",12,12,0,0,0
+2024,"B","Rwamagana","Coffee",10,10,0,0,0
+2024,"B","Rwamagana","Cooking banana",202,202,0,0,0
+2024,"B","Rwamagana","Cucumber",2,2,0,0,0
+2024,"B","Rwamagana","Dessert banana",125,125,0,0,0
+2024,"B","Rwamagana","Eggplant",9,9,0,0,0
+2024,"B","Rwamagana","French beans",2,2,0,0,0
+2024,"B","Rwamagana","Groundnut",67,67,0,0,0
+2024,"B","Rwamagana","Irish potato",27,27,0,0,0
+2024,"B","Rwamagana","Macadamia",8,8,0,0,0
+2024,"B","Rwamagana","Maize",153,153,0,0,0
+2024,"B","Rwamagana","Maize for fodder",1,1,0,0,0
+2024,"B","Rwamagana","Mango",1,1,0,0,0
+2024,"B","Rwamagana","Napia grass for fodder",45,45,0,0,0
+2024,"B","Rwamagana","Onion",4,4,0,0,0
+2024,"B","Rwamagana","Other fodder crop (specify)",16,16,0,0,0
+2024,"B","Rwamagana","Other perennial crop (Specify).",1,1,0,0,0
+2024,"B","Rwamagana","Paddy rice",10,10,0,1.22,3.33
+2024,"B","Rwamagana","Papaya",1,1,0,0,0
+2024,"B","Rwamagana","Passion fruits",3,3,0,0,0
+2024,"B","Rwamagana","Pea",2,2,0,0,0
+2024,"B","Rwamagana","Pepper",8,8,0,0,0
+2024,"B","Rwamagana","Pineapple",4,4,0,0.26,1.03
+2024,"B","Rwamagana","Sorghum",174,174,0,0.03,3.33
+2024,"B","Rwamagana","Soybean",18,18,0,0,0
+2024,"B","Rwamagana","Spinach",1,1,0,0,0
+2024,"B","Rwamagana","Sun flower",2,2,0,0,0
+2024,"B","Rwamagana","Sweet pepper",2,2,0,0,0
+2024,"B","Rwamagana","Sweet potato",85,85,0,0,0
+2024,"B","Rwamagana","Taro",11,11,0,0,0
+2024,"B","Rwamagana","Tobacco",1,1,0,0,0
+2024,"B","Rwamagana","Tomato",13,13,0,0.66,8.62
+2024,"B","Rwamagana","Tree tomato",3,3,0,0,0
+2024,"B","Rwamagana","Tripsacum",1,1,0,0,0
+2024,"B","Rwamagana","Water melon",3,3,0,0,0
