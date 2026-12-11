@@ -543,7 +543,6 @@ if tab_analytics is not None:
 
 # ============================================================================
 # TAB 5: SYSTEM AUDIT LOGS & OVERLOAD GUARD
-# ============================================================================
 if tab_forecast is not None:
     with tab_forecast:
         st.subheader("System Audit Trail (AUDIT_HISTORY)")
