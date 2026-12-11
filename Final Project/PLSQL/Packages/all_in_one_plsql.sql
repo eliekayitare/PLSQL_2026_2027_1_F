@@ -1,4 +1,4 @@
--- All PL/SQL of the advisor in one run (needs warehouse tables, sector_alias and the support tables). Run as outage_dw, F5.
+-- All PL/SQL of the advisor in one run (needs warehouse tables, sector_alias, the support tables and, since step 3, the request_log actor column). Run as the owner account, F5.
 
 -- ===== 02_resolvers/10_pkg_errors.sql =====
 -- PKG_ERRORS: raises coded application errors, builds the friendly error answer, writes the request log.
@@ -53,14 +53,18 @@ CREATE OR REPLACE PACKAGE BODY pkg_errors AS
 
   FUNCTION log_start(p_user_text IN VARCHAR2, p_tool_name IN VARCHAR2, p_params IN VARCHAR2) RETURN NUMBER IS
     PRAGMA AUTONOMOUS_TRANSACTION;
-    v_tool NUMBER; v_id NUMBER;
+    v_tool NUMBER; v_id NUMBER; v_actor VARCHAR2(100);
   BEGIN
+    -- who asked, read straight from the session context (works even when no session was started: then it is an anonymous guest)
+    v_actor := CASE WHEN SYS_CONTEXT('ADVISOR_CTX', 'ROLE') = 'ADMIN'
+                    THEN 'ADMIN:' || SYS_CONTEXT('ADVISOR_CTX', 'USER_NAME')
+                    ELSE 'GUEST:' || NVL(SYS_CONTEXT('ADVISOR_CTX', 'SESSION_ID'), 'anonymous') END;
     BEGIN
       SELECT tool_id INTO v_tool FROM ai_tool WHERE tool_name = p_tool_name;
     EXCEPTION WHEN NO_DATA_FOUND THEN v_tool := NULL;
     END;
-    INSERT INTO request_log (user_text, tool_id, params_json, status)
-    VALUES (SUBSTR(p_user_text, 1, 2000), v_tool, SUBSTR(p_params, 1, 2000), 'OK')
+    INSERT INTO request_log (user_text, tool_id, params_json, status, actor)
+    VALUES (SUBSTR(p_user_text, 1, 2000), v_tool, SUBSTR(p_params, 1, 2000), 'OK', v_actor)
     RETURNING request_id INTO v_id;
     COMMIT;
     RETURN v_id;
