@@ -1,0 +1,29 @@
+# Python virtual environment
+.venv/
+
+# Python temporary files
+__pycache__/
+*.pyc
+*.pyo
+
+# Jupyter temporary files
+.ipynb_checkpoints/
+
+# Backup files
+*.bak
+
+# Credentials and local configuration
+.env
+.env.*
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Screenshot containing database credentials
+screenshots/Figure_02_Schema_Creation.png
+
+# Original survey data - redistribution restricted
+data/raw/
