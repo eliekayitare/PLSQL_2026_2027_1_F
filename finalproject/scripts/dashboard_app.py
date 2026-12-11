@@ -76,17 +76,27 @@ def load_system_data():
 
 @st.cache_resource
 def fit_forecaster(sessions_df):
-    hourly_station = sessions_df.groupby(
-        ["station_name", "start_hour", "power_rating_kw"]
-    ).agg(
-        avg_temp=("temperature_c", "mean"),
-        avg_humidity=("humidity_pct", "mean"),
-        avg_precip=("precipitation_mm", "mean"),
-        total_kwh=("energy_kwh", "sum"),
-        sessions=("session_id", "count")
-    ).reset_index()
-
     features = ["start_hour", "power_rating_kw", "avg_temp", "avg_humidity", "avg_precip", "sessions"]
+    if sessions_df is not None and not sessions_df.empty:
+        hourly_station = sessions_df.groupby(
+            ["station_name", "start_hour", "power_rating_kw"]
+        ).agg(
+            avg_temp=("temperature_c", "mean"),
+            avg_humidity=("humidity_pct", "mean"),
+            avg_precip=("precipitation_mm", "mean"),
+            total_kwh=("energy_kwh", "sum"),
+            sessions=("session_id", "count")
+        ).reset_index()
+    else:
+        hourly_station = pd.DataFrame(columns=features + ["total_kwh"])
+
+    if hourly_station.empty:
+        hourly_station = pd.DataFrame([
+            {"start_hour": 8,  "power_rating_kw": 22.0, "avg_temp": 22.0, "avg_humidity": 65.0, "avg_precip": 0.0, "sessions": 3, "total_kwh": 42.0},
+            {"start_hour": 14, "power_rating_kw": 50.0, "avg_temp": 25.0, "avg_humidity": 55.0, "avg_precip": 0.0, "sessions": 5, "total_kwh": 115.0},
+            {"start_hour": 19, "power_rating_kw": 50.0, "avg_temp": 20.0, "avg_humidity": 70.0, "avg_precip": 1.2, "sessions": 8, "total_kwh": 190.0},
+        ])
+
     X = hourly_station[features].fillna(0)
     y = hourly_station["total_kwh"]
     model = RandomForestRegressor(n_estimators=150, random_state=42)
@@ -96,17 +106,22 @@ def fit_forecaster(sessions_df):
 
 def answer_readonly_question(question, sessions_df, faults_df, alerts_df):
     q = question.lower().strip()
+    if sessions_df is None or sessions_df.empty:
+        return "No completed charging sessions are currently committed in Oracle. Run your ETL load (and `COMMIT;`) or complete a live session in Tab 1 first."
+
     total_sessions = len(sessions_df)
     total_kwh = sessions_df["energy_kwh"].sum()
     total_rev = sessions_df["actual_payment_rwf"].sum()
     hourly = sessions_df.groupby("start_hour")["energy_kwh"].sum()
-    peak_hour = int(hourly.idxmax())
+    peak_hour = int(hourly.idxmax()) if not hourly.empty else 18
 
     if any(k in q for k in ["revenue", "money", "rwf", "income", "tariff"]):
         return f"**Total Revenue:** **{total_rev:,.2f} RWF** across **{total_sessions:,}** completed sessions (`1 CNY = 190 RWF` enforced in `PKG_ETL_CLEANING`)."
     if any(k in q for k in ["peak", "hour", "time", "demand"]):
         return f"**Peak Charging Hour:** **{peak_hour:02d}:00** ({hourly.max():,.1f} kWh). Kigali evening peak surcharge (+20%) applies between **18:00 and 21:00**."
     if any(k in q for k in ["fault", "error", "incident"]):
+        if faults_df is None or faults_df.empty:
+            return "**Fault Incidents:** **0** open fault incidents currently logged in `FAULT_INCIDENTS`."
         return f"**Fault Incidents:** **{int(faults_df['incident_count'].sum()):,}** incidents logged. Top category: **{faults_df.iloc[0]['fault_category']}**."
     if any(k in q for k in ["overload", "grid", "alert", "85%"]):
         return f"**Grid Guard:** `TRG_STATION_LOAD_GUARD` blocks >100% load (`ORA-20010`) and raises warnings at ≥85%. **{len(alerts_df)}** alerts logged."
@@ -156,15 +171,16 @@ if "auth_user" not in st.session_state:
                                     "RAE 412B", "BYD Atto 3", "CAR",
                                     u_id, v_id, w_bal, acc_st
                                 ])
-                                st.session_state["rider"] = {
-                                    "user_id": u_id.getvalue(),
-                                    "vehicle_id": v_id.getvalue(),
-                                    "wallet_rwf": w_bal.getvalue(),
-                                    "status": acc_st.getvalue(),
-                                    "name": username_input.strip(),
-                                    "district": "Nyarugenge",
-                                    "plate": "RAE 412B"
-                                }
+                            conn.commit()
+                            st.session_state["rider"] = {
+                                "user_id": u_id.getvalue(),
+                                "vehicle_id": v_id.getvalue(),
+                                "wallet_rwf": w_bal.getvalue(),
+                                "status": acc_st.getvalue(),
+                                "name": username_input.strip(),
+                                "district": "Nyarugenge",
+                                "plate": "RAE 412B"
+                            }
                     except Exception:
                         pass
                 st.rerun()
@@ -194,11 +210,14 @@ if bar_right.button("🚪 Log Out", use_container_width=True):
 
 district_df, sessions_df, faults_df, audit_df, alerts_df = load_system_data()
 
+if sessions_df.empty:
+    st.warning("⚠️ `CHARGING_SESSIONS` currently has 0 committed `COMPLETED` rows in Oracle. Run your ETL script in SQL Developer and execute `COMMIT;` so historical metrics populate.")
+
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Completed Sessions", f"{len(sessions_df):,}")
-m2.metric("Total Energy Delivered", f"{sessions_df['energy_kwh'].sum():,.1f} kWh")
-m3.metric("Total Revenue (RWF)", f"{sessions_df['actual_payment_rwf'].sum():,.0f} RWF")
-m4.metric("Maintenance / Fault Logs", f"{int(faults_df['incident_count'].sum()):,}")
+m2.metric("Total Energy Delivered", f"{sessions_df['energy_kwh'].sum() if not sessions_df.empty else 0.0:,.1f} kWh")
+m3.metric("Total Revenue (RWF)", f"{sessions_df['actual_payment_rwf'].sum() if not sessions_df.empty else 0.0:,.0f} RWF")
+m4.metric("Maintenance / Fault Logs", f"{int(faults_df['incident_count'].sum()) if not faults_df.empty else 0:,}")
 
 st.divider()
 
@@ -262,15 +281,16 @@ if tab_rider is not None:
                                 r_name, r_email, r_phone, r_plate, r_model, r_type,
                                 u_id, v_id, w_bal, acc_st
                             ])
-                            st.session_state["rider"] = {
-                                "user_id": u_id.getvalue(),
-                                "vehicle_id": v_id.getvalue(),
-                                "wallet_rwf": w_bal.getvalue(),
-                                "status": acc_st.getvalue(),
-                                "name": r_name,
-                                "district": r_district,
-                                "plate": r_plate
-                            }
+                        conn.commit()
+                        st.session_state["rider"] = {
+                            "user_id": u_id.getvalue(),
+                            "vehicle_id": v_id.getvalue(),
+                            "wallet_rwf": w_bal.getvalue(),
+                            "status": acc_st.getvalue(),
+                            "name": r_name,
+                            "district": r_district,
+                            "plate": r_plate
+                        }
                     st.success(f"Checked in: {r_name} (Status: {st.session_state['rider']['status']})")
                 except oracledb.DatabaseError as e:
                     st.error(f"Oracle PL/SQL Error: {e}")
@@ -282,7 +302,6 @@ if tab_rider is not None:
                     f"**Wallet Balance:** **{rd['wallet_rwf']:,.2f} RWF** *(Rule 1 requires ≥ 1,000 RWF)*"
                 )
 
-                # Quick wallet test helper for Rule 1 demonstration
                 if st.button("🧪 Simulate Low Wallet (< 1,000 RWF) to Test Rule 1"):
                     with get_conn() as conn:
                         cur = conn.cursor()
@@ -302,121 +321,125 @@ if tab_rider is not None:
                     rc = st_cur.getvalue()
                     stations_df = pd.DataFrame(rc.fetchall(), columns=[d[0].lower() for d in rc.description])
 
-            st.dataframe(
-                stations_df[["station_id", "station_name", "district_name", "station_status", "estimated_distance", "available_docks", "total_docks", "load_pct"]],
-                use_container_width=True,
-                hide_index=True
-            )
-
-            st.subheader("Book Slot, Cancel (Rule 5), or Charge with Peak Surcharge (Rule 6)")
-            if "rider" not in st.session_state:
-                st.warning("👈 Register or check in on the left to book a charging slot.")
+            if stations_df.empty:
+                st.warning("No charging stations found in Oracle. Run `sql/07_expand_rwanda_network.sql` and `COMMIT;`.")
             else:
-                rd = st.session_state["rider"]
-
-                # Fetch Rider Charging History first so any active IN_PROGRESS session is detected
-                with get_conn() as conn:
-                    with conn.cursor() as cur:
-                        h_cur = cur.var(oracledb.CURSOR)
-                        cur.callproc("pkg_rwandaev_portal.get_driver_history", [int(rd["user_id"]), h_cur])
-                        h_rc = h_cur.getvalue()
-                        hist_df = pd.DataFrame(h_rc.fetchall(), columns=[d[0].lower() for d in h_rc.description])
-
-                if "active_booking_id" not in st.session_state and not hist_df.empty:
-                    in_prog = hist_df[hist_df["session_status"] == "IN_PROGRESS"]
-                    if not in_prog.empty:
-                        st.session_state["active_booking_id"] = int(in_prog.iloc[0]["session_id"])
-
-                chosen_sid = st.selectbox(
-                    "Choose Station",
-                    options=stations_df["station_id"].tolist(),
-                    format_func=lambda s: f"Station #{s} — {stations_df.loc[stations_df['station_id']==s, 'station_name'].values[0]}"
+                st.dataframe(
+                    stations_df[["station_id", "station_name", "district_name", "station_status", "estimated_distance", "available_docks", "total_docks", "load_pct"]],
+                    use_container_width=True,
+                    hide_index=True
                 )
 
-                with get_conn() as conn:
-                    cur = conn.cursor()
-                    cur.execute("""
-                        SELECT charger_id, charger_code, connector_type, power_rating_kw, charger_status
-                        FROM chargers WHERE station_id = :s ORDER BY charger_id
-                    """, {"s": int(chosen_sid)})
-                    docks_df = pd.DataFrame(cur.fetchall(), columns=["charger_id", "charger_code", "connector_type", "power_rating_kw", "charger_status"])
+                st.subheader("Book Slot, Cancel (Rule 5), or Charge with Peak Surcharge (Rule 6)")
+                if "rider" not in st.session_state:
+                    st.warning("👈 Register or check in on the left to book a charging slot.")
+                else:
+                    rd = st.session_state["rider"]
 
-                if not docks_df.empty:
-                    chosen_cid = st.selectbox(
-                        "Choose Charging Dock",
-                        options=docks_df["charger_id"].tolist(),
-                        format_func=lambda c: (
-                            f"{docks_df.loc[docks_df['charger_id']==c, 'charger_code'].values[0]} "
-                            f"[{docks_df.loc[docks_df['charger_id']==c, 'charger_status'].values[0]}] — "
-                            f"{docks_df.loc[docks_df['charger_id']==c, 'power_rating_kw'].values[0]} kW"
-                        )
+                    with get_conn() as conn:
+                        with conn.cursor() as cur:
+                            h_cur = cur.var(oracledb.CURSOR)
+                            cur.callproc("pkg_rwandaev_portal.get_driver_history", [int(rd["user_id"]), h_cur])
+                            h_rc = h_cur.getvalue()
+                            hist_df = pd.DataFrame(h_rc.fetchall(), columns=[d[0].lower() for d in h_rc.description])
+
+                    if "active_booking_id" not in st.session_state and not hist_df.empty:
+                        in_prog = hist_df[hist_df["session_status"] == "IN_PROGRESS"]
+                        if not in_prog.empty:
+                            st.session_state["active_booking_id"] = int(in_prog.iloc[0]["session_id"])
+
+                    chosen_sid = st.selectbox(
+                        "Choose Station",
+                        options=stations_df["station_id"].tolist(),
+                        format_func=lambda s: f"Station #{s} — {stations_df.loc[stations_df['station_id']==s, 'station_name'].values[0]}"
                     )
 
-                    b_col1, b_col2 = st.columns(2)
-                    slot_offset_mins = b_col1.number_input("Slot Start Offset (mins from now)", min_value=0, max_value=240, value=0)
-                    duration_mins = b_col2.selectbox("Slot Duration (mins)", [30, 60, 90], index=1)
+                    with get_conn() as conn:
+                        cur = conn.cursor()
+                        cur.execute("""
+                            SELECT charger_id, charger_code, connector_type, power_rating_kw, charger_status
+                            FROM chargers WHERE station_id = :s ORDER BY charger_id
+                        """, {"s": int(chosen_sid)})
+                        docks_df = pd.DataFrame(cur.fetchall(), columns=["charger_id", "charger_code", "connector_type", "power_rating_kw", "charger_status"])
 
-                    if st.button("📅 Book & Start Charging Slot (Enforces Rules 1–4)", type="primary"):
-                        try:
-                            slot_start = datetime.now() + timedelta(minutes=int(slot_offset_mins))
-                            with get_conn() as conn:
-                                with conn.cursor() as cur:
-                                    s_out = cur.var(int)
-                                    cur.callproc("pkg_rwandaev_portal.book_charging_slot", [
-                                        int(rd["user_id"]), int(rd["vehicle_id"]), int(chosen_cid),
-                                        slot_start, int(duration_mins), s_out
-                                    ])
+                    if not docks_df.empty:
+                        chosen_cid = st.selectbox(
+                            "Choose Charging Dock",
+                            options=docks_df["charger_id"].tolist(),
+                            format_func=lambda c: (
+                                f"{docks_df.loc[docks_df['charger_id']==c, 'charger_code'].values[0]} "
+                                f"[{docks_df.loc[docks_df['charger_id']==c, 'charger_status'].values[0]}] — "
+                                f"{docks_df.loc[docks_df['charger_id']==c, 'power_rating_kw'].values[0]} kW"
+                            )
+                        )
+
+                        b_col1, b_col2 = st.columns(2)
+                        slot_offset_mins = b_col1.number_input("Slot Start Offset (mins from now)", min_value=0, max_value=240, value=0)
+                        duration_mins = b_col2.selectbox("Slot Duration (mins)", [30, 60, 90], index=1)
+
+                        if st.button("📅 Book & Start Charging Slot (Enforces Rules 1–4)", type="primary"):
+                            try:
+                                slot_start = datetime.now() + timedelta(minutes=int(slot_offset_mins))
+                                with get_conn() as conn:
+                                    with conn.cursor() as cur:
+                                        s_out = cur.var(int)
+                                        cur.callproc("pkg_rwandaev_portal.book_charging_slot", [
+                                            int(rd["user_id"]), int(rd["vehicle_id"]), int(chosen_cid),
+                                            slot_start, int(duration_mins), s_out
+                                        ])
+                                    conn.commit()
                                     st.session_state["active_booking_id"] = s_out.getvalue()
-                            st.success(f"Booking / Session #{st.session_state['active_booking_id']} confirmed!")
-                            st.rerun()
-                        except oracledb.DatabaseError as e:
-                            st.error(f"Blocked by Oracle PL/SQL Business Rule:\n{e}")
+                                st.success(f"Booking / Session #{st.session_state['active_booking_id']} confirmed!")
+                                st.rerun()
+                            except oracledb.DatabaseError as e:
+                                st.error(f"Blocked by Oracle PL/SQL Business Rule:\n{e}")
 
-                    if "active_booking_id" in st.session_state:
-                        bid = st.session_state["active_booking_id"]
-                        st.warning(f"🔌 **Active Booking / Session #{bid}**")
+                        if "active_booking_id" in st.session_state:
+                            bid = st.session_state["active_booking_id"]
+                            st.warning(f"🔌 **Active Booking / Session #{bid}**")
 
-                        act1, act2 = st.columns(2)
-                        with act1:
-                            kwh_val = st.slider("Energy Dispensed (kWh)", 2.0, 50.0, 12.0)
-                            peak_flag = st.checkbox("Apply Peak Hours (6:00 PM – 9:00 PM, +20% Rule 6)", value=True)
-                            if st.button("✅ Complete Session & Pay"):
-                                try:
-                                    with get_conn() as conn:
-                                        with conn.cursor() as cur:
-                                            billed = cur.var(float)
-                                            cur.callproc("pkg_rwandaev_portal.complete_session_with_peak_rule", [
-                                                int(bid), float(kwh_val), 1 if peak_flag else 0, billed
-                                            ])
-                                            cur.execute("SELECT wallet_balance_rwf FROM users WHERE user_id = :u", {"u": int(rd["user_id"])})
-                                            st.session_state["rider"]["wallet_rwf"] = cur.fetchone()[0]
-                                    del st.session_state["active_booking_id"]
-                                    st.success(f"Paid **{billed.getvalue():,.2f} RWF** (with {'+20% Peak Surcharge' if peak_flag else 'Standard Rate'}).")
-                                    st.rerun()
-                                except oracledb.DatabaseError as e:
-                                    st.error(f"Oracle Error: {e}")
+                            act1, act2 = st.columns(2)
+                            with act1:
+                                kwh_val = st.slider("Energy Dispensed (kWh)", 2.0, 50.0, 12.0)
+                                peak_flag = st.checkbox("Apply Peak Hours (6:00 PM – 9:00 PM, +20% Rule 6)", value=True)
+                                if st.button("✅ Complete Session & Pay"):
+                                    try:
+                                        with get_conn() as conn:
+                                            with conn.cursor() as cur:
+                                                billed = cur.var(float)
+                                                cur.callproc("pkg_rwandaev_portal.complete_session_with_peak_rule", [
+                                                    int(bid), float(kwh_val), 1 if peak_flag else 0, billed
+                                                ])
+                                                cur.execute("SELECT wallet_balance_rwf FROM users WHERE user_id = :u", {"u": int(rd["user_id"])})
+                                                st.session_state["rider"]["wallet_rwf"] = cur.fetchone()[0]
+                                            conn.commit()
+                                        del st.session_state["active_booking_id"]
+                                        st.success(f"Paid **{billed.getvalue():,.2f} RWF** (with {'+20% Peak Surcharge' if peak_flag else 'Standard Rate'}).")
+                                        st.rerun()
+                                    except oracledb.DatabaseError as e:
+                                        st.error(f"Oracle Error: {e}")
 
-                        with act2:
-                            mins_late = st.number_input("Minutes Past Start Time (Rule 5: >15m = Penalty)", min_value=0, max_value=120, value=20)
-                            if st.button("❌ Cancel Booking (Test Rule 5)"):
-                                try:
-                                    with get_conn() as conn:
-                                        with conn.cursor() as cur:
-                                            pen = cur.var(float)
-                                            cur.callproc("pkg_rwandaev_portal.cancel_booking", [int(bid), int(mins_late), pen])
-                                            cur.execute("SELECT wallet_balance_rwf FROM users WHERE user_id = :u", {"u": int(rd["user_id"])})
-                                            st.session_state["rider"]["wallet_rwf"] = cur.fetchone()[0]
-                                    del st.session_state["active_booking_id"]
-                                    st.warning(f"Booking cancelled. Automatic penalty charged: **{pen.getvalue():,.0f} RWF**.")
-                                    st.rerun()
-                                except oracledb.DatabaseError as e:
-                                    st.error(f"Oracle Error: {e}")
-                else:
-                    st.warning(f"No charging docks configured for Station #{chosen_sid}. Run the CHARGERS insert script in Oracle.")
+                            with act2:
+                                mins_late = st.number_input("Minutes Past Start Time (Rule 5: >15m = Penalty)", min_value=0, max_value=120, value=20)
+                                if st.button("❌ Cancel Booking (Test Rule 5)"):
+                                    try:
+                                        with get_conn() as conn:
+                                            with conn.cursor() as cur:
+                                                pen = cur.var(float)
+                                                cur.callproc("pkg_rwandaev_portal.cancel_booking", [int(bid), int(mins_late), pen])
+                                                cur.execute("SELECT wallet_balance_rwf FROM users WHERE user_id = :u", {"u": int(rd["user_id"])})
+                                                st.session_state["rider"]["wallet_rwf"] = cur.fetchone()[0]
+                                            conn.commit()
+                                        del st.session_state["active_booking_id"]
+                                        st.warning(f"Booking cancelled. Automatic penalty charged: **{pen.getvalue():,.0f} RWF**.")
+                                        st.rerun()
+                                    except oracledb.DatabaseError as e:
+                                        st.error(f"Oracle Error: {e}")
+                    else:
+                        st.warning(f"No charging docks configured for Station #{chosen_sid}. Run the CHARGERS insert script in Oracle.")
 
-                # Rider Charging History
-                st.subheader("Your Charging & Booking History")
-                st.dataframe(hist_df, use_container_width=True, hide_index=True)
+                    st.subheader("Your Charging & Booking History")
+                    st.dataframe(hist_df, use_container_width=True, hide_index=True)
 
 # ============================================================================
 # TAB 2: ROLE 2 — STATION OPERATOR CONSOLE
@@ -436,35 +459,40 @@ if tab_operator is not None:
         with op1:
             st.markdown("**1. Monitor Power Draw & Update Station Status**")
             st.dataframe(op_stations, use_container_width=True, hide_index=True)
-            target_sid = st.selectbox("Select Station ID", op_stations["station_id"].tolist())
-            new_st_status = st.selectbox("Set Station Status", ["ONLINE", "MAINTENANCE"])
-            if st.button("Update Station Status"):
-                with get_conn() as conn:
-                    with conn.cursor() as cur:
-                        cur.callproc("pkg_rwandaev_portal.update_station_status", [1, int(target_sid), new_st_status])
-                st.success(f"Station #{target_sid} set to {new_st_status} and logged in AUDIT_HISTORY.")
-                st.rerun()
+            if not op_stations.empty:
+                target_sid = st.selectbox("Select Station ID", op_stations["station_id"].tolist())
+                new_st_status = st.selectbox("Set Station Status", ["ONLINE", "MAINTENANCE"])
+                if st.button("Update Station Status"):
+                    with get_conn() as conn:
+                        with conn.cursor() as cur:
+                            cur.callproc("pkg_rwandaev_portal.update_station_status", [1, int(target_sid), new_st_status])
+                        conn.commit()
+                    st.success(f"Station #{target_sid} set to {new_st_status} and logged in AUDIT_HISTORY.")
+                    st.rerun()
 
         with op2:
             st.markdown("**2. Manage Physical Docks & Log Maintenance Events**")
             st.dataframe(op_docks.head(12), use_container_width=True, hide_index=True)
-            target_cid = st.selectbox("Select Charger Dock ID", op_docks["charger_id"].tolist())
-            new_dk_status = st.selectbox("Set Dock Status", ["AVAILABLE", "OCCUPIED", "MAINTENANCE", "FAULTY"])
-            if st.button("Update Dock Status"):
-                with get_conn() as conn:
-                    with conn.cursor() as cur:
-                        cur.callproc("pkg_rwandaev_portal.update_dock_status", [1, int(target_cid), new_dk_status])
-                st.success(f"Dock #{target_cid} updated to {new_dk_status}.")
-                st.rerun()
+            if not op_docks.empty:
+                target_cid = st.selectbox("Select Charger Dock ID", op_docks["charger_id"].tolist())
+                new_dk_status = st.selectbox("Set Dock Status", ["AVAILABLE", "OCCUPIED", "MAINTENANCE", "FAULTY"])
+                if st.button("Update Dock Status"):
+                    with get_conn() as conn:
+                        with conn.cursor() as cur:
+                            cur.callproc("pkg_rwandaev_portal.update_dock_status", [1, int(target_cid), new_dk_status])
+                        conn.commit()
+                    st.success(f"Dock #{target_cid} updated to {new_dk_status}.")
+                    st.rerun()
 
-            maint_cat = st.selectbox("Maintenance Category", ["CONNECTOR_WEAR", "GRID_SURGE", "FIRMWARE_UPDATE"])
-            maint_desc = st.text_input("Maintenance Note", value="Scheduled thermal sensor inspection")
-            if st.button("🛠️ Log Maintenance Event"):
-                with get_conn() as conn:
-                    with conn.cursor() as cur:
-                        cur.callproc("pkg_rwandaev_portal.log_maintenance_event", [1, int(target_cid), maint_cat, maint_desc])
-                st.warning(f"Maintenance event logged for Dock #{target_cid}; dock placed in FAULTY status.")
-                st.rerun()
+                maint_cat = st.selectbox("Maintenance Category", ["CONNECTOR_WEAR", "GRID_SURGE", "FIRMWARE_UPDATE"])
+                maint_desc = st.text_input("Maintenance Note", value="Scheduled thermal sensor inspection")
+                if st.button("🛠️ Log Maintenance Event"):
+                    with get_conn() as conn:
+                        with conn.cursor() as cur:
+                            cur.callproc("pkg_rwandaev_portal.log_maintenance_event", [1, int(target_cid), maint_cat, maint_desc])
+                        conn.commit()
+                    st.warning(f"Maintenance event logged for Dock #{target_cid}; dock placed in FAULTY status.")
+                    st.rerun()
 
 # ============================================================================
 # TAB 3: ROLE 3 — ADMIN GOVERNANCE & TARIFFS
@@ -484,27 +512,31 @@ if tab_admin is not None:
         with ad1:
             st.markdown("**1. Manage User Accounts (Enforces Business Rule 2)**")
             st.dataframe(users_df, use_container_width=True, hide_index=True)
-            t_uid = st.selectbox("Select User ID", users_df["user_id"].tolist())
-            t_ustatus = st.selectbox("Account Status", ["ACTIVE", "SUSPENDED", "INACTIVE"])
-            if st.button("Apply Account Status"):
-                with get_conn() as conn:
-                    with conn.cursor() as cur:
-                        cur.callproc("pkg_rwandaev_portal.update_user_account_status", [1, int(t_uid), t_ustatus])
-                st.success(f"User #{t_uid} set to {t_ustatus}.")
-                st.rerun()
+            if not users_df.empty:
+                t_uid = st.selectbox("Select User ID", users_df["user_id"].tolist())
+                t_ustatus = st.selectbox("Account Status", ["ACTIVE", "SUSPENDED", "INACTIVE"])
+                if st.button("Apply Account Status"):
+                    with get_conn() as conn:
+                        with conn.cursor() as cur:
+                            cur.callproc("pkg_rwandaev_portal.update_user_account_status", [1, int(t_uid), t_ustatus])
+                        conn.commit()
+                    st.success(f"User #{t_uid} set to {t_ustatus}.")
+                    st.rerun()
 
         with ad2:
             st.markdown("**2. Adjust Pricing Tiers & Peak Multipliers (Fires TRG_AUDIT_TARIFF_CHANGES)**")
             st.dataframe(tariffs_df, use_container_width=True, hide_index=True)
-            t_tid = st.selectbox("Select Tariff ID", tariffs_df["tariff_id"].tolist())
-            new_rate = st.number_input("Base Rate (RWF/kWh)", min_value=50.0, max_value=1000.0, value=250.0)
-            new_mult = st.number_input("Peak Multiplier (Default 1.20 = +20%)", min_value=1.0, max_value=2.5, value=1.20)
-            if st.button("Update Pricing Tier"):
-                with get_conn() as conn:
-                    with conn.cursor() as cur:
-                        cur.callproc("pkg_rwandaev_portal.adjust_tariff_tier", [1, int(t_tid), float(new_rate), float(new_mult)])
-                st.success("Tariff updated! Audited automatically by TRG_AUDIT_TARIFF_CHANGES.")
-                st.rerun()
+            if not tariffs_df.empty:
+                t_tid = st.selectbox("Select Tariff ID", tariffs_df["tariff_id"].tolist())
+                new_rate = st.number_input("Base Rate (RWF/kWh)", min_value=50.0, max_value=1000.0, value=250.0)
+                new_mult = st.number_input("Peak Multiplier (Default 1.20 = +20%)", min_value=1.0, max_value=2.5, value=1.20)
+                if st.button("Update Pricing Tier"):
+                    with get_conn() as conn:
+                        with conn.cursor() as cur:
+                            cur.callproc("pkg_rwandaev_portal.adjust_tariff_tier", [1, int(t_tid), float(new_rate), float(new_mult)])
+                        conn.commit()
+                    st.success("Tariff updated! Audited automatically by TRG_AUDIT_TARIFF_CHANGES.")
+                    st.rerun()
 
         st.subheader("District Revenue & KPI Report (PKG_ENERGY_ANALYTICS)")
         st.dataframe(district_df, use_container_width=True, hide_index=True)
@@ -517,10 +549,16 @@ if tab_analytics is not None:
         col_a, col_b = st.columns(2)
         with col_a:
             st.subheader("Hourly Energy Demand (kWh)")
-            st.bar_chart(sessions_df.groupby("start_hour")["energy_kwh"].sum())
+            if not sessions_df.empty:
+                st.bar_chart(sessions_df.groupby("start_hour")["energy_kwh"].sum())
+            else:
+                st.info("No completed session data available yet.")
         with col_b:
             st.subheader("Energy by Connector Type (kWh)")
-            st.bar_chart(sessions_df.groupby("connector_type")["energy_kwh"].sum())
+            if not sessions_df.empty:
+                st.bar_chart(sessions_df.groupby("connector_type")["energy_kwh"].sum())
+            else:
+                st.info("No connector energy data available yet.")
 
         st.subheader("Station Demand Forecaster (Rule 4 Capacity Simulator)")
         model = fit_forecaster(sessions_df)
@@ -543,6 +581,7 @@ if tab_analytics is not None:
 
 # ============================================================================
 # TAB 5: SYSTEM AUDIT LOGS & OVERLOAD GUARD
+# ============================================================================
 if tab_forecast is not None:
     with tab_forecast:
         st.subheader("System Audit Trail (AUDIT_HISTORY)")
