@@ -205,7 +205,7 @@ def ask_aquatrack(
         }
 
     grounded_llm: str | None = None
-    if not (spec.intent == "national_totals" and _DATASET_SIZE_RE.search(question)):
+    if spec.intent not in ("national_totals", "origin_counts", "top_predicted_risk_points", "unresolved_alerts", "open_requests"):
         llm_raw = llm_caller(question, spec.view_name, rows)
         if llm_raw and answer_numbers_grounded(llm_raw, rows):
             grounded_llm = llm_raw
