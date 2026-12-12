@@ -17,6 +17,25 @@ ALLOWED_VIEWS = (
     "SMARTTRANSIT.VW_ACTIVE_ALERTS",
 )
 
+def format_duration(minutes_val) -> str:
+    """Convert decimal minutes (e.g., 64.1 or 2.40) into human-readable '1 hr 4 mins' or '2 mins 24 secs'."""
+    if pd.isna(minutes_val):
+        return "0 secs"
+    total_seconds = int(round(float(minutes_val) * 60))
+    sign = "-" if total_seconds < 0 else ""
+    total_seconds = abs(total_seconds)
+
+    hours, rem = divmod(total_seconds, 3600)
+    mins, secs = divmod(rem, 60)
+
+    if hours > 0:
+        min_part = f" {mins} min{'s' if mins != 1 else ''}" if mins > 0 else ""
+        return f"{sign}{hours} hr{'s' if hours != 1 else ''}{min_part}"
+    if mins > 0:
+        sec_part = f" {secs} sec{'s' if secs != 1 else ''}" if secs > 0 else ""
+        return f"{sign}{mins} min{'s' if mins != 1 else ''}{sec_part}"
+    return f"{sign}{secs} sec{'s' if secs != 1 else ''}"
+
 def get_conn():
     return oracledb.connect(user=DB_USER, password=DB_PASSWORD, dsn=DB_DSN)
 
@@ -156,16 +175,16 @@ def format_natural_answer(df: pd.DataFrame, mode: str) -> str:
 
     if mode == "COMBINED":
         top = df.iloc[0]
-        lines = [f"**{row['ROUTE']}** ({row['AVG_DELAY_MIN']} min avg delay, {int(row['ACTIVE_ALERTS'])} active alerts)" for _, row in df.iterrows()]
-        return f"Route **{top['ROUTE']}** leads with an average delay of **{top['AVG_DELAY_MIN']} minutes** and **{int(top['ACTIVE_ALERTS'])}** active alerts. Summary: " + "; ".join(lines) + "."
+        lines = [f"**{row['ROUTE']}** ({format_duration(row['AVG_DELAY_MIN'])} avg delay, {int(row['ACTIVE_ALERTS'])} active alerts)" for _, row in df.iterrows()]
+        return f"Route **{top['ROUTE']}** leads with an average delay of **{format_duration(top['AVG_DELAY_MIN'])}** and **{int(top['ACTIVE_ALERTS'])}** active alerts. Summary: " + "; ".join(lines) + "."
 
     if mode == "STOPS":
         s_name = pick_col(list(df.columns), ["STOP_NAME", "STOP"]) or df.columns[0]
         s_delay = pick_col(list(df.columns), ["AVG_DELAY", "MEAN_DELAY", "DELAY"])
         top = df.iloc[0]
         if s_delay:
-            items = [f"**{row[s_name]}** ({row[s_delay]} mins)" for _, row in df.iterrows()]
-            return f"The most congested stop is **{top[s_name]}** with an average delay of **{top[s_delay]} minutes**. Top stops: " + ", ".join(items) + "."
+            items = [f"**{row[s_name]}** ({format_duration(row[s_delay])})" for _, row in df.iterrows()]
+            return f"The most congested stop is **{top[s_name]}** with an average delay of **{format_duration(top[s_delay])}**. Top stops: " + ", ".join(items) + "."
         return f"Found **{len(df)}** congested stops, led by **{top[s_name]}**."
 
     if mode == "ALERTS":
@@ -180,8 +199,8 @@ def format_natural_answer(df: pd.DataFrame, mode: str) -> str:
     r_delay = pick_col(list(df.columns), ["AVG_DELAY", "MEAN_DELAY", "DELAY"])
     top = df.iloc[0]
     if r_delay:
-        items = [f"**{row[r_name]}** ({row[r_delay]} mins)" for _, row in df.iterrows()]
-        return f"Route **{top[r_name]}** ranks first with an average delay of **{top[r_delay]} minutes**. Results: " + ", ".join(items) + "."
+        items = [f"**{row[r_name]}** ({format_duration(row[r_delay])})" for _, row in df.iterrows()]
+        return f"Route **{top[r_name]}** ranks first with an average delay of **{format_duration(top[r_delay])}**. Results: " + ", ".join(items) + "."
     return f"Found **{len(df)}** matching route records, led by **{top[r_name]}**."
 
 st.title("Smart Transit: Bus Route Delay Tracking & Demand System")
@@ -202,7 +221,7 @@ kpi_df = pd.read_sql('''
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Cleaned Telemetry Logs", f"{int(kpi_df['CLEAN_TRIPS'][0]):,}")
-c2.metric("Network Mean Delay", f"{kpi_df['AVG_DELAY'][0]} mins")
+c2.metric("Network Mean Delay", format_duration(kpi_df['AVG_DELAY'][0]))
 c3.metric("Active Unresolved Alerts", f"{int(kpi_df['OPEN_ALERTS'][0]):,}")
 c4.metric("Backup Buses Dispatched", f"{int(kpi_df['DISPATCHES'][0]):,}")
 
@@ -228,7 +247,10 @@ with tab1:
             HAVING COUNT(*) >= 10
             ORDER BY AVG_DELAY_MIN DESC FETCH FIRST 15 ROWS ONLY
         ''', conn)
-        st.dataframe(routes_df, use_container_width=True)
+        routes_display = routes_df.copy()
+        routes_display["AVG_DELAY"] = routes_display["AVG_DELAY_MIN"].apply(format_duration)
+        routes_display["PEAK_DELAY"] = routes_display["PEAK_DELAY_MIN"].apply(format_duration)
+        st.dataframe(routes_display[["ROUTE", "DIR", "TOTAL_TRIPS", "AVG_DELAY", "PEAK_DELAY"]], use_container_width=True)
     with col_b:
         alerts_df = pd.read_sql('''
             SELECT ALERT_ID, ALERT_TYPE, SEVERITY, ALERT_MSG, CREATED_AT
@@ -247,7 +269,9 @@ with tab2:
         JOIN BUS_ROUTES r ON p.ROUTE_ID = r.ROUTE_ID
         ORDER BY p.PREDICTED_DELAY_MIN DESC
     ''', conn)
-    st.dataframe(pred_df, use_container_width=True)
+    pred_display = pred_df.copy()
+    pred_display["PREDICTED_DELAY"] = pred_display["PREDICTED_DELAY_MIN"].apply(format_duration)
+    st.dataframe(pred_display[["PREDICTION_ID", "ROUTE", "HOUR", "DAY_TYPE", "PREDICTED_DELAY", "RISK_LEVEL", "MODEL_NAME"]], use_container_width=True)
 
 with tab3:
     st.subheader("Backup Bus Dispatch")
@@ -312,7 +336,11 @@ with tab4:
                 st.success(answer_text)
                 with st.expander("View SQL & Data"):
                     st.code(generated_sql.strip(), language="sql")
-                    st.dataframe(res_df, use_container_width=True)
+                    display_df = res_df.copy()
+                    for col in display_df.columns:
+                        if "DELAY" in col.upper() and pd.api.types.is_numeric_dtype(display_df[col]):
+                            display_df[col] = display_df[col].apply(format_duration)
+                    st.dataframe(display_df, use_container_width=True)
 
 ai_conn.close()
 conn.close()
