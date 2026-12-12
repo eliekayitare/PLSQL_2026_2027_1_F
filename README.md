@@ -648,12 +648,14 @@ ARMS is loaded with the **Open University Learning Analytics Dataset (OULAD)**: 
 | 10 | SQL Developer | `verify_load.sql` (row counts, constraints, rejects, first answers) |
 | 11 | SQL Developer | `analyticsViews.sql` (`v_ai_*` views and the 3 findings) |
 | 12 | SQL Developer | `predictionModels.sql` (trains and compares the two prediction methods) |
-| 13 | SQL Developer, **as SYSTEM** on XEPDB1 | `aiReader_user.sql` (creates the read-only `AI_READER` user; asks for its password) |
-| 14 | SQL Developer | `aiReader_grants.sql` (AI_READER may read the `v_ai_*` views only) |
-| 15 | PowerShell | `.\charts\make_charts.ps1 -User <your_user>` (redraws the 3 charts, optional) |
-| 16 | SQL Developer | `demo_businessRules.sql` (breaks each business rule once) |
-| 17 | SQL Developer | `demo_auditTriggers.sql` (the audit triggers in action) |
-| 18 | SQL Developer, **as AI_READER** | `demo_aiReader.sql` (what the AI user can and cannot do) |
+| 13 | SQL Developer | `webSupport.sql` (`pkg_web`: the lists the website shows, each behind the access check) |
+| 14 | SQL Developer, **as SYSTEM** on XEPDB1 | `aiReader_user.sql` (creates the read-only `AI_READER` user; asks for its password) |
+| 15 | SQL Developer | `aiReader_grants.sql` (AI_READER may read the `v_ai_*` views only) |
+| 16 | PowerShell | `.\charts\make_charts.ps1 -User <your_user>` (redraws the 3 charts, optional) |
+| 17 | SQL Developer | `demo_businessRules.sql` (breaks each business rule once) |
+| 18 | SQL Developer | `demo_auditTriggers.sql` (the audit triggers in action) |
+| 19 | SQL Developer, **as AI_READER** | `demo_aiReader.sql` (what the AI user can and cannot do) |
+| 20 | PowerShell | `.\website\setup_website.ps1` once, then `.\website\run_website.ps1 -User <your_user>` (the website, see WEBSITE below) |
 
 Your user needs: `CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, CREATE TRIGGER, CREATE SEQUENCE` and quota on its tablespace.
 
@@ -711,6 +713,10 @@ Tables: `ROLES`, `ROLE_PERMISSIONS`, `APP_USERS` (status `ACTIVE` / `INACTIVE`; 
 | ORA-20006 | Role does not exist |
 | ORA-20007 | User is not linked correctly for their role |
 | ORA-20008 | Username already taken |
+| ORA-20009 | Wrong username or password (the same message for both, so usernames cannot be guessed) |
+| ORA-20010 | Account locked after 5 wrong passwords; the admin sets a new password to unlock it |
+| ORA-20011 | No password set for this account |
+| ORA-20012 | A password needs at least 8 characters |
 
 ### Where the check is used
 - `pkg_instructor_records`: every procedure takes the user ID, checks `VIEW_MY_STUDENTS`, then finds the instructor linked to that user. Refusals are written to `RECORD_ACCESS_LOG`.
@@ -914,3 +920,63 @@ SELECT finding_no, title, evidence FROM v_ai_findings;
 ```
 
 A new `v_ai_*` view becomes readable by the AI by running `aiReader_grants.sql` again.
+
+---
+
+# WEBSITE (Option A) WITH AN AI ASSISTANT
+
+**Folder:** `website/` (Python, Streamlit). **Database side:** `security.sql` (login and passwords), `webSupport.sql` (`pkg_web`).
+
+The website does no access checking of its own. Every page calls an ARMS PL/SQL package, and every package starts with `pkg_security.check_access`, so the database decides what each user may see or do. ARMS refusals (`ORA-20xxx`) are shown on the page as they are.
+
+### Start it
+```powershell
+cd website
+.\setup_website.ps1                      # once: creates .venv and installs requirements.txt
+.\run_website.ps1 -User <your_user>      # asks for your password and the AI_READER password
+```
+Then open http://localhost:8501. For **Ask the AI**, sign in to Claude first with `ant auth login` (or set the `ANTHROPIC_API_KEY` environment variable). Passwords and keys stay in environment variables of that PowerShell window; nothing is written to a file or to git.
+
+Every sample user and dataset instructor starts with the demo password **`Arms@2026`** (set at the end of `security.sql` and `oulad_tables.sql`). Change one with `EXEC pkg_security.set_password(1, <user_id>, '<new password>');`.
+
+### Login
+| Rule | How |
+|---|---|
+| Passwords are never stored | `APP_USERS` keeps a random salt and a SHA-256 hash repeated 1,000 times |
+| Wrong username and wrong password look the same | Both give `ORA-20009` |
+| Guessing is stopped | 5 wrong passwords lock the account (`ORA-20010`); the admin's `set_password` unlocks it |
+| Inactive users cannot log in | `ORA-20001`, told only after a correct password |
+| The audit never holds a password | `trg_audit_app_users` writes only `password=(set)` or `password=(changed)` |
+| No user stays logged in on a shared connection | The website calls `pkg_security.log_out` after every request |
+
+### Pages
+| Who | Page | ARMS code it calls |
+|---|---|---|
+| Everyone | Outcomes: figures, the 3 findings, charts with tooltips, results per course | `v_ai_summary`, `v_ai_findings`, `v_ai_first_assessment`, `v_ai_workload`, `v_ai_outcome_by_group`, `v_ai_course_outcomes` |
+| Everyone | Risk prediction: the two methods compared, and a "what if" risk estimate | `v_ai_prediction_comparison`, `pkg_predict.risk_probability` |
+| Everyone | Ask the AI | see below |
+| Everyone | My account: change own password | `pkg_security.change_own_password` |
+| Student | My record, enroll in a course (shows the rules in force from `pkg_rules`) | `pkg_web.my_record`, `pkg_academic.enroll` |
+| Instructor | My students: current and former, open a record | `pkg_web.my_students`, `pkg_instructor_records.student_record_cur` |
+| Instructor | Grades: enter or change a grade (after the term: a request, rule R8) | `pkg_academic.submit_grade` |
+| Registrar | Student records, enroll a student, approve or reject grade changes | `pkg_web.find_students`, `pkg_web.student_record`, `pkg_academic.*` |
+| Registrar, Admin | Audit history | `pkg_web.audit_history` |
+| Admin | Users: status, password, role, new user; retrain the prediction | `pkg_web.users`, `pkg_security.*`, `pkg_predict.train_and_compare` |
+
+`pkg_web` errors: `ORA-20801` unknown student, `ORA-20802` search under 2 characters, `ORA-20803` unknown list type.
+
+### Ask the AI
+The assistant is Claude (`claude-opus-5-5`, Anthropic API). It answers by writing SQL, but it has a single tool, `run_sql`, and two independent checks stand between it and the data:
+
+1. **The website's check** (`website/ai_assistant.py`, `check_sql`): one statement, `SELECT` or `WITH` only, no comments, no `DBMS_`/`UTL_` or package calls, and every `FROM` / `JOIN` must name a `v_ai_*` view.
+2. **The database's check:** the query runs as `AI_READER`, which can only read the `v_ai_*` views (see READ-ONLY AI USER). At most 200 rows come back, and a query is stopped after 15 seconds.
+
+The AI learns what each view holds from the view comments (`ALL_TAB_COMMENTS`). Every query it runs is shown under its answer, with its rows, so each number can be checked.
+
+| File | What it does |
+|---|---|
+| `website/app.py` | Login, pages per role, forms |
+| `website/arms_db.py` | The two connections (app user and `AI_READER`), package calls, error messages |
+| `website/ai_assistant.py` | Claude, the `run_sql` tool and the SQL check |
+| `website/charts.py` | Altair charts in the colours of `charts/*.svg` |
+| `website/setup_website.ps1`, `run_website.ps1` | Install and start |

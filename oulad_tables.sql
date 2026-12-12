@@ -14,12 +14,14 @@
 --  10. verify_load.sql
 --  11. analyticsViews.sql
 --  12. predictionModels.sql
---  13. aiReader_user.sql          (as SYSTEM: creates AI_READER)
---  14. aiReader_grants.sql
---  15. charts\make_charts.ps1     (optional: redraws the charts)
---  16. demo_businessRules.sql
---  17. demo_auditTriggers.sql
---  18. demo_aiReader.sql          (as AI_READER)
+--  13. webSupport.sql            (pkg_web, for the website)
+--  14. aiReader_user.sql          (as SYSTEM: creates AI_READER)
+--  15. aiReader_grants.sql
+--  16. charts\make_charts.ps1     (optional: redraws the charts)
+--  17. demo_businessRules.sql
+--  18. demo_auditTriggers.sql
+--  19. demo_aiReader.sql          (as AI_READER)
+--  20. website\setup_website.ps1, then website\run_website.ps1
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -175,6 +177,15 @@ FROM   Instructors
 WHERE  instructor_id BETWEEN 101 AND 110;
 
 COMMIT;
+
+-- Their demo password, as for the sample users: Arms@2026
+BEGIN
+    FOR u IN (SELECT user_id FROM App_Users WHERE user_id BETWEEN 101 AND 110) LOOP
+        pkg_security.set_password(p_admin_id => 1, p_user_id => u.user_id, p_password => 'Arms@2026');
+    END LOOP;
+    pkg_security.log_out;
+END;
+/
 
 -- Adding columns to ENROLLMENTS above marks the views and packages that
 -- use it as invalid; recompile them now so the schema is clean.

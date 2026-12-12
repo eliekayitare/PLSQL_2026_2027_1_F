@@ -1,0 +1,222 @@
+"""The "Ask the AI" assistant.
+
+Claude answers questions about ARMS data by writing SQL, but it can only
+reach the database through one tool, run_sql, and that tool:
+
+  1. accepts a single SELECT that names only v_ai_* views (checked here), and
+  2. runs it as AI_READER, a database user that can only SELECT from the
+     v_ai_* views (enforced by Oracle, see aiReader_user.sql), and
+  3. returns at most 200 rows.
+
+The v_ai_* views hold no names or student IDs, only counts and rates for
+groups of at least 10 students.
+
+Credentials: `ant auth login` or the ANTHROPIC_API_KEY environment variable.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from typing import Any, Optional
+
+import anthropic
+import pandas as pd
+
+import arms_db
+
+MODEL = "claude-opus-5-5"
+MAX_TOOL_ROUNDS = 6
+
+RUN_SQL_TOOL = {
+    "name": "run_sql",
+    "description": (
+        "Run one read-only Oracle SELECT on the ARMS analysis views and get the rows back "
+        "as JSON (at most 200 rows). Only the v_ai_* views listed in the system prompt can "
+        "be used. Use Oracle SQL: FETCH FIRST n ROWS ONLY, not LIMIT. No semicolon."
+    ),
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "sql": {"type": "string", "description": "One SELECT (or WITH ... SELECT) statement."},
+            "purpose": {"type": "string", "description": "In a few words, what this query finds out."},
+        },
+        "required": ["sql", "purpose"],
+        "additionalProperties": False,
+    },
+    "strict": True,
+}
+
+SYSTEM_TEMPLATE = """You are the data assistant of ARMS, the Academic Records Management System \
+of a university, used by its staff and students. You answer questions about student outcomes \
+using the run_sql tool on these read-only Oracle views (the real Open University Learning \
+Analytics dataset: 22 course offerings, 2013-2014, about 32,600 enrollments):
+
+{catalog}
+
+How to answer:
+- Get every number from run_sql; never invent or estimate a figure. If the views cannot \
+answer the question, say so and say what they can answer.
+- The views contain no names or IDs of people, only groups of at least 10 students. Do not \
+try to identify individuals.
+- Rates are percentages already (pass_rate_pct = 51.8 means 51.8%).
+- Answer in short plain language: the direct answer first, then the key figures. Mention \
+which view the numbers come from. Use a small markdown table when comparing several groups.
+- Point out when a difference could have other causes (correlation is not causation)."""
+
+
+class SqlGuardError(ValueError):
+    pass
+
+
+_FORBIDDEN = re.compile(
+    r"\b(insert|update|delete|merge|drop|alter|create|grant|revoke|truncate|rename|"
+    r"begin|declare|exec|execute|call|commit|rollback|lock|dbms_\w+|utl_\w+|"
+    r"sys_context|userenv|for\s+update)\b",
+    re.IGNORECASE,
+)
+_TABLE_REF = re.compile(r"\b(?:from|join)\s+([a-z_][\w$#.\"]*)", re.IGNORECASE)
+_ALLOWED_TABLE = re.compile(r'^(?:"?[a-z_]\w*"?\.)?"?v_ai_\w+"?$', re.IGNORECASE)
+
+
+def check_sql(sql: str) -> str:
+    """Accept only one SELECT over v_ai_* views. Returns the cleaned SQL.
+
+    This is the website's own check; the database permissions of AI_READER
+    are the second, independent check.
+    """
+    text = (sql or "").strip().rstrip(";").strip()
+    if not text:
+        raise SqlGuardError("The query is empty.")
+    if len(text) > 4000:
+        raise SqlGuardError("The query is too long (4000 characters at most).")
+    if ";" in text:
+        raise SqlGuardError("Only one statement is allowed.")
+    if "--" in text or "/*" in text:
+        raise SqlGuardError("Comments are not allowed in the query.")
+    if not re.match(r"^(select|with)\b", text, re.IGNORECASE):
+        raise SqlGuardError("Only SELECT queries are allowed.")
+    bad = _FORBIDDEN.search(text)
+    if bad:
+        raise SqlGuardError(f"'{bad.group(0)}' is not allowed; only reading v_ai_* views.")
+    # package.function(...) calls: only built-in SQL functions may be used
+    call = re.search(r"\b([a-z_][\w$#]*\s*\.\s*[a-z_][\w$#]*)\s*\(", text, re.IGNORECASE)
+    if call:
+        raise SqlGuardError(f"Calling '{call.group(1)}' is not allowed; only built-in SQL functions.")
+    # Names defined in a WITH clause may be used like views
+    ctes = {m.lower() for m in re.findall(r"(?:with|,)\s*([a-z_]\w*)\s+as\s*\(", text, re.IGNORECASE)}
+    tables = _TABLE_REF.findall(text)
+    if not tables:
+        raise SqlGuardError("The query must read from a v_ai_* view.")
+    for name in tables:
+        if name.lower() in ctes or name.lower() == "dual":
+            continue
+        if not _ALLOWED_TABLE.match(name):
+            raise SqlGuardError(f"'{name}' is not one of the v_ai_* views.")
+    # FROM a, b: every name after a comma in a FROM list must also be a v_ai_ view
+    for listed in re.findall(r"\bfrom\s+([^()]*?)(?:\bwhere\b|\bgroup\b|\border\b|\bfetch\b|\)|$)",
+                             text, re.IGNORECASE | re.DOTALL):
+        for part in listed.split(",")[1:]:
+            name = part.strip().split()[0] if part.strip() else ""
+            if name and name.lower() not in ctes and not _ALLOWED_TABLE.match(name):
+                raise SqlGuardError(f"'{name}' is not one of the v_ai_* views.")
+    return text
+
+
+@dataclass
+class QueryLog:
+    purpose: str
+    sql: str
+    rows: Optional[pd.DataFrame] = None
+    error: Optional[str] = None
+
+
+@dataclass
+class Answer:
+    text: str
+    queries: list = field(default_factory=list)
+    note: Optional[str] = None
+
+
+def run_sql_tool(tool_input: Any) -> tuple:
+    """Execute one run_sql call. Returns (tool_result content, is_error, QueryLog)."""
+    if not isinstance(tool_input, dict) or not isinstance(tool_input.get("sql"), str):
+        return "Error: run_sql needs a 'sql' text.", True, QueryLog("", "", error="bad input")
+    log = QueryLog(str(tool_input.get("purpose", "")), tool_input["sql"])
+    try:
+        sql = check_sql(tool_input["sql"])
+        log.sql = sql
+        frame = arms_db.ai_select(sql)
+        log.rows = frame
+        payload = {
+            "columns": list(frame.columns),
+            "rows": json.loads(frame.to_json(orient="values", date_format="iso")),
+            "row_count": len(frame),
+            "truncated_at_200": len(frame) >= arms_db.MAX_AI_ROWS,
+        }
+        return json.dumps(payload), False, log
+    except (SqlGuardError, arms_db.ArmsError) as e:
+        log.error = str(e)
+        return f"Error: {e}", True, log
+
+
+def _client() -> anthropic.Anthropic:
+    # Zero-argument client: uses ANTHROPIC_API_KEY or an `ant auth login` profile.
+    return anthropic.Anthropic()
+
+
+def ask(question: str, history: list, catalog: str) -> Answer:
+    """Answer one question. `history` holds earlier turns and is extended in place."""
+    client = _client()
+    system = SYSTEM_TEMPLATE.format(catalog=catalog)
+    messages = history + [{"role": "user", "content": question}]
+    queries: list = []
+
+    for _ in range(MAX_TOOL_ROUNDS + 1):
+        response = client.beta.messages.create(
+            model=MODEL,
+            max_tokens=16000,
+            system=system,
+            tools=[RUN_SQL_TOOL],
+            messages=messages,
+            output_config={"effort": "medium"},
+            cache_control={"type": "ephemeral"},
+            # If a safety classifier declines, the API retries on a fallback model.
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+        )
+
+        if response.stop_reason == "refusal":
+            return Answer("The AI declined to answer this question.", queries)
+
+        messages.append({"role": "assistant", "content": response.content})
+
+        if response.stop_reason == "pause_turn":
+            continue
+        if response.stop_reason == "max_tokens":
+            note = "The answer was cut off because it became too long."
+            break
+
+        calls = [b for b in response.content if b.type == "tool_use"]
+        if response.stop_reason != "tool_use" or not calls:
+            note = None
+            break
+
+        results = []
+        for call in calls:
+            if call.name != "run_sql":
+                content, is_error = f"Error: unknown tool {call.name}.", True
+            else:
+                content, is_error, log = run_sql_tool(call.input)
+                queries.append(log)
+            results.append({"type": "tool_result", "tool_use_id": call.id,
+                            "content": content, "is_error": is_error})
+        messages.append({"role": "user", "content": results})
+    else:
+        # The conversation ends on tool results; do not keep this turn
+        return Answer("Stopped after too many queries. Try a narrower question.", queries)
+
+    text = "\n\n".join(b.text for b in response.content if b.type == "text").strip()
+    history[:] = messages
+    return Answer(text or "(No answer text.)", queries, note)

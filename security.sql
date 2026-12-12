@@ -38,6 +38,11 @@ CREATE TABLE App_Users (
     student_id     INT CONSTRAINT fk_user_student    REFERENCES Students(student_id),
     instructor_id  INT CONSTRAINT fk_user_instructor REFERENCES Instructors(instructor_id),
     created_at     DATE DEFAULT SYSDATE NOT NULL,
+    -- Login: salted SHA-256, hashed 1000 times; never the password itself
+    password_salt  VARCHAR2(32),
+    password_hash  VARCHAR2(64),
+    failed_logins  NUMBER(2) DEFAULT 0 NOT NULL,
+    last_login_at  TIMESTAMP,
     CONSTRAINT ck_user_link CHECK (
            (role_code = 'STUDENT'    AND student_id IS NOT NULL AND instructor_id IS NULL)
         OR (role_code = 'INSTRUCTOR' AND instructor_id IS NOT NULL AND student_id IS NULL)
@@ -118,6 +123,21 @@ CREATE OR REPLACE PACKAGE pkg_security AS
                            p_student_id    IN NUMBER DEFAULT NULL,
                            p_instructor_id IN NUMBER DEFAULT NULL);
     PROCEDURE list_users  (p_admin_id IN NUMBER);
+
+    -- Login for the website. Returns the user ID and logs the session in.
+    -- ORA-20009 wrong username or password (same message for both),
+    -- ORA-20010 locked after 5 wrong passwords, ORA-20011 no password set,
+    -- ORA-20001 inactive account (only told after a correct password).
+    FUNCTION login (p_username IN VARCHAR2, p_password IN VARCHAR2) RETURN NUMBER;
+
+    -- Admin sets a password (needs MANAGE_USERS); also unlocks the account.
+    -- ORA-20012 when shorter than 8 characters.
+    PROCEDURE set_password (p_admin_id IN NUMBER, p_user_id IN NUMBER, p_password IN VARCHAR2);
+
+    -- A user changes their own password (needs the current one).
+    PROCEDURE change_own_password (p_user_id      IN NUMBER,
+                                   p_old_password IN VARCHAR2,
+                                   p_new_password IN VARCHAR2);
 END pkg_security;
 /
 
@@ -125,6 +145,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_security AS
 
     g_current_user NUMBER;
     g_current_username App_Users.username%TYPE;
+
+    c_hash_rounds  CONSTANT PLS_INTEGER := 1000;   -- password hashing rounds
+    c_max_failed   CONSTANT PLS_INTEGER := 5;      -- wrong passwords before the account locks
+    c_wrong_login  CONSTANT VARCHAR2(60) := 'Wrong username or password.';
 
     e_link_rule  EXCEPTION;  PRAGMA EXCEPTION_INIT(e_link_rule, -2290);   -- check constraint
     c_link_msg   CONSTANT VARCHAR2(200) :=
@@ -338,7 +362,135 @@ CREATE OR REPLACE PACKAGE BODY pkg_security AS
         END LOOP;
     END list_users;
 
+    -- -----------------------------------------------------------------
+    -- Passwords
+    -- -----------------------------------------------------------------
+    -- Salted SHA-256, repeated so that guessing is slow
+    FUNCTION hash_password (p_salt VARCHAR2, p_password VARCHAR2) RETURN VARCHAR2 IS
+        v_hash VARCHAR2(64) := p_salt || p_password;
+    BEGIN
+        FOR i IN 1 .. c_hash_rounds LOOP
+            SELECT RAWTOHEX(STANDARD_HASH(v_hash || p_salt, 'SHA256')) INTO v_hash FROM dual;
+        END LOOP;
+        RETURN v_hash;
+    END hash_password;
+
+    -- Kept even when the caller's work is rolled back
+    PROCEDURE record_login (p_user_id NUMBER, p_success BOOLEAN) IS
+        PRAGMA AUTONOMOUS_TRANSACTION;
+    BEGIN
+        IF p_success THEN
+            UPDATE App_Users SET failed_logins = 0, last_login_at = SYSTIMESTAMP
+            WHERE  user_id = p_user_id;
+        ELSE
+            UPDATE App_Users SET failed_logins = LEAST(failed_logins + 1, 99)
+            WHERE  user_id = p_user_id;
+        END IF;
+        COMMIT;
+    END record_login;
+
+    PROCEDURE check_new_password (p_password VARCHAR2) IS
+    BEGIN
+        IF p_password IS NULL OR LENGTH(p_password) < 8 THEN
+            RAISE_APPLICATION_ERROR(-20012, 'A password needs at least 8 characters.');
+        END IF;
+    END check_new_password;
+
+    PROCEDURE store_password (p_user_id NUMBER, p_password VARCHAR2) IS
+        v_salt VARCHAR2(32) := DBMS_RANDOM.STRING('X', 32);
+        v_hash VARCHAR2(64) := hash_password(v_salt, p_password);
+    BEGIN
+        UPDATE App_Users
+        SET    password_salt = v_salt,
+               password_hash = v_hash,
+               failed_logins = 0
+        WHERE  user_id = p_user_id;
+        IF SQL%ROWCOUNT = 0 THEN
+            RAISE_APPLICATION_ERROR(-20003, 'Unknown user ' || p_user_id || '.');
+        END IF;
+        COMMIT;
+    END store_password;
+
+    FUNCTION login (p_username IN VARCHAR2, p_password IN VARCHAR2) RETURN NUMBER IS
+        v_user App_Users%ROWTYPE;
+    BEGIN
+        log_out;
+        BEGIN
+            SELECT * INTO v_user FROM App_Users WHERE username = LOWER(TRIM(p_username));
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                RAISE_APPLICATION_ERROR(-20009, c_wrong_login);
+        END;
+
+        IF v_user.failed_logins >= c_max_failed THEN
+            RAISE_APPLICATION_ERROR(-20010, 'This account is locked after ' || c_max_failed
+                || ' wrong passwords. Ask the admin to set a new password.');
+        END IF;
+        IF v_user.password_hash IS NULL THEN
+            RAISE_APPLICATION_ERROR(-20011, 'No password is set for this account. Ask the admin to set one.');
+        END IF;
+        IF p_password IS NULL OR hash_password(v_user.password_salt, p_password) <> v_user.password_hash THEN
+            record_login(v_user.user_id, FALSE);
+            RAISE_APPLICATION_ERROR(-20009, c_wrong_login);
+        END IF;
+
+        -- The password is right: only now say that the account is inactive
+        IF v_user.status <> 'ACTIVE' THEN
+            RAISE_APPLICATION_ERROR(-20001, 'Your account is inactive. Contact the admin.');
+        END IF;
+
+        record_login(v_user.user_id, TRUE);
+        g_current_user     := v_user.user_id;
+        g_current_username := v_user.username;
+        DBMS_SESSION.SET_IDENTIFIER(v_user.username);
+        RETURN v_user.user_id;
+    END login;
+
+    PROCEDURE set_password (p_admin_id IN NUMBER, p_user_id IN NUMBER, p_password IN VARCHAR2) IS
+    BEGIN
+        check_access(p_admin_id, 'MANAGE_USERS');
+        check_new_password(p_password);
+        store_password(p_user_id, p_password);
+        DBMS_OUTPUT.PUT_LINE('Password set for user ' || p_user_id || '; the account is unlocked.');
+    END set_password;
+
+    PROCEDURE change_own_password (p_user_id      IN NUMBER,
+                                   p_old_password IN VARCHAR2,
+                                   p_new_password IN VARCHAR2) IS
+        v_salt App_Users.password_salt%TYPE;
+        v_hash App_Users.password_hash%TYPE;
+    BEGIN
+        BEGIN
+            SELECT password_salt, password_hash INTO v_salt, v_hash
+            FROM   App_Users WHERE user_id = p_user_id AND status = 'ACTIVE';
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                RAISE_APPLICATION_ERROR(-20003, 'Unknown or inactive user ' || p_user_id || '.');
+        END;
+        IF v_hash IS NULL OR hash_password(v_salt, p_old_password) <> v_hash THEN
+            RAISE_APPLICATION_ERROR(-20009, 'The current password is wrong.');
+        END IF;
+        check_new_password(p_new_password);
+        g_current_user     := p_user_id;
+        g_current_username := username_of(p_user_id);
+        store_password(p_user_id, p_new_password);
+        DBMS_OUTPUT.PUT_LINE('Your password was changed.');
+    END change_own_password;
+
 END pkg_security;
+/
+
+-- =====================================================================
+-- Demo passwords for the sample users (website login).
+-- Every sample user starts with the password Arms@2026.
+-- Change one with:  EXEC pkg_security.set_password(1, <user_id>, '<new password>');
+-- =====================================================================
+BEGIN
+    FOR u IN (SELECT user_id FROM App_Users ORDER BY user_id) LOOP
+        pkg_security.set_password(p_admin_id => 1, p_user_id => u.user_id, p_password => 'Arms@2026');
+    END LOOP;
+    pkg_security.log_out;
+END;
 /
 
 -- =====================================================================
@@ -346,6 +498,19 @@ END pkg_security;
 -- =====================================================================
 -- The admin lists users
 EXEC pkg_security.list_users(1);
+
+-- Website login
+VARIABLE logged_in NUMBER
+-- Grace logs in: returns her user ID (3)
+EXEC :logged_in := pkg_security.login('grace.mukamana', 'Arms@2026');
+PRINT logged_in
+-- ORA-20009: wrong password (same message as an unknown username)
+EXEC :logged_in := pkg_security.login('grace.mukamana', 'wrong-password');
+EXEC :logged_in := pkg_security.login('nobody', 'Arms@2026');
+-- ORA-20001: Paul's password is right, but his account is inactive
+EXEC :logged_in := pkg_security.login('paul.habimana', 'Arms@2026');
+-- ORA-20012: passwords need at least 8 characters
+EXEC pkg_security.set_password(1, 7, 'short');
 
 -- Stopped on purpose:
 -- ORA-20001: Paul (user 4) is inactive

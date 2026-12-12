@@ -283,6 +283,13 @@ BEGIN
         pkg_audit.diff(v_old, v_new, 'status',        :OLD.status,        :NEW.status);
         pkg_audit.diff(v_old, v_new, 'student_id',    :OLD.student_id,    :NEW.student_id);
         pkg_audit.diff(v_old, v_new, 'instructor_id', :OLD.instructor_id, :NEW.instructor_id);
+        -- Never the password or its hash: only that it changed
+        IF UPDATING('PASSWORD_HASH') AND :OLD.password_hash IS NOT NULL
+           AND :OLD.password_hash <> NVL(:NEW.password_hash, '-') THEN
+            pkg_audit.diff(v_old, v_new, 'password', '(old)', '(changed)');
+        ELSIF UPDATING('PASSWORD_HASH') AND :OLD.password_hash IS NULL AND :NEW.password_hash IS NOT NULL THEN
+            pkg_audit.diff(v_old, v_new, 'password', '(none)', '(set)');
+        END IF;
         pkg_audit.log('APP_USERS',
                       CASE WHEN INSERTING THEN 'INSERT' WHEN UPDATING THEN 'UPDATE' ELSE 'DELETE' END,
                       'user ' || NVL(:NEW.user_id, :OLD.user_id)
