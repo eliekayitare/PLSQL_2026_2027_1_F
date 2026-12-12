@@ -1,5 +1,4 @@
 import streamlit as st
-from ai_assistant import ask_driving_ai, DRIVING_QA
 
 PACKAGES = [
     {"name": "Starter Pack (5 hrs)", "price": "$75", "desc": "Basic vehicle controls & initial road session"},
@@ -22,33 +21,44 @@ COURSES = [
 ]
 
 if "student_selection" not in st.session_state:
-    st.session_state.student_selection = {"package": PACKAGES[1]["name"], "teacher": TEACHERS[0]["name"]}
+    st.session_state.student_selection = {
+        "package": PACKAGES[1]["name"],
+        "teacher": TEACHERS[0]["name"],
+    }
 
 if "teacher_records" not in st.session_state:
     st.session_state.teacher_records = [
         {
+            "student_id": "STU-101",
             "name": "Aline Habimana",
+            "phone": "+250 788 214 501",
             "score": 92,
             "risk": "Low Risk",
             "tuition_paid": True,
             "done": "Completed Foundation & Junctions; passed Mock #1",
         },
         {
+            "student_id": "STU-102",
             "name": "David Mugisha",
+            "phone": "+250 788 349 812",
             "score": 81,
             "risk": "Low–Medium Risk",
             "tuition_paid": True,
             "done": "Completed 10/15 hrs; practicing multi-lane roundabouts",
         },
         {
+            "student_id": "STU-103",
             "name": "Grace Ingabire",
+            "phone": "+250 788 562 190",
             "score": 68,
             "risk": "Moderate Risk",
             "tuition_paid": False,
             "done": "Completed 6/15 hrs; parallel parking session logged",
         },
         {
+            "student_id": "STU-104",
             "name": "Patrick Irakoze",
+            "phone": "+250 788 790 433",
             "score": 54,
             "risk": "High Risk",
             "tuition_paid": False,
@@ -96,47 +106,55 @@ def render_portal():
         st.divider()
 
         st.subheader("2. Courses to Study & Pass Rates")
-        for item in COURSES:
-            st.write(f"- **{item['course']}** — Pass Rate: **{item['pass_rate']}**")
-
-        st.divider()
-
-        st.subheader(f"3. Driving AI Assistant ({len(DRIVING_QA)} Questions)")
-        q = st.text_input("Ask a driving question:")
-        if q:
-            st.info(ask_driving_ai(q))
+        st.table(
+            [
+                {"Course": item["course"], "Pass Rate": item["pass_rate"]}
+                for item in COURSES
+            ]
+        )
 
     # ---------------- TEACHER VIEW (AFTER LOGIN) ----------------
     else:
         st.subheader("Records of Things Done")
-        for rec in st.session_state.teacher_records:
-            st.write(f"- **{rec['name']}**: {rec['done']}")
+        st.table(
+            [
+                {
+                    "ID": rec["student_id"],
+                    "Student": rec["name"],
+                    "Phone Number": rec["phone"],
+                    "Things Done": rec["done"],
+                }
+                for rec in st.session_state.teacher_records
+            ]
+        )
 
         st.divider()
 
         st.subheader("Students Ranked Best to Worst (Risk of Failure & Tuition)")
         st.caption("Students who have not paid tuition are underlined in red.")
 
-        ranked = sorted(st.session_state.teacher_records, key=lambda x: x["score"], reverse=True)
+        ranked = sorted(
+            st.session_state.teacher_records,
+            key=lambda x: x["score"],
+            reverse=True,
+        )
         for rank, s in enumerate(ranked, start=1):
             tuition_text = "Tuition Paid" if s["tuition_paid"] else "Tuition Not Paid"
             if s["tuition_paid"]:
                 name_html = f"<strong>#{rank}. {s['name']}</strong>"
                 tuition_html = f"<span style='color:green;'>{tuition_text}</span>"
             else:
-                name_html = (
-                    f"<strong style='text-decoration: underline; "
-                    f"text-decoration-color: red; text-decoration-thickness: 2px;'>"
-                    f"#{rank}. {s['name']}</strong>"
+                red_underline = (
+                    "text-decoration: underline; "
+                    "text-decoration-color: red; "
+                    "text-decoration-thickness: 2px;"
                 )
-                tuition_html = (
-                    f"<span style='text-decoration: underline; "
-                    f"text-decoration-color: red; text-decoration-thickness: 2px;'>"
-                    f"{tuition_text}</span>"
-                )
+                name_html = f"<strong style='{red_underline}'>#{rank}. {s['name']}</strong>"
+                tuition_html = f"<span style='{red_underline}'>{tuition_text}</span>"
 
             st.markdown(
-                f"{name_html} — Score: **{s['score']}/100** | "
+                f"{name_html} ({s['student_id']} | {s['phone']}) — "
+                f"Score: **{s['score']}/100** | "
                 f"Risk of Failure: **{s['risk']}** | {tuition_html}",
                 unsafe_allow_html=True,
             )
