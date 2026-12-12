@@ -49,33 +49,33 @@ INSERT INTO districts VALUES (30,'Rutsiro','Western');
 -- Brazilian state -> Rwandan district (documented in docs/03_data_adaptation.md)
 -- Ranked by Olist customer volume: busiest states map to Kigali and the
 -- secondary cities so that the regional mix stays realistic.
-INSERT INTO region_map VALUES ('SP', 1);  -- Gasabo
-INSERT INTO region_map VALUES ('RJ', 2);  -- Kicukiro
-INSERT INTO region_map VALUES ('MG', 3);  -- Nyarugenge
-INSERT INTO region_map VALUES ('RS', 7);  -- Musanze
-INSERT INTO region_map VALUES ('PR',10);  -- Huye
-INSERT INTO region_map VALUES ('SC',28);  -- Rubavu
-INSERT INTO region_map VALUES ('BA',12);  -- Muhanga
-INSERT INTO region_map VALUES ('DF',23);  -- Rwamagana
-INSERT INTO region_map VALUES ('ES',29);  -- Rusizi
-INSERT INTO region_map VALUES ('GO',22);  -- Nyagatare
-INSERT INTO region_map VALUES ('PE',17);  -- Bugesera
-INSERT INTO region_map VALUES ('CE',19);  -- Kayonza
-INSERT INTO region_map VALUES ('PA',24);  -- Karongi
-INSERT INTO region_map VALUES ('MT',14);  -- Nyanza
-INSERT INTO region_map VALUES ('MA', 6);  -- Gicumbi
-INSERT INTO region_map VALUES ('MS',11);  -- Kamonyi
-INSERT INTO region_map VALUES ('PB', 8);  -- Rulindo
-INSERT INTO region_map VALUES ('PI',21);  -- Ngoma
-INSERT INTO region_map VALUES ('RN',20);  -- Kirehe
-INSERT INTO region_map VALUES ('AL', 5);  -- Gakenke
-INSERT INTO region_map VALUES ('SE',13);  -- Nyamagabe
-INSERT INTO region_map VALUES ('TO',18);  -- Gatsibo
-INSERT INTO region_map VALUES ('RO',16);  -- Ruhango
-INSERT INTO region_map VALUES ('AM',26);  -- Nyabihu
-INSERT INTO region_map VALUES ('AC',15);  -- Nyaruguru
-INSERT INTO region_map VALUES ('AP', 4);  -- Burera
-INSERT INTO region_map VALUES ('RR',30);  -- Rutsiro
+INSERT INTO region_map VALUES ('SP', 1) /* Gasabo */;
+INSERT INTO region_map VALUES ('RJ', 2) /* Kicukiro */;
+INSERT INTO region_map VALUES ('MG', 3) /* Nyarugenge */;
+INSERT INTO region_map VALUES ('RS', 7) /* Musanze */;
+INSERT INTO region_map VALUES ('PR',10) /* Huye */;
+INSERT INTO region_map VALUES ('SC',28) /* Rubavu */;
+INSERT INTO region_map VALUES ('BA',12) /* Muhanga */;
+INSERT INTO region_map VALUES ('DF',23) /* Rwamagana */;
+INSERT INTO region_map VALUES ('ES',29) /* Rusizi */;
+INSERT INTO region_map VALUES ('GO',22) /* Nyagatare */;
+INSERT INTO region_map VALUES ('PE',17) /* Bugesera */;
+INSERT INTO region_map VALUES ('CE',19) /* Kayonza */;
+INSERT INTO region_map VALUES ('PA',24) /* Karongi */;
+INSERT INTO region_map VALUES ('MT',14) /* Nyanza */;
+INSERT INTO region_map VALUES ('MA', 6) /* Gicumbi */;
+INSERT INTO region_map VALUES ('MS',11) /* Kamonyi */;
+INSERT INTO region_map VALUES ('PB', 8) /* Rulindo */;
+INSERT INTO region_map VALUES ('PI',21) /* Ngoma */;
+INSERT INTO region_map VALUES ('RN',20) /* Kirehe */;
+INSERT INTO region_map VALUES ('AL', 5) /* Gakenke */;
+INSERT INTO region_map VALUES ('SE',13) /* Nyamagabe */;
+INSERT INTO region_map VALUES ('TO',18) /* Gatsibo */;
+INSERT INTO region_map VALUES ('RO',16) /* Ruhango */;
+INSERT INTO region_map VALUES ('AM',26) /* Nyabihu */;
+INSERT INTO region_map VALUES ('AC',15) /* Nyaruguru */;
+INSERT INTO region_map VALUES ('AP', 4) /* Burera */;
+INSERT INTO region_map VALUES ('RR',30) /* Rutsiro */;
 
 -- Configurable thresholds ------------------------------------------------
 INSERT INTO system_config (config_key, config_value, description, min_value, max_value) VALUES

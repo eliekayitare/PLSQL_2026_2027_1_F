@@ -33,10 +33,16 @@ CREATE OR REPLACE PACKAGE BODY test_pkg AS
   TYPE t_vars IS TABLE OF NUMBER INDEX BY VARCHAR2(60);
   g_vars t_vars;
 
+  -- Seed accounts from the demo data: looked up on demand, so they work even
+  -- when a single section is run without the start block.
+  c_seed CONSTANT VARCHAR2(200) :=
+    ',ADMIN,RDB_OFFICER,COMPLIANCE,RICA_INSPECTOR,CONSUMER1,CONSUMER2,KIGALI_CRAFTS,NYAMIRAMBO_MART,';
+
   PROCEDURE record(p_id VARCHAR2, p_area VARCHAR2, p_desc VARCHAR2, p_expected VARCHAR2,
                    p_actual VARCHAR2, p_status VARCHAR2) IS
     PRAGMA AUTONOMOUS_TRANSACTION;
   BEGIN
+    IF g_run IS NULL THEN start_run; END IF;   -- a block was run on its own, without the start block
     INSERT INTO test_results (test_run_id, test_id, test_area, description, expected_result, actual_result, status)
     VALUES (g_run, p_id, p_area, SUBSTR(p_desc, 1, 400), SUBSTR(p_expected, 1, 400), SUBSTR(p_actual, 1, 1000), p_status);
     COMMIT;
@@ -59,10 +65,19 @@ CREATE OR REPLACE PACKAGE BODY test_pkg AS
   FUNCTION getv(p_key IN VARCHAR2) RETURN NUMBER IS
   BEGIN
     IF g_vars.EXISTS(UPPER(p_key)) THEN RETURN g_vars(UPPER(p_key)); END IF;
-    RAISE_APPLICATION_ERROR(-20004, 'Test variable ' || p_key || ' was not set by an earlier test');
+    IF INSTR(c_seed, ',' || UPPER(p_key) || ',') > 0 THEN
+      BEGIN
+        SELECT user_id INTO g_vars(UPPER(p_key)) FROM users WHERE UPPER(username) = UPPER(p_key);
+        RETURN g_vars(UPPER(p_key));
+      EXCEPTION WHEN NO_DATA_FOUND THEN NULL;
+      END;
+    END IF;
+    RAISE_APPLICATION_ERROR(-20004, 'Test variable ' || p_key || ' was not set by an earlier test. '
+      || 'The tests form one scenario (SET01 creates the test seller, later sections build on it): '
+      || 'run tests/10_run_all_tests.sql from the top, not one section on its own.');
   END getv;
 
-  FUNCTION sfx RETURN VARCHAR2 IS BEGIN RETURN LPAD(g_run, 3, '0'); END sfx;
+  FUNCTION sfx RETURN VARCHAR2 IS BEGIN IF g_run IS NULL THEN start_run; END IF; RETURN LPAD(g_run, 3, '0'); END sfx;
 
   FUNCTION probe(p_query IN VARCHAR2) RETURN VARCHAR2 IS
     v VARCHAR2(4000);
