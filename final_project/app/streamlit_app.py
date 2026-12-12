@@ -436,15 +436,22 @@ with col_all:
 
     if st.button("📊 Site Climate Summary"):
         try:
-            df = query_df("""
-                SELECT s.site_code, s.crop_name, s.yr, s.avg_temp_max, s.total_rain_mm,
-                       NVL(h.heat_days, 0) AS heat_days
-                FROM   v_site_year_summary s
-                LEFT   JOIN v_heat_days_by_site_year h
-                       ON h.site_code = s.site_code AND h.yr = s.yr
-                WHERE  s.yr = 2025
-                ORDER  BY s.total_rain_mm DESC
-            """)
+            df_sum = query_df("SELECT * FROM v_site_year_summary WHERE yr = 2025 ORDER BY total_rain_mm DESC")
+            df_heat = query_df("SELECT * FROM v_heat_days_by_site_year WHERE yr = 2025")
+
+            # Identify the metric column in v_heat_days_by_site_year dynamically
+            heat_metric_col = next(
+                (c for c in df_heat.columns if c not in ("SITE_ID", "SITE_CODE", "SITE_NAME", "CROP_NAME", "YR")),
+                None,
+            )
+            if heat_metric_col and "SITE_CODE" in df_heat.columns:
+                df_heat_clean = df_heat[["SITE_CODE", heat_metric_col]].rename(columns={heat_metric_col: "HEAT_DAYS"})
+                df = df_sum.merge(df_heat_clean, on="SITE_CODE", how="left")
+                df["HEAT_DAYS"] = df["HEAT_DAYS"].fillna(0)
+            else:
+                df = df_sum.copy()
+                df["HEAT_DAYS"] = 0
+
             st.session_state.action_output = ("chart_df", "2025 Climate Findings: Rainfall & Heat Days Across 20 Sites", df)
         except Exception as e:
             st.session_state.action_output = ("err", clean_ora_error(e), None)
