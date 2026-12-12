@@ -7,7 +7,7 @@ This script follows the 14 points of the demo video. For each point it says what
 ## Before recording
 1. On a fresh schema, run every step of "How to run" in the README: `sql/01` to `sql/15` and the staging load (about 20 seconds). The scripts in `sql/demos/` are run live, in points 6, 8, 12 and 14. Run `demo4_live_rule_change.sql` only after `demo1_business_rules.sql`.
 2. Keep these windows open: SQL Developer (connected as the ARMS owner), GitHub (branch `29078_uwase_cathy_finalproject`), and the `website` folder.
-3. Start the website: double-click `website\start_website.bat`; it opens http://localhost:8501. For "Ask the AI", put your API key in `website\.env` (README, "How to run").
+3. Start the website: double-click `website\start_website.bat`; it opens http://localhost:8501. For "Ask the AI", put your free Gemini key in `website\.env` (README, "How to run").
 4. Demo logins: every sample user has the password `Arms@2026`.
 
 | Login | Role | Use it for |
@@ -274,7 +274,7 @@ Trained on 12,015 enrollments from 2013, tested on 15,889 from 2014. Base rate 4
 - UPDATE, DELETE and CREATE give ORA-01031.
 - Package calls give PLS-00201.
 
-**On the website:** open Ask the AI and ask *"Which course has the highest withdrawal rate?"* Claude answers from `v_ai_course_outcomes`, and the SQL it ran is shown under the answer.
+**On the website:** open Ask the AI and ask *"Which course has the highest withdrawal rate?"* The AI answers from `v_ai_course_outcomes`, and the SQL it ran is shown under the answer.
 
 Then ask it to *"list the names of students who failed"*. The views hold no names, so it has nothing to list them from. A query on `STUDENTS` would be refused by the website's check and by Oracle.
 

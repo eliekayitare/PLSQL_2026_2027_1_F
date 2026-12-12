@@ -7,7 +7,6 @@ role on every call, so a page can never show more than that role allows.
 
 from __future__ import annotations
 
-import anthropic
 import pandas as pd
 import streamlit as st
 
@@ -237,16 +236,16 @@ def page_prediction():
             view.clear()
 
 
-NO_KEY_HELP = """**Ask the AI needs a Claude API key.**
+NO_KEY_HELP = """**Ask the AI needs a free Google Gemini API key.**
 
-1. Create a key at **console.anthropic.com** -> API keys (the account needs credit; each question costs a few cents).
-2. In the `website` folder, create a file named `.env` with one line: `ANTHROPIC_API_KEY=your-key`
-3. Reload this page. The file is never committed to Git."""
+1. Go to **aistudio.google.com**, sign in with a Google account, and click **Get API key** -> **Create API key**.
+2. Open the file `website\\.env` and add the line: `GEMINI_API_KEY=your-key`
+3. Save the file and reload this page. The file is never committed to Git."""
 
 
 def page_ask_ai():
     st.title("Ask the AI")
-    st.caption("Claude answers from the v_ai_* views only, through the read-only database user "
+    st.caption("The AI answers from the v_ai_* views only, through the read-only database user "
                "AI_READER. Each query it runs is shown below its answer.")
     try:
         catalog = st.session_state.get("ai_catalog") or arms_db.ai_catalog()
@@ -291,29 +290,10 @@ def page_ask_ai():
         with st.spinner("Looking at the data..."):
             try:
                 answer = ai_assistant.ask(question, history, catalog)
-            except anthropic.AuthenticationError:
-                st.error("Claude did not accept the API key. Check the key in "
-                         "`website\\.env` (or create a new one), then ask again.")
+            except ai_assistant.AiError as e:
+                st.error(str(e))
                 shown.pop()
                 return
-            except anthropic.RateLimitError:
-                st.error("The AI is busy (rate limit). Try again in a minute.")
-                shown.pop()
-                return
-            except anthropic.APIConnectionError:
-                st.error("Cannot reach the Claude API. Check the internet connection.")
-                shown.pop()
-                return
-            except anthropic.APIStatusError as e:
-                st.error(f"The Claude API returned an error ({e.status_code}).")
-                shown.pop()
-                return
-            except TypeError as e:
-                if "api_key" in str(e) or "auth" in str(e).lower():
-                    st.warning(NO_KEY_HELP)
-                    shown.pop()
-                    return
-                raise
         st.markdown(answer.text)
         if answer.note:
             st.caption(answer.note)

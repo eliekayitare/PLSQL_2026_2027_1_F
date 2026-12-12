@@ -1,7 +1,8 @@
 """The "Ask the AI" assistant.
 
-Claude answers questions about ARMS data by writing SQL, but it can only
-reach the database through one tool, run_sql, and that tool:
+An AI model (Google Gemini, or Claude) answers questions about ARMS data by
+writing SQL, but it can only reach the database through one tool, run_sql,
+and that tool:
 
   1. accepts a single SELECT that names only v_ai_* views (checked here), and
   2. runs it as AI_READER, a database user that can only SELECT from the
@@ -11,8 +12,9 @@ reach the database through one tool, run_sql, and that tool:
 The v_ai_* views hold no names or student IDs, only counts and rates for
 groups of at least 10 students.
 
-Credentials: a line ANTHROPIC_API_KEY=... in website\.env (never committed),
-the ANTHROPIC_API_KEY environment variable, or `ant auth login`.
+Credentials, in website\.env (never committed):
+  GEMINI_API_KEY=...     Google Gemini, free key from aistudio.google.com (used first)
+  ANTHROPIC_API_KEY=...  Claude, paid key from console.anthropic.com
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
@@ -29,8 +32,16 @@ import pandas as pd
 
 import arms_db
 
-MODEL = "claude-opus-5-5"
+CLAUDE_MODEL = "claude-opus-5-5"
+GEMINI_MODEL = "gemini-3.8-flash"   # free tier; change with GEMINI_MODEL=... in website\.env
 MAX_TOOL_ROUNDS = 6
+
+# google-auth warns that Python 3.9 is old; it still works, so keep the console quiet
+warnings.filterwarnings("ignore", category=FutureWarning, module=r"google\..*")
+
+
+class AiError(Exception):
+    """A problem with the AI service, with a message fit to show the user."""
 
 RUN_SQL_TOOL = {
     "name": "run_sql",
@@ -169,29 +180,144 @@ def load_key_file() -> None:
     arms_db.load_settings()
 
 
-def has_credentials() -> bool:
-    """True when a Claude API key or an `ant auth login` profile is available."""
+def provider() -> Optional[str]:
+    """Which AI is configured: 'gemini', 'claude', or None."""
     load_key_file()
+    if os.environ.get("GEMINI_API_KEY"):
+        return "gemini"
     if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
-        return True
-    return (Path.home() / ".config" / "anthropic").is_dir()
+        return "claude"
+    if (Path.home() / ".config" / "anthropic").is_dir():
+        return "claude"
+    return None
 
 
-def _client() -> anthropic.Anthropic:
-    # Zero-argument client: uses ANTHROPIC_API_KEY or an `ant auth login` profile.
-    return anthropic.Anthropic()
+def has_credentials() -> bool:
+    return provider() is not None
 
 
 def ask(question: str, history: list, catalog: str) -> Answer:
-    """Answer one question. `history` holds earlier turns and is extended in place."""
-    client = _client()
+    """Answer one question. `history` holds earlier turns and is extended in place.
+    Raises AiError when the AI service cannot be used."""
+    which = provider()
+    if which == "gemini":
+        return _ask_gemini(question, history, catalog)
+    if which == "claude":
+        return _ask_claude(question, history, catalog)
+    raise AiError("No AI key. Add GEMINI_API_KEY=... to website\\.env.")
+
+
+# ---------------------------------------------------------------- Gemini
+
+def _gemini_error(e) -> str:
+    text = str(e)
+    if (e.code == 400 and "API key" in text) or e.code in (401, 403):
+        return "Gemini did not accept the API key. Check GEMINI_API_KEY in `website\\.env`."
+    if e.code == 429:
+        return "The free Gemini limit is reached for now. Wait a minute and ask again."
+    if e.code == 404:
+        return (f"Gemini does not know the model '{_gemini_model()}'. "
+                "Set GEMINI_MODEL=... in `website\\.env` to a current model.")
+    return f"Gemini returned an error ({e.code})."
+
+
+def _gemini_model() -> str:
+    return os.environ.get("GEMINI_MODEL") or GEMINI_MODEL
+
+
+def _ask_gemini(question: str, history: list, catalog: str) -> Answer:
+    from google import genai
+    from google.genai import errors, types
+
+    # A conversation started with the other AI cannot be continued here
+    if history and not isinstance(history[0], types.Content):
+        history.clear()
+
+    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+    schema = {k: v for k, v in RUN_SQL_TOOL["input_schema"].items() if k != "additionalProperties"}
+    config = types.GenerateContentConfig(
+        system_instruction=SYSTEM_TEMPLATE.format(catalog=catalog),
+        tools=[types.Tool(function_declarations=[types.FunctionDeclaration(
+            name=RUN_SQL_TOOL["name"],
+            description=RUN_SQL_TOOL["description"],
+            parameters_json_schema=schema,
+        )])],
+        # The website runs the tool itself, after its own SQL check
+        automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+    )
+    contents = history + [types.Content(role="user", parts=[types.Part.from_text(text=question)])]
+    queries: list = []
+    note = None
+
+    for _ in range(MAX_TOOL_ROUNDS + 1):
+        try:
+            response = client.models.generate_content(
+                model=_gemini_model(), contents=contents, config=config)
+        except errors.ClientError as e:
+            raise AiError(_gemini_error(e)) from e
+        except errors.ServerError as e:
+            raise AiError("Gemini is not available right now. Try again in a minute.") from e
+
+        candidate = response.candidates[0] if response.candidates else None
+        if candidate is None or candidate.content is None or not candidate.content.parts:
+            return Answer("Gemini gave no answer to this question.", queries)
+        contents.append(candidate.content)
+
+        calls = response.function_calls or []
+        if not calls:
+            if candidate.finish_reason == types.FinishReason.MAX_TOKENS:
+                note = "The answer was cut off because it became too long."
+            break
+
+        parts = []
+        for call in calls:
+            if call.name != "run_sql":
+                result = {"error": f"Unknown tool {call.name}."}
+            else:
+                content, is_error, log = run_sql_tool(dict(call.args or {}))
+                queries.append(log)
+                result = {"error": content} if is_error else {"result": json.loads(content)}
+            part = types.Part.from_function_response(name=call.name, response=result)
+            if call.id:
+                part.function_response.id = call.id
+            parts.append(part)
+        contents.append(types.Content(role="user", parts=parts))
+    else:
+        return Answer("Stopped after too many queries. Try a narrower question.", queries)
+
+    text = "".join(p.text for p in candidate.content.parts if getattr(p, "text", None)).strip()
+    history[:] = contents
+    return Answer(text or "(No answer text.)", queries, note)
+
+
+# ---------------------------------------------------------------- Claude
+
+def _ask_claude(question: str, history: list, catalog: str) -> Answer:
+    if history and not isinstance(history[0], dict):
+        history.clear()
+    try:
+        return _claude_loop(question, history, catalog)
+    except anthropic.AuthenticationError as e:
+        raise AiError("Claude did not accept the API key. Check ANTHROPIC_API_KEY "
+                      "in `website\\.env`.") from e
+    except anthropic.RateLimitError as e:
+        raise AiError("The AI is busy (rate limit). Try again in a minute.") from e
+    except anthropic.APIConnectionError as e:
+        raise AiError("Cannot reach the Claude API. Check the internet connection.") from e
+    except anthropic.APIStatusError as e:
+        raise AiError(f"The Claude API returned an error ({e.status_code}).") from e
+
+
+def _claude_loop(question: str, history: list, catalog: str) -> Answer:
+    # Zero-argument client: uses ANTHROPIC_API_KEY or an `ant auth login` profile.
+    client = anthropic.Anthropic()
     system = SYSTEM_TEMPLATE.format(catalog=catalog)
     messages = history + [{"role": "user", "content": question}]
     queries: list = []
 
     for _ in range(MAX_TOOL_ROUNDS + 1):
         response = client.beta.messages.create(
-            model=MODEL,
+            model=CLAUDE_MODEL,
             max_tokens=16000,
             system=system,
             tools=[RUN_SQL_TOOL],

@@ -32,7 +32,7 @@ CSV files --SQL*Loader--> STG_ tables --pkg_load--> ARMS tables --> views --> we
 5. **History.** Triggers on `GRADES`, `STUDENTS`, `ENROLLMENTS` and `APP_USERS` write every change to `AUDIT_LOG`: old and new values, plus *which app user* made the change. Nobody can edit or delete the history (`ORA-20501`).
 6. **Analysis.** The `v_ai_*` views turn the records into rates per course and per group. They hold no names, and groups under 10 students are hidden. They give the 3 findings.
 7. **Prediction.** `pkg_predict` predicts who will fail or withdraw, with two methods (a simple rule and Naive Bayes, all in SQL). It trains on 2013, tests on 2014 and compares them.
-8. **AI, read-only.** The AI connects as `AI_READER`, an Oracle user that can only `SELECT` from the `v_ai_*` views. Claude writes the SQL, the website checks it, Oracle enforces the limits, and every query is shown under the answer.
+8. **AI, read-only.** The AI connects as `AI_READER`, an Oracle user that can only `SELECT` from the `v_ai_*` views. The AI model (Google Gemini) writes the SQL, the website checks it, Oracle enforces the limits, and every query is shown under the answer.
 9. **Website.** Streamlit pages for each role. The website has no access logic of its own: every page calls an ARMS package, so the database decides what each user sees.
 
 ---
@@ -71,9 +71,9 @@ Use Oracle 21c XE, pluggable database `XEPDB1`. Your user needs `CREATE SESSION,
 
 The demos in `sql/demos/` are run live during the presentation; [`docs/DEMO.md`](docs/DEMO.md) says when.
 
-**Website settings** are in `website\.env`: the database address, the ARMS and AI_READER users and their passwords, and the Claude API key. `setup_website.bat` creates it from `website\.env.example`; fill in the two passwords. The same passwords log you in to SQL Developer (users `ARMS` and `AI_READER`, service `XEPDB1`).
+**Website settings** are in `website\.env`: the database address, the ARMS and AI_READER users and their passwords, and the AI key. `setup_website.bat` creates it from `website\.env.example`; fill in the two passwords. The same passwords log you in to SQL Developer (users `ARMS` and `AI_READER`, service `XEPDB1`).
 
-**Ask the AI** needs a Claude API key. Create one at console.anthropic.com (each question costs a few cents), add the line `ANTHROPIC_API_KEY=your-key` to `website\.env`, and reload the page.
+**Ask the AI** needs a free Google Gemini API key: at aistudio.google.com click **Get API key**, then put the line `GEMINI_API_KEY=your-key` in `website\.env` and reload the page. (A paid Claude key, `ANTHROPIC_API_KEY=...`, also works.)
 
 **If PowerShell says "running scripts is disabled on this system"** when you run `load_staging.ps1`, allow your own scripts once, for your Windows user only:
 ```powershell
@@ -154,7 +154,7 @@ Naive Bayes finds 1,616 more students at risk, so advisers should use it.
 | Registrar | Student records, Enroll, Grade changes, Audit history |
 | Admin | Users, Audit history |
 
-**Ask the AI** uses Claude (`claude-opus-5-5`) with a single tool, `run_sql`. Two separate checks stand between it and the data:
+**Ask the AI** uses Google Gemini (`gemini-3.8-flash`, free tier; Claude can be used instead) with a single tool, `run_sql`. Two separate checks stand between it and the data:
 1. **The website** (`website/ai_assistant.py`) accepts only one `SELECT` that reads `v_ai_*` views.
 2. **Oracle** runs it as `AI_READER`, which can read nothing else: tables give `ORA-00942`, changes give `ORA-01031`. At most 200 rows come back, and a query stops after 15 seconds.
 
