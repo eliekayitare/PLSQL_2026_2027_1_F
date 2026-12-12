@@ -1,0 +1,75 @@
+﻿<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 780 320' width='780' height='320' role='img' aria-labelledby='t d'>
+<title id='t'>The more credits a student takes, the more often they withdraw</title><desc id='d'>Stacked bars of passed, failed and withdrew shares for each band of credits studied in the term.</desc>
+<style>
+  .surface { fill: #ffffff; }
+  .t1 { fill: #191919; font: 600 16px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .t2 { fill: #666666; font: 400 12.5px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .lb { fill: #191919; font: 400 12.5px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .vl { fill: #191919; font: 600 12.5px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .ft { fill: #666666; font: 400 11px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .grid { stroke: #e6e6e6; stroke-width: 1; }
+  .axis { stroke: #bdbdbd; stroke-width: 1; }
+  .s1 { fill: #257de0; } .s2 { fill: #f47230; } .s3 { fill: #00b894; }
+  .gap { stroke: #ffffff; stroke-width: 2; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #191919; }
+    .t1, .lb, .vl { fill: #efefef; }
+    .t2, .ft { fill: #9c9c9c; }
+    .grid { stroke: #2e2e2e; } .axis { stroke: #555555; }
+    .s1 { fill: #338ced; } .s2 { fill: #e76624; } .s3 { fill: #00a888; }
+    .gap { stroke: #191919; }
+  }
+</style>
+<rect class='surface' width='780' height='320' rx='8'/>
+<text class='t1' x='24' y='34'>The more credits a student takes, the more often they withdraw</text>
+<text class='t2' x='24' y='55'>Final result by credits taken in the same term; withdrawals rise from 25.4% (up to 60) to 51.3% (over 120)</text>
+<rect class='s1' x='150' y='72' width='12' height='12' rx='2'/>
+<text class='lb' x='168' y='82.5'>Passed</text>
+<rect class='s2' x='246' y='72' width='12' height='12' rx='2'/>
+<text class='lb' x='264' y='82.5'>Failed</text>
+<rect class='s3' x='342' y='72' width='12' height='12' rx='2'/>
+<text class='lb' x='360' y='82.5'>Withdrew</text>
+<text class='t2' x='598' y='82.5'>Students</text>
+<text class='t2' x='672' y='82.5'>Passed</text>
+<g><title>Up to 60: passed 51.8%, failed 22.9%, withdrew 25.4% of 20568 students</title>
+<text class='lb' x='138' y='128.5' text-anchor='end'>Up to 60</text>
+<rect class='s1' x='150' y='113' width='222.52' height='22'/>
+<line class='gap' x1='372.52' x2='372.52' y1='113' y2='135'/>
+<rect class='s2' x='372.52' y='113' width='98.37' height='22'/>
+<line class='gap' x1='470.89' x2='470.89' y1='113' y2='135'/>
+<path class='s3' d='M470.89 113 H576 Q580 113 580 117 V131 Q580 135 576 135 H470.89 Z'/>
+<text class='lb' x='598' y='128.5'>20,568</text>
+<text class='vl' x='672' y='128.5'>51.8%</text>
+</g>
+<g><title>61-90: passed 43.7%, failed 20.5%, withdrew 35.8% of 3379 students</title>
+<text class='lb' x='138' y='168.5' text-anchor='end'>61-90</text>
+<rect class='s1' x='150' y='153' width='187.91' height='22'/>
+<line class='gap' x1='337.91' x2='337.91' y1='153' y2='175'/>
+<rect class='s2' x='337.91' y='153' width='88.15' height='22'/>
+<line class='gap' x1='426.06' x2='426.06' y1='153' y2='175'/>
+<path class='s3' d='M426.06 153 H576 Q580 153 580 157 V171 Q580 175 576 175 H426.06 Z'/>
+<text class='lb' x='598' y='168.5'>3,379</text>
+<text class='vl' x='672' y='168.5'>43.7%</text>
+</g>
+<g><title>91-120: passed 40.2%, failed 19.5%, withdrew 40.3% of 6390 students</title>
+<text class='lb' x='138' y='208.5' text-anchor='end'>91-120</text>
+<rect class='s1' x='150' y='193' width='172.86' height='22'/>
+<line class='gap' x1='322.86' x2='322.86' y1='193' y2='215'/>
+<rect class='s2' x='322.86' y='193' width='83.85' height='22'/>
+<line class='gap' x1='406.71' x2='406.71' y1='193' y2='215'/>
+<path class='s3' d='M406.71 193 H576 Q580 193 580 197 V211 Q580 215 576 215 H406.71 Z'/>
+<text class='lb' x='598' y='208.5'>6,390</text>
+<text class='vl' x='672' y='208.5'>40.2%</text>
+</g>
+<g><title>Over 120: passed 30.4%, failed 18.4%, withdrew 51.3% of 2256 students</title>
+<text class='lb' x='138' y='248.5' text-anchor='end'>Over 120</text>
+<rect class='s1' x='150' y='233' width='130.59' height='22'/>
+<line class='gap' x1='280.59' x2='280.59' y1='233' y2='255'/>
+<rect class='s2' x='280.59' y='233' width='79.04' height='22'/>
+<line class='gap' x1='359.63' x2='359.63' y1='233' y2='255'/>
+<path class='s3' d='M359.63 233 H576 Q580 233 580 237 V251 Q580 255 576 255 H359.63 Z'/>
+<text class='lb' x='598' y='248.5'>2,256</text>
+<text class='vl' x='672' y='248.5'>30.4%</text>
+</g>
+<text class='ft' x='24' y='300'>Data: Open University Learning Analytics Dataset (Kuzilek et al., 2017), CC BY 4.0. View: v_ai_workload.</text>
+</svg>

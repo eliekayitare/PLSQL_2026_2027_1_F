@@ -12,8 +12,10 @@
 --   8. dataset\load_staging.ps1      (CSV files -> STG_ tables)
 --   9. pkg_load.sql, then EXEC pkg_load.run_load(p_user_id => 1);
 --  10. verify_load.sql
---  11. demo_businessRules.sql
---  12. demo_auditTriggers.sql
+--  11. analyticsViews.sql
+--  12. charts\make_charts.ps1     (optional: redraws the charts)
+--  13. demo_businessRules.sql
+--  14. demo_auditTriggers.sql
 -- =====================================================================
 
 -- ---------------------------------------------------------------------

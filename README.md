@@ -646,8 +646,10 @@ ARMS is loaded with the **Open University Learning Analytics Dataset (OULAD)**: 
 | 8 | PowerShell | `.\dataset\load_staging.ps1 -User <your_user>` (CSV -> STG_ tables with SQL*Loader) |
 | 9 | SQL Developer | `pkg_load.sql`, then `SET SERVEROUTPUT ON` and `EXEC pkg_load.run_load(p_user_id => 1);` (admin) |
 | 10 | SQL Developer | `verify_load.sql` (row counts, constraints, rejects, first answers) |
-| 11 | SQL Developer | `demo_businessRules.sql` (breaks each business rule once) |
-| 12 | SQL Developer | `demo_auditTriggers.sql` (the audit triggers in action) |
+| 11 | SQL Developer | `analyticsViews.sql` (`v_ai_*` views and the 3 findings) |
+| 12 | PowerShell | `.\charts\make_charts.ps1 -User <your_user>` (redraws the 3 charts, optional) |
+| 13 | SQL Developer | `demo_businessRules.sql` (breaks each business rule once) |
+| 14 | SQL Developer | `demo_auditTriggers.sql` (the audit triggers in action) |
 
 Your user needs: `CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, CREATE TRIGGER, CREATE SEQUENCE` and quota on its tablespace.
 
@@ -815,3 +817,34 @@ FROM   Audit_Log ORDER BY audit_id DESC FETCH FIRST 5 ROWS ONLY;
 -- ORA-20501
 DELETE FROM Audit_Log WHERE audit_id = 1;
 ```
+
+---
+
+# ANALYSIS VIEWS AND FINDINGS
+
+**Script:** `analyticsViews.sql` (run after the dataset is loaded). **Write-up with charts:** [`FINDINGS.md`](FINDINGS.md).
+
+| View | What it gives |
+|---|---|
+| `v_enrollment_facts` | One row per enrollment with its result, profile, first-assessment score and average score. Internal (has student IDs); used by the prediction, never by the AI |
+| `v_ai_summary` | Key figures: students, enrollments, pass / withdraw / fail rates |
+| `v_ai_course_outcomes` | Results per course and term |
+| `v_ai_first_assessment` | Result by score on the first assessment (finding 1) |
+| `v_ai_workload` | Result by credits taken that term (finding 2) |
+| `v_ai_outcome_by_group` | Result by deprivation, education, age, gender, disability, previous attempts (finding 3) |
+| `v_ai_withdrawal_timing` | When withdrawn students left |
+| `v_ai_assessment_types` | Scores and late submissions per assessment type |
+| `v_ai_findings` | The 3 findings as sentences, computed live from the views above |
+
+All `v_ai_*` views are aggregated, and groups under 10 students are hidden: the website and the read-only AI user read only these views.
+
+### The 3 findings
+1. **Missing the first assessment is the strongest early warning:** 22.2% never submitted it; only 1.8% of them passed and 77.8% withdrew (73.2% pass among those who scored 80+).
+2. **Students who take too many credits withdraw:** over 120 credits, 51.3% withdrew against 25.4% at 60 or fewer. This supports business rule R3 (credit limit).
+3. **Pass rates follow deprivation:** from 35.2% in the most deprived areas to 57.5% in the least deprived, a 22.3-point gap.
+
+```sql
+SELECT finding_no, title, evidence, action FROM v_ai_findings ORDER BY finding_no;
+```
+
+Charts: `charts/finding1_first_assessment.svg`, `charts/finding2_workload.svg`, `charts/finding3_deprivation.svg` (drawn from the views by `charts/make_charts.ps1`).

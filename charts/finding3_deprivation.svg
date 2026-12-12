@@ -1,0 +1,79 @@
+﻿<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 780 416' width='780' height='416' role='img' aria-labelledby='t d'>
+<title id='t'>Pass rates climb steadily as deprivation falls</title><desc id='d'>Bar chart of pass rate for each deprivation (IMD) band, from most deprived to least deprived.</desc>
+<style>
+  .surface { fill: #ffffff; }
+  .t1 { fill: #191919; font: 600 16px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .t2 { fill: #666666; font: 400 12.5px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .lb { fill: #191919; font: 400 12.5px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .vl { fill: #191919; font: 600 12.5px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .ft { fill: #666666; font: 400 11px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .grid { stroke: #e6e6e6; stroke-width: 1; }
+  .axis { stroke: #bdbdbd; stroke-width: 1; }
+  .s1 { fill: #257de0; } .s2 { fill: #f47230; } .s3 { fill: #00b894; }
+  .gap { stroke: #ffffff; stroke-width: 2; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #191919; }
+    .t1, .lb, .vl { fill: #efefef; }
+    .t2, .ft { fill: #9c9c9c; }
+    .grid { stroke: #2e2e2e; } .axis { stroke: #555555; }
+    .s1 { fill: #338ced; } .s2 { fill: #e76624; } .s3 { fill: #00a888; }
+    .gap { stroke: #191919; }
+  }
+</style>
+<rect class='surface' width='780' height='416' rx='8'/>
+<text class='t1' x='24' y='34'>Pass rates climb steadily as deprivation falls</text>
+<text class='t2' x='24' y='55'>Pass rate (pass or distinction) by deprivation band of the student's home area; a gap of 22.3 points</text>
+<line class='axis' x1='64' x2='740' y1='330' y2='330'/>
+<text class='t2' x='54' y='334' text-anchor='end'>0%</text>
+<line class='grid' x1='64' x2='740' y1='263.1' y2='263.1'/>
+<text class='t2' x='54' y='267.1' text-anchor='end'>20%</text>
+<line class='grid' x1='64' x2='740' y1='196.3' y2='196.3'/>
+<text class='t2' x='54' y='200.3' text-anchor='end'>40%</text>
+<line class='grid' x1='64' x2='740' y1='129.4' y2='129.4'/>
+<text class='t2' x='54' y='133.4' text-anchor='end'>60%</text>
+<g><title>IMD 0-10%: 35.2% passed (3311 students)</title>
+<path class='s1' d='M78.87 330 V216.33 Q78.87 212.33 82.87 212.33 H112.73 Q116.73 212.33 116.73 216.33 V330 Z'/>
+<text class='t2' x='97.8' y='348' text-anchor='middle'>0-10%</text>
+<text class='vl' x='97.8' y='204.3' text-anchor='middle'>35.2%</text>
+</g>
+<g><title>IMD 10-20%: 38.6% passed (3516 students)</title>
+<path class='s1' d='M146.47 330 V204.97 Q146.47 200.97 150.47 200.97 H180.33 Q184.33 200.97 184.33 204.97 V330 Z'/>
+<text class='t2' x='165.4' y='348' text-anchor='middle'>10-20%</text>
+</g>
+<g><title>IMD 20-30%: 40.7% passed (3654 students)</title>
+<path class='s1' d='M214.07 330 V197.95 Q214.07 193.95 218.07 193.95 H247.93 Q251.93 193.95 251.93 197.95 V330 Z'/>
+<text class='t2' x='233' y='348' text-anchor='middle'>20-30%</text>
+</g>
+<g><title>IMD 30-40%: 46.9% passed (3539 students)</title>
+<path class='s1' d='M281.67 330 V177.22 Q281.67 173.22 285.67 173.22 H315.53 Q319.53 173.22 319.53 177.22 V330 Z'/>
+<text class='t2' x='300.6' y='348' text-anchor='middle'>30-40%</text>
+</g>
+<g><title>IMD 40-50%: 46.6% passed (3256 students)</title>
+<path class='s1' d='M349.27 330 V178.22 Q349.27 174.22 353.27 174.22 H383.13 Q387.13 174.22 387.13 178.22 V330 Z'/>
+<text class='t2' x='368.2' y='348' text-anchor='middle'>40-50%</text>
+</g>
+<g><title>IMD 50-60%: 48.8% passed (3124 students)</title>
+<path class='s1' d='M416.87 330 V170.87 Q416.87 166.87 420.87 166.87 H450.73 Q454.73 166.87 454.73 170.87 V330 Z'/>
+<text class='t2' x='435.8' y='348' text-anchor='middle'>50-60%</text>
+</g>
+<g><title>IMD 60-70%: 51.9% passed (2905 students)</title>
+<path class='s1' d='M484.47 330 V160.51 Q484.47 156.51 488.47 156.51 H518.33 Q522.33 156.51 522.33 160.51 V330 Z'/>
+<text class='t2' x='503.4' y='348' text-anchor='middle'>60-70%</text>
+</g>
+<g><title>IMD 70-80%: 51.5% passed (2879 students)</title>
+<path class='s1' d='M552.07 330 V161.84 Q552.07 157.84 556.07 157.84 H585.93 Q589.93 157.84 589.93 161.84 V330 Z'/>
+<text class='t2' x='571' y='348' text-anchor='middle'>70-80%</text>
+</g>
+<g><title>IMD 80-90%: 54.1% passed (2762 students)</title>
+<path class='s1' d='M619.67 330 V153.15 Q619.67 149.15 623.67 149.15 H653.53 Q657.53 149.15 657.53 153.15 V330 Z'/>
+<text class='t2' x='638.6' y='348' text-anchor='middle'>80-90%</text>
+</g>
+<g><title>IMD 90-100%: 57.5% passed (2536 students)</title>
+<path class='s1' d='M687.27 330 V141.79 Q687.27 137.79 691.27 137.79 H721.13 Q725.13 137.79 725.13 141.79 V330 Z'/>
+<text class='t2' x='706.2' y='348' text-anchor='middle'>90-100%</text>
+<text class='vl' x='706.2' y='129.8' text-anchor='middle'>57.5%</text>
+</g>
+<text class='t2' x='64' y='368'>Most deprived</text>
+<text class='t2' x='740' y='368' text-anchor='end'>Least deprived</text>
+<text class='ft' x='24' y='402'>Data: Open University Learning Analytics Dataset (Kuzilek et al., 2017), CC BY 4.0. View: v_ai_outcome_by_group. Students with an unknown band are left out.</text>
+</svg>
