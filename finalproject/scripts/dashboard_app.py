@@ -235,13 +235,12 @@ elif auth_role == "Station Operator":
     ])
     tab_rider = tab_admin = None
 else:
-    tab_rider, tab_operator, tab_admin, tab_analytics, tab_forecast = st.tabs([
-        "🚗 1. Rider / Driver Portal",
-        "🔧 2. Station Operator Console",
+    tab_admin, tab_analytics, tab_forecast = st.tabs([
         "👑 3. Admin Governance & Tariffs",
         "📊 4. District Revenue & AI Q&A",
         "🛡️ 5. System Logs & Overload Guard"
     ])
+    tab_rider = tab_operator = None
 
 # ============================================================================
 # TAB 1: ROLE 1 — RIDER / DRIVER PORTAL (RULES 1, 2, 3, 4, 5, 6)
