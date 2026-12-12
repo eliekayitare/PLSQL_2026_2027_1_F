@@ -6,7 +6,7 @@
 -- the same pkg_security.check_access call as the rest of ARMS, so the
 -- website cannot show anything the user's role is not allowed to see.
 --
--- Run as the ARMS owner after predictionModels.sql.
+-- Run as the ARMS owner after 12_prediction.sql.
 -- Errors: ORA-20801 unknown student, ORA-20802 search too short,
 --         ORA-20803 unknown list type.
 -- =====================================================================

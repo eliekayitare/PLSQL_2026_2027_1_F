@@ -1,5 +1,5 @@
 # Loads the 5 OULAD CSV files into the STG_ staging tables with SQL*Loader.
-# Run AFTER oulad_tables.sql and BEFORE pkg_load.run_load.
+# Run AFTER sql\07_dataset_tables.sql and sql\08_pkg_load.sql, BEFORE sql\09_run_load.sql.
 #
 # Usage (from PowerShell):
 #   .\load_staging.ps1 -User arms
@@ -50,4 +50,4 @@ foreach ($f in $files) {
 }
 
 if ($failed) { exit 1 }
-Write-Host "Staging tables loaded. Next, in SQL Developer: EXEC pkg_load.run_load(p_user_id => 1);"
+Write-Host "Staging tables loaded. Next, in SQL Developer: sql\09_run_load.sql"

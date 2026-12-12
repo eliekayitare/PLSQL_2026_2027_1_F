@@ -242,7 +242,7 @@ def ai_catalog() -> str:
             lines.append(f"\n{table.lower()}: {comment or ''}".rstrip())
         lines.append(f"  - {column.lower()} ({dtype.lower()})")
     if not lines:
-        raise ArmsError("AI_READER cannot see any v_ai_* view. Run aiReader_grants.sql.")
+        raise ArmsError("AI_READER cannot see any v_ai_* view. Run 15_ai_reader_grants.sql.")
     return "\n".join(lines).strip()
 
 

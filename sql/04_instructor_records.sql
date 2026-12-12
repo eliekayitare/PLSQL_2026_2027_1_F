@@ -5,13 +5,13 @@
 -- teach now AND of students they taught in earlier terms - for example
 -- a former student who comes back two years later to ask for a record.
 --
--- Run order: createTable.sql -> InsertTable.sql -> security.sql -> this script.
+-- Run order: 01_create_tables.sql -> 02_sample_data.sql -> 03_security.sql -> this script.
 -- Every procedure takes the logged-in user's ID (APP_USERS) and calls
 -- pkg_security.check_access(user, 'VIEW_MY_STUDENTS') first.
 --
 -- Why new objects are needed:
 --  * Courses_Instructors only says who teaches a course NOW. When the
---    instructor changes (see update.sql), the link to past students is
+--    instructor changes, the link to past students is
 --    lost. TEACHING_ASSIGNMENTS keeps who taught which course in which
 --    term, permanently.
 --  * TERMS gives each term real dates, so the system can tell CURRENT
@@ -38,7 +38,6 @@ INSERT INTO Terms VALUES ('Fall 2019',   DATE '2019-09-01', DATE '2019-12-20');
 INSERT INTO Terms VALUES ('Spring 2021', DATE '2021-01-15', DATE '2021-05-15');
 INSERT INTO Terms VALUES ('Summer 2022', DATE '2022-06-01', DATE '2022-08-15');
 INSERT INTO Terms VALUES ('Fall 2022',   DATE '2022-09-01', DATE '2022-12-20');
--- 'Winter 2023' is used by update.sql
 INSERT INTO Terms VALUES ('Winter 2023', DATE '2023-01-03', DATE '2023-03-24');
 INSERT INTO Terms VALUES ('Spring 2023', DATE '2023-04-03', DATE '2023-06-30');
 INSERT INTO Terms VALUES ('Fall 2024',   DATE '2024-09-02', DATE '2024-12-20');

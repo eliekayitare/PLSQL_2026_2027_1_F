@@ -63,7 +63,7 @@ CREATE TABLE Courses_Instructors (
     UNIQUE (course_id, instructor_id) 
 );
 
--- Create Department table (used by InsertTable.sql, update.sql and delete.sql)
+-- Create Department table (filled by 02_sample_data.sql)
 CREATE TABLE Department (
     department_id INT PRIMARY KEY,
     department_name VARCHAR(100) NOT NULL

@@ -2,12 +2,12 @@
 
 **Academic Records Management System** - UWASE Cathy (29078), INSY 8311 PL/SQL, group F.
 
-This script follows the 14 points of the demo video. For each point it says what to open, what to run, what to say, and what you should see. Every number below comes from a fresh run of all the scripts (README, "Run everything, in this order").
+This script follows the 14 points of the demo video. For each point it says what to open, what to run, what to say, and what you should see. Every number below comes from a fresh run of all the scripts (README, "How to run").
 
 ## Before recording
-1. On a fresh schema, run steps 1 to 16 of the run order in the README (about 20 seconds). Steps 17 to 20 are the demo scripts: run them live, in points 6, 8, 12 and 14. Run `demo_liveRuleChange.sql` only after `demo_businessRules.sql`.
+1. On a fresh schema, run every step of "How to run" in the README: `sql/01` to `sql/15` and the staging load (about 20 seconds). The scripts in `sql/demos/` are run live, in points 6, 8, 12 and 14. Run `demo4_live_rule_change.sql` only after `demo1_business_rules.sql`.
 2. Keep these windows open: SQL Developer (connected as the ARMS owner), GitHub (branch `29078_uwase_cathy_finalproject`), and a PowerShell window in `website\`.
-3. Start the website: `.\run_website.ps1 -User <your_user>`, then open http://localhost:8501. For "Ask the AI", run `ant auth login` first (or set `ANTHROPIC_API_KEY`).
+3. Start the website: `.\run_website.ps1 -User <your_user>`, then open http://localhost:8501. For "Ask the AI", put your API key in `website\.env` (README, "How to run").
 4. Demo logins: every sample user has the password `Arms@2026`.
 
 | Login | Role | Use it for |
@@ -103,7 +103,7 @@ erDiagram
 - Around the core: security (Roles, App_Users), rules (prerequisites, grade change requests), the load log, and the prediction tables.
 
 ## 4. Proof of tables and constraints
-**Run** in SQL Developer: `verify_load.sql`, parts 1 and 2.
+**Run** in SQL Developer: `10_verify_load.sql`, parts 1 and 2.
 
 **Expect:**
 - Row counts for each table.
@@ -118,11 +118,9 @@ erDiagram
 | Unique constraints | 5 |
 
 ## 5. Bulk load with a reject table
-**Run:**
-- PowerShell: `.\dataset\load_staging.ps1 -User <your_user>` (SQL*Loader puts the CSV files into the `STG_` tables).
-- SQL Developer: `EXEC pkg_load.run_load(p_user_id => 1);`
+**Show:** `dataset/load_staging.ps1` (SQL*Loader puts the CSV files into the `STG_` tables), then `sql/08_pkg_load.sql` and `sql/09_run_load.sql`, which you ran before recording.
 
-**Expect (about 5 seconds):**
+**This is what `09_run_load.sql` printed (about 5 seconds):**
 
 ```
 Rows read from staging ........... 206,711
@@ -140,11 +138,14 @@ More rows are loaded than read, because one student row fills Students, Student_
 
 **Show:**
 ```sql
+SELECT * FROM load_runs;
 SELECT * FROM load_rejects FETCH FIRST 5 ROWS ONLY;
+-- run the load again: refused with ORA-20302, the data cannot be loaded twice
+EXEC pkg_load.run_load(p_user_id => 1);
 ```
 
 ## 6. Business rules with ORA-20xxx errors
-**Run:** `demo_businessRules.sql`.
+**Run:** `demo1_business_rules.sql`.
 
 **Expect:** 14 refusals, each with its own message:
 
@@ -186,7 +187,7 @@ ORA-20402: Alice Johnson must first pass: Data Structures and Algorithms (rule R
 **Say:** passwords are stored only as salted SHA-256 hashes.
 
 ## 8. Four triggers
-**Show:** `auditTriggers.sql`, then:
+**Show:** `06_audit.sql`, then:
 
 ```sql
 SELECT trigger_name, table_name FROM user_triggers ORDER BY 1;
@@ -205,7 +206,7 @@ SELECT trigger_name, table_name FROM user_triggers ORDER BY 1;
 - `trg_audit_log_read_only` protects the history (ORA-20501).
 - `trg_enroll_record_teacher` and `trg_students_keep_records` support the instructor records.
 
-**Run:** `demo_auditTriggers.sql`. It changes data, shows the history, and tries to delete an audit row (refused).
+**Run:** `demo2_audit.sql`. It changes data, shows the history, and tries to delete an audit row (refused).
 
 ## 9. Audit history recording the app user
 **On the website:**
@@ -222,7 +223,7 @@ SELECT trigger_name, table_name FROM user_triggers ORDER BY 1;
 - Passwords appear only as `(set)` or `(changed)`.
 
 ## 10. Views, charts and 3 findings
-**Show:** the website's Outcomes page (charts with tooltips), `FINDINGS.md`, and `charts/*.svg`. In SQL Developer:
+**Show:** the website's Outcomes page (charts with tooltips), `docs/FINDINGS.md`, and `docs/charts/*.svg`. In SQL Developer:
 
 ```sql
 SELECT finding_no, title, evidence FROM v_ai_findings;
@@ -265,7 +266,7 @@ Trained on 12,015 enrollments from 2013, tested on 15,889 from 2014. Base rate 4
 **As admin:** "Run pkg_predict.train_and_compare" retrains in about 4 seconds and gives the same results.
 
 ## 12. Read-only AI that answers from views only
-**Run:** `demo_aiReader.sql`, connected as AI_READER.
+**Run:** `demo3_ai_reader.sql`, connected as AI_READER.
 
 **Expect:**
 - The `v_ai_*` views can be read.
@@ -298,7 +299,7 @@ Then ask it to *"list the names of students who failed"*. The views hold no name
 ## 14. A live rule change
 **Story:** "The university lowers the credit limit from 18 to 12."
 
-**Run:** `demo_liveRuleChange.sql`. It edits one constant in `pkg_rules`, recompiles, and enrolls Bob:
+**Run:** `demo4_live_rule_change.sql`. It edits one constant in `pkg_rules`, recompiles, and enrolls Bob:
 
 ```
 Credit limit now: 12

@@ -1,8 +1,8 @@
 -- =====================================================================
 -- ARMS - the read-only database user for the AI (part 2 of 2)
 -- ---------------------------------------------------------------------
--- Run as the ARMS owner, after aiReader_user.sql (as SYSTEM) and after
--- predictionModels.sql.
+-- Run as the ARMS owner, after 14_ai_reader_user.sql (as SYSTEM) and after
+-- 12_prediction.sql.
 --
 -- 1. Describes every v_ai_* view (COMMENT ON). The AI reads these
 --    descriptions to know what each view holds.
@@ -77,7 +77,7 @@ EXCEPTION
     WHEN OTHERS THEN
         IF SQLCODE = -1917 THEN   -- user or role does not exist
             RAISE_APPLICATION_ERROR(-20702,
-                'AI_READER does not exist. Run aiReader_user.sql as SYSTEM first.');
+                'AI_READER does not exist. Run 14_ai_reader_user.sql as SYSTEM first.');
         END IF;
         RAISE;
 END;

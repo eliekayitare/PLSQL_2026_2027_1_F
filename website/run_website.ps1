@@ -8,8 +8,8 @@
 #   .\run_website.ps1                       # owner ARMS on localhost:1521/XEPDB1
 #   .\run_website.ps1 -User arms -Connect "localhost:1521/XEPDB1"
 #
-# For "Ask the AI", sign in to Claude first:   ant auth login
-# (or set the ANTHROPIC_API_KEY environment variable).
+# For "Ask the AI", put your Claude API key in website\.env as one line:
+#   ANTHROPIC_API_KEY=your-key        (the file is never committed)
 # =====================================================================
 param(
     [string]$User = "ARMS",
@@ -36,8 +36,8 @@ $env:ARMS_APP_USER = $User
 $env:ARMS_SCHEMA   = $User.ToUpper()
 if (-not $env:ARMS_APP_PASSWORD) { $env:ARMS_APP_PASSWORD = Read-Secret "Password for $User" }
 if (-not $env:ARMS_AI_PASSWORD)  { $env:ARMS_AI_PASSWORD  = Read-Secret "Password for AI_READER" }
-if (-not $env:ANTHROPIC_API_KEY -and -not (Get-Command ant -ErrorAction SilentlyContinue)) {
-    Write-Host "Note: for 'Ask the AI', run 'ant auth login' or set ANTHROPIC_API_KEY." -ForegroundColor Yellow
+if (-not $env:ANTHROPIC_API_KEY -and -not (Test-Path ".\.env")) {
+    Write-Host "Note: for 'Ask the AI', create website\.env with the line ANTHROPIC_API_KEY=your-key" -ForegroundColor Yellow
 }
 
 & .\.venv\Scripts\python.exe -m streamlit run app.py --server.port $Port `

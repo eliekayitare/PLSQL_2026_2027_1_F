@@ -90,7 +90,7 @@ def table(frame: pd.DataFrame, empty: str = "Nothing to show."):
     if frame.empty:
         st.info(empty)
     else:
-        st.dataframe(frame, hide_index=True, use_container_width=True)
+        st.dataframe(frame, hide_index=True, width="stretch")
 
 
 # ----------------------------------------------------------------------
@@ -104,7 +104,7 @@ def page_login():
         with st.form("login"):
             username = st.text_input("Username", autocomplete="username")
             password = st.text_input("Password", type="password", autocomplete="current-password")
-            submitted = st.form_submit_button("Log in", type="primary", use_container_width=True)
+            submitted = st.form_submit_button("Log in", type="primary", width="stretch")
         if submitted:
             found = run(arms_db.login, username, password)
             if found:
@@ -152,13 +152,13 @@ def page_overview():
         if data is not None:
             st.altair_chart(charts.outcome_bars(
                 data, "first_assessment", "Outcome by score on the first assessment",
-                "First assessment"), use_container_width=True)
+                "First assessment"))
     with tab2:
         data = run(view, "v_ai_workload")
         if data is not None:
             st.altair_chart(charts.outcome_bars(
                 data, "credits_band", "Outcome by credits studied at the same time",
-                "Credits"), use_container_width=True)
+                "Credits"))
     with tab3:
         data = run(view, "v_ai_outcome_by_group")
         if data is not None:
@@ -167,7 +167,7 @@ def page_overview():
             st.altair_chart(charts.single_bars(
                 imd, "category", "pass_rate_pct",
                 "Pass rate by deprivation band (0-10% = most deprived areas)",
-                "IMD band", "% passed"), use_container_width=True)
+                "IMD band", "% passed"))
     with tab4:
         table(run(view, "v_ai_course_outcomes"))
 
@@ -238,6 +238,13 @@ def page_prediction():
             view.clear()
 
 
+NO_KEY_HELP = """**Ask the AI needs a Claude API key.**
+
+1. Create a key at **console.anthropic.com** -> API keys (the account needs credit; each question costs a few cents).
+2. In the `website` folder, create a file named `.env` with one line: `ANTHROPIC_API_KEY=your-key`
+3. Reload this page. The file is never committed to Git."""
+
+
 def page_ask_ai():
     st.title("Ask the AI")
     st.caption("Claude answers from the v_ai_* views only, through the read-only database user "
@@ -266,11 +273,14 @@ def page_ask_ai():
     examples = ["Which course has the highest withdrawal rate?",
                 "How does the first assessment relate to passing?",
                 "Which prediction method should advisers use, and why?"]
-    question = st.chat_input("Ask about courses, outcomes, risk...")
+    ready = ai_assistant.has_credentials()
+    if not ready:
+        st.warning(NO_KEY_HELP, icon=":material/key:")
+    question = st.chat_input("Ask about courses, outcomes, risk...", disabled=not ready)
     if not shown and not question:
         cols = st.columns(len(examples))
         for col, ex in zip(cols, examples):
-            if col.button(ex, use_container_width=True):
+            if col.button(ex, width="stretch", disabled=not ready):
                 question = ex
     if not question:
         return
@@ -283,8 +293,8 @@ def page_ask_ai():
             try:
                 answer = ai_assistant.ask(question, history, catalog)
             except anthropic.AuthenticationError:
-                st.error("No valid Claude credentials. Run `ant auth login`, or set "
-                         "ANTHROPIC_API_KEY, then restart the website.")
+                st.error("Claude did not accept the API key. Check the key in "
+                         "`website\\.env` (or create a new one), then ask again.")
                 shown.pop()
                 return
             except anthropic.RateLimitError:
@@ -301,8 +311,7 @@ def page_ask_ai():
                 return
             except TypeError as e:
                 if "api_key" in str(e) or "auth" in str(e).lower():
-                    st.error("No Claude credentials. Run `ant auth login`, or set "
-                             "ANTHROPIC_API_KEY, then restart the website.")
+                    st.warning(NO_KEY_HELP)
                     shown.pop()
                     return
                 raise
@@ -320,7 +329,7 @@ def _show_query(q):
         if q.error:
             st.error(q.error)
         elif q.rows is not None:
-            st.dataframe(q.rows, hide_index=True, use_container_width=True)
+            st.dataframe(q.rows, hide_index=True, width="stretch")
 
 
 def page_account():
@@ -471,8 +480,8 @@ def page_grade_changes():
         request = st.selectbox("Request", list(pending["request_id"]))
         note = st.text_input("Note (required to reject)")
         a, r = st.columns(2)
-        approve = a.form_submit_button("Approve", type="primary", use_container_width=True)
-        reject = r.form_submit_button("Reject", use_container_width=True)
+        approve = a.form_submit_button("Approve", type="primary", width="stretch")
+        reject = r.form_submit_button("Reject", width="stretch")
     if approve or reject:
         name = "pkg_academic.approve_grade_change" if approve else "pkg_academic.reject_grade_change"
         lines = run(arms_db.procedure, name, [uid(), int(request), note or None])

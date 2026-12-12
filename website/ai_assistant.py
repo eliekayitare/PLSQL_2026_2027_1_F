@@ -5,20 +5,23 @@ reach the database through one tool, run_sql, and that tool:
 
   1. accepts a single SELECT that names only v_ai_* views (checked here), and
   2. runs it as AI_READER, a database user that can only SELECT from the
-     v_ai_* views (enforced by Oracle, see aiReader_user.sql), and
+     v_ai_* views (enforced by Oracle, see 14_ai_reader_user.sql), and
   3. returns at most 200 rows.
 
 The v_ai_* views hold no names or student IDs, only counts and rates for
 groups of at least 10 students.
 
-Credentials: `ant auth login` or the ANTHROPIC_API_KEY environment variable.
+Credentials: a line ANTHROPIC_API_KEY=... in website\.env (never committed),
+the ANTHROPIC_API_KEY environment variable, or `ant auth login`.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Optional
 
 import anthropic
@@ -159,6 +162,32 @@ def run_sql_tool(tool_input: Any) -> tuple:
     except (SqlGuardError, arms_db.ArmsError) as e:
         log.error = str(e)
         return f"Error: {e}", True, log
+
+
+ENV_FILE = Path(__file__).with_name(".env")   # website\.env, never committed (.gitignore)
+
+
+def load_key_file() -> None:
+    """Copy KEY=value lines from website\\.env into the environment (unless already set).
+    Read on every visit to the AI page, so a key added later works without a restart."""
+    if not ENV_FILE.exists():
+        return
+    for line in ENV_FILE.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        name, value = (part.strip() for part in line.split("=", 1))
+        value = value.strip('"').strip("'")
+        if name and value and not os.environ.get(name):
+            os.environ[name] = value
+
+
+def has_credentials() -> bool:
+    """True when a Claude API key or an `ant auth login` profile is available."""
+    load_key_file()
+    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
+        return True
+    return (Path.home() / ".config" / "anthropic").is_dir()
 
 
 def _client() -> anthropic.Anthropic:

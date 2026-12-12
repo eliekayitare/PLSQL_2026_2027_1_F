@@ -1,9 +1,9 @@
 # Draws the 3 finding charts as SVG files from the v_ai_* views.
-# Run AFTER analyticsViews.sql. The charts follow the data in the database.
+# Run AFTER 11_analysis_views.sql. The charts follow the data in the database.
 #
 # Usage (from PowerShell):
-#   .\charts\make_charts.ps1 -User arms
-#   .\charts\make_charts.ps1 -User arms -Connect "localhost:1521/XEPDB1"
+#   .\docs\charts\make_charts.ps1 -User arms
+#   .\docs\charts\make_charts.ps1 -User arms -Connect "localhost:1521/XEPDB1"
 # Writes finding1_first_assessment.svg, finding2_workload.svg and
 # finding3_deprivation.svg next to this script.
 
@@ -152,7 +152,7 @@ function Write-StackedChart($rows, [string]$labelCol, [string]$title, [string]$s
     $svg.Add("<text class='ft' x='24' y='$($H - 20)'>$(Esc $source)</text>")
     $svg.Add("</svg>")
     Set-Content -Path (Join-Path $here $file) -Value ($svg -join "`n") -Encoding UTF8
-    Write-Host "Wrote charts\$file"
+    Write-Host "Wrote docs\charts\$file"
 }
 
 $src = "Data: Open University Learning Analytics Dataset (Kuzilek et al., 2017), CC BY 4.0. "
@@ -217,4 +217,4 @@ $svg.Add("<text class='t2' x='$($W - $right)' y='$($base + 38)' text-anchor='end
 $svg.Add("<text class='ft' x='24' y='$($H - 14)'>$(Esc ($src + "View: v_ai_outcome_by_group. Students with an unknown band are left out."))</text>")
 $svg.Add("</svg>")
 Set-Content -Path (Join-Path $here 'finding3_deprivation.svg') -Value ($svg -join "`n") -Encoding UTF8
-Write-Host "Wrote charts\finding3_deprivation.svg"
+Write-Host "Wrote docs\charts\finding3_deprivation.svg"

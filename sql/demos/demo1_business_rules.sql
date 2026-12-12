@@ -1,8 +1,7 @@
 -- =====================================================================
 -- ARMS - break each business rule once, then do it the right way
--- Run after verify_load.sql (rule R3 uses the dataset's 4-credit courses),
--- on a fresh run of the scripts: update.sql and delete.sql change the
--- sample grades this demo relies on, so do not run them before it.
+-- Run after 10_verify_load.sql (rule R3 uses the dataset's 4-credit courses),
+-- once, on a fresh run of the scripts.
 --
 -- Users: 2 = registrar.ange, 3 = grace.mukamana (instructor 1),
 --        5 = linda.uwera (instructor 3), 6 = alice.johnson (student 1)

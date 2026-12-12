@@ -5,7 +5,7 @@
 -- The limit is one constant in pkg_rules: change it, recompile, and the
 -- very next enrollment uses the new rule. No table, no other code changes.
 --
--- Run once, after demo_businessRules.sql (Bob then has AI, 3 credits,
+-- Run once, after demo1_business_rules.sql (Bob then has AI, 3 credits,
 -- in Spring 2027). The script puts the limit back to 18 at the end.
 -- The website shows the limit in force on its enrollment pages.
 -- Users: 2 = registrar.ange. Student 2 = Bob. Courses 104-106: 4 credits.

@@ -20,7 +20,7 @@
 -- The average score over the whole term is NOT used: it is only known
 -- at the end, so it would give the answer away.
 --
--- Run after analyticsViews.sql. Needs the RUN_PREDICTION permission (ADMIN).
+-- Run after 11_analysis_views.sql. Needs the RUN_PREDICTION permission (ADMIN).
 -- =====================================================================
 
 SET SERVEROUTPUT ON

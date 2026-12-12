@@ -1,8 +1,8 @@
 # ARMS: three findings from the real data
 
-**Data:** Open University Learning Analytics Dataset (OULAD), loaded into ARMS by `pkg_load`: **28,785 students**, **32,593 enrollments** in 22 course offerings (7 modules, terms 2013B to 2014J), **173,912 assessment scores**. Licence CC BY 4.0 ([dataset/README.md](dataset/README.md)).
+**Data:** Open University Learning Analytics Dataset (OULAD), loaded into ARMS by `pkg_load`: **28,785 students**, **32,593 enrollments** in 22 course offerings (7 modules, terms 2013B to 2014J), **173,912 assessment scores**. Licence CC BY 4.0 ([dataset/README.md](../dataset/README.md)).
 
-**Where the numbers come from:** the `v_ai_*` views in [`analyticsViews.sql`](analyticsViews.sql). The text of each finding is also a view, `v_ai_findings`, computed from the data every time it is read. The charts are drawn from the same views by [`charts/make_charts.ps1`](charts/make_charts.ps1).
+**Where the numbers come from:** the `v_ai_*` views in [`11_analysis_views.sql`](../sql/11_analysis_views.sql). The text of each finding is also a view, `v_ai_findings`, computed from the data every time it is read. The charts are drawn from the same views by [`docs/charts/make_charts.ps1`](charts/make_charts.ps1).
 
 Overall (`v_ai_summary`): **47.2%** passed (9.3% with distinction), **21.6%** failed, **31.2%** withdrew.
 
@@ -76,7 +76,7 @@ View: `v_ai_outcome_by_group` (also gives education, age, gender, disability and
 
 ## Prediction: two methods compared
 
-Can ARMS tell, just after the first assessment is due, which students will fail or withdraw? [`predictionModels.sql`](predictionModels.sql) compares two methods, both written in PL/SQL (`pkg_predict`).
+Can ARMS tell, just after the first assessment is due, which students will fail or withdraw? [`12_prediction.sql`](../sql/12_prediction.sql) compares two methods, both written in PL/SQL (`pkg_predict`).
 
 - **Rule:** at risk if the first assessment was not submitted or scored under 40 (finding 1).
 - **Naive Bayes:** a probability from six facts known at that moment: first-assessment band, credits that term, previous attempts, deprivation band, education, age band. Gender and disability are left out on purpose.
@@ -108,6 +108,6 @@ Views: `v_ai_prediction_comparison` (the table above), `v_ai_risk_by_course` (pr
 
 ## Redraw the charts
 ```powershell
-.\charts\make_charts.ps1 -User <your_user>
+.\docs\charts\make_charts.ps1 -User <your_user>
 ```
-Needs `sqlplus` on the PATH and `analyticsViews.sql` run first.
+Needs `sqlplus` on the PATH and `11_analysis_views.sql` run first.

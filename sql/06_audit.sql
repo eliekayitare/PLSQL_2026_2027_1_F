@@ -15,7 +15,7 @@
 -- The bulk load of the dataset (pkg_load) writes one summary row
 -- instead of one row per loaded record.
 --
--- Run after businessRules.sql and before oulad_tables.sql.
+-- Run after 05_business_rules.sql and before 07_dataset_tables.sql.
 -- =====================================================================
 
 SET SERVEROUTPUT ON

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- ARMS - the four audit triggers in action
--- Run after verify_load.sql (and demo_businessRules.sql, if you run it).
+-- Run after 10_verify_load.sql (and demo1_business_rules.sql, if you run it).
 --
 -- Users: 1 = admin.eric, 2 = registrar.ange, 3 = grace.mukamana,
 --        5 = linda.uwera, 6 = alice.johnson

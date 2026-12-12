@@ -6,3 +6,7 @@ toolbarMode = "minimal"
 
 [browser]
 gatherUsageStats = false
+
+[server]
+# Only this computer can open the website.
+address = "localhost"

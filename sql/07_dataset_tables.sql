@@ -1,28 +1,8 @@
 -- =====================================================================
 -- ARMS - tables for the real dataset (OULAD, Open University, 2013-2014)
 -- ---------------------------------------------------------------------
--- Run order:
---   1. createTable.sql
---   2. InsertTable.sql
---   3. security.sql
---   4. instructorStudentRecords.sql
---   5. businessRules.sql
---   6. auditTriggers.sql
---   7. oulad_tables.sql              <- this script
---   8. dataset\load_staging.ps1      (CSV files -> STG_ tables)
---   9. pkg_load.sql, then EXEC pkg_load.run_load(p_user_id => 1);
---  10. verify_load.sql
---  11. analyticsViews.sql
---  12. predictionModels.sql
---  13. webSupport.sql            (pkg_web, for the website)
---  14. aiReader_user.sql          (as SYSTEM: creates AI_READER)
---  15. aiReader_grants.sql
---  16. charts\make_charts.ps1     (optional: redraws the charts)
---  17. demo_businessRules.sql
---  18. demo_auditTriggers.sql
---  19. demo_aiReader.sql          (as AI_READER)
---  20. demo_liveRuleChange.sql
---  21. website\setup_website.ps1, then website\run_website.ps1
+-- Run order: see README.md, "How to run". This is step 7: after it,
+-- fill the staging tables with dataset\load_staging.ps1, then run 08 and 09.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------

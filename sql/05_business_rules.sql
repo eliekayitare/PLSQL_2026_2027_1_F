@@ -15,8 +15,8 @@
 --     approval; a rejection needs a reason.                     ORA-20410, ORA-20411
 --
 -- Every procedure calls pkg_security.check_access first.
--- Run after instructorStudentRecords.sql (needs TERMS and
--- TEACHING_ASSIGNMENTS) and before auditTriggers.sql.
+-- Run after 04_instructor_records.sql (needs TERMS and
+-- TEACHING_ASSIGNMENTS) and before 06_audit.sql.
 -- =====================================================================
 
 SET SERVEROUTPUT ON

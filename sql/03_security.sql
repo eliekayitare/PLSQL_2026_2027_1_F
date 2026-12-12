@@ -5,8 +5,8 @@
 -- It stops unknown users, inactive accounts and users whose role is not
 -- allowed to do that action, with a clear ORA-2000x message.
 --
--- Run after createTable.sql and InsertTable.sql,
--- and before instructorStudentRecords.sql and businessRules.sql.
+-- Run after 01_create_tables.sql and 02_sample_data.sql,
+-- and before 04_instructor_records.sql and 05_business_rules.sql.
 -- =====================================================================
 
 SET SERVEROUTPUT ON

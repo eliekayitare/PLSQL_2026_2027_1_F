@@ -6,7 +6,7 @@
 --
 -- AI_READER gets only CREATE SESSION: it can log in, nothing else.
 -- It cannot create, change or delete anything. What it may read is
--- granted by the ARMS owner in aiReader_grants.sql (part 2): the
+-- granted by the ARMS owner in 15_ai_reader_grants.sql (part 2): the
 -- aggregated v_ai_* views and nothing more.
 --
 -- The profile limits each query, so a question from the AI can never
