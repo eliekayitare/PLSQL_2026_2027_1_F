@@ -6,8 +6,8 @@ This script follows the 14 points of the demo video. For each point it says what
 
 ## Before recording
 1. On a fresh schema, run every step of "How to run" in the README: `sql/01` to `sql/15` and the staging load (about 20 seconds). The scripts in `sql/demos/` are run live, in points 6, 8, 12 and 14. Run `demo4_live_rule_change.sql` only after `demo1_business_rules.sql`.
-2. Keep these windows open: SQL Developer (connected as the ARMS owner), GitHub (branch `29078_uwase_cathy_finalproject`), and a PowerShell window in `website\`.
-3. Start the website: `.\run_website.ps1 -User <your_user>`, then open http://localhost:8501. For "Ask the AI", put your API key in `website\.env` (README, "How to run").
+2. Keep these windows open: SQL Developer (connected as the ARMS owner), GitHub (branch `29078_uwase_cathy_finalproject`), and the `website` folder.
+3. Start the website: double-click `website\start_website.bat`; it opens http://localhost:8501. For "Ask the AI", put your API key in `website\.env` (README, "How to run").
 4. Demo logins: every sample user has the password `Arms@2026`.
 
 | Login | Role | Use it for |

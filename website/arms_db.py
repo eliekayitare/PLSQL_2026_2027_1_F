@@ -1,7 +1,7 @@
 """Database access for the ARMS website.
 
-Two separate Oracle connections, both configured only through environment
-variables (nothing is stored in the code or in git):
+Two separate Oracle connections, configured through environment variables
+or the local file website\.env (never committed; see .env.example):
 
   * the app connection (ARMS_APP_USER) runs the PL/SQL packages. Every
     package call starts with pkg_security.check_access, so the database,
@@ -18,10 +18,32 @@ import functools
 import os
 import re
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Any, Iterator, Optional
 
 import oracledb
 import pandas as pd
+
+
+SETTINGS_FILE = Path(__file__).with_name(".env")
+
+
+def load_settings() -> None:
+    """Copy NAME=value lines from website\.env into the environment.
+    A variable that is already set wins over the file."""
+    if not SETTINGS_FILE.exists():
+        return
+    for line in SETTINGS_FILE.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        name, value = (part.strip() for part in line.split("=", 1))
+        value = value.strip('"').strip("'")
+        if name and value and not os.environ.get(name):
+            os.environ[name] = value
+
+
+load_settings()
 
 
 class ArmsError(Exception):
@@ -36,8 +58,8 @@ def _setting(name: str, default: Optional[str] = None) -> str:
     value = os.environ.get(name, default)
     if not value:
         raise ArmsError(
-            f"The setting {name} is missing. Start the website with run_website.ps1, "
-            "which asks for it."
+            f"The setting {name} is missing. Copy website\\.env.example to "
+            "website\\.env and fill it in."
         )
     return value
 

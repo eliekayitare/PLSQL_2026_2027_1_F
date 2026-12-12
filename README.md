@@ -67,20 +67,20 @@ Use Oracle 21c XE, pluggable database `XEPDB1`. Your user needs `CREATE SESSION,
 | 13 | SQL Developer | `sql/13_web_support.sql` | `pkg_web`, the lists the website shows |
 | 14 | SQL Developer, **as SYSTEM** | `sql/14_ai_reader_user.sql` | creates the read-only `AI_READER` user |
 | 15 | SQL Developer | `sql/15_ai_reader_grants.sql` | `AI_READER` may read the `v_ai_*` views only |
-| - | PowerShell | `website\setup_website.ps1`, then `website\run_website.ps1 -User <your_user>` | the website, at http://localhost:8501 |
+| - | Double-click | `website\setup_website.bat` once, then `website\start_website.bat` | the website, at http://localhost:8501 |
 
 The demos in `sql/demos/` are run live during the presentation; [`docs/DEMO.md`](docs/DEMO.md) says when.
 
-**If PowerShell says "running scripts is disabled on this system"**, allow your own scripts once, for your Windows user only:
+**Website settings** are in `website\.env`: the database address, the ARMS and AI_READER users and their passwords, and the Claude API key. `setup_website.bat` creates it from `website\.env.example`; fill in the two passwords. The same passwords log you in to SQL Developer (users `ARMS` and `AI_READER`, service `XEPDB1`).
+
+**Ask the AI** needs a Claude API key. Create one at console.anthropic.com (each question costs a few cents), add the line `ANTHROPIC_API_KEY=your-key` to `website\.env`, and reload the page.
+
+**If PowerShell says "running scripts is disabled on this system"** when you run `load_staging.ps1`, allow your own scripts once, for your Windows user only:
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-**Ask the AI** needs a Claude API key. Create one at console.anthropic.com (each question costs a few cents). Then put it in a file `website\.env` with this one line, and reload the page:
-```
-ANTHROPIC_API_KEY=your-key
-```
-The `.env` file is excluded by `.gitignore`, so the key is never committed.
+`website\.env` is excluded by `.gitignore`, so passwords and keys are never committed.
 
 ---
 

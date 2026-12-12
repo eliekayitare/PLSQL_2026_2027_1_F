@@ -1,9 +1,8 @@
 """ARMS website - Academic Records Management System.
 
-Run with run_website.ps1 (it asks for the database passwords and starts
-Streamlit). Each page calls the ARMS PL/SQL packages; the database checks
-the user's role on every call, so a page can never show more than the
-user's role allows.
+Start with start_website.bat (settings in website\\.env).
+Each page calls the ARMS PL/SQL packages; the database checks the user's
+role on every call, so a page can never show more than that role allows.
 """
 
 from __future__ import annotations

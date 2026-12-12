@@ -164,22 +164,9 @@ def run_sql_tool(tool_input: Any) -> tuple:
         return f"Error: {e}", True, log
 
 
-ENV_FILE = Path(__file__).with_name(".env")   # website\.env, never committed (.gitignore)
-
-
 def load_key_file() -> None:
-    """Copy KEY=value lines from website\\.env into the environment (unless already set).
-    Read on every visit to the AI page, so a key added later works without a restart."""
-    if not ENV_FILE.exists():
-        return
-    for line in ENV_FILE.read_text(encoding="utf-8-sig").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        name, value = (part.strip() for part in line.split("=", 1))
-        value = value.strip('"').strip("'")
-        if name and value and not os.environ.get(name):
-            os.environ[name] = value
+    """Read website\\.env again, so a key added while the website runs works at once."""
+    arms_db.load_settings()
 
 
 def has_credentials() -> bool:
