@@ -1,0 +1,8 @@
+# SQL*Loader output from dataset/load_staging.ps1
+dataset/logs/
+*.log
+*.bad
+# Python / website
+__pycache__/
+.venv/
+.env
