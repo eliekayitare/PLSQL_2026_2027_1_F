@@ -1,8 +1,9 @@
-# MindBridge
+# MindBridge README
 
 **An online mental health booking and management system, built in Oracle PL/SQL.**
 
-Uwamariya Henriette · 29585 · INSY 8311 Database Development with PL/SQL · Lecturer: Elie Kayitare
+Uwamariya Henriette ID:29585 
+
 
 ---
 
