@@ -125,6 +125,7 @@ Naming: `pk_`, `fk_`, `uq_`, `ck_`. The raw file (one row per violation) is norm
 inspections and inspection_violations.
 
 ![Tables created](docs/screenshots/01_tables_created.png)
+![ER diagram](docs/screenshots/01_er_diagram.png)
 
 ## 8. Real data loaded and cleaned with PL/SQL
 
