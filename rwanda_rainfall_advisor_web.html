@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rwanda Farm Rainfall Risk Advisor</title>
+<style>
+:root{--bg:#F4F7F5;--card:#fff;--ink:#14231c;--mut:#5b6b63;--line:#dde5e0;--g:#1B4332;--e:#2D6A4F;--am:#D97706;--cr:#B91C1C;--soft:#E8F1EC;--amS:#FEF3C7;--crS:#FEE2E2;--okS:#D8F3DC;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--card:#17231d;--ink:#e6efe9;--mut:#9fb2a8;--line:#2a3a31;--soft:#1f3329;--amS:#3a2a0a;--crS:#3d1414;--okS:#16352a}}
+:root[data-theme="dark"]{--bg:#0f1713;--card:#17231d;--ink:#e6efe9;--mut:#9fb2a8;--line:#2a3a31;--soft:#1f3329;--amS:#3a2a0a;--crS:#3d1414;--okS:#16352a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+header{background:#1B4332;color:#fff;padding:14px 20px}
+.top{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}
+.sub{font-size:12.5px;opacity:.8}
+.who{display:flex;align-items:center;gap:8px;font-size:13px}
+.who select{background:#2D6A4F;color:#fff;border:1px solid #52b788;border-radius:8px;padding:7px 10px;font:inherit;max-width:260px}
+nav{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.tabs{max-width:1100px;margin:0 auto;display:flex;overflow-x:auto;padding:0 12px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:13px 14px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--e);border-color:var(--e)}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 10px}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:860px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:20px;color:var(--e)}.stat span{font-size:12px;color:var(--mut)}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--e);outline-offset:1px}
+.btn{background:var(--e);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--e)}.btn.sm{padding:5px 10px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.b-d{background:var(--amS);color:var(--am)}.b-f{background:var(--crS);color:var(--cr)}.b-o{background:var(--okS);color:var(--e)}.b-n{background:var(--soft);color:var(--mut)}
+.alert{border-left:4px solid var(--am);background:var(--bg);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.alert.f{border-color:var(--cr)}
+.alert .h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.out{border-radius:10px;padding:12px 14px;margin-top:14px;font-size:14px}
+.out.err{background:var(--crS);border:1px solid var(--cr)}.out.ok{background:var(--okS);border:1px solid var(--e)}.out.info{background:var(--soft);border:1px solid var(--line)}
+.code{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--cr)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12.5px;color:var(--mut)}
+.muted{color:var(--mut);font-size:13px}
+.cmp{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.cmp>div{border:1px solid var(--line);border-radius:10px;padding:12px}
+.cmp b{font-size:22px}
+.bar{height:8px;border-radius:4px;background:var(--soft);margin:8px 0}.bar i{display:block;height:100%;border-radius:4px;background:var(--e)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.filters>*{width:auto;flex:1 1 150px}
+svg text{fill:var(--mut);font-size:11px}
+</style>
+</head>
+<body>
+<header><div class="top">
+<div><h1>Rwanda Farm Rainfall Risk Advisor</h1></div>
+<div class="who"><label for="usr" style="margin:0;color:#fff">Signed in as</label><select id="usr" onchange="S.u=this.value;S.out={};go()"></select><span id="rb" class="badge b-o"></span></div>
+</div></header>
+<nav><div class="tabs" id="tabs"></div></nav>
+<main id="view"></main>
+
+<script>
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R=(i,k)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};
+const RAW=[["RW11","Nyarugenge","Kigali City"],["RW12","Gasabo","Kigali City"],["RW13","Kicukiro","Kigali City"],
+["RW21","Nyanza","Southern"],["RW22","Gisagara","Southern"],["RW23","Nyaruguru","Southern"],["RW24","Huye","Southern"],["RW25","Nyamagabe","Southern"],["RW26","Ruhango","Southern"],["RW27","Muhanga","Southern"],["RW28","Kamonyi","Southern"],
+["RW31","Karongi","Western"],["RW32","Rutsiro","Western"],["RW33","Rubavu","Western"],["RW34","Nyabihu","Western"],["RW35","Ngororero","Western"],["RW36","Rusizi","Western"],["RW37","Nyamasheke","Western"],
+["RW41","Rulindo","Northern"],["RW42","Gakenke","Northern"],["RW43","Musanze","Northern"],["RW44","Burera","Northern"],["RW45","Gicumbi","Northern"],
+["RW51","Rwamagana","Eastern"],["RW52","Nyagatare","Eastern"],["RW53","Gatsibo","Eastern"],["RW54","Kayonza","Eastern"],["RW55","Kirehe","Eastern"],["RW56","Ngoma","Eastern"],["RW57","Bugesera","Eastern"]];
+const FIX={RW11:{dr:34},RW41:{dr:33},RW42:{dr:36},RW23:{pk:110.1,lta:98,f:1.12},RW43:{pk:104.7,lta:96,f:1.06},RW57:{dr:29,f:.7},RW52:{dr:31,f:.7}};
+const DIST=RAW.map((a,i)=>{const x=FIX[a[0]]||{};const lta=x.lta||+(52+R(i,2)*32).toFixed(1);const f=x.f||(.78+R(i,3)*.4);
+return{c:a[0],n:a[1],p:a[2],dr:x.dr||Math.round(14+R(i,1)*16),pk:x.pk||+(62+R(i,4)*28).toFixed(1),lta,m1:+(lta*f).toFixed(1),m2:+(lta*(.92+R(i,5)*.14)).toFixed(1)}});
+const byC=c=>DIST.find(d=>d.c===c);
+const USERS={jb:{name:"Jean Bosco Habimana",role:"EXTENSION_OFFICER",act:true,ds:["RW57","RW52"]},
+cu:{name:"Claudine Uwimana",role:"EXTENSION_OFFICER",act:true,ds:["RW33","RW34"]},
+em:{name:"Esperance Mukamana",role:"FARMER",act:true,ds:["RW57"],phone:"N"},
+pn:{name:"Patrick Ndayishimiye",role:"EXTENSION_OFFICER",act:false,ds:["RW45"]},
+di:{name:"Diane Iradukunda",role:"ADMIN",act:true,ds:[]}};
+const CH=["COOPERATIVE_MEETING","COMMUNITY_MEETING","RADIO_ANNOUNCEMENT","SMS_BROADCAST_QUEUE","IN_APP"];
+const S={u:"jb",tab:0,t:{pct:75,n:3,mm:95},
+alerts:[{id:1001,c:"RW57",type:"DROUGHT",v:62,d:"Rainfall at 62% of normal for 3 dekads"},
+{id:1002,c:"RW52",type:"DROUGHT",v:58,d:"Rainfall at 58% of normal for 4 dekads"},
+{id:1003,c:"RW52",type:"FLOOD_RISK",v:112,d:"112 mm in a single dekad"},
+{id:1004,c:"RW33",type:"FLOOD_RISK",v:121,d:"121 mm in a single dekad"},
+{id:1005,c:"RW34",type:"FLOOD_RISK",v:99,d:"99 mm in a single dekad"},
+{id:1006,c:"RW34",type:"DROUGHT",v:71,d:"Rainfall at 71% of normal for 3 dekads"},
+{id:1007,c:"RW42",type:"DROUGHT",v:66,d:"Rainfall at 66% of normal for 3 dekads"},
+{id:1008,c:"RW43",type:"FLOOD_RISK",v:134,d:"134 mm in a single dekad"}],
+adv:[],aud:[],out:{},f:{c:"",a:"",title:"",act:"",ch:CH[0],n:""},q:"",qc:"RW57",f5:"RW57",flt:{p:"",r:"",s:""},seq:5001,aseq:9001};
+const U=()=>USERS[S.u];
+const TABS=["Outreach Portal","Ask Your System","Risk Explorer","Admin & Audit Trail"];
+const pad=()=>new Date().toISOString().slice(0,19).replace("T"," ");
+const err=(c,m)=>({k:"err",h:`<span class="code">${c}</span>: ${esc(m)}`});
+const ok=m=>({k:"ok",h:m});
+const log=(a,t,r,o,n)=>S.aud.unshift({id:S.aseq++,ts:pad(),u:U().name,a,t,r,o,n});
+const inactive=()=>!U().act?err("ORA-20001","Account is inactive"):null;
+const tb=c=>c==="DROUGHT"?"b-d":"b-f";
+const outBox=k=>S.out[k]?`<div class="out ${S.out[k].k}">${S.out[k].k==="ok"?"✔ ":"✖ "}${S.out[k].h}</div>`:"";
+
+function risk(d){const t=S.t,ds=d.dr*(t.pct/75)*(3/t.n);
+return{dl:ds>=33?"High":ds>=25?"Medium":"Low",fl:d.pk>=t.mm?"High":d.pk>=t.mm*.9?"Medium":"Low"}}
+const rb=(l,kind)=>`<span class="badge ${l==="High"?(kind==="d"?"b-d":"b-f"):l==="Medium"?"b-n":"b-o"}">${l}</span>`;
+function cls(m,lta){const p=m/lta*100,t=S.t;
+if(m>=t.mm||p>=175)return["FLOOD RISK","b-f",p];if(p<=t.pct)return["DROUGHT WATCH","b-d",p];return["NORMAL","b-o",p]}
+function cond(c){const a=S.alerts.filter(x=>x.c===c);const dr=a.find(x=>x.type==="DROUGHT"),fl=a.find(x=>x.type==="FLOOD_RISK");
+if(dr)return{mm:+(byC(c).lta*dr.v/100).toFixed(1),an:dr.v,ndvi:.34,al:"DROUGHT"};
+if(fl)return{mm:fl.v,an:Math.round(fl.v/byC(c).lta*100),ndvi:.71,al:"FLOOD_RISK"};
+return{mm:byC(c).lta,an:100,ndvi:.58,al:null}}
+
+function boot(){
+document.getElementById("usr").innerHTML=Object.entries(USERS).map(([k,u])=>`<option value="${k}">${u.name}${u.act?"":" (inactive)"}</option>`).join("");go()}
+function go(){
+const u=U();document.getElementById("rb").textContent=u.role+(u.act?"":" · inactive");
+document.getElementById("tabs").innerHTML=TABS.map((t,i)=>`<button class="${S.tab===i?"on":""}" onclick="S.tab=${i};go()">${t}</button>`).join("");
+const v=[t1,t2,t3,t4][S.tab]();document.getElementById("view").innerHTML=v}
+
+/* Tab 1 */
+function t1(){const u=U();
+let list=u.role==="ADMIN"?S.alerts:S.alerts.filter(a=>u.ds.includes(a.c));
+if(u.role==="FARMER")list=[];
+const alerts=list.length?list.map(a=>`<div class="alert ${a.type==="FLOOD_RISK"?"f":""}"><div class="h"><div><span class="badge ${tb(a.type)}">${a.type}</span> <b>${byC(a.c).n}</b> <span class="muted">${a.c}</span></div><button class="btn alt sm" onclick="draft(${a.id})">Draft advisory</button></div><div class="muted">Alert ${a.id} · ${esc(a.d)}</div></div>`).join(""):`<p class="muted">${u.role==="FARMER"?"Alerts are handled by your extension officer and shared at cooperative meetings.":"No open alerts for your districts."}</p>`;
+const f=S.f,opts=S.alerts.filter(a=>a.c===f.c);
+const adv=S.adv.length?`<div class="tw"><table><tr><th>ID</th><th>District</th><th>Title</th><th>Channel</th><th>Reached</th><th>Officer</th></tr>${S.adv.map(a=>`<tr><td>${a.id}</td><td>${byC(a.c).n}</td><td>${esc(a.t)}</td><td><span class="badge b-n">${a.ch}</span></td><td>${a.n}</td><td>${esc(a.by)}</td></tr>`).join("")}</table></div>`:`<p class="muted">No advisories published yet.</p>`;
+return`<div class="grid g2"><div><div class="card"><h2>Open alerts${u.role==="EXTENSION_OFFICER"?" in your districts":""}</h2>${alerts}</div>
+<div class="card"><h2>Published advisories</h2>${adv}</div></div>
+<div class="card"><h2>Publish an advisory</h2>
+<label>District</label><select onchange="S.f.c=this.value;S.f.a='';go()"><option value="">Select district</option>${DIST.map(d=>`<option value="${d.c}" ${f.c===d.c?"selected":""}>${d.n} (${d.c})</option>`).join("")}</select>
+<label>Alert</label><select onchange="S.f.a=this.value"><option value="">General advisory (no alert)</option>${opts.map(a=>`<option value="${a.id}" ${String(f.a)===String(a.id)?"selected":""}>${a.id} · ${a.type}</option>`).join("")}</select>
+<label>Title</label><input value="${esc(f.title)}" oninput="S.f.title=this.value" placeholder="e.g. Delay planting until rains resume">
+<label>Recommended action</label><textarea rows="3" oninput="S.f.act=this.value" placeholder="What should farmers do?">${esc(f.act)}</textarea>
+<label>Dissemination channel</label><select onchange="S.f.ch=this.value">${CH.map(c=>`<option ${f.ch===c?"selected":""}>${c}</option>`).join("")}</select>
+<label>Estimated offline farmers reached</label><input type="number" min="0" value="${esc(f.n)}" oninput="S.f.n=this.value">
+<div class="row"><button class="btn" onclick="publish()">Publish advisory</button><button class="btn alt" onclick="S.f.c='RW33';S.f.a='';go()">Try Rubavu (RW33)</button></div>
+${outBox("p")}</div></div>`}
+function draft(id){const a=S.alerts.find(x=>x.id===id);S.f.c=a.c;S.f.a=String(id);S.f.title=a.type==="DROUGHT"?"Dry spell advice for "+byC(a.c).n:"Heavy rain advice for "+byC(a.c).n;
+S.f.act=a.type==="DROUGHT"?"Delay planting, prioritise drought-tolerant seed and mulch to hold soil moisture.":"Clear drainage channels, avoid planting in low-lying plots and move stored harvest to higher ground.";go()}
+function publish(){const u=U(),f=S.f;
+let e=inactive();
+if(!e&&u.role!=="EXTENSION_OFFICER")e=err("ORA-20002","Only an active EXTENSION_OFFICER can publish advisories");
+if(!e&&!f.c)e=err("ORA-20010","Select a district");
+if(!e&&!u.ds.includes(f.c))e=err("ORA-20003","Extension Officer is not assigned to this district");
+if(!e&&(!f.title.trim()||!f.act.trim()))e=err("ORA-20010","Title and recommended action are required");
+if(e){S.out.p=e;return go()}
+const id=S.seq++;S.adv.unshift({id,c:f.c,t:f.title,ch:f.ch,n:+f.n||0,by:u.name});
+log("INSERT","ADVISORIES","ID "+id,"—",`${f.c} · ${f.ch}`);
+S.out.p=ok(`PL/SQL procedure successfully completed. Advisory ${id} published for ${byC(f.c).n} and logged in AUDIT_LOG.`);
+S.f={c:f.c,a:"",title:"",act:"",ch:f.ch,n:""};go()}
+
+/* Tab 2 */
+function t2(){const u=U();
+return`<div class="card"><h2>Ask in plain language</h2>
+<label>Your question</label><input id="qi" value="${esc(S.q)}" oninput="S.q=this.value" placeholder="Is it safe to plant maize in Bugesera this dekad?">
+<label>District</label><select onchange="S.qc=this.value">${DIST.map(d=>`<option value="${d.c}" ${S.qc===d.c?"selected":""}>${d.n} (${d.c})</option>`).join("")}</select>
+<div class="row"><button class="btn" onclick="ask()">Ask system</button>
+<button class="btn alt" onclick="S.q='Is it safe to plant maize in Bugesera this dekad?';S.qc='RW57';ask()">Maize in Bugesera</button>
+<button class="btn alt" onclick="S.q='What will maize market prices be next year?';ask()">Market prices</button>
+<button class="btn alt" onclick="S.q='Is it safe to plant maize in Rubavu this dekad?';S.qc='RW33';ask()">Another district</button></div>
+${outBox("q")}</div>`}
+function ask(){const u=U(),q=S.q.trim();let e=inactive();
+if(!e&&!q)e=err("ORA-20010","Type a question first");
+if(e){S.out.q=e;return go()}
+if(/price|market|sell|cost|profit/i.test(q)){S.out.q={k:"info",h:"This question is outside the database scope. The system holds rainfall and vegetation records only, with no market price data. Ask your cooperative or the local market for prices."};return go()}
+const hit=DIST.find(d=>q.toLowerCase().includes(d.n.toLowerCase()));const c=hit?hit.c:S.qc;S.qc=c;
+if(u.role==="FARMER"&&!u.ds.includes(c))e=err("ORA-20006","Farmers can only query their registered district");
+else if(u.role==="EXTENSION_OFFICER"&&!u.ds.includes(c))e=err("ORA-20003","Extension Officer is not assigned to this district");
+if(e){S.out.q=e;return go()}
+const d=byC(c),x=cond(c),a=S.adv.find(v=>v.c===c);
+const nd=x.ndvi<.4?"Stressed vegetation":x.ndvi>.65?"Dense, healthy vegetation":"Moderate vegetation";
+const verdict=x.al==="DROUGHT"?"Not yet. Rainfall is well below normal, so wait for rains or plant a drought-tolerant variety.":x.al==="FLOOD_RISK"?"Take care. Heavy rain is risking waterlogging, so avoid low-lying plots.":"Yes. Conditions are normal for this dekad.";
+S.out.q=ok(`<b>${d.n} (${c})</b><br>Rainfall this dekad: <b>${x.mm} mm</b> · Anomaly: <b>${x.an}%</b> of normal<br>Vegetation (NDVI): <b>${x.ndvi}</b> · ${nd}<br>Latest officer advisory: ${a?esc(a.t)+" ("+a.ch+")":"none published yet"}<br><br><b>${verdict}</b>`);go()}
+
+/* Tab 3 */
+function t3(){const t=S.t,f=S.flt;
+const rows=DIST.filter(d=>(!f.p||d.p===f.p)&&(!f.s||d.n.toLowerCase().includes(f.s.toLowerCase()))&&(!f.r||risk(d).dl===f.r)).sort((a,b)=>b.dr-a.dr);
+const top=[...DIST].sort((a,b)=>b.dr-a.dr).slice(0,3),hot=[...DIST].sort((a,b)=>b.pk-a.pk).slice(0,2);
+const mn=[55,70,120,158.3,90,15,5.5,20,60,100,110,70],mx=[85,110,160,185.2,130,35,15.1,45,95,140,150,105],ML="JFMAMJJASOND";
+const bars=ML.split("").map((m,i)=>{const x=24+i*46,y1=170-mx[i]*.8,y2=170-mn[i]*.8;const c=i===3?"var(--cr)":i===6?"var(--am)":"var(--e)";
+return`<rect x="${x}" y="${y1}" width="28" height="${y2-y1+2}" rx="3" fill="${c}"/><text x="${x+14}" y="188" text-anchor="middle">${m}</text>`}).join("");
+const d5=byC(S.f5),c1=cls(d5.m1,d5.lta),c2=cls(d5.m2,d5.lta);
+const card=(t,m,c)=>`<div><div class="muted">${t}</div><b>${m} mm</b><div class="bar"><i style="width:${Math.min(100,c[2]/1.75*1)}%;background:${c[1]==="b-f"?"var(--cr)":c[1]==="b-d"?"var(--am)":"var(--e)"}"></i></div><span class="badge ${c[1]}">${c[0]}</span> <span class="muted">${c[2].toFixed(0)}% of LTA</span></div>`;
+return`<div class="stats"><div class="stat"><b>49,530</b><span>Rainfall records, 1981–2026</span></div><div class="stat"><b>26,310</b><span>NDVI readings, 2002–2026</span></div><div class="stat"><b style="color:var(--am)">2,638</b><span>Drought alerts</span></div><div class="stat"><b style="color:var(--cr)">3,357</b><span>Flood-risk alerts</span></div><div class="stat"><b>9,906</b><span>Rejected rows logged</span></div></div>
+<div class="grid g2"><div class="card"><h2>Most drought-prone districts</h2>${top.map(d=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${d.n} <span class="muted">${d.p}</span></span><b>${d.dr} drought periods</b></div>`).join("")}
+<h2 style="margin-top:14px">Flood hotspots</h2>${hot.map(d=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${d.n} <span class="muted">${d.p}</span></span><b>${d.pk} mm</b></div>`).join("")}</div>
+<div class="card"><h2>Seasonal pattern across provinces</h2><div class="muted">Monthly rainfall range (mm). April is wettest at 158.3–185.2 mm, July driest at 5.5–15.1 mm.</div>
+<svg viewBox="0 0 580 195" width="100%" role="img" aria-label="Monthly rainfall range by month">${bars}</svg></div></div>
+<div class="card"><h2>District risk explorer</h2><div class="muted" style="margin-bottom:10px">Labels follow the active thresholds: drought at ≤${t.pct}% for ${t.n} dekads, flood at ≥${t.mm} mm.</div>
+<div class="filters"><input placeholder="Search district" value="${esc(f.s)}" oninput="S.flt.s=this.value;keep(this)"><select onchange="S.flt.p=this.value;go()"><option value="">All provinces</option>${["Kigali City","Southern","Western","Northern","Eastern"].map(p=>`<option ${f.p===p?"selected":""}>${p}</option>`).join("")}</select>
+<select onchange="S.flt.r=this.value;go()"><option value="">Any drought risk</option>${["High","Medium","Low"].map(p=>`<option ${f.r===p?"selected":""} value="${p}">${p} drought risk</option>`).join("")}</select></div>
+<div class="tw"><table><tr><th>District</th><th>Code</th><th>Province</th><th>Drought periods</th><th>Peak dekad mean</th><th>Drought risk</th><th>Flood risk</th></tr>
+${rows.map(d=>{const r=risk(d);return`<tr><td><b>${d.n}</b></td><td>${d.c}</td><td>${d.p}</td><td>${d.dr}</td><td>${d.pk} mm</td><td>${rb(r.dl,"d")}</td><td>${rb(r.fl,"f")}</td></tr>`}).join("")||`<tr><td colspan="7" class="muted">No districts match these filters.</td></tr>`}</table></div></div>
+<div class="card"><h2>Next-period baseline comparison</h2>
+<label>District</label><select onchange="S.f5=this.value;go()">${DIST.map(d=>`<option value="${d.c}" ${S.f5===d.c?"selected":""}>${d.n} (${d.c})</option>`).join("")}</select>
+<div class="cmp" style="margin-top:12px"><div><div class="muted">Long-term average</div><b>${d5.lta} mm</b><div class="bar"><i style="width:${100/1.75}%"></i></div><span class="muted">Reference per dekad</span></div>
+${card("Method 1 · 10-year dekadal moving average",d5.m1,c1)}${card("Method 2 · 45-year historical median",d5.m2,c2)}</div>
+<p class="muted" style="margin-bottom:0">${c1[0]!==c2[0]?"The two methods disagree, so treat this district as uncertain and check the latest forecast. ":"Both methods agree. "}These thresholds complement Meteo Rwanda daily forecasts and do not replace them.</p></div>`}
+function keep(el){const p=el.selectionStart;go();const i=document.querySelector(".filters input");i.focus();i.setSelectionRange(p,p)}
+
+/* Tab 4 */
+function t4(){const t=S.t;
+const aud=S.aud.length?`<div class="tw"><table><tr><th>ID</th><th>Time</th><th>User</th><th>Action</th><th>Table</th><th>Record</th><th>Old</th><th>New</th></tr>${S.aud.map(a=>`<tr><td>${a.id}</td><td>${a.ts}</td><td>${esc(a.u)}</td><td><span class="badge ${a.a==="UPDATE"?"b-d":"b-o"}">${a.a}</span></td><td>${a.t}</td><td>${esc(a.r)}</td><td>${esc(a.o)}</td><td>${esc(a.n)}</td></tr>`).join("")}</table></div>`:`<p class="muted">No entries yet. Publish an advisory or update a threshold to create one.</p>`;
+return`<div class="grid g2"><div class="card"><h2>Alert thresholds</h2>
+<label>Drought anomaly (% of normal, at or below)</label><input id="t1" type="number" value="${t.pct}">
+<label>Consecutive dekads (N)</label><input id="t2" type="number" value="${t.n}">
+<label>Heavy rain (mm in one dekad)</label><input id="t3" type="number" value="${t.mm}">
+<div class="row"><button class="btn" onclick="saveT()">Update thresholds</button></div>${outBox("t")}</div>
+<div class="card"><h2>Audit log</h2><div class="muted" style="margin-bottom:8px">Entries cannot be edited or deleted.</div>${aud}</div></div>`}
+function saveT(){const u=U();let e=inactive();
+if(!e&&u.role!=="ADMIN")e=err("ORA-20005","Only an active ADMIN can update thresholds");
+const n={pct:+document.getElementById("t1").value,n:+document.getElementById("t2").value,mm:+document.getElementById("t3").value};
+if(!e&&(!(n.pct>0&&n.pct<=100)||!(n.n>=1&&n.n<=10)||!(n.mm>0)))e=err("ORA-20010","Use 1–100 for the percentage, 1–10 for N and a positive value for mm");
+if(e){S.out.t=e;return go()}
+const nm={pct:"drought_anomaly_pct",n:"consecutive_periods_n",mm:"heavy_rain_mm"};let c=0;
+for(const k in n)if(n[k]!==S.t[k]){log("UPDATE","THRESHOLDS",nm[k],S.t[k],n[k]);c++}
+S.t=n;S.out.t=ok(c?`PL/SQL procedure successfully completed. ${c} change${c>1?"s":""} logged and risk labels recalculated.`:"No values changed.");go()}
+boot();
+</script>
+</body>
+</html>
