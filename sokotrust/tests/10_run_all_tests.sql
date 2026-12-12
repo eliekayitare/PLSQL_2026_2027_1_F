@@ -575,6 +575,76 @@ BEGIN
   test_pkg.expect_value('PR04', 'Prediction', 'Best method has the lowest MAE',
     q'[SELECT CASE WHEN MAX(CASE WHEN is_best = 'Y' THEN mae END) = MIN(mae) THEN 'LOWEST' ELSE 'NOT LOWEST' END
          FROM predictions WHERE run_id = test_pkg.getv('PRED_RUN') AND prediction_kind = 'FORECAST']', 'LOWEST');
+  -- Forecast warning: a warning exists exactly when the best forecast is more than
+  -- PRED_WARN_PCT_ABOVE % above the median complete month (or the month was already acknowledged)
+  test_pkg.expect_value('PR05', 'Prediction', 'Forecast warning raised only when the forecast is unusually high',
+    q'[WITH f AS (SELECT p.predicted_value pv, p.target_month tm, r.first_month fm, r.last_month lm
+                    FROM predictions p JOIN prediction_runs r ON r.run_id = p.run_id
+                   WHERE p.run_id = test_pkg.getv('PRED_RUN') AND p.prediction_kind = 'FORECAST' AND p.is_best = 'Y'),
+            b AS (SELECT MEDIAN(c.complaints) med FROM v_q6_monthly_complaints c, f WHERE c.month_start BETWEEN f.fm AND f.lm),
+            w AS (SELECT COUNT(*) n FROM forecast_warnings WHERE run_id = test_pkg.getv('PRED_RUN')),
+            a AS (SELECT COUNT(*) n FROM forecast_warnings x, f WHERE x.target_month = f.tm AND x.warning_status = 'ACKNOWLEDGED')
+       SELECT CASE WHEN (f.pv - b.med) / b.med * 100 > (SELECT config_value FROM system_config WHERE config_key = 'PRED_WARN_PCT_ABOVE')
+                   THEN CASE WHEN w.n = 1 OR a.n > 0 THEN 'RULE APPLIED' ELSE 'WARNING MISSING' END
+                   ELSE CASE WHEN w.n = 0 THEN 'RULE APPLIED' ELSE 'FALSE WARNING' END END
+         FROM f, b, w, a]', 'RULE APPLIED');
+  test_pkg.expect_error('PR06', 'Prediction', 'A consumer tries to acknowledge a forecast warning',
+    'ORA-20002 role not allowed',
+    q'[DECLARE w NUMBER;
+       BEGIN
+         SELECT NVL(MAX(warning_id), 0) INTO w FROM forecast_warnings;
+         officer_pkg.acknowledge_forecast_warning(test_pkg.getv('consumer1'), w, 'Not my job');
+       END;]', -20002);
+  -- Acknowledged, a second acknowledgement is refused (caught by its NAME), then rolled
+  -- back so the warning stays OPEN for the Compliance Officer's dashboard
+  test_pkg.expect_ok('PR07', 'Prediction', 'Compliance Officer acknowledges the open forecast warning',
+    'ACKNOWLEDGED, a second acknowledgement refused as err_pkg.e_invalid_input; test change rolled back', q'[
+    DECLARE w NUMBER; s VARCHAR2(80);
+    BEGIN
+      SELECT MAX(warning_id) INTO w FROM forecast_warnings WHERE warning_status = 'OPEN';
+      IF w IS NULL THEN RAISE_APPLICATION_ERROR(-20003, 'No open forecast warning to acknowledge'); END IF;
+      SAVEPOINT pr07;
+      officer_pkg.acknowledge_forecast_warning(test_pkg.getv('compliance'), w, 'Test: extra complaint staff planned');
+      SELECT warning_status INTO s FROM forecast_warnings WHERE warning_id = w;
+      BEGIN
+        officer_pkg.acknowledge_forecast_warning(test_pkg.getv('compliance'), w, 'Again');
+        s := s || ' / second accepted';
+      EXCEPTION
+        WHEN err_pkg.e_invalid_input THEN s := s || ' / second refused';
+      END;
+      ROLLBACK TO pr07;
+      IF s <> 'ACKNOWLEDGED / second refused' THEN RAISE_APPLICATION_ERROR(-20004, s); END IF;
+    END;]',
+    q'[SELECT 'warning ' || warning_id || ' is ' || warning_status || ': ' || message FROM forecast_warnings
+        WHERE warning_id = (SELECT MAX(warning_id) FROM forecast_warnings)]');
+
+  -- Custom exceptions (ERR_PKG): business errors can be handled by name
+  test_pkg.expect_ok('EX01', 'Custom exceptions', 'err_pkg.e_rule8_suspension catches "reactivate an active seller"',
+    'Rule 8 error caught by its name, not by its number', q'[
+    DECLARE v_s NUMBER; v_caught BOOLEAN := FALSE;
+    BEGIN
+      SELECT MIN(seller_id) INTO v_s FROM sellers WHERE seller_status = 'ACTIVE';
+      BEGIN
+        officer_pkg.reactivate_seller(test_pkg.getv('compliance'), v_s, 'Exception test');
+      EXCEPTION
+        WHEN err_pkg.e_rule8_suspension THEN v_caught := TRUE;
+      END;
+      IF NOT v_caught THEN RAISE_APPLICATION_ERROR(-20004, 'err_pkg.e_rule8_suspension was not raised'); END IF;
+    END;]');
+  test_pkg.expect_ok('EX02', 'Custom exceptions', 'err_pkg.e_role_not_allowed catches a consumer running the forecast',
+    'Role error caught by its name', q'[
+    DECLARE v NUMBER; v_caught BOOLEAN := FALSE;
+    BEGIN
+      BEGIN
+        v := officer_pkg.run_forecast(test_pkg.getv('consumer1'));
+      EXCEPTION
+        WHEN err_pkg.e_role_not_allowed THEN v_caught := TRUE;
+      END;
+      IF NOT v_caught THEN RAISE_APPLICATION_ERROR(-20004, 'err_pkg.e_role_not_allowed was not raised'); END IF;
+    END;]');
+  test_pkg.expect_value('EX03', 'Custom exceptions', 'Refused refund (R701) is in the audit log as DENIED',
+    q'[SELECT CASE WHEN COUNT(*) > 0 THEN 'LOGGED' ELSE 'NOT LOGGED' END FROM audit_logs
+        WHERE action = 'REQUEST_REFUND' AND outcome = 'DENIED' AND record_id = TO_CHAR(test_pkg.getv('O6'))]', 'LOGGED');
 END;
 /
 

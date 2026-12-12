@@ -18,6 +18,7 @@ CREATE OR REPLACE PACKAGE officer_pkg AS
   PROCEDURE reactivate_seller(p_actor_id IN NUMBER, p_seller_id IN NUMBER, p_reason IN VARCHAR2);
   FUNCTION  explain_score(p_actor_id IN NUMBER, p_seller_id IN NUMBER) RETURN VARCHAR2;
   FUNCTION  run_forecast(p_actor_id IN NUMBER) RETURN NUMBER;
+  PROCEDURE acknowledge_forecast_warning(p_actor_id IN NUMBER, p_warning_id IN NUMBER, p_note IN VARCHAR2);
   FUNCTION  suspension_rule RETURN VARCHAR2;
 END officer_pkg;
 /
@@ -73,6 +74,11 @@ CREATE OR REPLACE PACKAGE BODY officer_pkg AS
     security_pkg.require(p_actor_id, 'COMPLIANCE_OFFICER,ADMIN', 'RUN_FORECAST');
     RETURN prediction_pkg.run_forecast;
   END run_forecast;
+
+  PROCEDURE acknowledge_forecast_warning(p_actor_id IN NUMBER, p_warning_id IN NUMBER, p_note IN VARCHAR2) IS
+  BEGIN
+    prediction_pkg.acknowledge_warning(p_actor_id, p_warning_id, p_note);
+  END acknowledge_forecast_warning;
 
   FUNCTION suspension_rule RETURN VARCHAR2 IS
   BEGIN

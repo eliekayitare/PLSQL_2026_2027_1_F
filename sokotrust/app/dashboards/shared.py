@@ -1,11 +1,14 @@
 """Screens and lookups used by more than one role."""
 import os
+import time
 
 import oracledb
 import pandas as pd
 import streamlit as st
 
 import ai_assistant as ai
+import ai_intents as ai_fast
+import ai_ollama as ai_local
 import charts
 import ui
 from db import act, ai_conn, cached, call, query
@@ -231,9 +234,35 @@ def late_deliveries(key):
 
 
 # ------------------------------------------------------- analysis questions
+def open_forecast_warnings():
+    """Warnings Oracle raised in PREDICTION_PKG.RAISE_WARNING that no officer has acknowledged yet."""
+    return cached("SELECT warning_id, target_month, severity, pct_above, message FROM v_forecast_warnings "
+                  "WHERE warning_status = 'OPEN' ORDER BY warning_id DESC")
+
+
+def forecast_warnings(can_acknowledge, key):
+    """Show each open forecast warning; Compliance Officers can acknowledge it (with a note)."""
+    for w in open_forecast_warnings().itertuples():
+        month = f"{pd.to_datetime(w.target_month):%B %Y}"
+        ui.banner("bad" if w.severity == "HIGH" else "warn",
+                  f"Forecast warning: complaints in {month} are expected {w.pct_above:,.0f}% above a usual month",
+                  w.message)
+        if can_acknowledge:
+            with st.form(f"{key}_ack_{w.warning_id}", border=False):
+                c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
+                note = c1.text_input("What will you do about it?", placeholder="For example: extra staff on complaint handling")
+                if c2.form_submit_button("Acknowledge", icon=":material/done:", width="stretch"):
+                    if not note.strip():
+                        st.error("Please write what you will do. It is kept in the audit log.")
+                    else:
+                        act("proc", "OFFICER_PKG.ACKNOWLEDGE_FORECAST_WARNING", me(), int(w.warning_id), note.strip(),
+                            success="Warning acknowledged. Your note is in the audit log.")
+
+
 def forecast(can_run):
     if can_run and st.button("Recalculate forecast", icon=":material/refresh:"):
         act("func", "OFFICER_PKG.RUN_FORECAST", me(), success="Forecast {value} calculated and stored.")
+    forecast_warnings(can_run, "fc")
     fc = cached("SELECT * FROM v_q6_latest_forecast ORDER BY method")
     if fc.empty:
         ui.empty("No forecast yet", "A Compliance Officer can calculate it.", "trending_up")
@@ -319,47 +348,144 @@ def audit_log(key, user=True):
 
 
 # ------------------------------------------------------------- AI assistant
-def ai_page():
-    has_key = bool(os.getenv("ANTHROPIC_API_KEY"))
-    ui.banner("info", "Read-only answers from approved data",
-              "Full natural-language mode." if has_key
-              else "Keyword mode: it understands the example questions. Set ANTHROPIC_API_KEY for full natural language.")
-    examples = ["How many sellers are suspended and how many complaints are unanswered?",
-                "Which sellers break the rules most often, and which rules?",
-                "How many complaints are expected next month?",
-                "Why does seller 12 have its current Trust Score?",
-                "What is the weather in Kigali tomorrow?"]
-    with ui.card("ai"):
-        pick = st.selectbox("Example questions", [""] + examples)
-        q = st.text_input("Your question", value=pick)
-        ask = st.button("Ask", type="primary", icon=":material/send:")
+def ai_mode():
+    """ollama (default), anthropic or offline. Ollama falls back to keyword mode when it is not running."""
+    provider = os.getenv("SOKO_AI_PROVIDER", "ollama").strip().lower()
+    if provider == "ollama":
+        # Once Ollama has answered, trust it for 5 minutes instead of checking on every click: a busy
+        # Ollama can be slow to answer the check. If it stops, the answer falls back to keyword mode anyway.
+        now = time.time()
+        if now - st.session_state.get("_ollama_ok_at", 0) > 300:
+            if not ai_local.ollama_available():
+                return "offline"
+            st.session_state["_ollama_ok_at"] = now
+        return "ollama"
+    if provider == "anthropic" and os.getenv("ANTHROPIC_API_KEY"):
+        return "anthropic"
+    return "offline"
 
+
+AI_EXAMPLES = ["How many sellers are suspended and how many complaints are unanswered?",
+               "Which sellers break the rules most often, and which rules?",
+               "How many complaints are expected next month?",
+               "Why does seller 12 have its current Trust Score?"]
+
+
+def _ai_answer(q, mode):
+    """One answer as {answer, sources, tables}, only ever from the database (or the fixed
+    "does not contain this information" message)."""
     def run_query(sql):
         return query(sql, connection=ai_conn())
 
-    if ask and q:
-        with st.spinner("Looking it up..."):
+    def keyword(q):
+        """Keyword mode: the fast router's exact phrases first, then the older keyword rules."""
+        cue = ai_fast.classify_offline(q)
+        return ai_fast.answer(cue["intent"], cue["seller_id"], run_query) if cue else ai.answer_offline(q, run_query)
+
+    try:
+        if mode == "ollama":
             try:
-                if has_key:
-                    cols = query("SELECT table_name, LISTAGG(LOWER(column_name), ',') WITHIN GROUP (ORDER BY column_id) cols "
-                                 "FROM all_tab_columns WHERE owner = 'SOKOTRUST' AND table_name LIKE 'AI\\_%' ESCAPE '\\' "
-                                 "GROUP BY table_name", connection=ai_conn())
-                    res = ai.answer_with_llm(q, run_query, dict(zip(cols.table_name, cols.cols)))
-                else:
-                    res = ai.answer_offline(q, run_query)
-            except ai.UnsafeQuery as e:
-                res = {"answer": f"Refused: {e}", "sources": [], "tables": []}
-            except oracledb.DatabaseError as e:
-                res = {"answer": f"Database refused the query: {str(e).splitlines()[0]}", "sources": [], "tables": []}
-        with ui.card("ai_answer"):
-            st.markdown(res["answer"])
-        for title, df in res["tables"]:
-            ui.section(title)
-            ui.table(df)
-        if res["sources"]:
-            with st.expander("Sources (SQL run as SOKO_AI)"):
-                for s in res["sources"]:
-                    st.code(s, language="sql")
+                c = ai_fast.classify(q)        # a phrase rule, or a short JSON reply from the model
+                if c["intent"] != ai_fast.OTHER_DATA:   # a fixed query, or the fixed "not in the data" message
+                    res = ai_fast.answer(c["intent"], c["seller_id"], run_query)
+                else:                          # a database question outside the list: the model writes the SQL
+                    r = ai_local.ask(q, ai_conn(), stream=True)
+                    res = {"answer": r["answer"], "sources": [r["sql"]] if r["sql"] else [],
+                           "tables": [("Rows used for the answer", pd.DataFrame(r["rows"], columns=r["columns"]))]
+                           if r["rows"] else []}
+                    if (r["sql"] and not r["rows"] and isinstance(r["answer"], str)
+                            and r["answer"].startswith("I could not")):
+                        fallback = keyword(q)
+                        if fallback["sources"]:   # keyword mode knows this question
+                            res = fallback
+                            res["answer"] = ("The local model wrote a query Oracle could not run, "
+                                             "so keyword mode answered. " + res["answer"])
+            except OSError:   # Ollama stopped or timed out: answer in keyword mode instead
+                res = keyword(q)
+                res["answer"] = "The local model did not answer, so keyword mode was used. " + res["answer"]
+        elif mode == "anthropic":
+            cols = query("SELECT table_name, LISTAGG(LOWER(column_name), ',') WITHIN GROUP (ORDER BY column_id) cols "
+                         "FROM all_tab_columns WHERE owner = 'SOKOTRUST' AND table_name LIKE 'AI\\_%' ESCAPE '\\' "
+                         "GROUP BY table_name", connection=ai_conn())
+            res = ai.answer_with_llm(q, run_query, dict(zip(cols.table_name, cols.cols)))
+        else:
+            res = keyword(q)
+    except ai.UnsafeQuery as e:
+        res = {"answer": f"Refused: {e}", "sources": [], "tables": []}
+    except oracledb.DatabaseError as e:
+        res = {"answer": f"Database refused the query: {str(e).splitlines()[0]}", "sources": [], "tables": []}
+    return res
+
+
+def _ai_message(m):
+    """Draw one chat message."""
+    if m["role"] == "user":
+        with st.chat_message("user", avatar=":material/person:"):
+            st.markdown(m["content"])
+        return
+    with st.chat_message("assistant", avatar=":material/verified_user:"):
+        st.markdown(m["content"])
+        if m["sources"]:
+            st.caption(":material/database: From the SokoTrust database, read-only.")
+        if m["sources"] or m["tables"]:
+            with st.expander("SQL and rows used"):
+                for sql in m["sources"]:
+                    st.code(sql, language="sql")
+                for title, df in m["tables"]:
+                    st.caption(title)
+                    ui.table(df, height=min(400, 35 * (len(df) + 1) + 20))   # room for the sideways scrollbar
+
+
+def ai_page():
+    mode = ai_mode()
+    ollama_off = mode == "offline" and os.getenv("SOKO_AI_PROVIDER", "ollama").strip().lower() == "ollama"
+    model = {"ollama": f"{ai_local.OLLAMA_MODEL} \u00b7 on this computer", "anthropic": "Claude API",
+             "offline": "Keyword mode"}[mode]
+    about = {"ollama": "Ask about sellers, licences, Trust Scores, complaints, violations, suspicious reviews, "
+                       "late deliveries and complaint forecasts. Answers come only from the SokoTrust database, "
+                       "read-only.",
+             "anthropic": "Ask about sellers, licences, complaints and violations. Answers come from Oracle, read-only.",
+             "offline": "Keyword mode understands the questions below about the database."
+                        + (" Start Ollama to ask in your own words." if ollama_off else "")}[mode]
+    chat = st.session_state.setdefault("ai_chat", [])
+    # The input box is pinned to the bottom of the page wherever it is called.
+    typed = st.chat_input("Ask about sellers, complaints or violations")
+    q = typed or st.session_state.pop("ai_pending", None)
+
+    if not chat and not q:
+        st.html(f'<div class="sk-ai-hero"><span class="mark">{ui.icon("verified_user")}</span>'
+                f'<h2>How can I help?</h2><p>{about}</p><span class="sk-ai-model">{ui.icon("memory")}{model}</span></div>')
+        with st.container(key="ai_sugg"):
+            cols = st.columns(2)
+            for i, ex in enumerate(AI_EXAMPLES):
+                if cols[i % 2].button(ex, key=f"ai_sugg_{i}", use_container_width=True):
+                    st.session_state.ai_pending = ex
+                    st.rerun()
+    elif chat:
+        with st.container(key="ai_top"):
+            left, right = st.columns([4, 1])
+            left.html(f'<span class="sk-ai-model">{ui.icon("memory")}{model}</span>')
+            if right.button("New chat", icon=":material/add:", key="ai_new", use_container_width=True):
+                st.session_state.ai_chat = []
+                st.rerun()
+        for m in chat:
+            _ai_message(m)
+
+    if q:
+        user = {"role": "user", "content": q}
+        _ai_message(user)
+        with st.chat_message("assistant", avatar=":material/verified_user:"):
+            with st.spinner("Thinking..." + (" Usually a few seconds." if mode == "ollama" else "")):
+                res = _ai_answer(q, mode)
+            if not isinstance(res["answer"], str):    # the model's answer, shown as it is written
+                try:
+                    res["answer"] = st.write_stream(res["answer"])
+                except OSError:
+                    res["answer"] = "The local model stopped before finishing its answer. Please ask again."
+        chat += [user, {"role": "assistant", "content": res["answer"],
+                        "sources": res["sources"], "tables": res["tables"]}]
+        st.rerun()
+
     with st.expander("Prove that the assistant cannot change data"):
         if st.button("Try: DELETE FROM sokotrust.ai_violations"):
             try:
@@ -371,4 +497,4 @@ def ai_page():
                 st.success(f"Oracle refused it: {str(e).splitlines()[0]}")
 
 
-AI_PAGE = ("AI Assistant", "smart_toy", "Ask questions about sellers, complaints and violations", ai_page)
+AI_PAGE = ("AI Assistant", "smart_toy", "Chat about sellers, complaints, violations and more", ai_page)

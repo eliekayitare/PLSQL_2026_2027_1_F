@@ -60,6 +60,19 @@ Rules that apply to everyone:
 - Orders, reviews, licences and other evidence cannot be deleted (`ORA-20090`).
 - Triggers write an audit log of changes and refused attempts.
 
+**Custom exceptions.** `ERR_PKG` gives each error code a name with `PRAGMA EXCEPTION_INIT`, for example
+`err_pkg.e_rule8_suspension` for `ORA-20080`. Code can then catch a business error by its name:
+
+- The nightly suspension job (`EVALUATE_ALL_SUSPENSIONS`) catches a refused seller by name, undoes only that
+  seller's work, logs it as DENIED, and moves on to the next seller.
+- Some procedures also declare their own exceptions and raise them by name:
+  - `REACTIVATE_SELLER`: `e_not_suspended` and `e_score_too_low`
+  - `REQUEST_REFUND`: `e_not_eligible`. A refused refund is now also logged as DENIED.
+  - `RUN_FORECAST`: `e_short_history`
+  - `ACKNOWLEDGE_WARNING`: `e_not_open`
+- The scheduler script ignores "job does not exist" (`ORA-27475`) by name, so a fresh install shows no errors.
+- The import uses `e_bulk` for `FORALL … SAVE EXCEPTIONS`.
+
 The limits (72 hours, 15 days, 10 reviews and so on) are stored in `SYSTEM_CONFIG`, so an administrator can
 change them without changing code. The complaint deadlines follow the Competition and Consumer Protection Law
 (Law n° 011/2026), as stated in my project proposal.
@@ -97,6 +110,13 @@ Python loads the CSV files as plain text into staging tables. `IMPORT_PKG` then 
 | Reviews | 100,000 | 90,802 | 9,198 |
 | Complaints (from 1–2 star reviews with a comment) | 11,407 | 10,745 | 662 |
 
+**Dataset version.** My copy is the original release of the dataset: 8 CSV files with 551,535 rows in total,
+including 100,000 reviews. The current Kaggle version has 99,224 reviews, which is the figure in my proposal.
+
+**Why many reviews were rejected.** Olist sends its review survey around the *estimated* delivery date, so
+4,786 reviews were written before the order was delivered. Rule 4 does not allow that, so they are rejected
+with the reason `RULE4_BEFORE_DELIVERY` instead of being changed.
+
 Rejected rows are never dropped silently. They are kept in `IMPORT_REJECTS` with the reason, for example a
 review dated before delivery or a payment that does not match the order total. The full output is in
 [import_results.txt](import_results.txt).
@@ -109,15 +129,43 @@ Two things are simulated and labelled in the database, because no public data ex
 
 ## What the data shows
 
-These results come from the import above:
+These results come from the import above. The charts are in
+[notebooks/sokotrust_analytics.ipynb](notebooks/sokotrust_analytics.ipynb).
 
-1. **Violations:** 321 missed response deadlines across 164 sellers. One seller has 43 of them.
-2. **Complaint speed:** 42.5 hours on average to acknowledge and 8.4 days to respond. These times are simulated.
-3. **Suspicious reviews:** 5 sellers flagged. The highest count was 24 five-star reviews in one day.
-4. **Late deliveries:** 6.79% of delivered orders were late. Gakenke is the worst district at 21.52%.
-5. **Effect of lateness:** 43.74% of late orders led to a complaint, against 7.44% of on-time orders.
-6. **Forecast:** about 629 complaints for September 2018. The 3-month moving average was more accurate than
-   linear regression over six test months (average error 316.61 against 353.52).
+**Findings (real Olist data only):**
+
+1. **Late delivery is common:** 6.79% of delivered orders were late (6,516 of 95,981).
+2. **Late delivery causes complaints and bad reviews:** 43.74% of late orders led to a complaint, against
+   7.44% of on-time orders. Late orders also got twice as many 1–2 star reviews (19.94% against 9.44%) and a
+   lower average score (3.70 against 4.28).
+3. **The data itself breaks the rules:** 4,786 reviews were written before delivery, and 303 orders were paid
+   an amount different from their total.
+
+**Forecast:** about 629 complaints for September 2018. The 3-month moving average was more accurate than
+linear regression over six test months (average error 316.61 against 353.52), so the system uses it. The
+error is about half of the forecast value, so the forecast shows the direction of the trend rather than an
+exact number.
+
+**Forecast warning:** the forecast is used, not only shown.
+- **When it fires.** After each forecast, `PREDICTION_PKG.RAISE_WARNING` compares the forecast from the more
+  accurate method with the median month of the data it was trained on. If the forecast is more than
+  `PRED_WARN_PCT_ABOVE` (20%) above that median, it stores a warning in `FORECAST_WARNINGS`.
+- **Severity.** HIGH if the forecast minus its typical error is still above the median, otherwise MEDIUM.
+- **This data.** 629 against a median of 426.5 over 20 complete months is 47% above, so the system raises a
+  MEDIUM warning: 629 − 317 is below 426.5.
+- **Who sees it.** Compliance Officers see it under the notification bell, on their Overview and on the
+  forecast page. They acknowledge it with a note saying what they will do (`OFFICER_PKG.ACKNOWLEDGE_FORECAST_WARNING`);
+  the note goes to the audit log.
+- **Repeat runs.** A newer forecast for the same month replaces an open warning (SUPERSEDED). Once a month has
+  been acknowledged, the same warning is not raised again.
+- **Monthly job.** The monthly forecast job runs the same check.
+
+**Not used as findings**, because they rest on simulated or relabelled data:
+
+- The 321 missed response deadlines and the complaint handling times (42.5 hours, 8.4 days) come from
+  simulated handling times. They show that Rules 2 and 3 work.
+- The results by district compare Brazilian states that were given Rwandan district names, not real places
+  in Rwanda.
 
 ## Tech stack
 
@@ -127,7 +175,7 @@ These results come from the import above:
 | Business logic | PL/SQL: 15 packages, 48 triggers, 48 views, 5 scheduled jobs |
 | Website | Python 3.12, Streamlit, pandas, Plotly |
 | Database driver | `oracledb` |
-| AI Assistant | Read-only keyword mode, or the Anthropic Claude API when a key is set |
+| AI Assistant | Free local model `qwen2.5:7b` through Ollama, with an offline keyword mode as fallback |
 | Tests | PL/SQL test suite and pytest |
 
 The website uses its own Oracle account, `SOKO_APP`, which can only run the packages and read views and a few
@@ -146,13 +194,17 @@ sokotrust/
 │   ├── 50               data import, forecast and findings
 │   ├── 60–61            change a business rule live, then undo it
 │   ├── 70               attempts to bypass the rules with plain SQL
+│   ├── 80               unlock an account locked after 5 wrong passwords
+│   ├── 81               upgrade an existing installation without deleting data
 │   ├── 99               removes everything from the schema
 │   └── run_all.sql      runs 01 to 45
 ├── data/                load_staging.py (CSV files go in data/olist/)
+├── notebooks/           sokotrust_analytics.ipynb: Q1–Q6 charts, findings and forecast (and its requirements.txt)
 ├── app/                 Streamlit website, AI Assistant and its tests
 │   └── dashboards/      one file per role
 ├── tests/               PL/SQL test suite
-├── docs/diagrams/       ER diagrams and the script that generates them
+├── docs/                project report (PDF), design notes, demo scripts
+│   └── diagrams/        ER diagrams and the script that generates them
 ├── images/              website screenshots
 └── import_results.txt   output of my data import
 ```
@@ -178,6 +230,9 @@ The last queries should list no invalid objects and no errors.
 sqlplus sokotrust/"SokoTrust#2026"@localhost:1521/XEPDB1 "@run_all.sql"
 cd ..
 ```
+
+Already installed an earlier version? Run `81_upgrade_existing_db.sql` instead. It adds the custom exceptions
+and the forecast warning and keeps all data. Its output goes to `upgrade.log`.
 
 **3. Install the Python packages.**
 
@@ -215,6 +270,16 @@ python -m streamlit run app\app.py --server.address localhost
 
 Open http://localhost:8501 and log in. `SOKO_DB_DSN` must be set in every new PowerShell window.
 
+**The analysis notebook** ([notebooks/sokotrust_analytics.ipynb](notebooks/sokotrust_analytics.ipynb)) is saved
+with its charts, so it can be read on GitHub without running it. To run it again on your own database:
+
+```powershell
+pip install -r notebooks\requirements.txt
+```
+
+Then open it in VS Code or Jupyter and choose *Run All*. It reads the database as the schema owner and only
+runs `SELECT` statements.
+
 ### Demo accounts
 
 All demo accounts use the password `Demo#2026`.
@@ -241,26 +306,68 @@ sqlplus soko_ai/"SokoAI#2026"@localhost:1521/XEPDB1 "@tests/30_ai_readonly_test.
 python -m pytest app\tests
 ```
 
-- **Database tests:** 128 of 128 passed in my latest run (7 December 2026). They cover every rule, including attempts
-  to break the rules with plain SQL. Each result is saved in the `TEST_RESULTS` table.
-- **AI guard tests:** 21 of 21 passed (11 December 2026).
+- **Database tests:** 134 of 134 passed in my latest run (12 December 2026). They cover:
+  - every rule, including attempts to break the rules with plain SQL
+  - the forecast warning (PR05–PR07)
+  - catching errors by their `ERR_PKG` names (EX01–EX03)
+
+  Each result is saved in the `TEST_RESULTS` table.
+- **AI tests (safety check and question router):** 63 of 63 passed (12 December 2026).
 
 The database suite adds its own test users, shops and products, which stay in the database and appear on the website.
 
 ## AI Assistant
 
-Any logged-in user can ask a question such as "Which sellers have the most violations?". The assistant answers
-from the database and shows the SQL it used. It works in two modes:
+Any logged-in user can chat with the assistant, as in a chat app: the conversation runs down the page and the
+message box stays at the bottom. It uses **`qwen2.5:7b`, a free model that runs on my computer through
+[Ollama](https://ollama.com)**, so nothing has to be paid for.
 
-- **Keyword mode (default):** matches the question to a fixed query. It needs no key or internet connection.
-- **Natural-language mode:** Claude writes the query. Set `ANTHROPIC_API_KEY` to turn it on.
+**How it answers.** The model never writes the SQL for common questions. It only decides what kind of
+question was asked, and the app does the rest ([app/ai_intents.py](app/ai_intents.py)):
 
-In both modes it cannot change data:
+1. **Choose the question type.** Common phrasings, such as "Which sellers break the rules most often?", are
+   recognised by fixed phrase rules at once. Otherwise the model picks one of 14 question types and replies
+   with a short piece of JSON such as `{"intent": "late_vs_complaints"}`.
+2. **Run a fixed query.** Each question type has a `SELECT` written and tested by me, run as the read-only
+   `SOKO_AI` account.
+3. **Write the answer in Python** from the rows, so every number in the answer comes from the database. The
+   answer is marked *"From the SokoTrust database"* and shows the SQL and the rows.
 
-1. The app accepts only a single `SELECT` on approved `AI_*` views.
+Two question types leave this path:
+
+- **A database question outside the 14 types**, such as "Which seller in Musanze has the lowest Trust
+  Score?": the model writes a `SELECT` on the approved `AI_*` views, the app checks it, and the model explains
+  the rows. This is slower and less reliable, so the page always shows the SQL and the rows to check.
+- **A question that is not about the data**, such as "What is the weather in Kigali tomorrow?" or "What is
+  the capital of Rwanda?": the assistant replies with a fixed message, *"The SokoTrust database does not
+  contain this information"*, and lists what it can answer. The model only decides that the question is
+  outside the data; it never writes an answer from its own knowledge, so the assistant answers only from the
+  database and cannot invent information.
+
+When Ollama is not running, keyword mode answers the database questions it recognises, without a model.
+
+**Speed on my computer** (a 4-core laptop processor, no graphics card, measured in the website):
+
+| Question | Path | Time |
+|---|---|---|
+| what store closed | phrase rule, fixed query | 2 s |
+| Do late deliveries cause more complaints? | model picks the type, fixed query | 13.5 s |
+| What is the weather in Kigali tomorrow? | model sees it is not about the data, fixed message | 11.5 s |
+
+It cannot change data, for two reasons:
+
+1. The app accepts only a single `SELECT` on approved `AI_*` views. Words such as `DELETE`, `DROP` or `DBMS_`,
+   database links and `FOR UPDATE` are refused.
 2. It runs as `SOKO_AI`, an Oracle account that can only read those views.
 
-If the database cannot answer a question, the assistant is designed to say so instead of guessing.
+**Setup:** install Ollama, run `ollama pull qwen2.5:7b` once, and keep Ollama running. The mode is set by
+`SOKO_AI_PROVIDER` (see [.env.example](.env.example)):
+
+| Value | Mode |
+|---|---|
+| `ollama` (default) | Free local model, natural language |
+| `offline` | Keyword mode with fixed queries. Also used automatically when Ollama is not running. |
+| `anthropic` | Optional Claude API. It needs paid credits, so it is not used in this project. |
 
 ## Screenshots
 
@@ -300,10 +407,20 @@ If the database cannot answer a question, the assistant is designed to say so in
 **12. Analysis: complaint forecast**
 ![Complaint forecast](images/12_forecast.png)
 
-**13. AI Assistant: an answer from the database**
-![AI Assistant answer](images/13_ai_answer.png)
+**13. AI Assistant: an answer from the database.** The local model (Ollama) chose the question type; the
+answer, the SQL and the rows come from Oracle.
+![AI Assistant answer from the database](images/13_ai_answer.png)
 
-**14. AI Assistant: a question the database cannot answer**
+The screenshot shows 43.72% of late orders with a complaint; the finding above says 43.74%. Why they differ:
+- **Different data.** The finding uses only the imported Olist orders (`is_imported = 'Y'`): 2,850 of 6,516
+  late orders, which is 43.74%. The website and the AI Assistant read the live database, which also holds
+  demo and test orders.
+- **When the screenshot was taken,** there were 3 extra late test orders, none with a complaint:
+  2,850 of 6,519 = 43.72%.
+- **Each run of the test suite** adds a few more, so the live figure keeps moving slightly (43.70% on
+  12 December 2026). The imported-only figure stays 43.74%.
+
+**14. AI Assistant: a question the database cannot answer.** It says so instead of guessing.
 ![AI Assistant declines to answer](images/14_ai_refuses.png)
 
 The totals in the screenshots are slightly higher than the import results because the database also contains

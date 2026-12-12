@@ -116,6 +116,31 @@
   .sk-hero.tall {min-height: 0;}
   .block-container {padding: 3.2rem 1rem 3rem;}
 }
+/* AI chat: a centred conversation with the message box pinned at the bottom */
+.sk-ai-hero {text-align: center; max-width: 620px; margin: 4.5rem auto 1.6rem;}
+.sk-ai-hero .mark {width: 76px; height: 76px; border-radius: 50%; background: var(--forest); color: var(--gold); display: inline-flex; align-items: center; justify-content: center;}
+.sk-ai-hero .mark .ic {font-size: 2.6rem;}
+.sk-ai-hero h2 {font-size: 1.7rem; font-weight: 800; color: var(--ink); margin: 1rem 0 .4rem;}
+.sk-ai-hero p {color: var(--muted); margin: 0 0 .9rem;}
+.sk-ai-model {display: inline-flex; align-items: center; gap: .35rem; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: .3rem .8rem; font-size: .8rem; font-weight: 600; color: var(--muted);}
+.sk-ai-model .ic {font-size: 1rem;}
+.st-key-ai_sugg, .st-key-ai_top, [data-testid="stChatMessage"] {max-width: 860px; margin-left: auto; margin-right: auto; width: 100%;}
+.st-key-ai_sugg button {background: #fff !important; border: 1px solid var(--line) !important; border-radius: 14px !important; min-height: 3.4rem; color: var(--ink) !important; text-align: left;}
+.st-key-ai_sugg button > div {justify-content: flex-start;}
+.st-key-ai_sugg button:hover {border-color: var(--forest) !important;}
+[data-testid="stChatMessage"] {background: transparent; padding: .6rem 0;}
+[data-testid="stChatMessage"]:has([aria-label="Chat message from user"]) [data-testid="stChatMessageAvatarCustom"],
+[aria-label="Chat message from user"] [data-testid="stChatMessageAvatarCustom"] {background: var(--sage); color: var(--forest); border: none;}
+[data-testid="stChatMessage"]:has([aria-label="Chat message from assistant"]) [data-testid="stChatMessageAvatarCustom"],
+[aria-label="Chat message from assistant"] [data-testid="stChatMessageAvatarCustom"] {background: var(--forest); color: var(--gold); border: none;}
+[data-testid="stChatMessageAvatarCustom"] [data-testid="stIconMaterial"], [data-testid="stChatMessageAvatarCustom"] span {color: inherit !important;}
+[data-testid="stBottom"], [data-testid="stBottom"] > div {background: var(--ivory);}
+[data-testid="stBottomBlockContainer"] {max-width: 900px; padding-bottom: 1.6rem;}
+[data-testid="stChatInput"] {background: #fff; border-radius: 28px; box-shadow: 0 6px 24px rgba(38, 63, 50, .08);}
+[data-testid="stChatInput"] > div {border-radius: 28px; border-color: var(--line); background: #fff; padding: .3rem .4rem;}
+[data-testid="stChatInput"]:focus-within > div {border-color: var(--forest);}
+[data-testid="stChatInputSubmitButton"] {background: var(--forest) !important; color: var(--gold) !important; border-radius: 50% !important;}
+
 @media (max-width: 640px) {      /* phone: title on its own line, the buttons side by side below it */
   .st-key-topbar [data-testid="stColumn"] {min-width: 0; flex: 1 1 0;}
   .st-key-topbar button {padding: .4rem .5rem;}

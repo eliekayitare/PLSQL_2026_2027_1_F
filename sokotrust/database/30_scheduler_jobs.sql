@@ -4,18 +4,27 @@
 -- procedure that commits its own work. Times are Africa/Kigali.
 -- =====================================================================
 SET ECHO ON
-WHENEVER SQLERROR CONTINUE
-BEGIN DBMS_SCHEDULER.DROP_JOB('SOKO_LICENCE_EXPIRY_JOB',   TRUE); END;
-/
-BEGIN DBMS_SCHEDULER.DROP_JOB('SOKO_ACK_DEADLINE_JOB',     TRUE); END;
-/
-BEGIN DBMS_SCHEDULER.DROP_JOB('SOKO_RESPONSE_DEADLINE_JOB', TRUE); END;
-/
-BEGIN DBMS_SCHEDULER.DROP_JOB('SOKO_SUSPENSION_CHECK_JOB', TRUE); END;
-/
-BEGIN DBMS_SCHEDULER.DROP_JOB('SOKO_FORECAST_JOB',         TRUE); END;
-/
 WHENEVER SQLERROR EXIT FAILURE
+
+-- Remove the jobs if they already exist, so this script can be rerun.
+-- On a fresh install they do not exist yet: ORA-27475 (unknown job) is
+-- expected and ignored by name; any other error stops the install.
+DECLARE
+  e_unknown_job EXCEPTION;
+  PRAGMA EXCEPTION_INIT(e_unknown_job, -27475);
+BEGIN
+  FOR j IN (SELECT COLUMN_VALUE job_name
+              FROM TABLE(sys.odcivarchar2list('SOKO_LICENCE_EXPIRY_JOB', 'SOKO_ACK_DEADLINE_JOB',
+                                              'SOKO_RESPONSE_DEADLINE_JOB', 'SOKO_SUSPENSION_CHECK_JOB',
+                                              'SOKO_FORECAST_JOB'))) LOOP
+    BEGIN
+      DBMS_SCHEDULER.DROP_JOB(j.job_name, TRUE);
+    EXCEPTION
+      WHEN e_unknown_job THEN NULL;
+    END;
+  END LOOP;
+END;
+/
 
 BEGIN
   -- Rule 1: daily licence expiry check (00:05)

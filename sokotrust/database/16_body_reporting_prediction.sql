@@ -174,6 +174,8 @@ CREATE OR REPLACE PACKAGE BODY prediction_pkg AS
     v_err_ma NUMBER := 0; v_err_lr NUMBER := 0;
     v_mae_ma NUMBER; v_mae_lr NUMBER; v_best VARCHAR2(20);
     v_next  DATE;
+    v_warn  NUMBER;
+    e_short_history EXCEPTION;   -- local user-defined exception
   BEGIN
     -- 1. Data preparation: monthly complaint counts, complete months only
     SELECT month_start, complaints, CASE WHEN complete_month = 'Y' THEN 1 ELSE 0 END
@@ -195,8 +197,7 @@ CREATE OR REPLACE PACKAGE BODY prediction_pkg AS
     END LOOP;
 
     IF n < v_win + v_test + 2 THEN
-      RAISE_APPLICATION_ERROR(-20004, 'Not enough complete months of complaint history (' || n || ') for a '
-                                       || v_test || '-month back-test with a ' || v_win || '-month window');
+      RAISE e_short_history;
     END IF;
 
     INSERT INTO prediction_runs (first_month, last_month, months_used, test_months, ma_window)
@@ -241,7 +242,13 @@ CREATE OR REPLACE PACKAGE BODY prediction_pkg AS
     util_pkg.audit('FORECAST', 'PREDICTIONS', v_run, NULL,
                    'MA=' || ROUND(v_ma, 2) || ' (MAE ' || v_mae_ma || '); LR=' || ROUND(v_lr, 2)
                    || ' (MAE ' || v_mae_lr || '); best=' || v_best);
+    -- 4. Use the forecast: warn Compliance Officers if next month looks unusually busy
+    v_warn := raise_warning(v_run);
     RETURN v_run;
+  EXCEPTION
+    WHEN e_short_history THEN
+      RAISE_APPLICATION_ERROR(-20004, 'Not enough complete months of complaint history (' || n || ') for a '
+                                       || v_test || '-month back-test with a ' || v_win || '-month window');
   END run_forecast;
 
   PROCEDURE run_forecast_job IS
@@ -250,6 +257,82 @@ CREATE OR REPLACE PACKAGE BODY prediction_pkg AS
     v := run_forecast;
     COMMIT;
   END run_forecast_job;
+
+  FUNCTION raise_warning(p_run_id IN NUMBER) RETURN NUMBER IS
+    r        prediction_runs%ROWTYPE;
+    v_pred   predictions.predicted_value%TYPE;
+    v_mae    predictions.mae%TYPE;
+    v_method predictions.method%TYPE;
+    v_month  DATE;
+    v_base   NUMBER;
+    v_pct    NUMBER;
+    v_limit  NUMBER := util_pkg.cfg('PRED_WARN_PCT_ABOVE');
+    v_sev    forecast_warnings.severity%TYPE;
+    v_seen   NUMBER;
+    v_msg    VARCHAR2(500);
+    v_id     NUMBER;
+  BEGIN
+    SELECT * INTO r FROM prediction_runs WHERE run_id = p_run_id;
+    SELECT predicted_value, mae, method, target_month INTO v_pred, v_mae, v_method, v_month
+      FROM predictions
+     WHERE run_id = p_run_id AND prediction_kind = 'FORECAST' AND is_best = 'Y';
+    -- "Usual month" = median of the complete months the run was trained on
+    SELECT MEDIAN(complaints) INTO v_base
+      FROM v_q6_monthly_complaints
+     WHERE month_start BETWEEN r.first_month AND r.last_month;
+    IF NVL(v_base, 0) = 0 THEN
+      RETURN NULL;
+    END IF;
+    v_pct := ROUND((v_pred - v_base) / v_base * 100, 2);
+    IF v_pct <= v_limit THEN
+      RETURN NULL;                      -- forecast is within the normal range
+    END IF;
+    -- HIGH when even forecast minus its typical error is above the usual month
+    v_sev := CASE WHEN v_pred - NVL(v_mae, 0) > v_base THEN 'HIGH' ELSE 'MEDIUM' END;
+    -- Already acknowledged for this month at this severity or higher: do not repeat
+    SELECT COUNT(*) INTO v_seen FROM forecast_warnings
+     WHERE target_month = v_month AND warning_status = 'ACKNOWLEDGED'
+       AND (severity = v_sev OR severity = 'HIGH');
+    IF v_seen > 0 THEN
+      RETURN NULL;
+    END IF;
+    v_msg := 'Complaints forecast for ' || TO_CHAR(v_month, 'Mon YYYY', 'NLS_DATE_LANGUAGE=ENGLISH') || ': about '
+          || ROUND(v_pred) || ' (' || LOWER(REPLACE(v_method, '_', ' ')) || ', typical error +/- ' || ROUND(v_mae)
+          || '). That is ' || ROUND(v_pct) || '% above the usual month (median ' || v_base || ' over '
+          || r.months_used || ' complete months). Plan complaint-handling capacity so the Rule 2 and 3 deadlines are met.';
+    UPDATE forecast_warnings SET warning_status = 'SUPERSEDED'
+     WHERE target_month = v_month AND warning_status = 'OPEN';
+    INSERT INTO forecast_warnings (run_id, target_month, method, predicted_value, mae, baseline_value,
+                                   pct_above, severity, message)
+    VALUES (p_run_id, v_month, v_method, v_pred, v_mae, v_base, v_pct, v_sev, v_msg)
+    RETURNING warning_id INTO v_id;
+    util_pkg.audit('FORECAST_WARNING', 'FORECAST_WARNINGS', v_id, NULL, v_msg);
+    RETURN v_id;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      RAISE_APPLICATION_ERROR(-20003, 'Forecast run ' || p_run_id || ' not found or has no best forecast');
+  END raise_warning;
+
+  PROCEDURE acknowledge_warning(p_actor_id IN NUMBER, p_warning_id IN NUMBER, p_note IN VARCHAR2) IS
+    v_status forecast_warnings.warning_status%TYPE;
+    e_not_open EXCEPTION;          -- local user-defined exception
+  BEGIN
+    security_pkg.require(p_actor_id, 'COMPLIANCE_OFFICER,ADMIN', 'ACK_FORECAST_WARNING');
+    SELECT warning_status INTO v_status FROM forecast_warnings WHERE warning_id = p_warning_id FOR UPDATE;
+    IF v_status <> 'OPEN' THEN
+      RAISE e_not_open;
+    END IF;
+    UPDATE forecast_warnings
+       SET warning_status = 'ACKNOWLEDGED', acknowledged_by = p_actor_id, acknowledged_at = SYSDATE,
+           ack_note = SUBSTR(TRIM(p_note), 1, 300)
+     WHERE warning_id = p_warning_id;
+    util_pkg.audit('ACK_FORECAST_WARNING', 'FORECAST_WARNINGS', p_warning_id, 'OPEN', 'ACKNOWLEDGED', p_note);
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      RAISE_APPLICATION_ERROR(-20003, 'Forecast warning ' || p_warning_id || ' not found');
+    WHEN e_not_open THEN
+      RAISE_APPLICATION_ERROR(-20004, 'Forecast warning ' || p_warning_id || ' is already ' || LOWER(v_status));
+  END acknowledge_warning;
 END prediction_pkg;
 /
 

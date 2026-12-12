@@ -456,6 +456,7 @@ CREATE OR REPLACE PACKAGE BODY payment_pkg AS
     v_total    NUMBER;
     v_elig     VARCHAR2(200);
     v_id       NUMBER;
+    e_not_eligible EXCEPTION;   -- local user-defined exception (Rule 7)
   BEGIN
     security_pkg.require(p_actor_id, 'CONSUMER', 'REQUEST_REFUND');
     SELECT customer_id INTO v_customer FROM customers WHERE user_id = p_actor_id;
@@ -469,12 +470,17 @@ CREATE OR REPLACE PACKAGE BODY payment_pkg AS
     END IF;
     v_elig := refund_eligibility(p_order_id);
     IF v_elig <> 'ELIGIBLE' THEN
-      RAISE_APPLICATION_ERROR(-20070, 'Rule 7: refund not allowed - ' || v_elig);
+      RAISE e_not_eligible;
     END IF;
     INSERT INTO refunds (order_id, customer_id, amount_rwf)
     VALUES (p_order_id, v_customer, v_total)
     RETURNING refund_id INTO v_id;
     RETURN v_id;
+  EXCEPTION
+    WHEN e_not_eligible THEN
+      -- keep a record of the refused request (autonomous, survives the error)
+      util_pkg.audit_denied('REQUEST_REFUND', 'REFUNDS', p_order_id, v_elig);
+      RAISE_APPLICATION_ERROR(-20070, 'Rule 7: refund not allowed - ' || v_elig);
   END request_refund;
 
   PROCEDURE assert_can_decide(p_actor_id IN NUMBER, p_refund_id IN NUMBER) IS

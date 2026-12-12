@@ -311,6 +311,13 @@ CREATE OR REPLACE VIEW v_q6_latest_forecast AS
 SELECT * FROM v_q6_predictions
  WHERE run_id = (SELECT MAX(run_id) FROM prediction_runs) AND prediction_kind = 'FORECAST';
 
+-- Forecast warnings for Compliance Officers (newest first in the app)
+CREATE OR REPLACE VIEW v_forecast_warnings AS
+SELECT w.warning_id, w.run_id, w.target_month, w.method, w.predicted_value, w.mae, w.baseline_value,
+       w.pct_above, w.severity, w.message, w.warning_status, w.raised_at,
+       w.acknowledged_at, u.full_name acknowledged_by_name, w.ack_note
+  FROM forecast_warnings w LEFT JOIN users u ON u.user_id = w.acknowledged_by;
+
 -- ---------------------------------------------------------------------
 -- RICA inspector views (read-only evidence)
 -- ---------------------------------------------------------------------

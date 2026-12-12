@@ -124,6 +124,8 @@ INSERT INTO system_config (config_key, config_value, description, min_value, max
  ('PRED_TEST_MONTHS', 6, 'Months held out for walk-forward MAE evaluation', 1, 12);
 INSERT INTO system_config (config_key, config_value, description, min_value, max_value) VALUES
  ('PRED_MIN_MONTH_SHARE', 0.10, 'Months whose order count is below this share of the median month are treated as incomplete', 0, 1);
+INSERT INTO system_config (config_key, config_value, description, min_value, max_value) VALUES
+ ('PRED_WARN_PCT_ABOVE', 20, 'Forecast warning: warn Compliance Officers when the best forecast is more than this % above the median complete month', 0, 500);
 -- Simulation of complaint handling for imported historical complaints.
 -- Olist has no seller-side complaint handling data, so acknowledgement and
 -- response times are SIMULATED deterministically (ORA_HASH) and flagged

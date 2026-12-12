@@ -52,6 +52,7 @@ def overview():
     urgent = a[(a.alert_status != "RESOLVED") & (a.severity == "CRITICAL")]
     if not urgent.empty:
         ui.banner("bad", f"{len(urgent)} critical alert(s) need attention", "Open the Alert Centre to investigate them.")
+    shared.forecast_warnings(True, "ov")
     c1, c2 = st.columns(2)
     with c1:
         shared.violations_by_category()
@@ -238,7 +239,9 @@ def notifications():
     a, c = alerts(), shared.complaint_counts()
     active = a[a.alert_status != "RESOLVED"]
     critical = int((active.severity == "CRITICAL").sum())
+    warn = len(shared.open_forecast_warnings())
     return [n for n in [critical and (f"{critical} critical alert(s)", "gpp_bad", "Alert Centre"),
+                        warn and (f"{warn} complaint forecast warning(s)", "trending_up", "Compliance Reports"),
                         len(active) > critical and (f"{len(active) - critical} other active alert(s)", "notifications_active", "Alert Centre"),
                         int(c.overdue) and (f"{int(c.overdue)} overdue complaint(s)", "alarm", "Complaints")] if n]
 

@@ -469,6 +469,10 @@ CREATE OR REPLACE PACKAGE BODY compliance_pkg AS
     v_status sellers.seller_status%TYPE;
     v_score  NUMBER;
     v_thr    NUMBER := util_pkg.cfg('SUSPENSION_SCORE_THRESHOLD');
+    -- Local user-defined exceptions: the checks below name the problem,
+    -- and the handler at the end turns each one into its Rule 8 message.
+    e_not_suspended  EXCEPTION;
+    e_score_too_low  EXCEPTION;
   BEGIN
     security_pkg.require(p_actor_id, 'COMPLIANCE_OFFICER', 'REACTIVATE_SELLER');
     IF TRIM(p_reason) IS NULL THEN
@@ -476,11 +480,10 @@ CREATE OR REPLACE PACKAGE BODY compliance_pkg AS
     END IF;
     SELECT seller_status, current_trust_score INTO v_status, v_score FROM sellers WHERE seller_id = p_seller_id;
     IF v_status <> 'SUSPENDED' THEN
-      RAISE_APPLICATION_ERROR(-20080, 'Seller ' || p_seller_id || ' is not suspended');
+      RAISE e_not_suspended;
     END IF;
     IF v_score < v_thr THEN
-      RAISE_APPLICATION_ERROR(-20080, 'Rule 8: Trust Score ' || v_score || ' is below ' || v_thr
-                                       || '. Resolve or dismiss violations before reactivation.');
+      RAISE e_score_too_low;
     END IF;
     add_decision(p_seller_id, 'REACTIVATE', p_actor_id, p_reason);
     UPDATE sellers
@@ -490,6 +493,11 @@ CREATE OR REPLACE PACKAGE BODY compliance_pkg AS
      WHERE seller_id = p_seller_id;
     seller_pkg.sync_seller(p_seller_id);   -- refines PENDING/BLOCKED and account status
   EXCEPTION
+    WHEN e_not_suspended THEN
+      RAISE_APPLICATION_ERROR(-20080, 'Seller ' || p_seller_id || ' is not suspended');
+    WHEN e_score_too_low THEN
+      RAISE_APPLICATION_ERROR(-20080, 'Rule 8: Trust Score ' || v_score || ' is below ' || v_thr
+                                       || '. Resolve or dismiss violations before reactivation.');
     WHEN NO_DATA_FOUND THEN RAISE_APPLICATION_ERROR(-20003, 'Seller ' || p_seller_id || ' not found');
   END reactivate_seller;
 
@@ -509,13 +517,33 @@ CREATE OR REPLACE PACKAGE BODY compliance_pkg AS
     RETURN 'Y';
   END evaluate_suspension;
 
+  -- Nightly job (SOKO_SUSPENSION_CHECK_JOB). One seller that a business
+  -- rule refuses must not stop the check for all the others: its partial
+  -- work is rolled back to the savepoint, the refusal is written to the
+  -- audit log (outcome DENIED), and the loop continues. Any other error
+  -- is unexpected and still stops the job.
   PROCEDURE evaluate_all_suspensions IS
-    v VARCHAR2(1);
+    v         VARCHAR2(1);
+    v_done    PLS_INTEGER := 0;
+    v_skipped PLS_INTEGER := 0;
   BEGIN
     FOR s IN (SELECT seller_id FROM sellers WHERE seller_status <> 'SUSPENDED') LOOP
-      v := evaluate_suspension(s.seller_id);
+      SAVEPOINT before_seller;
+      BEGIN
+        v := evaluate_suspension(s.seller_id);
+        IF v = 'Y' THEN
+          v_done := v_done + 1;
+        END IF;
+      EXCEPTION
+        WHEN err_pkg.e_not_found OR err_pkg.e_rule8_suspension OR err_pkg.e_immutable_history
+             OR NO_DATA_FOUND THEN
+          ROLLBACK TO before_seller;
+          v_skipped := v_skipped + 1;
+          util_pkg.audit_denied('AUTO_SUSPEND', 'SELLERS', s.seller_id, SQLERRM);
+      END;
     END LOOP;
     COMMIT;
+    DBMS_OUTPUT.PUT_LINE('Suspension check: ' || v_done || ' suspended, ' || v_skipped || ' skipped');
   END evaluate_all_suspensions;
 
   -- Rule 5: more than N five-star reviews for one seller on one day

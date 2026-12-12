@@ -17,6 +17,32 @@ SET ECHO ON
 WHENEVER SQLERROR EXIT FAILURE
 
 -- ---------------------------------------------------------------------
+-- Custom (user-defined) exceptions, one per business error code.
+-- RAISE_APPLICATION_ERROR raises the code with a readable message;
+-- PRAGMA EXCEPTION_INIT ties each code to a name, so handlers can write
+--   WHEN err_pkg.e_rule8_suspension THEN ...
+-- instead of testing SQLCODE. Used by the scheduler jobs (13_, 16_) to
+-- skip one bad row and keep going, and by the forecast warning logic.
+-- A spec-only package: it holds declarations and needs no body.
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE PACKAGE err_pkg AS
+  e_not_logged_in     EXCEPTION;  PRAGMA EXCEPTION_INIT(e_not_logged_in,     -20001);
+  e_role_not_allowed  EXCEPTION;  PRAGMA EXCEPTION_INIT(e_role_not_allowed,  -20002);
+  e_not_found         EXCEPTION;  PRAGMA EXCEPTION_INIT(e_not_found,         -20003);
+  e_invalid_input     EXCEPTION;  PRAGMA EXCEPTION_INIT(e_invalid_input,     -20004);
+  e_rule1_cannot_sell EXCEPTION;  PRAGMA EXCEPTION_INIT(e_rule1_cannot_sell, -20010);
+  e_rule1_licence     EXCEPTION;  PRAGMA EXCEPTION_INIT(e_rule1_licence,     -20011);
+  e_rule23_complaint  EXCEPTION;  PRAGMA EXCEPTION_INIT(e_rule23_complaint,  -20020);
+  e_rule4_review      EXCEPTION;  PRAGMA EXCEPTION_INIT(e_rule4_review,      -20040);
+  e_rule6_status      EXCEPTION;  PRAGMA EXCEPTION_INIT(e_rule6_status,      -20060);
+  e_rule6_payment     EXCEPTION;  PRAGMA EXCEPTION_INIT(e_rule6_payment,     -20061);
+  e_rule7_refund      EXCEPTION;  PRAGMA EXCEPTION_INIT(e_rule7_refund,      -20070);
+  e_rule8_suspension  EXCEPTION;  PRAGMA EXCEPTION_INIT(e_rule8_suspension,  -20080);
+  e_immutable_history EXCEPTION;  PRAGMA EXCEPTION_INIT(e_immutable_history, -20090);
+END err_pkg;
+/
+
+-- ---------------------------------------------------------------------
 CREATE OR REPLACE PACKAGE ctx_pkg AS
   -- The only code allowed to write SOKOTRUST_CTX.
   PROCEDURE set_app_user(p_user_id IN NUMBER);
@@ -229,8 +255,14 @@ END report_pkg;
 CREATE OR REPLACE PACKAGE prediction_pkg AS
   -- Builds the monthly series, back-tests both methods, stores results,
   -- marks the method with the lower MAE as best. Returns run_id.
+  -- Also calls raise_warning for the new run.
   FUNCTION  run_forecast RETURN NUMBER;
   PROCEDURE run_forecast_job;          -- wrapper for DBMS_SCHEDULER
+  -- Compares the run's best forecast with the median complete month.
+  -- More than PRED_WARN_PCT_ABOVE % above: stores a FORECAST_WARNINGS row
+  -- for Compliance Officers and returns its id; otherwise returns NULL.
+  FUNCTION  raise_warning(p_run_id IN NUMBER) RETURN NUMBER;
+  PROCEDURE acknowledge_warning(p_actor_id IN NUMBER, p_warning_id IN NUMBER, p_note IN VARCHAR2);
 END prediction_pkg;
 /
 

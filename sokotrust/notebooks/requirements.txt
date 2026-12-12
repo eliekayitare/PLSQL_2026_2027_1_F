@@ -1,0 +1,5 @@
+# Packages for notebooks/sokotrust_analytics.ipynb only (the website does not need them)
+oracledb>=2.0
+pandas>=2.0
+matplotlib>=3.8
+ipykernel>=6.0
