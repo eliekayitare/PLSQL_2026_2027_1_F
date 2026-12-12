@@ -1,6 +1,6 @@
 -- =====================================================================
 -- ARMS - check the loaded dataset and answer the first questions.
--- Run after: EXEC pkg_load.run_load;
+-- Run after: EXEC pkg_load.run_load(p_user_id => 1);
 -- =====================================================================
 SET SERVEROUTPUT ON
 SET LINESIZE 200
@@ -115,5 +115,6 @@ JOIN   Instructors i ON i.instructor_id = ta.instructor_id
 WHERE  c.title = 'OU Module BBB'
 ORDER  BY ta.term_name;
 
+-- Logged in as user 101 (instructor101 = Dr. Jean Bosco Mugisha, module AAA)
 EXEC pkg_instructor_records.find_student(101, '11391');
 EXEC pkg_instructor_records.get_student_record(101, 11391);

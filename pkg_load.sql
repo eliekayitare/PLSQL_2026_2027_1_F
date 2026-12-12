@@ -3,8 +3,9 @@
 -- ARMS tables, checks every row, and keeps every rejected row with the
 -- reason in LOAD_REJECTS.
 --
---   EXEC pkg_load.run_load;      -- load once, prints the load report
---   EXEC pkg_load.reset_data;    -- remove the loaded data to load again
+--   EXEC pkg_load.run_load(p_user_id => 1);    -- admin loads once, prints the load report
+--   EXEC pkg_load.reset_data(p_user_id => 1);  -- remove the loaded data to load again
+--   Both need the RUN_LOAD permission (ADMIN role).
 --
 -- Big tables use BULK COLLECT ... LIMIT 1000 and FORALL ... SAVE EXCEPTIONS.
 -- =====================================================================
@@ -14,8 +15,8 @@ CREATE OR REPLACE PACKAGE pkg_load AS
     c_course_offset CONSTANT PLS_INTEGER := 100;
     c_batch_size    CONSTANT PLS_INTEGER := 1000;
 
-    PROCEDURE run_load;
-    PROCEDURE reset_data;
+    PROCEDURE run_load   (p_user_id IN NUMBER);
+    PROCEDURE reset_data (p_user_id IN NUMBER);
 
     -- Helpers, public so they can be used inside SQL statements
     FUNCTION course_id_of   (p_code_module       VARCHAR2) RETURN NUMBER DETERMINISTIC;
@@ -533,7 +534,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
     -- -----------------------------------------------------------------
     -- Public procedures
     -- -----------------------------------------------------------------
-    PROCEDURE run_load IS
+    PROCEDURE run_load (p_user_id IN NUMBER) IS
         v_started  TIMESTAMP := SYSTIMESTAMP;
         v_t0       NUMBER    := DBMS_UTILITY.GET_TIME;
         v_staged   NUMBER;
@@ -544,6 +545,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
         v_t        VARCHAR2(30);
     BEGIN
         g_run_id := NULL;
+        pkg_security.check_access(p_user_id, 'RUN_LOAD');
         SELECT COUNT(*) INTO v_staged FROM stg_student_info;
         IF v_staged = 0 THEN
             RAISE_APPLICATION_ERROR(-20301,
@@ -553,12 +555,14 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
         SELECT COUNT(*) INTO v_loaded FROM Courses WHERE course_id > c_course_offset;
         IF v_loaded > 0 THEN
             RAISE_APPLICATION_ERROR(-20302,
-                'The dataset is already loaded. To load it again, run: EXEC pkg_load.reset_data;');
+                'The dataset is already loaded. To load it again, run: EXEC pkg_load.reset_data(p_user_id => 1);');
         END IF;
 
         g_read.DELETE; g_loaded.DELETE; g_rejected.DELETE;
 
-        INSERT INTO Load_Runs (status) VALUES ('RUNNING') RETURNING run_id INTO g_run_id;
+        INSERT INTO Load_Runs (status, loaded_by)
+        VALUES ('RUNNING', pkg_security.username_of(p_user_id))
+        RETURNING run_id INTO g_run_id;
         COMMIT;   -- keep the run row even if the load fails
 
         load_reference;
@@ -596,10 +600,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
             RAISE;
     END run_load;
 
-    PROCEDURE reset_data IS
+    PROCEDURE reset_data (p_user_id IN NUMBER) IS
         TYPE t_ids IS TABLE OF NUMBER;
         v_ids t_ids;
     BEGIN
+        pkg_security.check_access(p_user_id, 'RUN_LOAD');
         DELETE FROM Grades             WHERE course_id > c_course_offset;
         DELETE FROM Assessment_Results;
         DELETE FROM Assessments;

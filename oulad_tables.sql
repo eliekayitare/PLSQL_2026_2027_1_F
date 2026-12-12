@@ -4,11 +4,12 @@
 -- Run order:
 --   1. createTable.sql
 --   2. InsertTable.sql
---   3. instructorStudentRecords.sql
---   4. oulad_tables.sql              <- this script
---   5. dataset\load_staging.ps1      (CSV files -> STG_ tables)
---   6. pkg_load.sql, then EXEC pkg_load.run_load;
---   7. verify_load.sql
+--   3. security.sql
+--   4. instructorStudentRecords.sql
+--   5. oulad_tables.sql              <- this script
+--   6. dataset\load_staging.ps1      (CSV files -> STG_ tables)
+--   7. pkg_load.sql, then EXEC pkg_load.run_load(p_user_id => 1);
+--   8. verify_load.sql
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -155,5 +156,12 @@ SELECT 107, 'Dr. Olivier Ndayisaba',   'Social Sciences' FROM DUAL UNION ALL
 SELECT 108, 'Dr. Solange Umutoni',     'Social Sciences' FROM DUAL UNION ALL
 SELECT 109, 'Dr. Kevin Mutabazi',      'STEM'            FROM DUAL UNION ALL
 SELECT 110, 'Dr. Samuel Nsengiyumva',  'STEM'            FROM DUAL;
+
+-- A login (APP_USERS) for each of these instructors.
+-- User ID = instructor ID (101-110), username instructor101 ... instructor110.
+INSERT INTO App_Users (user_id, username, full_name, role_code, status, instructor_id)
+SELECT instructor_id, 'instructor' || instructor_id, name, 'INSTRUCTOR', 'ACTIVE', instructor_id
+FROM   Instructors
+WHERE  instructor_id BETWEEN 101 AND 110;
 
 COMMIT;

@@ -50,4 +50,4 @@ foreach ($f in $files) {
 }
 
 if ($failed) { exit 1 }
-Write-Host "Staging tables loaded. Next, in SQL Developer: EXEC pkg_load.run_load;"
+Write-Host "Staging tables loaded. Next, in SQL Developer: EXEC pkg_load.run_load(p_user_id => 1);"

@@ -5,7 +5,9 @@
 -- teach now AND of students they taught in earlier terms - for example
 -- a former student who comes back two years later to ask for a record.
 --
--- Run order: createTable.sql -> InsertTable.sql -> this script.
+-- Run order: createTable.sql -> InsertTable.sql -> security.sql -> this script.
+-- Every procedure takes the logged-in user's ID (APP_USERS) and calls
+-- pkg_security.check_access(user, 'VIEW_MY_STUDENTS') first.
 --
 -- Why new objects are needed:
 --  * Courses_Instructors only says who teaches a course NOW. When the
@@ -79,7 +81,8 @@ WHERE  e.term IS NOT NULL;
 CREATE TABLE Record_Access_Log (
     log_id         NUMBER GENERATED ALWAYS AS IDENTITY
                    CONSTRAINT pk_record_access_log PRIMARY KEY,
-    instructor_id  INT,              -- no FK: unknown IDs are logged too
+    app_user_id    INT,              -- who asked (APP_USERS); no FK: unknown IDs are logged too
+    instructor_id  INT,
     student_id     INT,
     action         VARCHAR2(30) NOT NULL,
     details        VARCHAR2(200),
@@ -168,23 +171,23 @@ LEFT JOIN Grades   g ON g.student_id    = e.student_id
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE PACKAGE pkg_instructor_records AS
     -- Students in a course this instructor teaches in the running term
-    PROCEDURE list_current_students (p_instructor_id IN NUMBER);
+    PROCEDURE list_current_students (p_user_id       IN NUMBER);
 
     -- Students whose last course with this instructor has ended.
     -- p_years_back limits the list to the last N years (NULL = all).
-    PROCEDURE list_former_students  (p_instructor_id IN NUMBER,
+    PROCEDURE list_former_students  (p_user_id       IN NUMBER,
                                      p_years_back    IN NUMBER DEFAULT NULL);
 
     -- Find one of my students (current or former) by name, ID or e-mail
-    PROCEDURE find_student          (p_instructor_id IN NUMBER,
+    PROCEDURE find_student          (p_user_id       IN NUMBER,
                                      p_search        IN VARCHAR2);
 
     -- Full record of one student in this instructor's courses
-    PROCEDURE get_student_record    (p_instructor_id IN NUMBER,
+    PROCEDURE get_student_record    (p_user_id       IN NUMBER,
                                      p_student_id    IN NUMBER);
 
     -- Same record as a cursor, for a website or report tool
-    FUNCTION  student_record_cur    (p_instructor_id IN NUMBER,
+    FUNCTION  student_record_cur    (p_user_id       IN NUMBER,
                                      p_student_id    IN NUMBER) RETURN SYS_REFCURSOR;
 
     -- TRUE if this instructor ever taught this student
@@ -195,30 +198,41 @@ END pkg_instructor_records;
 
 CREATE OR REPLACE PACKAGE BODY pkg_instructor_records AS
 
+    g_user_id NUMBER;   -- the app user making the current request
+
     -- Writes to the access log in its own transaction, so the entry is
     -- kept even when the request is refused with an error.
     PROCEDURE log_access (p_instructor_id NUMBER, p_student_id NUMBER,
                           p_action VARCHAR2, p_details VARCHAR2) IS
         PRAGMA AUTONOMOUS_TRANSACTION;
     BEGIN
-        INSERT INTO Record_Access_Log (instructor_id, student_id, action, details)
-        VALUES (p_instructor_id, p_student_id, p_action, SUBSTR(p_details, 1, 200));
+        INSERT INTO Record_Access_Log (app_user_id, instructor_id, student_id, action, details)
+        VALUES (g_user_id, p_instructor_id, p_student_id, p_action, SUBSTR(p_details, 1, 200));
         COMMIT;
     END log_access;
 
-    PROCEDURE check_instructor (p_instructor_id NUMBER) IS
-        v_count NUMBER;
+    -- Access check first (pkg_security), then find the instructor this
+    -- user account belongs to. Refusals are logged, then re-raised.
+    FUNCTION resolve_instructor (p_user_id NUMBER) RETURN NUMBER IS
+        v_instructor_id NUMBER;
     BEGIN
-        SELECT COUNT(*) INTO v_count
-        FROM   Instructors
-        WHERE  instructor_id = p_instructor_id;
+        g_user_id := p_user_id;
+        BEGIN
+            pkg_security.check_access(p_user_id, 'VIEW_MY_STUDENTS');
+        EXCEPTION
+            WHEN OTHERS THEN
+                log_access(NULL, NULL, 'DENIED', SQLERRM);
+                RAISE;
+        END;
 
-        IF v_count = 0 THEN
-            log_access(p_instructor_id, NULL, 'DENIED', 'Unknown instructor');
+        v_instructor_id := pkg_security.instructor_id_of(p_user_id);
+        IF v_instructor_id IS NULL THEN
+            log_access(NULL, NULL, 'DENIED', 'User is not linked to an instructor');
             RAISE_APPLICATION_ERROR(-20201,
-                'Instructor ' || p_instructor_id || ' does not exist.');
+                'User ' || p_user_id || ' is not linked to an instructor.');
         END IF;
-    END check_instructor;
+        RETURN v_instructor_id;
+    END resolve_instructor;
 
     FUNCTION grade_points (p_grade VARCHAR2) RETURN NUMBER IS
     BEGIN
@@ -251,16 +265,17 @@ CREATE OR REPLACE PACKAGE BODY pkg_instructor_records AS
         END IF;
     END check_my_student;
 
-    PROCEDURE list_current_students (p_instructor_id IN NUMBER) IS
+    PROCEDURE list_current_students (p_user_id IN NUMBER) IS
+        v_iid   NUMBER;   -- the instructor linked to this user
         v_found PLS_INTEGER := 0;
     BEGIN
-        check_instructor(p_instructor_id);
+        v_iid := resolve_instructor(p_user_id);
 
-        DBMS_OUTPUT.PUT_LINE('CURRENT STUDENTS - instructor ' || p_instructor_id);
+        DBMS_OUTPUT.PUT_LINE('CURRENT STUDENTS - instructor ' || v_iid);
         DBMS_OUTPUT.PUT_LINE(RPAD('ID', 6) || RPAD('NAME', 20) || RPAD('COURSE', 32) || 'TERM');
         FOR r IN (SELECT student_id, student_name, course_title, term
                   FROM   v_instructor_student_history
-                  WHERE  instructor_id = p_instructor_id
+                  WHERE  instructor_id = v_iid
                   AND    relationship  = 'CURRENT'
                   ORDER  BY student_name, course_title)
         LOOP
@@ -272,16 +287,17 @@ CREATE OR REPLACE PACKAGE BODY pkg_instructor_records AS
         IF v_found = 0 THEN
             DBMS_OUTPUT.PUT_LINE('(no students in a term running today)');
         END IF;
-        log_access(p_instructor_id, NULL, 'LIST_CURRENT', v_found || ' row(s)');
+        log_access(v_iid, NULL, 'LIST_CURRENT', v_found || ' row(s)');
     END list_current_students;
 
-    PROCEDURE list_former_students (p_instructor_id IN NUMBER,
+    PROCEDURE list_former_students (p_user_id IN NUMBER,
                                     p_years_back    IN NUMBER DEFAULT NULL) IS
+        v_iid   NUMBER;   -- the instructor linked to this user
         v_found PLS_INTEGER := 0;
     BEGIN
-        check_instructor(p_instructor_id);
+        v_iid := resolve_instructor(p_user_id);
 
-        DBMS_OUTPUT.PUT_LINE('FORMER STUDENTS - instructor ' || p_instructor_id
+        DBMS_OUTPUT.PUT_LINE('FORMER STUDENTS - instructor ' || v_iid
             || CASE WHEN p_years_back IS NOT NULL
                     THEN ' (last ' || p_years_back || ' years)' END);
         DBMS_OUTPUT.PUT_LINE(RPAD('ID', 6) || RPAD('NAME', 20) || RPAD('STATUS', 11)
@@ -291,7 +307,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_instructor_records AS
                          MAX(term) KEEP (DENSE_RANK LAST ORDER BY term_end) AS last_term,
                          MAX(term_end)                                     AS last_term_end
                   FROM   v_instructor_student_history
-                  WHERE  instructor_id = p_instructor_id
+                  WHERE  instructor_id = v_iid
                   GROUP  BY student_id, student_name, enrollment_status
                   -- former = every course with this instructor has ended
                   HAVING MAX(term_end) < TRUNC(SYSDATE)
@@ -309,21 +325,22 @@ CREATE OR REPLACE PACKAGE BODY pkg_instructor_records AS
         IF v_found = 0 THEN
             DBMS_OUTPUT.PUT_LINE('(no former students found)');
         END IF;
-        log_access(p_instructor_id, NULL, 'LIST_FORMER', v_found || ' row(s)');
+        log_access(v_iid, NULL, 'LIST_FORMER', v_found || ' row(s)');
     END list_former_students;
 
-    PROCEDURE find_student (p_instructor_id IN NUMBER, p_search IN VARCHAR2) IS
+    PROCEDURE find_student (p_user_id IN NUMBER, p_search IN VARCHAR2) IS
+        v_iid    NUMBER;  -- the instructor linked to this user
         v_search VARCHAR2(100) := UPPER(TRIM(p_search));
         v_found  PLS_INTEGER   := 0;
     BEGIN
-        check_instructor(p_instructor_id);
+        v_iid := resolve_instructor(p_user_id);
 
         IF v_search IS NULL OR LENGTH(v_search) < 2 THEN
             RAISE_APPLICATION_ERROR(-20203,
                 'Type at least 2 characters of the student''s name, e-mail or ID.');
         END IF;
 
-        DBMS_OUTPUT.PUT_LINE('SEARCH "' || TRIM(p_search) || '" - instructor ' || p_instructor_id);
+        DBMS_OUTPUT.PUT_LINE('SEARCH "' || TRIM(p_search) || '" - instructor ' || v_iid);
         DBMS_OUTPUT.PUT_LINE(RPAD('ID', 6) || RPAD('NAME', 20) || RPAD('STATUS', 11)
                              || RPAD('LAST TERM', 13) || 'RELATIONSHIP');
         FOR r IN (SELECT student_id, student_name, enrollment_status,
@@ -331,7 +348,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_instructor_records AS
                          CASE WHEN MAX(term_end) < TRUNC(SYSDATE)
                               THEN 'FORMER' ELSE 'CURRENT' END             AS relationship
                   FROM   v_instructor_student_history
-                  WHERE  instructor_id = p_instructor_id
+                  WHERE  instructor_id = v_iid
                   AND   (UPPER(student_name)  LIKE '%' || v_search || '%'
                       OR UPPER(contact_info)  LIKE '%' || v_search || '%'
                       OR TO_CHAR(student_id)  = v_search)
@@ -346,11 +363,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_instructor_records AS
         IF v_found = 0 THEN
             DBMS_OUTPUT.PUT_LINE('(no student of yours matches)');
         END IF;
-        log_access(p_instructor_id, NULL, 'SEARCH', 'Search "' || TRIM(p_search) || '": '
+        log_access(v_iid, NULL, 'SEARCH', 'Search "' || TRIM(p_search) || '": '
                    || v_found || ' match(es)');
     END find_student;
 
-    PROCEDURE get_student_record (p_instructor_id IN NUMBER, p_student_id IN NUMBER) IS
+    PROCEDURE get_student_record (p_user_id IN NUMBER, p_student_id IN NUMBER) IS
+        v_iid         NUMBER;  -- the instructor linked to this user
         v_name        Students.name%TYPE;
         v_contact     Students.contact_info%TYPE;
         v_status      Students.enrollment_status%TYPE;
@@ -362,8 +380,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_instructor_records AS
         v_is_current  BOOLEAN := FALSE;
         v_last_end    DATE;
     BEGIN
-        check_instructor(p_instructor_id);
-        check_my_student(p_instructor_id, p_student_id);
+        v_iid := resolve_instructor(p_user_id);
+        check_my_student(v_iid, p_student_id);
 
         SELECT name, contact_info, enrollment_status
         INTO   v_name, v_contact, v_status
@@ -371,7 +389,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_instructor_records AS
         WHERE  student_id = p_student_id;
 
         DBMS_OUTPUT.PUT_LINE('=== ACADEMIC RECORD - courses taught by instructor '
-                             || p_instructor_id || ' ===');
+                             || v_iid || ' ===');
         DBMS_OUTPUT.PUT_LINE('Student : ' || v_name || ' (ID ' || p_student_id || ')');
         DBMS_OUTPUT.PUT_LINE('Contact : ' || NVL(v_contact, '-'));
         DBMS_OUTPUT.PUT_LINE('Status  : ' || v_status);
@@ -381,7 +399,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_instructor_records AS
         FOR r IN (SELECT term, course_title, credit_hours, grade, comments,
                          relationship, term_end
                   FROM   v_instructor_student_history
-                  WHERE  instructor_id = p_instructor_id
+                  WHERE  instructor_id = v_iid
                   AND    student_id    = p_student_id
                   ORDER  BY term_start, course_title)
         LOOP
@@ -425,26 +443,27 @@ CREATE OR REPLACE PACKAGE BODY pkg_instructor_records AS
                 || ' years ago).');
         END IF;
 
-        log_access(p_instructor_id, p_student_id, 'VIEW_RECORD', v_courses || ' course(s)');
+        log_access(v_iid, p_student_id, 'VIEW_RECORD', v_courses || ' course(s)');
     END get_student_record;
 
-    FUNCTION student_record_cur (p_instructor_id IN NUMBER,
+    FUNCTION student_record_cur (p_user_id IN NUMBER,
                                  p_student_id    IN NUMBER) RETURN SYS_REFCURSOR IS
+        v_iid NUMBER;  -- the instructor linked to this user
         v_cur SYS_REFCURSOR;
     BEGIN
-        check_instructor(p_instructor_id);
-        check_my_student(p_instructor_id, p_student_id);
+        v_iid := resolve_instructor(p_user_id);
+        check_my_student(v_iid, p_student_id);
 
         OPEN v_cur FOR
             SELECT student_id, student_name, enrollment_status, term, course_title,
                    credit_hours, NVL(TRIM(grade), 'In progress') AS grade, comments,
                    relationship
             FROM   v_instructor_student_history
-            WHERE  instructor_id = p_instructor_id
+            WHERE  instructor_id = v_iid
             AND    student_id    = p_student_id
             ORDER  BY term_start, course_title;
 
-        log_access(p_instructor_id, p_student_id, 'VIEW_RECORD', 'Opened as cursor');
+        log_access(v_iid, p_student_id, 'VIEW_RECORD', 'Opened as cursor');
         RETURN v_cur;
     END student_record_cur;
 
@@ -483,31 +502,36 @@ COMMIT;
 
 -- =====================================================================
 -- 8. DEMO - run these one at a time in SQL Developer (F5)
+--    User 3 = grace.mukamana, the account of instructor 1
 -- =====================================================================
 -- Who is in my class this term?
-EXEC pkg_instructor_records.list_current_students(1);
+EXEC pkg_instructor_records.list_current_students(3);
 
 -- Who did I teach before? (all, then only the last 3 years)
-EXEC pkg_instructor_records.list_former_students(1);
-EXEC pkg_instructor_records.list_former_students(1, 3);
+EXEC pkg_instructor_records.list_former_students(3);
+EXEC pkg_instructor_records.list_former_students(3, 3);
 
 -- A former student, Bob, comes back 2 years later: find him, then show his record
-EXEC pkg_instructor_records.find_student(1, 'bob');
-EXEC pkg_instructor_records.get_student_record(1, 2);
+EXEC pkg_instructor_records.find_student(3, 'bob');
+EXEC pkg_instructor_records.get_student_record(3, 2);
 
 -- An inactive student's record is still there
-EXEC pkg_instructor_records.get_student_record(1, 5);
+EXEC pkg_instructor_records.get_student_record(3, 5);
 
 -- Refused on purpose:
--- ORA-20202: Charlie (3) was never taught by instructor 1
-EXEC pkg_instructor_records.get_student_record(1, 3);
--- ORA-20201: instructor 99 does not exist
+-- ORA-20202: Charlie (3) was never taught by Grace
+EXEC pkg_instructor_records.get_student_record(3, 3);
+-- ORA-20001: Paul (user 4) is an inactive account
+EXEC pkg_instructor_records.list_current_students(4);
+-- ORA-20002: a STUDENT user (Alice, user 6) cannot look at other students
+EXEC pkg_instructor_records.get_student_record(6, 2);
+-- ORA-20003: there is no user 99
 EXEC pkg_instructor_records.get_student_record(99, 2);
 -- ORA-20101: a student with records cannot be deleted
 DELETE FROM Students WHERE student_id = 2;
 
 -- Every lookup, including the refused ones, is in the log
-SELECT log_id, instructor_id, student_id, action, details, db_user,
+SELECT log_id, app_user_id, instructor_id, student_id, action, details,
        TO_CHAR(accessed_at, 'DD-MON HH24:MI:SS') AS accessed_at
 FROM   Record_Access_Log
 ORDER  BY log_id;

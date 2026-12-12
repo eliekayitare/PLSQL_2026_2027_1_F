@@ -593,16 +593,16 @@ A former student can come back to an instructor, for example two years later, an
 ### Package `pkg_instructor_records`
 | Procedure / function | What the instructor gets |
 |---|---|
-| `list_current_students(instructor)` | Students in their courses in the term running today |
-| `list_former_students(instructor, years_back)` | Students whose courses with them have ended (optionally only the last N years) |
-| `find_student(instructor, text)` | Search their own students by name, e-mail or ID |
-| `get_student_record(instructor, student)` | Courses, terms, grades, comments, credits, GPA in their courses, and how long ago |
-| `student_record_cur(instructor, student)` | The same record as a cursor, for a website |
+| `list_current_students(user)` | Students in their courses in the term running today |
+| `list_former_students(user, years_back)` | Students whose courses with them have ended (optionally only the last N years) |
+| `find_student(user, text)` | Search their own students by name, e-mail or ID |
+| `get_student_record(user, student)` | Courses, terms, grades, comments, credits, GPA in their courses, and how long ago |
+| `student_record_cur(user, student)` | The same record as a cursor, for a website |
 | `has_taught(instructor, student)` | TRUE if they ever taught that student |
 
 ### Rules
 - An instructor sees **only students they taught**, and only **the courses they taught them** (other instructors' grades stay private). Otherwise: `ORA-20202`.
-- An unknown instructor ID is refused: `ORA-20201`.
+- The user must pass `pkg_security.check_access` (`VIEW_MY_STUDENTS`): inactive accounts `ORA-20001`, other roles `ORA-20002`, unknown users `ORA-20003`. A user not linked to an instructor: `ORA-20201`.
 - A search needs at least 2 characters: `ORA-20203`.
 - Records are kept when a student becomes `Inactive` or `Graduated`.
 - Every lookup is written to `RECORD_ACCESS_LOG` (autonomous transaction, so refused attempts are kept too).
@@ -610,18 +610,19 @@ A former student can come back to an instructor, for example two years later, an
 ### Demo
 ```sql
 SET SERVEROUTPUT ON
-EXEC pkg_instructor_records.list_current_students(1);
-EXEC pkg_instructor_records.list_former_students(1);
-EXEC pkg_instructor_records.find_student(1, 'bob');
-EXEC pkg_instructor_records.get_student_record(1, 2);   -- former student, ~2 years ago
-EXEC pkg_instructor_records.get_student_record(1, 3);   -- refused: ORA-20202
+-- user 3 = grace.mukamana (instructor 1)
+EXEC pkg_instructor_records.list_current_students(3);
+EXEC pkg_instructor_records.list_former_students(3);
+EXEC pkg_instructor_records.find_student(3, 'bob');
+EXEC pkg_instructor_records.get_student_record(3, 2);   -- former student, ~2 years ago
+EXEC pkg_instructor_records.get_student_record(3, 3);   -- refused: ORA-20202
 DELETE FROM Students WHERE student_id = 2;              -- refused: ORA-20101
 SELECT * FROM Record_Access_Log ORDER BY log_id;
 ```
 
 > CURRENT / FORMER is computed from today's date. The sample term `Fall 2026` runs until 15-Jan-2027; after that date, add a newer term to the sample data to have current students in the demo.
 
-> Next step: when `APP_USERS` and roles are added, the instructor ID should come from the logged-in user instead of being passed in.
+> Each procedure takes the logged-in user (APP_USERS) and calls `pkg_security.check_access` first; see USERS, ROLES AND ACCESS CHECK below.
 
 ---
 
@@ -634,11 +635,12 @@ ARMS is loaded with the **Open University Learning Analytics Dataset (OULAD)**: 
 |---|---|---|
 | 1 | SQL Developer (F5) | `createTable.sql` |
 | 2 | SQL Developer | `InsertTable.sql` |
-| 3 | SQL Developer | `instructorStudentRecords.sql` |
-| 4 | SQL Developer | `oulad_tables.sql` (staging tables, new tables, instructors 101-110) |
-| 5 | PowerShell | `.\dataset\load_staging.ps1 -User <your_user>` (CSV -> STG_ tables with SQL*Loader) |
-| 6 | SQL Developer | `pkg_load.sql`, then `SET SERVEROUTPUT ON` and `EXEC pkg_load.run_load;` |
-| 7 | SQL Developer | `verify_load.sql` (row counts, constraints, rejects, first answers) |
+| 3 | SQL Developer | `security.sql` (roles, users, `pkg_security`) |
+| 4 | SQL Developer | `instructorStudentRecords.sql` |
+| 5 | SQL Developer | `oulad_tables.sql` (staging tables, new tables, instructors and logins 101-110) |
+| 6 | PowerShell | `.\dataset\load_staging.ps1 -User <your_user>` (CSV -> STG_ tables with SQL*Loader) |
+| 7 | SQL Developer | `pkg_load.sql`, then `SET SERVEROUTPUT ON` and `EXEC pkg_load.run_load(p_user_id => 1);` (admin) |
+| 8 | SQL Developer | `verify_load.sql` (row counts, constraints, rejects, first answers) |
 
 Your user needs: `CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, CREATE TRIGGER, CREATE SEQUENCE` and quota on its tablespace.
 
@@ -650,7 +652,65 @@ Your user needs: `CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, C
 5. Final grades from the dataset's result and the weighted average score.
 6. Prints the load report and saves it in `LOAD_RUNS`.
 
-Running it twice is refused (`ORA-20302`); `EXEC pkg_load.reset_data;` removes the dataset so it can be loaded again.
+Running it twice is refused (`ORA-20302`); `EXEC pkg_load.reset_data(p_user_id => 1);` removes the dataset so it can be loaded again.
 
-### Tables now in ARMS (15)
-STUDENTS, STUDENT_PROFILES, COURSES, INSTRUCTORS, DEPARTMENT, TERMS, TEACHING_ASSIGNMENTS, COURSES_INSTRUCTORS, ENROLLMENTS, GRADES, ASSESSMENTS, ASSESSMENT_RESULTS, RECORD_ACCESS_LOG, LOAD_RUNS, LOAD_REJECTS (+ 5 STG_ staging tables).
+### Tables now in ARMS (18)
+STUDENTS, STUDENT_PROFILES, COURSES, INSTRUCTORS, DEPARTMENT, TERMS, TEACHING_ASSIGNMENTS, COURSES_INSTRUCTORS, ENROLLMENTS, GRADES, ASSESSMENTS, ASSESSMENT_RESULTS, ROLES, ROLE_PERMISSIONS, APP_USERS, RECORD_ACCESS_LOG, LOAD_RUNS, LOAD_REJECTS (+ 5 STG_ staging tables).
+
+---
+
+# USERS, ROLES AND ACCESS CHECK
+
+**Script:** `security.sql` (run after `InsertTable.sql`, before `instructorStudentRecords.sql`)
+
+Every action in ARMS starts with `pkg_security.check_access(user_id, action)`, even when it is run straight from SQL Developer.
+
+### Roles
+| Role | Can do | Linked to |
+|---|---|---|
+| STUDENT | `VIEW_OWN_RECORD` | a student |
+| INSTRUCTOR | `VIEW_MY_STUDENTS` | an instructor |
+| REGISTRAR | `VIEW_ANY_RECORD` | - |
+| ADMIN | `MANAGE_USERS`, `RUN_LOAD` | - |
+
+Tables: `ROLES`, `ROLE_PERMISSIONS`, `APP_USERS` (status `ACTIVE` / `INACTIVE`; constraint `ck_user_link` makes sure a STUDENT user has a student, an INSTRUCTOR user has an instructor).
+
+### Sample users
+| ID | Username | Role | Status |
+|---|---|---|---|
+| 1 | admin.eric | ADMIN | ACTIVE |
+| 2 | registrar.ange | REGISTRAR | ACTIVE |
+| 3 | grace.mukamana | INSTRUCTOR (instructor 1) | ACTIVE |
+| 4 | paul.habimana | INSTRUCTOR (instructor 2) | **INACTIVE** |
+| 5 | linda.uwera | INSTRUCTOR (instructor 3) | ACTIVE |
+| 6 | alice.johnson | STUDENT (student 1) | ACTIVE |
+| 7 | bob.smith | STUDENT (student 2) | ACTIVE |
+| 101-110 | instructor101 ... | INSTRUCTOR (dataset instructors) | ACTIVE |
+
+### Error messages
+| Code | When |
+|---|---|
+| ORA-20001 | Your account is inactive. Contact the admin. |
+| ORA-20002 | Your role cannot do this action |
+| ORA-20003 | Unknown user |
+| ORA-20004 | An admin cannot deactivate or demote their own account |
+| ORA-20005 | Status must be ACTIVE or INACTIVE |
+| ORA-20006 | Role does not exist |
+| ORA-20007 | User is not linked correctly for their role |
+| ORA-20008 | Username already taken |
+
+### Where the check is used
+- `pkg_instructor_records`: every procedure takes the user ID, checks `VIEW_MY_STUDENTS`, then finds the instructor linked to that user. Refusals are written to `RECORD_ACCESS_LOG`.
+- `pkg_load.run_load` and `reset_data`: need `RUN_LOAD` (ADMIN); `LOAD_RUNS.loaded_by` holds the app username.
+- `pkg_security.create_user`, `set_status`, `change_role`, `list_users`: need `MANAGE_USERS` (ADMIN).
+- A successful check stores the user (`pkg_security.current_user_id`, `CLIENT_IDENTIFIER`) for the audit history.
+
+### Demo
+```sql
+SET SERVEROUTPUT ON
+EXEC pkg_security.list_users(1);                                  -- admin
+EXEC pkg_instructor_records.list_current_students(4);             -- ORA-20001 inactive
+EXEC pkg_instructor_records.get_student_record(6, 2);             -- ORA-20002 student role
+EXEC pkg_security.set_status(1, 4, 'ACTIVE');                     -- admin re-activates Paul
+EXEC pkg_instructor_records.list_current_students(4);             -- now allowed
+```
