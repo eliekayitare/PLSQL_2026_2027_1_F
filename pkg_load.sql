@@ -565,6 +565,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
         RETURNING run_id INTO g_run_id;
         COMMIT;   -- keep the run row even if the load fails
 
+        -- One audit row for the whole load instead of one per record
+        pkg_audit.start_bulk(p_user_id);
+
         load_reference;
         load_assessments;
         load_students;
@@ -586,12 +589,15 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
         SET    finished_at = SYSTIMESTAMP, status = 'DONE',
                rows_read = v_read, rows_loaded = v_inserted, rows_rejected = v_rejected
         WHERE  run_id = g_run_id;
+        pkg_audit.end_bulk('BULK_LOAD', 'run ' || g_run_id || ': ' || v_read || ' rows read, '
+                           || v_inserted || ' loaded, ' || v_rejected || ' rejected');
         COMMIT;
 
         print_report(v_started, (DBMS_UTILITY.GET_TIME - v_t0) / 100, v_read, v_inserted, v_rejected);
     EXCEPTION
         WHEN OTHERS THEN
             ROLLBACK;
+            pkg_audit.cancel_bulk;
             IF g_run_id IS NOT NULL THEN
                 UPDATE Load_Runs SET finished_at = SYSTIMESTAMP, status = 'FAILED'
                 WHERE  run_id = g_run_id AND status = 'RUNNING';
@@ -605,6 +611,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
         v_ids t_ids;
     BEGIN
         pkg_security.check_access(p_user_id, 'RUN_LOAD');
+        pkg_audit.start_bulk(p_user_id);
         DELETE FROM Grades             WHERE course_id > c_course_offset;
         DELETE FROM Assessment_Results;
         DELETE FROM Assessments;
@@ -622,8 +629,14 @@ CREATE OR REPLACE PACKAGE BODY pkg_load AS
         WHERE  REGEXP_LIKE(t.term_name, '^[0-9]{4}[BJ]$')
         AND    NOT EXISTS (SELECT 1 FROM Enrollments e WHERE e.term = t.term_name)
         AND    NOT EXISTS (SELECT 1 FROM Grades g      WHERE g.term = t.term_name);
+        pkg_audit.end_bulk('BULK_DELETE', v_ids.COUNT || ' students and their records removed');
         COMMIT;
         DBMS_OUTPUT.PUT_LINE('Dataset removed (' || v_ids.COUNT || ' students). Load history kept in LOAD_RUNS.');
+    EXCEPTION
+        WHEN OTHERS THEN
+            ROLLBACK;
+            pkg_audit.cancel_bulk;
+            RAISE;
     END reset_data;
 
 END pkg_load;

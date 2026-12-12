@@ -93,6 +93,10 @@ CREATE OR REPLACE PACKAGE pkg_security AS
 
     -- The user who passed the last access check in this session
     FUNCTION current_user_id RETURN NUMBER;
+    FUNCTION current_username RETURN VARCHAR2;
+
+    -- Forget the logged-in user (end of a website request, or before direct SQL)
+    PROCEDURE log_out;
 
     FUNCTION user_id_of       (p_username IN VARCHAR2) RETURN NUMBER;
     FUNCTION username_of      (p_user_id  IN NUMBER)   RETURN VARCHAR2;
@@ -120,6 +124,7 @@ END pkg_security;
 CREATE OR REPLACE PACKAGE BODY pkg_security AS
 
     g_current_user NUMBER;
+    g_current_username App_Users.username%TYPE;
 
     e_link_rule  EXCEPTION;  PRAGMA EXCEPTION_INIT(e_link_rule, -2290);   -- check constraint
     c_link_msg   CONSTANT VARCHAR2(200) :=
@@ -132,6 +137,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_security AS
         v_username App_Users.username%TYPE;
         v_allowed  NUMBER;
     BEGIN
+        log_out;   -- a failed check must not leave the previous user logged in
         BEGIN
             SELECT status, role_code, username
             INTO   v_status, v_role, v_username
@@ -158,6 +164,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_security AS
 
         -- Remember who is acting, for the audit history
         g_current_user := p_user_id;
+        g_current_username := v_username;
         DBMS_SESSION.SET_IDENTIFIER(v_username);
     END check_access;
 
@@ -177,6 +184,18 @@ CREATE OR REPLACE PACKAGE BODY pkg_security AS
     BEGIN
         RETURN g_current_user;
     END current_user_id;
+
+    FUNCTION current_username RETURN VARCHAR2 IS
+    BEGIN
+        RETURN g_current_username;
+    END current_username;
+
+    PROCEDURE log_out IS
+    BEGIN
+        g_current_user     := NULL;
+        g_current_username := NULL;
+        DBMS_SESSION.CLEAR_IDENTIFIER;
+    END log_out;
 
     FUNCTION user_id_of (p_username IN VARCHAR2) RETURN NUMBER IS
         v_id NUMBER;
@@ -339,3 +358,7 @@ EXEC pkg_security.check_access(99, 'VIEW_MY_STUDENTS');
 EXEC pkg_security.set_status(1, 1, 'INACTIVE');
 -- ORA-20007: an INSTRUCTOR user must be linked to an instructor
 EXEC pkg_security.create_user(1, 'new.teacher', 'New Teacher', 'INSTRUCTOR');
+
+-- End of the demo: forget the logged-in user, so later direct SQL is
+-- recorded in AUDIT_LOG as (direct SQL) and not under a demo user
+EXEC pkg_security.log_out;

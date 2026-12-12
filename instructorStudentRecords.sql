@@ -535,3 +535,7 @@ SELECT log_id, app_user_id, instructor_id, student_id, action, details,
        TO_CHAR(accessed_at, 'DD-MON HH24:MI:SS') AS accessed_at
 FROM   Record_Access_Log
 ORDER  BY log_id;
+
+-- End of the demo: forget the logged-in user, so later direct SQL is
+-- recorded in AUDIT_LOG as (direct SQL) and not under a demo user
+EXEC pkg_security.log_out;

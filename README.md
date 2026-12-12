@@ -614,9 +614,12 @@ SET SERVEROUTPUT ON
 EXEC pkg_instructor_records.list_current_students(3);
 EXEC pkg_instructor_records.list_former_students(3);
 EXEC pkg_instructor_records.find_student(3, 'bob');
-EXEC pkg_instructor_records.get_student_record(3, 2);   -- former student, ~2 years ago
-EXEC pkg_instructor_records.get_student_record(3, 3);   -- refused: ORA-20202
-DELETE FROM Students WHERE student_id = 2;              -- refused: ORA-20101
+-- former student, ~2 years ago
+EXEC pkg_instructor_records.get_student_record(3, 2);
+-- refused: ORA-20202
+EXEC pkg_instructor_records.get_student_record(3, 3);
+-- refused: ORA-20101
+DELETE FROM Students WHERE student_id = 2;
 SELECT * FROM Record_Access_Log ORDER BY log_id;
 ```
 
@@ -638,11 +641,13 @@ ARMS is loaded with the **Open University Learning Analytics Dataset (OULAD)**: 
 | 3 | SQL Developer | `security.sql` (roles, users, `pkg_security`) |
 | 4 | SQL Developer | `instructorStudentRecords.sql` |
 | 5 | SQL Developer | `businessRules.sql` (`pkg_rules`, `pkg_academic`) |
-| 6 | SQL Developer | `oulad_tables.sql` (staging tables, new tables, instructors and logins 101-110) |
-| 7 | PowerShell | `.\dataset\load_staging.ps1 -User <your_user>` (CSV -> STG_ tables with SQL*Loader) |
-| 8 | SQL Developer | `pkg_load.sql`, then `SET SERVEROUTPUT ON` and `EXEC pkg_load.run_load(p_user_id => 1);` (admin) |
-| 9 | SQL Developer | `verify_load.sql` (row counts, constraints, rejects, first answers) |
-| 10 | SQL Developer | `demo_businessRules.sql` (breaks each business rule once) |
+| 6 | SQL Developer | `auditTriggers.sql` (`AUDIT_LOG`, `pkg_audit`, 4 audit triggers) |
+| 7 | SQL Developer | `oulad_tables.sql` (staging tables, new tables, instructors and logins 101-110) |
+| 8 | PowerShell | `.\dataset\load_staging.ps1 -User <your_user>` (CSV -> STG_ tables with SQL*Loader) |
+| 9 | SQL Developer | `pkg_load.sql`, then `SET SERVEROUTPUT ON` and `EXEC pkg_load.run_load(p_user_id => 1);` (admin) |
+| 10 | SQL Developer | `verify_load.sql` (row counts, constraints, rejects, first answers) |
+| 11 | SQL Developer | `demo_businessRules.sql` (breaks each business rule once) |
+| 12 | SQL Developer | `demo_auditTriggers.sql` (the audit triggers in action) |
 
 Your user needs: `CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, CREATE TRIGGER, CREATE SEQUENCE` and quota on its tablespace.
 
@@ -656,8 +661,8 @@ Your user needs: `CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, C
 
 Running it twice is refused (`ORA-20302`); `EXEC pkg_load.reset_data(p_user_id => 1);` removes the dataset so it can be loaded again.
 
-### Tables now in ARMS (20)
-STUDENTS, STUDENT_PROFILES, COURSES, INSTRUCTORS, DEPARTMENT, TERMS, TEACHING_ASSIGNMENTS, COURSES_INSTRUCTORS, ENROLLMENTS, GRADES, ASSESSMENTS, ASSESSMENT_RESULTS, ROLES, ROLE_PERMISSIONS, APP_USERS, COURSE_PREREQUISITES, GRADE_CHANGE_REQUESTS, RECORD_ACCESS_LOG, LOAD_RUNS, LOAD_REJECTS (+ 5 STG_ staging tables).
+### Tables now in ARMS (21)
+STUDENTS, STUDENT_PROFILES, COURSES, INSTRUCTORS, DEPARTMENT, TERMS, TEACHING_ASSIGNMENTS, COURSES_INSTRUCTORS, ENROLLMENTS, GRADES, ASSESSMENTS, ASSESSMENT_RESULTS, ROLES, ROLE_PERMISSIONS, APP_USERS, COURSE_PREREQUISITES, GRADE_CHANGE_REQUESTS, RECORD_ACCESS_LOG, AUDIT_LOG, LOAD_RUNS, LOAD_REJECTS (+ 5 STG_ staging tables).
 
 ---
 
@@ -672,8 +677,8 @@ Every action in ARMS starts with `pkg_security.check_access(user_id, action)`, e
 |---|---|---|
 | STUDENT | `VIEW_OWN_RECORD`, `ENROLL_SELF` | a student |
 | INSTRUCTOR | `VIEW_MY_STUDENTS`, `SUBMIT_GRADE` | an instructor |
-| REGISTRAR | `VIEW_ANY_RECORD`, `MANAGE_ENROLLMENT`, `APPROVE_GRADE_CHANGE` | - |
-| ADMIN | `MANAGE_USERS`, `RUN_LOAD` | - |
+| REGISTRAR | `VIEW_ANY_RECORD`, `MANAGE_ENROLLMENT`, `APPROVE_GRADE_CHANGE`, `VIEW_AUDIT` | - |
+| ADMIN | `MANAGE_USERS`, `RUN_LOAD`, `VIEW_AUDIT` | - |
 
 Tables: `ROLES`, `ROLE_PERMISSIONS`, `APP_USERS` (status `ACTIVE` / `INACTIVE`; constraint `ck_user_link` makes sure a STUDENT user has a student, an INSTRUCTOR user has an instructor).
 
@@ -705,16 +710,21 @@ Tables: `ROLES`, `ROLE_PERMISSIONS`, `APP_USERS` (status `ACTIVE` / `INACTIVE`; 
 - `pkg_instructor_records`: every procedure takes the user ID, checks `VIEW_MY_STUDENTS`, then finds the instructor linked to that user. Refusals are written to `RECORD_ACCESS_LOG`.
 - `pkg_load.run_load` and `reset_data`: need `RUN_LOAD` (ADMIN); `LOAD_RUNS.loaded_by` holds the app username.
 - `pkg_security.create_user`, `set_status`, `change_role`, `list_users`: need `MANAGE_USERS` (ADMIN).
-- A successful check stores the user (`pkg_security.current_user_id`, `CLIENT_IDENTIFIER`) for the audit history.
+- A successful check stores the user (`pkg_security.current_user_id`, `current_username`, `CLIENT_IDENTIFIER`) for the audit history. `pkg_security.log_out` forgets it; a failed check also logs the session out.
 
 ### Demo
 ```sql
 SET SERVEROUTPUT ON
-EXEC pkg_security.list_users(1);                                  -- admin
-EXEC pkg_instructor_records.list_current_students(4);             -- ORA-20001 inactive
-EXEC pkg_instructor_records.get_student_record(6, 2);             -- ORA-20002 student role
-EXEC pkg_security.set_status(1, 4, 'ACTIVE');                     -- admin re-activates Paul
-EXEC pkg_instructor_records.list_current_students(4);             -- now allowed
+-- admin
+EXEC pkg_security.list_users(1);
+-- ORA-20001 inactive
+EXEC pkg_instructor_records.list_current_students(4);
+-- ORA-20002 student role
+EXEC pkg_instructor_records.get_student_record(6, 2);
+-- admin re-activates Paul
+EXEC pkg_security.set_status(1, 4, 'ACTIVE');
+-- now allowed
+EXEC pkg_instructor_records.list_current_students(4);
 ```
 
 ---
@@ -756,4 +766,52 @@ EXEC pkg_academic.enroll(2, 2, 4,   'Spring 2027');
 EXEC pkg_academic.enroll(2, 2, 104, 'Spring 2027');
 -- 10 + 4 > 12: now refused with ORA-20403 (it was allowed under 18)
 EXEC pkg_academic.enroll(2, 2, 105, 'Spring 2027');
+```
+
+---
+
+# AUDIT HISTORY AND TRIGGERS
+
+**Script:** `auditTriggers.sql` (run after `businessRules.sql`). **Demo:** `demo_auditTriggers.sql`.
+
+Every change to the main records is written to **`AUDIT_LOG`** automatically by a trigger. Nobody has to remember to log it, and a change made straight in SQL Developer is caught too.
+
+### The triggers
+| # | Trigger | Fires on | What it records |
+|---|---|---|---|
+| 1 | `trg_audit_grades` | INSERT / UPDATE / DELETE on `GRADES` | grade and comments, before and after |
+| 2 | `trg_audit_students` | INSERT / UPDATE / DELETE on `STUDENTS` | name, contact, status, enrollment date |
+| 3 | `trg_audit_enrollments` | INSERT / UPDATE / DELETE on `ENROLLMENTS` | student, course, term |
+| 4 | `trg_audit_app_users` | INSERT / UPDATE / DELETE on `APP_USERS` | role, status, links (who can do what) |
+| + | `trg_audit_log_read_only` | UPDATE / DELETE on `AUDIT_LOG` | refuses: `ORA-20501` (the history cannot be rewritten) |
+
+Other triggers in ARMS: `trg_enroll_record_teacher` (records who teaches each new enrollment) and `trg_students_keep_records` (a student with records cannot be deleted, `ORA-20101`).
+
+### What one audit row holds
+| Column | Example |
+|---|---|
+| `table_name`, `action`, `record_key` | `GRADES`, `UPDATE`, `grade 7 (student 4, course 1, Fall 2026)` |
+| `old_values` → `new_values` | only the columns that changed: `grade=A; comments=Re-marked final exam` → `grade=B; comments=Audit demo` |
+| `app_username` | the **app user** who passed `pkg_security.check_access`, e.g. `grace.mukamana`; `(direct SQL)` if nobody logged in |
+| `db_user`, `os_user`, `program` | the Oracle user, the Windows user and the program (SQL Developer, SQL*Plus, website) |
+
+### How it works
+- The app user is kept in `pkg_security` when the access check passes (`current_user_id`, `current_username`, `CLIENT_IDENTIFIER`). The trigger reads it from there, so it never queries `APP_USERS` (a row trigger on `APP_USERS` may not, `ORA-04091`).
+- The audit row is written in the **same transaction** as the change: a rolled-back change leaves no audit row.
+- The bulk load (`pkg_load.run_load`, `reset_data`) pauses the row audit with `pkg_audit.start_bulk` (needs `RUN_LOAD`) and writes **one** `BULK_LOAD` / `BULK_DELETE` row with the totals, instead of ~90,000 rows.
+- `pkg_audit.show_history(user, table, rows)` prints the latest changes; needs `VIEW_AUDIT` (ADMIN, REGISTRAR).
+
+### Demo
+```sql
+SET SERVEROUTPUT ON
+-- by grace.mukamana
+EXEC pkg_academic.submit_grade(3, 4, 1, 'Fall 2026', 'B', 'Audit demo');
+EXEC pkg_security.log_out;
+-- (direct SQL)
+UPDATE Students SET contact_info = 'alice.johnson@newmail.com' WHERE student_id = 1;
+COMMIT;
+SELECT audit_id, table_name, action, record_key, old_values, new_values, app_username, db_user, program
+FROM   Audit_Log ORDER BY audit_id DESC FETCH FIRST 5 ROWS ONLY;
+-- ORA-20501
+DELETE FROM Audit_Log WHERE audit_id = 1;
 ```

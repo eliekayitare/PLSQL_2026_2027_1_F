@@ -16,7 +16,7 @@
 --
 -- Every procedure calls pkg_security.check_access first.
 -- Run after instructorStudentRecords.sql (needs TERMS and
--- TEACHING_ASSIGNMENTS) and before oulad_tables.sql.
+-- TEACHING_ASSIGNMENTS) and before auditTriggers.sql.
 -- =====================================================================
 
 SET SERVEROUTPUT ON

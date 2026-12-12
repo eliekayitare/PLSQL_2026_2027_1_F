@@ -73,3 +73,7 @@ SELECT request_id, old_grade, new_grade, status, decided_by, decision_note
 FROM   Grade_Change_Requests ORDER BY request_id;
 SELECT student_id, course_id, term, TRIM(grade) AS grade
 FROM   Grades WHERE student_id = 2 AND course_id = 1;
+
+-- End of the demo: forget the logged-in user, so later direct SQL is
+-- recorded in AUDIT_LOG as (direct SQL) and not under a demo user
+EXEC pkg_security.log_out;
