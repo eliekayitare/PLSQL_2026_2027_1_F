@@ -216,3 +216,24 @@ CREATE TABLE audit_log (
   CONSTRAINT pk_audit_log PRIMARY KEY (audit_id),
   CONSTRAINT ck_audit_action CHECK (action IN ('INSERT','UPDATE','DELETE'))
 );
+
+
+
+
+
+
+
+
+CREATE TABLE notifications (
+  notification_id  NUMBER GENERATED ALWAYS AS IDENTITY,
+  user_id          NUMBER        NOT NULL,
+  alert_id         NUMBER        NOT NULL,
+  message          VARCHAR2(400) NOT NULL,
+  created_at       DATE DEFAULT SYSDATE NOT NULL,
+  is_read          CHAR(1) DEFAULT 'N' NOT NULL,
+  CONSTRAINT pk_notifications PRIMARY KEY (notification_id),
+  CONSTRAINT uq_notifications UNIQUE (user_id, alert_id),
+  CONSTRAINT fk_notif_user  FOREIGN KEY (user_id)  REFERENCES app_users (user_id),
+  CONSTRAINT fk_notif_alert FOREIGN KEY (alert_id) REFERENCES alerts (alert_id),
+  CONSTRAINT ck_notif_read CHECK (is_read IN ('Y','N'))
+);
