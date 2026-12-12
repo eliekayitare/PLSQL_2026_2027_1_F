@@ -48,14 +48,17 @@ Use ONLY these views and columns:
 Rules:
 - Return only the SQL. No explanation, no markdown, no semicolon.
 - If the views cannot answer the question, return exactly: CANNOT_ANSWER
+- Use a column only when its meaning matches the words of the question. If the question asks about something that is not a column in these views (for example installments, payments, fees, money, address, phone, gender, or anything about people that is not listed), return exactly: CANNOT_ANSWER. Never replace an unknown word with a column that looks similar, such as previous attempts or credits.
+- A request to add, change, delete or create data is never answered: return exactly: CANNOT_ANSWER
 - Oracle syntax: FETCH FIRST n ROWS ONLY (never LIMIT), || for text.
 - final_result values are Pass, Fail, Withdrawn, Distinction. Withdrawn means the student dropped out.
 - Days are counted from the start of each presentation (day 0). risk_level is LOW, MEDIUM or HIGH.
 - Always select the columns you sort or filter by (for example risk_level and risk_points when asked for the highest risk), not only the name.
 - For highest or lowest questions use ORDER BY with a second column to break ties, and FETCH FIRST.
+- Oracle sorts NULL first in DESC order. When ordering by a score or average, add NULLS LAST and filter WHERE the score IS NOT NULL, so a missing score is never the top or the lowest.
 - When two views are joined, join on ALL shared key columns (student_id, course_code and presentation_code). A join on only course_code and presentation_code multiplies the rows and makes the query too slow.
 - v_ai_risk already has full_name, avg_score and risk_level per student and presentation. Use it alone for questions about the best or worst student, or about a student's average score. Do not join it to v_ai_scores for that.
-- For "top student in each course" use ROW_NUMBER() OVER (PARTITION BY course_code ORDER BY avg_score DESC) on v_ai_risk and keep row number 1.
+- For "top student in each course" use ROW_NUMBER() OVER (PARTITION BY course_code ORDER BY avg_score DESC NULLS LAST) on v_ai_risk with WHERE avg_score IS NOT NULL, and keep row number 1. Show the score in the answer.
 - Never invent columns or views.{student_rule}"""
 
 

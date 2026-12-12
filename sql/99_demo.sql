@@ -101,6 +101,21 @@ exec pkg_scores.pr_add_score('teacher1', :v_asm, :v_stu, 10, 72);
 exec pkg_scores.pr_add_score('teacher1', :v_asm, :v_stu, 11, 75);
 
 
+-- Proposal rules 4 and 5 (pkg_enrol_rules, trigger trg_enrol_rules)
+variable v_es number
+variable v_ecp number
+begin
+    select student_id, course_pres_id into :v_es, :v_ecp
+    from enrollments
+    where final_result = 'Pass' and unreg_day is null and result_mismatch = 'N' and rownum = 1;
+end;
+/
+-- Rule 4: the same student cannot register twice in a presentation (ORA-20207)
+insert into enrollments (student_id, course_pres_id, age_band, studied_credits, final_result) values (:v_es, :v_ecp, '0-35', 60, 'Pass');
+-- Rule 5: Withdrawn needs an unregistration day (ORA-20208)
+insert into enrollments (student_id, course_pres_id, age_band, studied_credits, final_result) values (:v_es, :v_ecp, '0-35', 60, 'Withdrawn');
+
+
 -- STEP 7. Inactive account and wrong role are stopped (every action calls pr_check_access first)
 -- old_teacher was deactivated by the admin
 exec pkg_scores.pr_add_score('old_teacher', :v_asm, :v_stu, 12, 60);
@@ -150,6 +165,9 @@ end;
 select count(*) as alerts_before from alerts where enrolment_id = :v_enr2;
 update enrollments set num_prev_attempts = 1 where enrolment_id = :v_enr2;
 select alert_type, message, is_read from alerts where enrolment_id = :v_enr2;
+-- Put the HIGH limit back to 4 so step 14 starts from the real setting
+exec pkg_risk.pr_set_setting('admin', 'high_from_points', 4);
+exec pkg_risk.pr_reload_settings;
 
 -- 8d. trg_users_guard: the last active admin cannot be deactivated (ORA-20110)
 exec pkg_security.pr_set_active('admin', 'admin', 0);
@@ -214,6 +232,8 @@ order by grantee, table_name;
 -- A. A risk limit lives in risk_settings. Example: HIGH from 4 points to 3.
 select pkg_risk.fn_level(3) as level_at_3_points from dual;
 exec pkg_risk.pr_set_setting('admin', 'high_from_points', 3);
+-- the new limit is read into the package
+exec pkg_risk.pr_reload_settings;
 select pkg_risk.fn_level(3) as level_at_3_points from dual;
 -- B. A score rule lives in pkg_scores.pr_validate (05_scores.sql).
 -- Edit the limit 100 in the line "Score must be between 0 and 100", recompile the package body,
@@ -226,3 +246,4 @@ begin
     pkg_risk.pr_reload_settings;
 end;
 /
+
