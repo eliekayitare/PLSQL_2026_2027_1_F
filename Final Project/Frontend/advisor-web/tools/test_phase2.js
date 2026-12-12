@@ -5,16 +5,15 @@ const contributableResponse = await fetch(`${base}/api/contributable`);
 const contributable = await contributableResponse.json();
 const expectedTables = ["sector_alias","activity","sector_zone","station"];
 const tablesPass = contributableResponse.ok &&
-  expectedTables.every((name) => contributable.tables.some((table) => table.name === name));
+  expectedTables.every((name) => contributable.tables.some((table) => table.table_name === name));
 console.log(`${tablesPass ? "PASS" : "FAIL"} | allowed contribution tables`);
 if (!tablesPass) process.exitCode = 1;
 
 const schemaResponse = await fetch(`${base}/api/schema`);
 const schema = await schemaResponse.json();
-const sectorAlias = schema.tables.find((table) => table.name === "sector_alias");
-const fkPass = sectorAlias?.columns.find((column) => column.name === "sector_id")?.foreign_key &&
-  Array.isArray(sectorAlias.columns.find((column) => column.name === "sector_id").options);
-console.log(`${fkPass ? "PASS" : "FAIL"} | sector_id has FK metadata and dropdown options`);
+const sectorAlias = schema.tables.find((table) => table.table_name === "sector_alias");
+const fkPass = sectorAlias?.columns.find((column) => column.column_name === "sector_id")?.allowed_values?.length > 0;
+console.log(`${fkPass ? "PASS" : "FAIL"} | sector_id has allowed dropdown values`);
 if (!fkPass) process.exitCode = 1;
 
 const submitResponse = await fetch(`${base}/api/contribute`,{
@@ -35,15 +34,16 @@ const submit = await submitResponse.json();
 const submitPass = submitResponse.ok &&
   submit.status === "OK" &&
   submit.tag === "GUEST_UNVERIFIED" &&
-  submit.published_message === "Published as: from guest, not verified";
+  submit.published === true &&
+  submit.message === "Published as: from guest, not verified";
 console.log(`${submitPass ? "PASS" : "FAIL"} | guest submission is published and tagged`);
 if (!submitPass) process.exitCode = 1;
 
 const recentResponse = await fetch(`${base}/api/contributions/me?session_id=${encodeURIComponent(sessionId)}`);
 const recent = await recentResponse.json();
 const recentPass = recentResponse.ok &&
-  recent.items?.[0]?.tag === "GUEST_UNVERIFIED" &&
-  recent.items[0].status === "PUBLISHED";
+  recent.items?.[0]?.status === "PUBLISHED" &&
+  recent.items[0].applied === false;
 console.log(`${recentPass ? "PASS" : "FAIL"} | visitor sees recent contribution status`);
 if (!recentPass) process.exitCode = 1;
 

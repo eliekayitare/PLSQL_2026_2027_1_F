@@ -6,12 +6,21 @@
   "scripts": {
     "start": "node server/server.js",
     "dev": "node server/server.js",
-    "test": "node tools/test_phase1.js",
+    "test": "node tools/test_mock_suite.js",
+    "try": "node tools/try_batch.js",
+    "try:question": "node tools/try_question.js",
     "test:phase2": "node tools/test_phase2.js",
     "test:phase3": "node tools/test_phase3.js",
-    "make:schema": "node tools/make_schema.js",
-    "test:live": "node tools/test_phase4.js",
-    "test:phase5": "node tools/test_phase5.js"
+    "test:live": "node tools/test_live.js",
+    "test:live": "node tools/test_live.js",
+    "test:phase5": "node tools/test_phase5.js",
+    "test:groq": "node tools/test_groq.js",
+    "test:llm-route": "node tools/test_llm_route.js",
+    "test:context": "node tools/test_answer_context.js",
+    "test:trace": "node tools/test_trace.js",
+    "test:trace-ui": "node tools/test_trace_ui.js",
+    "test:answer-details": "node tools/test_answer_details.js",
+    "test:render": "node tools/test_render_route.js"
   },
   "engines": {
     "node": ">=20"

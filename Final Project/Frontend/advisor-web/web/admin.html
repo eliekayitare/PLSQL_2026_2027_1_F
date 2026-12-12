@@ -30,8 +30,16 @@
         <button id="logout-button" type="button" class="secondary-button">Sign out</button>
       </div>
 
+      <section class="ask-panel">
+        <h2>Assistant keys</h2>
+        <p id="llm-model-status"></p>
+        <div id="llm-key-list" aria-live="polite"></div>
+        <p>Keys are read-only here. Update them in the server .env file and restart the app.</p>
+      </section>
+
       <section>
         <h2>Pending contributions</h2>
+        <div id="overview" class="admin-card" aria-live="polite"></div>
         <div id="pending-list"></div>
       </section>
 

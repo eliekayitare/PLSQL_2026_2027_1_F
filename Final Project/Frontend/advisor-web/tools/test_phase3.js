@@ -6,6 +6,22 @@ const guestPayload = await guestResponse.json();
 console.log(`${guestResponse.status === 401 && guestPayload.status === "ERROR" ? "PASS" : "FAIL"} | guest cannot read pending contributions`);
 if (guestResponse.status !== 401) process.exitCode = 1;
 
+for (const [method,path,body] of [
+  ["GET","/api/admin/llm_status",undefined],
+  ["POST","/api/admin/llm_test",JSON.stringify({label:"key 1"})]
+]) {
+  const response = await fetch(`${base}${path}`,{
+    method,
+    headers:body ? {"Content-Type":"application/json"} : undefined,
+    body
+  });
+  const payload = await response.json();
+  const pass = response.status === 401 && !JSON.stringify(payload).includes("GROQ_") &&
+    !JSON.stringify(payload).includes("sk-") && !JSON.stringify(payload).includes("gsk_");
+  console.log(`${pass ? "PASS" : "FAIL"} | guest cannot access assistant key ${path.endsWith("status") ? "status" : "test"}`);
+  if (!pass) process.exitCode = 1;
+}
+
 const badLogin = await fetch(`${base}/api/admin/login`,{
   method:"POST",
   headers:{ "Content-Type":"application/json" },
@@ -25,6 +41,13 @@ console.log(`${login.ok && cookie?.startsWith("opa_admin=") ? "PASS" : "FAIL"} |
 if (!login.ok || !cookie) process.exitCode = 1;
 
 const headers = {"Cookie":cookie,"Content-Type":"application/json"};
+const llmStatusResponse = await fetch(`${base}/api/admin/llm_status`,{headers});
+const llmStatus = await llmStatusResponse.json();
+const safeStatusPass = llmStatusResponse.ok && Array.isArray(llmStatus.keys) &&
+  llmStatus.keys.every((key) => Object.keys(key).sort().join(",") === "label,last_result,last_used,requests,state");
+console.log(`${safeStatusPass ? "PASS" : "FAIL"} | admin assistant status omits key values`);
+if (!safeStatusPass) process.exitCode = 1;
+
 const pendingResponse = await fetch(`${base}/api/admin/pending`,{headers});
 const pending = await pendingResponse.json();
 console.log(`${pendingResponse.ok && Array.isArray(pending.items) && pending.items.length >= 1 ? "PASS" : "FAIL"} | admin sees pending contributions`);
@@ -65,7 +88,21 @@ if (!editResponse.ok || edit.status !== "OK") process.exitCode = 1;
 
 const historyResponse = await fetch(`${base}/api/admin/history?table=station&row_key=4&limit=10`,{headers});
 const history = await historyResponse.json();
-const historyPass = historyResponse.ok && history.items?.some((item) => item.action === "EDIT") &&
-  history.items.some((item) => item.action === "APPROVE") === false;
+const historyPass = historyResponse.ok && history.items?.some((item) => item.event === "EDIT") &&
+  history.items.some((item) => item.event === "APPROVE") === false;
 console.log(`${historyPass ? "PASS" : "FAIL"} | history viewer filters and returns records`);
 if (!historyPass) process.exitCode = 1;
+
+const overviewResponse = await fetch(`${base}/api/admin/overview`,{headers});
+const overview = await overviewResponse.json();
+console.log(`${overviewResponse.ok && overview.status === "OK" && typeof overview.pending === "number" ? "PASS" : "FAIL"} | admin overview returns counts`);
+if (!overviewResponse.ok || overview.status !== "OK") process.exitCode = 1;
+
+const addRowResponse = await fetch(`${base}/api/admin/add_row`,{
+  method:"POST",
+  headers,
+  body:JSON.stringify({table:"station",payload:{station_id:99,current_place_name:"Test Station"},note:"Phase A test"})
+});
+const addRow = await addRowResponse.json();
+console.log(`${addRowResponse.ok && addRow.status === "OK" ? "PASS" : "FAIL"} | admin add_row route succeeds`);
+if (!addRowResponse.ok || addRow.status !== "OK") process.exitCode = 1;

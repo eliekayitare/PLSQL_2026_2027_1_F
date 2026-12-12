@@ -28,13 +28,13 @@ async function init() {
 
   for (const table of contributable.tables) {
     const option = document.createElement("option");
-    option.value = table.name;
-    option.textContent = table.name;
+    option.value = table.table_name;
+    option.textContent = table.label || table.table_name;
     tableSelect.append(option);
   }
 
   tableSelect.addEventListener("change", () => {
-    selectedTable = schema.tables.find((table) => table.name === tableSelect.value) || null;
+    selectedTable = schema.tables.find((table) => table.table_name === tableSelect.value) || null;
     buildFields(selectedTable);
   });
 
@@ -42,11 +42,11 @@ async function init() {
   const activity = new URLSearchParams(window.location.search).get("activity");
   if (place) {
     tableSelect.value = "sector_alias";
-    selectedTable = schema.tables.find((table) => table.name === "sector_alias");
+    selectedTable = schema.tables.find((table) => table.table_name === "sector_alias");
     buildFields(selectedTable);
   } else if (activity) {
     tableSelect.value = "activity";
-    selectedTable = schema.tables.find((table) => table.name === "activity");
+    selectedTable = schema.tables.find((table) => table.table_name === "activity");
     buildFields(selectedTable);
   }
 
@@ -64,12 +64,10 @@ function buildFields(table) {
   columnSelect.id = "column-select";
   columnSelect.required = true;
 
-  for (const columnName of table.allowed_columns) {
-    const column = table.columns.find((item) => item.name === columnName);
-    if (!column) continue;
+  for (const column of table.columns) {
     const option = document.createElement("option");
-    option.value = column.name;
-    option.textContent = `${column.name}${column.comment ? ` - ${column.comment}` : ""}`;
+    option.value = column.column_name;
+    option.textContent = `${column.label || column.column_name}`;
     columnSelect.append(option);
   }
   dynamicFields.append(columnLabel,columnSelect);
@@ -88,7 +86,7 @@ function buildFields(table) {
 
   let valueControl = null;
   const updateValueControl = () => {
-    const column = table.columns.find((item) => item.name === columnSelect.value);
+    const column = table.columns.find((item) => item.column_name === columnSelect.value);
     valueControl = createValueControl(column);
     const previous = dynamicFields.querySelector("#new-value");
     if (previous) previous.remove();
@@ -114,7 +112,7 @@ function preservePrefill(table, columnSelect, tableName) {
 
 function createValueControl(column) {
   if (!column) return document.createElement("input");
-  if (column.options) {
+  if (column.allowed_values?.length) {
     const select = document.createElement("select");
     select.id = "new-value";
     select.required = true;
@@ -122,7 +120,7 @@ function createValueControl(column) {
     blank.value = "";
     blank.textContent = "Choose value";
     select.append(blank);
-    for (const optionData of column.options) {
+    for (const optionData of column.allowed_values) {
       const option = document.createElement("option");
       option.value = optionData.value;
       option.textContent = optionData.label;
@@ -131,7 +129,7 @@ function createValueControl(column) {
     return select;
   }
 
-  const dataType = column.data_type.toUpperCase();
+  const dataType = String(column.data_type).toUpperCase();
   if (dataType === "CHAR(1)") {
     const select = document.createElement("select");
     select.id = "new-value";
@@ -144,7 +142,7 @@ function createValueControl(column) {
     }
     return select;
   }
-  const control = dataType === "CLOB" || (column.length && column.length >= 400)
+  const control = dataType === "CLOB" || (column.max_length && column.max_length >= 400)
     ? document.createElement("textarea")
     : document.createElement("input");
   control.id = "new-value";
@@ -152,7 +150,8 @@ function createValueControl(column) {
   if (control instanceof HTMLInputElement) {
     if (dataType === "NUMBER") {
       control.type = "number";
-      control.min = "0";
+      control.min = String(column.min_value ?? 0);
+      if (column.max_value !== undefined) control.max = String(column.max_value);
       control.step = "any";
     } else if (dataType === "DATE") {
       control.type = "date";
@@ -160,7 +159,7 @@ function createValueControl(column) {
       control.type = "text";
     }
   }
-  if (control.maxLength !== undefined && column.length) control.maxLength = column.length;
+  if (control.maxLength !== undefined && column.max_length) control.maxLength = column.max_length;
   return control;
 }
 
@@ -177,7 +176,7 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   const body = {
-    table:selectedTable.name,
+    table:selectedTable.table_name,
     row_key:rowKey.value.trim(),
     column:columnSelect.value,
     old_value:oldValue?.value.trim() || null,
@@ -196,7 +195,7 @@ form.addEventListener("submit", async (event) => {
     if (response.ok && payload.status === "OK") {
       const success = document.createElement("p");
       success.className = "success";
-      success.textContent = `${payload.published_message}. (${payload.tag})`;
+      success.textContent = `${payload.message || "Published."} (${payload.tag || "GUEST_UNVERIFIED"})`;
       result.append(success);
       form.reset();
       dynamicFields.replaceChildren();
@@ -235,11 +234,11 @@ async function loadRecent() {
     const card = document.createElement("article");
     card.className = "contribution-item";
     const heading = document.createElement("h3");
-    heading.textContent = `${item.table}.${item.column}`;
+    heading.textContent = `${item.table}.${item.column || "(row)"}`;
     const value = document.createElement("p");
     value.textContent = `${item.row_key}: ${item.new_value}`;
     const status = document.createElement("p");
-    status.textContent = `${item.tag} - ${item.status}`;
+    status.textContent = `GUEST_UNVERIFIED - ${item.status}`;
     card.append(heading,value,status);
     recent.append(card);
   }
