@@ -13,9 +13,10 @@
 --   9. pkg_load.sql, then EXEC pkg_load.run_load(p_user_id => 1);
 --  10. verify_load.sql
 --  11. analyticsViews.sql
---  12. charts\make_charts.ps1     (optional: redraws the charts)
---  13. demo_businessRules.sql
---  14. demo_auditTriggers.sql
+--  12. predictionModels.sql
+--  13. charts\make_charts.ps1     (optional: redraws the charts)
+--  14. demo_businessRules.sql
+--  15. demo_auditTriggers.sql
 -- =====================================================================
 
 -- ---------------------------------------------------------------------

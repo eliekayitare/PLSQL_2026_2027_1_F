@@ -74,6 +74,26 @@ View: `v_ai_outcome_by_group` (also gives education, age, gender, disability and
 
 ---
 
+## Prediction: two methods compared
+
+Can ARMS tell, just after the first assessment is due, which students will fail or withdraw? [`predictionModels.sql`](predictionModels.sql) compares two methods, both written in PL/SQL (`pkg_predict`).
+
+- **Rule:** at risk if the first assessment was not submitted or scored under 40 (finding 1).
+- **Naive Bayes:** a probability from six facts known at that moment: first-assessment band, credits that term, previous attempts, deprivation band, education, age band. Gender and disability are left out on purpose.
+
+Both learn from **2013** (12,015 enrollments) and are tested on **2014** (15,889 enrollments they never saw); 44.5% of the test students failed or withdrew. Students who had already withdrawn before the first assessment was due are left out, and the term's average score is not used, because neither would be known at prediction time.
+
+| Method | Accuracy | Precision | Recall | F1 | Caught | Missed | False alarms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Rule | 65.6% | **78.8%** | 31.2% | 44.7% | 2,208 | 4,866 | 593 |
+| Naive Bayes | **69.3%** | 70.2% | **54.1%** | **61.1%** | 3,824 | 3,250 | 1,626 |
+
+- **Naive Bayes is better overall** (F1 61.1% against 44.7%): it finds **1,616 more** at-risk students, at the cost of 1,033 more false alarms.
+- **The rule is more precise:** when it flags a student, it is right 78.8% of the time. It is simple to explain and needs no training.
+- **Use:** the rule for an automatic alert to the instructor; Naive Bayes to rank students for advisers who can contact more people.
+
+Views: `v_ai_prediction_comparison` (the table above), `v_ai_risk_by_course` (predicted against actual per course), `v_ai_risk_factors` (what the model learned). `pkg_predict.risk_probability(...)` gives the probability for any set of facts, e.g. 97.9% when the first assessment is missed against 57.9% for the same student scoring 60-79.
+
 ## Other views
 | View | What it shows |
 |---|---|

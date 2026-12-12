@@ -647,9 +647,10 @@ ARMS is loaded with the **Open University Learning Analytics Dataset (OULAD)**: 
 | 9 | SQL Developer | `pkg_load.sql`, then `SET SERVEROUTPUT ON` and `EXEC pkg_load.run_load(p_user_id => 1);` (admin) |
 | 10 | SQL Developer | `verify_load.sql` (row counts, constraints, rejects, first answers) |
 | 11 | SQL Developer | `analyticsViews.sql` (`v_ai_*` views and the 3 findings) |
-| 12 | PowerShell | `.\charts\make_charts.ps1 -User <your_user>` (redraws the 3 charts, optional) |
-| 13 | SQL Developer | `demo_businessRules.sql` (breaks each business rule once) |
-| 14 | SQL Developer | `demo_auditTriggers.sql` (the audit triggers in action) |
+| 12 | SQL Developer | `predictionModels.sql` (trains and compares the two prediction methods) |
+| 13 | PowerShell | `.\charts\make_charts.ps1 -User <your_user>` (redraws the 3 charts, optional) |
+| 14 | SQL Developer | `demo_businessRules.sql` (breaks each business rule once) |
+| 15 | SQL Developer | `demo_auditTriggers.sql` (the audit triggers in action) |
 
 Your user needs: `CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, CREATE TRIGGER, CREATE SEQUENCE` and quota on its tablespace.
 
@@ -663,8 +664,8 @@ Your user needs: `CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, C
 
 Running it twice is refused (`ORA-20302`); `EXEC pkg_load.reset_data(p_user_id => 1);` removes the dataset so it can be loaded again.
 
-### Tables now in ARMS (21)
-STUDENTS, STUDENT_PROFILES, COURSES, INSTRUCTORS, DEPARTMENT, TERMS, TEACHING_ASSIGNMENTS, COURSES_INSTRUCTORS, ENROLLMENTS, GRADES, ASSESSMENTS, ASSESSMENT_RESULTS, ROLES, ROLE_PERMISSIONS, APP_USERS, COURSE_PREREQUISITES, GRADE_CHANGE_REQUESTS, RECORD_ACCESS_LOG, AUDIT_LOG, LOAD_RUNS, LOAD_REJECTS (+ 5 STG_ staging tables).
+### Tables now in ARMS (25)
+STUDENTS, STUDENT_PROFILES, COURSES, INSTRUCTORS, DEPARTMENT, TERMS, TEACHING_ASSIGNMENTS, COURSES_INSTRUCTORS, ENROLLMENTS, GRADES, ASSESSMENTS, ASSESSMENT_RESULTS, ROLES, ROLE_PERMISSIONS, APP_USERS, COURSE_PREREQUISITES, GRADE_CHANGE_REQUESTS, RECORD_ACCESS_LOG, AUDIT_LOG, LOAD_RUNS, LOAD_REJECTS, PRED_RUNS, PRED_NB_COUNTS, PRED_RESULTS, PRED_EVALUATION (+ 5 STG_ staging tables).
 
 ---
 
@@ -680,7 +681,7 @@ Every action in ARMS starts with `pkg_security.check_access(user_id, action)`, e
 | STUDENT | `VIEW_OWN_RECORD`, `ENROLL_SELF` | a student |
 | INSTRUCTOR | `VIEW_MY_STUDENTS`, `SUBMIT_GRADE` | an instructor |
 | REGISTRAR | `VIEW_ANY_RECORD`, `MANAGE_ENROLLMENT`, `APPROVE_GRADE_CHANGE`, `VIEW_AUDIT` | - |
-| ADMIN | `MANAGE_USERS`, `RUN_LOAD`, `VIEW_AUDIT` | - |
+| ADMIN | `MANAGE_USERS`, `RUN_LOAD`, `VIEW_AUDIT`, `RUN_PREDICTION` | - |
 
 Tables: `ROLES`, `ROLE_PERMISSIONS`, `APP_USERS` (status `ACTIVE` / `INACTIVE`; constraint `ck_user_link` makes sure a STUDENT user has a student, an INSTRUCTOR user has an instructor).
 
@@ -848,3 +849,35 @@ SELECT finding_no, title, evidence, action FROM v_ai_findings ORDER BY finding_n
 ```
 
 Charts: `charts/finding1_first_assessment.svg`, `charts/finding2_workload.svg`, `charts/finding3_deprivation.svg` (drawn from the views by `charts/make_charts.ps1`).
+
+---
+
+# PREDICTION: TWO METHODS COMPARED
+
+**Script:** `predictionModels.sql` (run after `analyticsViews.sql`; it trains and prints the comparison at the end). Details: [`FINDINGS.md`](FINDINGS.md#prediction-two-methods-compared).
+
+**Question:** just after the first assessment is due, which students will fail or withdraw?
+
+| | Method 1: Rule | Method 2: Naive Bayes |
+|---|---|---|
+| How | At risk if the first assessment was not submitted or scored under 40 | Probability from 6 facts: first-assessment band, credits, previous attempts, deprivation, education, age (gender and disability left out) |
+| Accuracy | 65.6% | **69.3%** |
+| Precision | **78.8%** | 70.2% |
+| Recall | 31.2% | **54.1%** |
+| F1 | 44.7% | **61.1%** |
+
+Trained on 2013 (12,015 enrollments), tested on 2014 (15,889 enrollments never seen). Naive Bayes finds 1,616 more at-risk students; the rule raises fewer false alarms.
+
+| Object | What it does |
+|---|---|
+| `v_prediction_input` | The facts known after the first assessment, one row per enrollment |
+| `pkg_predict.train_and_compare(user, test_year)` | Trains Naive Bayes on the other years, scores the test year with both methods, stores and prints the comparison (needs `RUN_PREDICTION`, ADMIN) |
+| `pkg_predict.risk_probability(...)` | Probability of failing or withdrawing for a set of facts ("what if", for the website) |
+| `PRED_RUNS`, `PRED_NB_COUNTS`, `PRED_RESULTS`, `PRED_EVALUATION` | Each run, the trained model, each prediction, each method's scores |
+| `v_ai_prediction_comparison`, `v_ai_risk_by_course`, `v_ai_risk_factors` | Aggregated results for the website and the AI |
+
+```sql
+SET SERVEROUTPUT ON
+EXEC pkg_predict.train_and_compare(p_user_id => 1, p_test_year => '2014');
+SELECT * FROM v_ai_prediction_comparison;
+```
