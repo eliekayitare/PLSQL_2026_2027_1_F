@@ -637,10 +637,12 @@ ARMS is loaded with the **Open University Learning Analytics Dataset (OULAD)**: 
 | 2 | SQL Developer | `InsertTable.sql` |
 | 3 | SQL Developer | `security.sql` (roles, users, `pkg_security`) |
 | 4 | SQL Developer | `instructorStudentRecords.sql` |
-| 5 | SQL Developer | `oulad_tables.sql` (staging tables, new tables, instructors and logins 101-110) |
-| 6 | PowerShell | `.\dataset\load_staging.ps1 -User <your_user>` (CSV -> STG_ tables with SQL*Loader) |
-| 7 | SQL Developer | `pkg_load.sql`, then `SET SERVEROUTPUT ON` and `EXEC pkg_load.run_load(p_user_id => 1);` (admin) |
-| 8 | SQL Developer | `verify_load.sql` (row counts, constraints, rejects, first answers) |
+| 5 | SQL Developer | `businessRules.sql` (`pkg_rules`, `pkg_academic`) |
+| 6 | SQL Developer | `oulad_tables.sql` (staging tables, new tables, instructors and logins 101-110) |
+| 7 | PowerShell | `.\dataset\load_staging.ps1 -User <your_user>` (CSV -> STG_ tables with SQL*Loader) |
+| 8 | SQL Developer | `pkg_load.sql`, then `SET SERVEROUTPUT ON` and `EXEC pkg_load.run_load(p_user_id => 1);` (admin) |
+| 9 | SQL Developer | `verify_load.sql` (row counts, constraints, rejects, first answers) |
+| 10 | SQL Developer | `demo_businessRules.sql` (breaks each business rule once) |
 
 Your user needs: `CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, CREATE TRIGGER, CREATE SEQUENCE` and quota on its tablespace.
 
@@ -654,8 +656,8 @@ Your user needs: `CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, C
 
 Running it twice is refused (`ORA-20302`); `EXEC pkg_load.reset_data(p_user_id => 1);` removes the dataset so it can be loaded again.
 
-### Tables now in ARMS (18)
-STUDENTS, STUDENT_PROFILES, COURSES, INSTRUCTORS, DEPARTMENT, TERMS, TEACHING_ASSIGNMENTS, COURSES_INSTRUCTORS, ENROLLMENTS, GRADES, ASSESSMENTS, ASSESSMENT_RESULTS, ROLES, ROLE_PERMISSIONS, APP_USERS, RECORD_ACCESS_LOG, LOAD_RUNS, LOAD_REJECTS (+ 5 STG_ staging tables).
+### Tables now in ARMS (20)
+STUDENTS, STUDENT_PROFILES, COURSES, INSTRUCTORS, DEPARTMENT, TERMS, TEACHING_ASSIGNMENTS, COURSES_INSTRUCTORS, ENROLLMENTS, GRADES, ASSESSMENTS, ASSESSMENT_RESULTS, ROLES, ROLE_PERMISSIONS, APP_USERS, COURSE_PREREQUISITES, GRADE_CHANGE_REQUESTS, RECORD_ACCESS_LOG, LOAD_RUNS, LOAD_REJECTS (+ 5 STG_ staging tables).
 
 ---
 
@@ -668,9 +670,9 @@ Every action in ARMS starts with `pkg_security.check_access(user_id, action)`, e
 ### Roles
 | Role | Can do | Linked to |
 |---|---|---|
-| STUDENT | `VIEW_OWN_RECORD` | a student |
-| INSTRUCTOR | `VIEW_MY_STUDENTS` | an instructor |
-| REGISTRAR | `VIEW_ANY_RECORD` | - |
+| STUDENT | `VIEW_OWN_RECORD`, `ENROLL_SELF` | a student |
+| INSTRUCTOR | `VIEW_MY_STUDENTS`, `SUBMIT_GRADE` | an instructor |
+| REGISTRAR | `VIEW_ANY_RECORD`, `MANAGE_ENROLLMENT`, `APPROVE_GRADE_CHANGE` | - |
 | ADMIN | `MANAGE_USERS`, `RUN_LOAD` | - |
 
 Tables: `ROLES`, `ROLE_PERMISSIONS`, `APP_USERS` (status `ACTIVE` / `INACTIVE`; constraint `ck_user_link` makes sure a STUDENT user has a student, an INSTRUCTOR user has an instructor).
@@ -713,4 +715,45 @@ EXEC pkg_instructor_records.list_current_students(4);             -- ORA-20001 i
 EXEC pkg_instructor_records.get_student_record(6, 2);             -- ORA-20002 student role
 EXEC pkg_security.set_status(1, 4, 'ACTIVE');                     -- admin re-activates Paul
 EXEC pkg_instructor_records.list_current_students(4);             -- now allowed
+```
+
+---
+
+# BUSINESS RULES
+
+**Script:** `businessRules.sql` (run after `instructorStudentRecords.sql`). **Demo:** `demo_businessRules.sql` (run last, on a fresh run of the scripts).
+
+Every rule is enforced in PL/SQL and gives its own message, never a raw Oracle error. Every procedure calls `pkg_security.check_access` first.
+
+| Rule | What it says | Where | Error |
+|---|---|---|---|
+| R1 | Only Active students can enroll | `pkg_academic.enroll` | ORA-20401 |
+| R2 | A student must pass a course's prerequisites first (`COURSE_PREREQUISITES`) | `pkg_academic.enroll` | ORA-20402 |
+| R3 | At most `pkg_rules.c_max_credits_per_term` (18) credits a term | `pkg_academic.enroll` | ORA-20403 |
+| R4 | Enrollment closes `pkg_rules.c_enroll_deadline_days` (14) days after the term starts | `pkg_academic.enroll` | ORA-20404 |
+| R5 | No double enrollment; no re-enrolling in a course already passed | `pkg_academic.enroll` | ORA-20405 |
+| R6 | Only the instructor teaching that course that term grades it, only enrolled students, once the term has started | `pkg_academic.submit_grade` | ORA-20406, ORA-20407, ORA-20413 |
+| R7 | A grade must be A, B, C, D, F, P or W | `pkg_academic.submit_grade` | ORA-20408 |
+| R8 | Changing a grade after the term ended creates a request the registrar must approve; rejecting needs a reason | `submit_grade`, `approve_grade_change`, `reject_grade_change` | ORA-20410, ORA-20411 |
+
+Other messages: ORA-20409 (a student can only enroll themselves), ORA-20412 (student, course or term does not exist).
+
+### Where each rule lives
+- **Limits** (R3, R4) are constants in **`pkg_rules`**. To change one, edit the value and recompile `pkg_rules`; the next call uses the new limit.
+- **Checks** are in **`pkg_academic`**: `enroll`, `submit_grade`, `approve_grade_change`, `reject_grade_change`, `list_pending_changes`, `term_credits`.
+- **Tables:** `COURSE_PREREQUISITES` (AI needs Data Structures; Networks needs Operating Systems) and `GRADE_CHANGE_REQUESTS` (status PENDING / APPROVED / REJECTED; a unique index allows only one pending request per grade).
+
+### Live change example
+```sql
+-- "Change the credit limit from 18 to 12"
+CREATE OR REPLACE PACKAGE pkg_rules AS
+    c_max_credits_per_term  CONSTANT NUMBER := 12;   -- was 18 (rule R3)
+    c_enroll_deadline_days  CONSTANT NUMBER := 14;
+END pkg_rules;
+/
+-- Bob has AI (3 credits) in Spring 2027 after the demo
+EXEC pkg_academic.enroll(2, 2, 4,   'Spring 2027');
+EXEC pkg_academic.enroll(2, 2, 104, 'Spring 2027');
+-- 10 + 4 > 12: now refused with ORA-20403 (it was allowed under 18)
+EXEC pkg_academic.enroll(2, 2, 105, 'Spring 2027');
 ```

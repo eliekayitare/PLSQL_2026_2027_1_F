@@ -6,7 +6,7 @@
 -- allowed to do that action, with a clear ORA-2000x message.
 --
 -- Run after createTable.sql and InsertTable.sql,
--- and before instructorStudentRecords.sql.
+-- and before instructorStudentRecords.sql and businessRules.sql.
 -- =====================================================================
 
 SET SERVEROUTPUT ON

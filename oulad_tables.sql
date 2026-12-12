@@ -6,10 +6,12 @@
 --   2. InsertTable.sql
 --   3. security.sql
 --   4. instructorStudentRecords.sql
---   5. oulad_tables.sql              <- this script
---   6. dataset\load_staging.ps1      (CSV files -> STG_ tables)
---   7. pkg_load.sql, then EXEC pkg_load.run_load(p_user_id => 1);
---   8. verify_load.sql
+--   5. businessRules.sql
+--   6. oulad_tables.sql              <- this script
+--   7. dataset\load_staging.ps1      (CSV files -> STG_ tables)
+--   8. pkg_load.sql, then EXEC pkg_load.run_load(p_user_id => 1);
+--   9. verify_load.sql
+--  10. demo_businessRules.sql
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -165,3 +167,11 @@ FROM   Instructors
 WHERE  instructor_id BETWEEN 101 AND 110;
 
 COMMIT;
+
+-- Adding columns to ENROLLMENTS above marks the views and packages that
+-- use it as invalid; recompile them now so the schema is clean.
+BEGIN
+    DBMS_UTILITY.COMPILE_SCHEMA(schema => USER, compile_all => FALSE);
+END;
+/
+SELECT object_name, object_type FROM user_objects WHERE status <> 'VALID';
