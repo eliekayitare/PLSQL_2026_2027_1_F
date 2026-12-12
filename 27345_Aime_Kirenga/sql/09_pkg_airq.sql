@@ -1,14 +1,17 @@
 CREATE OR REPLACE PACKAGE pkg_airq AS
 
-  PROCEDURE subscribe        (p_user_id IN NUMBER, p_district IN VARCHAR2);
-  PROCEDURE unsubscribe      (p_user_id IN NUMBER, p_district IN VARCHAR2);
-  PROCEDURE publish_advisory (p_user_id  IN NUMBER, p_district IN VARCHAR2,
-                              p_category IN VARCHAR2, p_message IN VARCHAR2,
-                              p_hours    IN NUMBER);
-  PROCEDURE set_threshold    (p_user_id IN NUMBER, p_applies_to IN VARCHAR2,
-                              p_limit   IN NUMBER);
-  PROCEDURE set_user_active  (p_user_id IN NUMBER, p_target_user IN NUMBER,
-                              p_active  IN VARCHAR2);
+  PROCEDURE subscribe         (p_user_id IN NUMBER, p_district IN VARCHAR2);
+  PROCEDURE unsubscribe       (p_user_id IN NUMBER, p_district IN VARCHAR2);
+  PROCEDURE publish_advisory  (p_user_id  IN NUMBER, p_district IN VARCHAR2,
+                               p_category IN VARCHAR2, p_message IN VARCHAR2,
+                               p_hours    IN NUMBER);
+  PROCEDURE set_threshold     (p_user_id IN NUMBER, p_applies_to IN VARCHAR2,
+                               p_limit   IN NUMBER);
+  PROCEDURE set_user_active   (p_user_id IN NUMBER, p_target_user IN NUMBER,
+                               p_active  IN VARCHAR2);
+  PROCEDURE acknowledge_alert (p_user_id IN NUMBER, p_alert_id IN NUMBER);
+  PROCEDURE close_alert       (p_user_id IN NUMBER, p_alert_id IN NUMBER,
+                               p_note    IN VARCHAR2);
 
 END pkg_airq;
 /
@@ -189,36 +192,68 @@ CREATE OR REPLACE PACKAGE BODY pkg_airq AS
     DBMS_OUTPUT.PUT_LINE('User ' || p_target_user || ' active = ' || p_active || '.');
   END set_user_active;
 
+  -- Health officer: acknowledge an alert
+  PROCEDURE acknowledge_alert (p_user_id IN NUMBER, p_alert_id IN NUMBER) IS
+    v_district_id  alerts.district_id%TYPE;
+    v_district     districts.district_name%TYPE;
+    v_status       alerts.status%TYPE;
+  BEGIN
+    pkg_security.check_access(p_user_id, 'HEALTH_OFFICER');
+
+    BEGIN
+      SELECT a.district_id, d.district_name, a.status
+      INTO   v_district_id, v_district, v_status
+      FROM   alerts a JOIN districts d ON d.district_id = a.district_id
+      WHERE  a.alert_id = p_alert_id;
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        RAISE_APPLICATION_ERROR(-20214, 'Alert ' || p_alert_id || ' does not exist.');
+    END;
+
+    check_officer_district(p_user_id, v_district_id, v_district);
+
+    IF v_status <> 'OPEN' THEN
+      RAISE_APPLICATION_ERROR(-20215,
+        'Alert ' || p_alert_id || ' is already ' || v_status || '.');
+    END IF;
+
+    UPDATE alerts
+    SET    status = 'ACKNOWLEDGED', acknowledged_by = p_user_id
+    WHERE  alert_id = p_alert_id;
+    COMMIT;
+    DBMS_OUTPUT.PUT_LINE('Alert ' || p_alert_id || ' for ' || v_district || ' acknowledged.');
+  END acknowledge_alert;
+
+  -- Health officer: close an alert with an action note (rule 7)
+  PROCEDURE close_alert (p_user_id IN NUMBER, p_alert_id IN NUMBER,
+                         p_note    IN VARCHAR2) IS
+    v_district_id  alerts.district_id%TYPE;
+    v_district     districts.district_name%TYPE;
+  BEGIN
+    pkg_security.check_access(p_user_id, 'HEALTH_OFFICER');
+
+    BEGIN
+      SELECT a.district_id, d.district_name
+      INTO   v_district_id, v_district
+      FROM   alerts a JOIN districts d ON d.district_id = a.district_id
+      WHERE  a.alert_id = p_alert_id;
+    EXCEPTION
+      WHEN NO_DATA_FOUND THEN
+        RAISE_APPLICATION_ERROR(-20214, 'Alert ' || p_alert_id || ' does not exist.');
+    END;
+
+    check_officer_district(p_user_id, v_district_id, v_district);
+
+    IF TRIM(p_note) IS NULL THEN
+      RAISE_APPLICATION_ERROR(-20216, 'An action note is required to close an alert.');
+    END IF;
+
+    UPDATE alerts
+    SET    status = 'CLOSED', closed_by = p_user_id, action_note = TRIM(p_note)
+    WHERE  alert_id = p_alert_id;
+    COMMIT;
+    DBMS_OUTPUT.PUT_LINE('Alert ' || p_alert_id || ' for ' || v_district || ' closed.');
+  END close_alert;
+
 END pkg_airq;
 /
-
-
-
-
-
-SELECT d.district_name, c.category_name, r.us_aqi, r.reading_time
-FROM   districts d
-JOIN   air_readings r ON r.grid_area_id = d.grid_area_id
-JOIN   aqi_categories c ON c.category_id = r.category_id
-WHERE  d.district_name IN ('Gasabo', 'Rubavu')
-AND    r.reading_time = (SELECT MAX(reading_time) FROM air_readings r2
-                         WHERE r2.grid_area_id = d.grid_area_id AND r2.category_id IS NOT NULL);
-                         
-                         
-                         
-                         
-                         
-EXEC pkg_airq.subscribe(5, 'Nyarugenge');
-EXEC pkg_airq.subscribe(5, 'Huye');
-EXEC pkg_airq.subscribe(5, 'Rubavu');
-EXEC pkg_airq.subscribe(5, 'Musanze');
-EXEC pkg_airq.subscribe(5, 'Kigali');
-EXEC pkg_airq.subscribe(3, 'Gasabo');
-EXEC pkg_airq.publish_advisory(3, 'Rubavu', 'Unhealthy', 'Limit outdoor activity.', 24);
-EXEC pkg_airq.publish_advisory(3, 'Gasabo', 'Good', 'Air is fine.', 24);
-EXEC pkg_airq.publish_advisory(3, 'Gasabo', 'Unhealthy', 'Limit outdoor activity.', 100);
-EXEC pkg_airq.publish_advisory(3, 'Gasabo', 'Unhealthy', 'Limit outdoor activity.', 24);
-EXEC pkg_airq.set_threshold(5, 'GENERAL', 120);
-EXEC pkg_airq.set_threshold(1, 'GENERAL', 140);
-EXEC pkg_airq.set_threshold(1, 'GENERAL', 150);
-EXEC pkg_airq.set_user_active(1, 1, 'N');

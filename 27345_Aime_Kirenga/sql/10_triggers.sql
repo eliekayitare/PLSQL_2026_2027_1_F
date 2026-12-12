@@ -106,3 +106,33 @@ JOIN   thresholds t ON t.threshold_id = a.threshold_id;
 SELECT u.full_name, u.is_sensitive, n.message
 FROM   notifications n JOIN app_users u ON u.user_id = n.user_id
 ORDER  BY n.alert_id, u.full_name;
+
+
+
+
+
+
+
+CREATE OR REPLACE TRIGGER trg_alerts_status
+BEFORE UPDATE ON alerts
+FOR EACH ROW
+BEGIN
+  IF :OLD.status = 'CLOSED' THEN
+    RAISE_APPLICATION_ERROR(-20300,
+      'Alert ' || :OLD.alert_id || ' is closed and cannot be changed.');
+  END IF;
+
+  IF :OLD.status = 'ACKNOWLEDGED' AND :NEW.status = 'OPEN' THEN
+    RAISE_APPLICATION_ERROR(-20301,
+      'Alert ' || :OLD.alert_id || ' cannot go back from ACKNOWLEDGED to OPEN.');
+  END IF;
+
+  IF :NEW.status = 'ACKNOWLEDGED' AND :OLD.status = 'OPEN' THEN
+    :NEW.acknowledged_at := SYSDATE;
+  END IF;
+
+  IF :NEW.status = 'CLOSED' THEN
+    :NEW.closed_at := SYSDATE;
+  END IF;
+END;
+/
