@@ -71,7 +71,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_cleaning AS
 
     FUNCTION fn_is_east_africa(p_iso_code IN VARCHAR2) RETURN CHAR IS
     BEGIN
-        IF UPPER(TRIM(p_iso_code)) IN ('RWA', 'UGA', 'KEN', 'TZA', 'BDI', 'COD', 'SSD') THEN
+        IF UPPER(TRIM(p_iso_code)) IN ('RWA', 'UGA', 'KEN', 'TZA', 'BDI') THEN
             RETURN 'Y';
         END IF;
         RETURN 'N';
@@ -142,6 +142,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_cleaning AS
         rej_reason   t_str200_tab;
 
         v_stg_total       NUMBER := 0;
+        v_already         NUMBER := 0;     -- how many country rows are already loaded
         v_outlier_limit   NUMBER := 100;
         v_alert_limit     NUMBER := 20;
         v_c_idx           PLS_INTEGER;
@@ -188,6 +189,15 @@ CREATE OR REPLACE PACKAGE BODY pkg_cleaning AS
         p_rejected_count   := 0;
         p_outliers_flagged := 0;
         p_alerts_created   := 0;
+
+        -- Guard: if country data is already loaded, stop. A second run would reject every
+        -- loaded row as a duplicate and fill REJECTED_ROWS with wrong rows.
+        SELECT COUNT(*) INTO v_already FROM country_yearly_data;
+        IF v_already > 0 THEN
+            DBMS_OUTPUT.PUT_LINE('Data is already loaded (' || v_already ||
+                                 ' country rows). Cleaning skipped.');
+            RETURN;
+        END IF;
 
         SELECT COUNT(*) INTO v_stg_total FROM stg_owid_co2;
         IF v_stg_total = 0 THEN
@@ -546,6 +556,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_cleaning AS
 END pkg_cleaning;
 /
 
--- Execute initial cleaning load and print report
-SET SERVEROUTPUT ON;
-EXEC pkg_cleaning.run_cleaning_with_report;
+-- The cleaning is NOT started automatically when this file is run.
+-- To run it on purpose (only on empty target tables):
+--   SET SERVEROUTPUT ON
+--   EXEC pkg_cleaning.run_cleaning_with_report;
