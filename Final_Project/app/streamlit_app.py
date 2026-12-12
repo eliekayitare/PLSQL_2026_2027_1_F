@@ -25,8 +25,8 @@ st.sidebar.title("🏋️ FitClub Kigali")
 st.sidebar.caption("INSY 8311 Final Project — Option A Web Interface")
 
 with st.sidebar.expander("Oracle 21c XE Connection", expanded=True):
-    db_user = st.text_input("DB Schema User", value=os.getenv("ORACLE_USER", "LECTURER"))
-    db_pass = st.text_input("DB Password", value=os.getenv("ORACLE_PASS", "lecturer"), type="password")
+    db_user = st.text_input("DB Schema User", value=os.getenv("ORACLE_USER", "FITCLUB_29591"))
+    db_pass = st.text_input("DB Password", value=os.getenv("ORACLE_PASS", "narada@123"), type="password")
     db_dsn = st.text_input("DSN (host:port/service)", value=os.getenv("ORACLE_DSN", "localhost:1521/XEPDB1"))
 
 try:
