@@ -648,9 +648,12 @@ ARMS is loaded with the **Open University Learning Analytics Dataset (OULAD)**: 
 | 10 | SQL Developer | `verify_load.sql` (row counts, constraints, rejects, first answers) |
 | 11 | SQL Developer | `analyticsViews.sql` (`v_ai_*` views and the 3 findings) |
 | 12 | SQL Developer | `predictionModels.sql` (trains and compares the two prediction methods) |
-| 13 | PowerShell | `.\charts\make_charts.ps1 -User <your_user>` (redraws the 3 charts, optional) |
-| 14 | SQL Developer | `demo_businessRules.sql` (breaks each business rule once) |
-| 15 | SQL Developer | `demo_auditTriggers.sql` (the audit triggers in action) |
+| 13 | SQL Developer, **as SYSTEM** on XEPDB1 | `aiReader_user.sql` (creates the read-only `AI_READER` user; asks for its password) |
+| 14 | SQL Developer | `aiReader_grants.sql` (AI_READER may read the `v_ai_*` views only) |
+| 15 | PowerShell | `.\charts\make_charts.ps1 -User <your_user>` (redraws the 3 charts, optional) |
+| 16 | SQL Developer | `demo_businessRules.sql` (breaks each business rule once) |
+| 17 | SQL Developer | `demo_auditTriggers.sql` (the audit triggers in action) |
+| 18 | SQL Developer, **as AI_READER** | `demo_aiReader.sql` (what the AI user can and cannot do) |
 
 Your user needs: `CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, CREATE TRIGGER, CREATE SEQUENCE` and quota on its tablespace.
 
@@ -881,3 +884,33 @@ SET SERVEROUTPUT ON
 EXEC pkg_predict.train_and_compare(p_user_id => 1, p_test_year => '2014');
 SELECT * FROM v_ai_prediction_comparison;
 ```
+
+---
+
+# READ-ONLY AI USER
+
+**Scripts:** `aiReader_user.sql` (as SYSTEM, on XEPDB1), then `aiReader_grants.sql` (as the ARMS owner). **Demo:** `demo_aiReader.sql` (connected as AI_READER).
+
+The AI never uses the ARMS owner's account. It connects as **`AI_READER`**, an Oracle user that the database itself keeps read-only:
+
+| Protection | How |
+|---|---|
+| Can only log in | The only privilege is `CREATE SESSION`; no roles, `QUOTA 0` |
+| Reads only aggregated data | `SELECT` is granted on the `v_ai_*` views and nothing else (`aiReader_grants.sql` takes back any other grant) |
+| No personal data | The `v_ai_*` views hold totals and rates only, groups under 10 students hidden; tables and `v_enrollment_facts` are not visible (`ORA-00942`) |
+| Cannot change anything | `UPDATE` / `DELETE` on the views: `ORA-01031`; on tables: `ORA-00942`; `CREATE TABLE` / `VIEW`: `ORA-01031` |
+| Cannot run ARMS code | No package is granted: `PLS-00201`, even inside a `SELECT` (`ORA-00904`) |
+| Cannot overload the system | Profile `ai_reader_limits`: 30 s CPU and 2,000,000 block reads per query, 5 sessions, idle sessions closed after 30 minutes |
+| Knows what each view holds | Every `v_ai_*` view has a `COMMENT`; the AI reads them from `ALL_TAB_COMMENTS` |
+
+### The 11 views the AI can read
+`v_ai_summary`, `v_ai_course_outcomes`, `v_ai_first_assessment`, `v_ai_workload`, `v_ai_outcome_by_group`, `v_ai_withdrawal_timing`, `v_ai_assessment_types`, `v_ai_findings`, `v_ai_prediction_comparison`, `v_ai_risk_by_course`, `v_ai_risk_factors`.
+
+### Use
+```sql
+-- connected as AI_READER
+ALTER SESSION SET CURRENT_SCHEMA = ARMS;   -- the ARMS owner
+SELECT finding_no, title, evidence FROM v_ai_findings;
+```
+
+A new `v_ai_*` view becomes readable by the AI by running `aiReader_grants.sql` again.

@@ -14,9 +14,12 @@
 --  10. verify_load.sql
 --  11. analyticsViews.sql
 --  12. predictionModels.sql
---  13. charts\make_charts.ps1     (optional: redraws the charts)
---  14. demo_businessRules.sql
---  15. demo_auditTriggers.sql
+--  13. aiReader_user.sql          (as SYSTEM: creates AI_READER)
+--  14. aiReader_grants.sql
+--  15. charts\make_charts.ps1     (optional: redraws the charts)
+--  16. demo_businessRules.sql
+--  17. demo_auditTriggers.sql
+--  18. demo_aiReader.sql          (as AI_READER)
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
