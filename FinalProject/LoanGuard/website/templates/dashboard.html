@@ -1,0 +1,183 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | LoanGuard{% endblock %}
+{% block breadcrumb %}Overview{% endblock %}
+{% block page_heading %}Risk Management Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <h2>Portfolio Overview</h2>
+        <p>Monitor loan performance, credit quality and portfolio risk.</p>
+    </div>
+    <span class="preview-tag">ILLUSTRATIVE PREVIEW DATA</span>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Total Loans</span>
+            <span class="stat-icon blue">▤</span>
+        </div>
+        <h2>{{ data.total_loans }}</h2>
+        <small>Records in historical dataset</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Current Loans</span>
+            <span class="stat-icon green">◈</span>
+        </div>
+        <h2>{{ data.current_loans }}</h2>
+        <small>49.09% of total records</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Fully Paid</span>
+            <span class="stat-icon teal">✓</span>
+        </div>
+        <h2>{{ data.fully_paid }}</h2>
+        <small>38.45% of total records</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Charged Off</span>
+            <span class="stat-icon red">!</span>
+        </div>
+        <h2>{{ data.charged_off }}</h2>
+        <small>10.67% of total records</small>
+    </div>
+
+</div>
+
+<div class="stats-grid secondary-stats">
+
+    <div class="stat-card compact">
+        <div class="stat-top">
+            <span>Manual Review Required</span>
+            <span class="stat-icon orange">◷</span>
+        </div>
+        <h2>{{ data.review_required }}</h2>
+        <small>Data-quality review flags</small>
+    </div>
+
+    <div class="stat-card compact">
+        <div class="stat-top">
+            <span>Current Portfolio Share</span>
+            <span class="stat-icon blue">%</span>
+        </div>
+        <h2>{{ data.approval_rate }}</h2>
+        <small>Historical loan status distribution</small>
+    </div>
+
+    <div class="stat-card compact">
+        <div class="stat-top">
+            <span>Charged-Off Share</span>
+            <span class="stat-icon red">↗</span>
+        </div>
+        <h2>{{ data.charged_off_rate }}</h2>
+        <small>Historical dataset performance</small>
+    </div>
+
+</div>
+
+<div class="charts-grid">
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Credit Grade Risk Analysis</h3>
+                <p>Historical charged-off/default rate by grade</p>
+            </div>
+            <span class="panel-badge">RISK ANALYTICS</span>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="gradeChart"></canvas>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Loan Portfolio Distribution</h3>
+                <p>Historical loan status distribution</p>
+            </div>
+            <span class="panel-badge">PORTFOLIO</span>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="statusChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<div class="bottom-grid">
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Risk Insights</h3>
+                <p>Key findings from historical portfolio analysis</p>
+            </div>
+        </div>
+
+        <div class="insight-item">
+            <div class="insight-indicator red-bg">!</div>
+            <div>
+                <strong>Elevated risk in Grade G</strong>
+                <p>Grade G has a historical bad-loan rate of 37.31%.</p>
+            </div>
+        </div>
+
+        <div class="insight-item">
+            <div class="insight-indicator orange-bg">↗</div>
+            <div>
+                <strong>Grade-related risk trend</strong>
+                <p>Historical bad-loan rates increase across lower credit grades.</p>
+            </div>
+        </div>
+
+        <div class="insight-item">
+            <div class="insight-indicator blue-bg">◷</div>
+            <div>
+                <strong>Data-quality review</strong>
+                <p>3,676 records have been flagged for additional review.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Quick Access</h3>
+                <p>Platform modules</p>
+            </div>
+        </div>
+
+        <div class="quick-links">
+            <a href="{{ url_for('loans') }}">Loan Management <span>→</span></a>
+            <a href="{{ url_for('decisions') }}">Decision Engine <span>→</span></a>
+            <a href="{{ url_for('predictions') }}">Risk Predictions <span>→</span></a>
+            <a href="{{ url_for('analytics') }}">Analytics & Reports <span>→</span></a>
+            <a href="{{ url_for('ai_assistant') }}">AI Assistant <span>→</span></a>
+        </div>
+    </div>
+
+</div>
+
+<div id="dashboard-chart-data"
+     hidden
+     data-grade-labels="{{ data.grade_labels | tojson | forceescape }}"
+     data-grade-rates="{{ data.grade_rates | tojson | forceescape }}"
+     data-status-labels="{{ data.status_labels | tojson | forceescape }}"
+     data-status-values="{{ data.status_values | tojson | forceescape }}">
+</div>
+
+{% endblock %}

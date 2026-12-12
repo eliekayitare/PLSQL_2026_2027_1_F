@@ -1,0 +1,159 @@
+
+{% extends "base.html" %}
+
+{% block title %}Loan Details | LoanGuard{% endblock %}
+{% block breadcrumb %}Loan Operations / Loan Management / Loan Details{% endblock %}
+{% block page_heading %}Loan Details{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <h2>Loan Record Overview</h2>
+        <p>Review loan, applicant, financial and credit-risk information.</p>
+    </div>
+    <span class="preview-tag">ORACLE DATABASE CONNECTED</span>
+</div>
+
+{% if loan %}
+
+<div class="loan-detail-header panel">
+    <div>
+        <span class="detail-label">LOAN IDENTIFICATION</span>
+        <h2>Loan #{{ loan.LOAN_ID }}</h2>
+        <p>Individual loan record</p>
+    </div>
+    <span class="detail-status">{{ loan.LOAN_STATUS or 'Status unavailable' }}</span>
+</div>
+
+<div class="loan-detail-grid">
+
+    <section class="panel detail-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Loan Information</h3>
+                <p>Facility and repayment details</p>
+            </div>
+            <span class="stat-icon blue">▤</span>
+        </div>
+
+        <div class="detail-list">
+            <div><span>Loan Amount</span><strong>{{ loan.LOAN_AMNT }}</strong></div>
+            <div><span>Installment</span><strong>{{ loan.INSTALLMENT }}</strong></div>
+            <div><span>Interest Rate</span><strong>{{ loan.INT_RATE }}%</strong></div>
+            <div><span>Loan Term</span><strong>{{ loan.TERM_MONTHS }} months</strong></div>
+            <div><span>Purpose</span><strong>{{ loan.PURPOSE_NAME }}</strong></div>
+            <div><span>Issue Date</span><strong>{{ loan.ISSUE_DATE.strftime('%Y-%m-%d') if loan.ISSUE_DATE else '-' }}</strong></div>
+            <div><span>Loan Status</span><strong>{{ loan.STATUS_NAME }}</strong></div>
+        </div>
+    </section>
+
+    <section class="panel detail-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Applicant Profile</h3>
+                <p>Employment and financial background</p>
+            </div>
+            <span class="stat-icon green">♙</span>
+        </div>
+
+        <div class="detail-list">
+            <div><span>Annual Income</span><strong>{{ loan.ANNUAL_INC }}</strong></div>
+            <div><span>Employment Length</span><strong>{{ loan.EMPLOYMENT_YEARS }} years</strong></div>
+            <div><span>Home Ownership</span><strong>{{ loan.OWNERSHIP_NAME }}</strong></div>
+            <div><span>Income Verification</span><strong>{{ loan.VERIFICATION_NAME }}</strong></div>
+        </div>
+    </section>
+
+    <section class="panel detail-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Credit Profile</h3>
+                <p>Creditworthiness indicators</p>
+            </div>
+            <span class="stat-icon orange">◈</span>
+        </div>
+
+        <div class="detail-list">
+            <div><span>Debt-to-Income Ratio</span><strong>{{ loan.DTI }}%</strong></div>
+            <div><span>Revolving Utilization</span><strong>{{ loan.REVOL_UTIL }}%</strong></div>
+            <div><span>Revolving Balance</span><strong>{{ loan.REVOL_BAL }}</strong></div>
+            <div><span>Credit Grade</span><strong>{{ loan.GRADE_CODE }}</strong></div>
+            <div><span>Subgrade</span><strong>{{ loan.SUBGRADE_CODE }}</strong></div>
+            <div><span>Previous Delinquencies</span><strong>{{ loan.DELINQ_2YRS }}</strong></div>
+            <div><span>Recent Credit Inquiries</span><strong>{{ loan.INQ_LAST_6MTHS }}</strong></div>
+            <div><span>Open Accounts</span><strong>{{ loan.OPEN_ACC }}</strong></div>
+            <div><span>Total Accounts</span><strong>{{ loan.TOTAL_ACC }}</strong></div>
+        </div>
+    </section>
+
+    <section class="panel detail-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Data Quality Assessment</h3>
+                <p>Validation and review information</p>
+            </div>
+            <span class="stat-icon red">!</span>
+        </div>
+
+        <div class="detail-list">
+            <div><span>Review Required</span><strong>{{ loan.REVIEW_REQUIRED }}</strong></div>
+            <div><span>DTI Quality</span><strong>{{ loan.DTI_QUALITY_FLAG }}</strong></div>
+            <div><span>Income Quality</span><strong>{{ loan.INCOME_QUALITY_FLAG }}</strong></div>
+            <div><span>Validation Result</span><strong>Not yet validated</strong></div>
+        </div>
+    </section>
+
+    <section class="panel detail-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Repayment Information</h3>
+                <p>Payment history and outstanding balance</p>
+            </div>
+        </div>
+
+        <div class="detail-list">
+            <div><span>Outstanding Principal</span><strong>{{ loan.OUT_PRNCP }}</strong></div>
+            <div><span>Total Payments</span><strong>{{ loan.TOTAL_PYMNT }}</strong></div>
+            <div><span>Principal Repaid</span><strong>{{ loan.TOTAL_REC_PRNCP }}</strong></div>
+            <div><span>Interest Repaid</span><strong>{{ loan.TOTAL_REC_INT }}</strong></div>
+            <div><span>Recoveries</span><strong>{{ loan.RECOVERIES }}</strong></div>
+            <div><span>Last Payment</span><strong>{{ loan.LAST_PYMNT_DATE.strftime('%Y-%m-%d') if loan.LAST_PYMNT_DATE else '-' }}</strong></div>
+            <div><span>Next Payment</span><strong>{{ loan.NEXT_PYMNT_DATE.strftime('%Y-%m-%d') if loan.NEXT_PYMNT_DATE else '-' }}</strong></div>
+        </div>
+    </section>
+
+</div>
+
+{% else %}
+
+<div class="panel loan-empty-detail">
+    <div class="empty-state-icon">▤</div>
+    <h3>No Loan Record Selected</h3>
+    <p>
+        Select a loan from the Loan Management register to view its
+        individual details.
+    </p>
+    <a href="{{ url_for('loans') }}" class="detail-back-button">
+        Return to Loan Management
+    </a>
+</div>
+
+{% endif %}
+
+<div class="panel detail-history-panel">
+    <div class="panel-heading">
+        <div>
+            <h3>Decision and Prediction History</h3>
+            <p>Historical risk assessments associated with this loan.</p>
+        </div>
+        <span class="panel-badge">PENDING INTEGRATION</span>
+    </div>
+
+    <div class="history-placeholder">
+        Decision records and model predictions will be retrieved
+        from the LoanGuard Oracle database.
+    </div>
+</div>
+
+{% endblock %}

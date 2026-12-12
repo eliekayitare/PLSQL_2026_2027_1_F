@@ -1,0 +1,263 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analytics & Reports | LoanGuard{% endblock %}
+{% block breadcrumb %}Risk Intelligence / Analytics & Reports{% endblock %}
+{% block page_heading %}Analytics & Reports{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <h2>Portfolio Analytics</h2>
+        <p>Historical credit performance and risk distribution across the LoanGuard dataset.</p>
+    </div>
+    <span class="preview-tag">HISTORICAL DATA</span>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Total Records</span>
+            <span class="stat-icon blue">▤</span>
+        </div>
+        <h2>1,675,864</h2>
+        <small>Source dataset population</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Fully Paid</span>
+            <span class="stat-icon green">✓</span>
+        </div>
+        <h2>644,307</h2>
+        <small>38.45% of total records</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Charged Off</span>
+            <span class="stat-icon red">!</span>
+        </div>
+        <h2>178,785</h2>
+        <small>10.67% of total records</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Bad Loans in Completed Cohort</span>
+            <span class="stat-icon orange">◈</span>
+        </div>
+        <h2>21.70%</h2>
+        <small>Charged Off / Default among completed eligible loans</small>
+    </div>
+
+</div>
+
+<!-- STATUS ANALYSIS -->
+
+<div class="charts-grid">
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Loan Status Distribution</h3>
+                <p>Distribution across all historical records.</p>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="analyticsStatusChart"></canvas>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Bad-Loan Rate by Credit Grade</h3>
+                <p>Charged Off and Default as a percentage of each grade.</p>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="analyticsGradeChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<!-- DELINQUENCY -->
+
+<div class="panel analytics-delinquency-panel">
+    <div class="panel-heading">
+        <div>
+            <h3>Bad-Loan Rate by Previous Delinquencies</h3>
+            <p>Historical outcome comparison by prior delinquency count.</p>
+        </div>
+    </div>
+    <div class="chart-container">
+        <canvas id="analyticsDelinquencyChart"></canvas>
+    </div>
+</div>
+
+<!-- KEY FINDINGS -->
+
+<div class="panel analytics-findings-panel">
+    <div class="panel-heading">
+        <div>
+            <h3>Key Portfolio Findings</h3>
+            <p>Evidence-based observations from the historical dataset.</p>
+        </div>
+    </div>
+
+    <div class="insight-item">
+        <div class="insight-indicator red-bg">!</div>
+        <div>
+            <strong>Credit grade and observed bad-loan rates</strong>
+            <p>
+                Grade G recorded a 37.31% bad-loan rate, compared with
+                2.76% for Grade A. This is an observed historical association,
+                not evidence that grade alone causes default.
+            </p>
+        </div>
+    </div>
+
+    <div class="insight-item">
+        <div class="insight-indicator orange-bg">◈</div>
+        <div>
+            <strong>Previous delinquencies</strong>
+            <p>
+                Observed bad-loan rates increased from 10.32% for
+                borrowers with no previous delinquencies to 13.74%
+                for borrowers with more than five.
+            </p>
+        </div>
+    </div>
+
+    <div class="insight-item">
+        <div class="insight-indicator blue-bg">▤</div>
+        <div>
+            <strong>Portfolio composition</strong>
+            <p>
+                Current loans represent 49.09% of the full dataset,
+                while Fully Paid loans represent 38.45%.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<p class="analytics-disclaimer">
+    Historical dataset findings are descriptive and do not represent
+    guaranteed future performance or official lending policy.
+</p>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const statusLabels = [
+    "Current",
+    "Fully Paid",
+    "Charged Off",
+    "Late 31-120 days",
+    "Grace Period",
+    "Late 16-30 days",
+    "Default"
+];
+
+const statusValues = [
+    822636,
+    644307,
+    178785,
+    19046,
+    7793,
+    3268,
+    29
+];
+
+const gradeLabels = ["A", "B", "C", "D", "E", "F", "G"];
+const gradeRates = [2.76, 7.08, 11.95, 17.23, 25.12, 34.61, 37.31];
+
+const delinquencyLabels = ["0", "1-2", "3-5", "Above 5"];
+const delinquencyRates = [10.32, 11.91, 13.52, 13.74];
+
+new Chart(document.getElementById("analyticsStatusChart"), {
+    type: "doughnut",
+    data: {
+        labels: statusLabels,
+        datasets: [{
+            data: statusValues,
+            backgroundColor: [
+                "#238b70", "#369b7e", "#bd5147",
+                "#d58a35", "#cf7040", "#bd5147", "#9f3939"
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: "bottom",
+                labels: { boxWidth: 10, font: { size: 10 } }
+            }
+        }
+    }
+});
+
+new Chart(document.getElementById("analyticsGradeChart"), {
+    type: "bar",
+    data: {
+        labels: gradeLabels,
+        datasets: [{
+            label: "Bad-loan rate (%)",
+            data: gradeRates,
+            backgroundColor: "#3478b9",
+            borderRadius: 5
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 45,
+                ticks: { callback: value => value + "%" }
+            }
+        },
+        plugins: {
+            legend: { display: false }
+        }
+    }
+});
+
+new Chart(document.getElementById("analyticsDelinquencyChart"), {
+    type: "bar",
+    data: {
+        labels: delinquencyLabels,
+        datasets: [{
+            label: "Bad-loan rate (%)",
+            data: delinquencyRates,
+            backgroundColor: "#d58a35",
+            borderRadius: 5
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 16,
+                ticks: { callback: value => value + "%" }
+            }
+        },
+        plugins: {
+            legend: { display: false }
+        }
+    }
+});
+</script>
+{% endblock %}

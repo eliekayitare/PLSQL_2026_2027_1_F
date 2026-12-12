@@ -1,0 +1,264 @@
+
+{% extends "base.html" %}
+
+{% block title %}Loan Decisions | LoanGuard{% endblock %}
+{% block breadcrumb %}Loan Operations / Decision Management{% endblock %}
+{% block page_heading %}Loan Decisions{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <h2>Automated Decision Management</h2>
+        <p>Evaluate loan applications using LoanGuard's established business rules.</p>
+    </div>
+    <span class="preview-tag">ORACLE INTEGRATED</span>
+</div>
+
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Approved Decisions</span>
+            <span class="stat-icon green">✓</span>
+        </div>
+        <h2>{{ stats.approved_count }}</h2>
+        <small>Recorded approved applications</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Rejected Decisions</span>
+            <span class="stat-icon red">!</span>
+        </div>
+        <h2>{{ stats.rejected_count }}</h2>
+        <small>Recorded rejected applications</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Manual Reviews</span>
+            <span class="stat-icon orange">◷</span>
+        </div>
+        <h2>{{ stats.manual_review_count }}</h2>
+        <small>Applications requiring review</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Total Decisions</span>
+            <span class="stat-icon blue">⚙</span>
+        </div>
+        <h2>{{ stats.total_decisions }}</h2>
+        <small>All recorded loan decisions</small>
+    </div>
+
+</div>
+
+
+<!-- DECISION FORM -->
+
+<div class="panel decision-form-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Evaluate Loan Application</h3>
+            <p>Submit a loan ID to the Oracle decision engine.</p>
+        </div>
+        <span class="panel-badge">LG_DECISION_PKG</span>
+    </div>
+
+    <form
+        id="decisionForm"
+        class="decision-form"
+        method="POST"
+        action="{{ url_for('decisions') }}"
+    >
+        <div class="filter-field">
+            <label for="decisionLoanId">
+                Loan Identification Number
+            </label>
+
+            <input
+                type="number"
+                id="decisionLoanId"
+                name="loan_id"
+                min="1"
+                placeholder="Enter Loan ID"
+                required
+            >
+        </div>
+
+        <button type="submit" class="primary-button">
+            Evaluate Application
+        </button>
+    </form>
+
+    <div class="integration-notice">
+        Applications are evaluated by the existing Oracle
+        LG_DECISION_PKG.MAKE_DECISION procedure.
+    </div>
+
+</div>
+{% if result %}
+
+<div class="panel decision-result-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Decision Result</h3>
+            <p>
+                Oracle decision engine response
+
+            </p>
+        </div>
+
+        <span class="panel-badge">
+            LOAN #{{ result.loan_id }}
+        </span>
+    </div>
+
+    <div class="detail-list">
+
+        <div>
+            <span>Decision Status</span>
+            <strong>{{ result.decision_status or 'Unavailable' }}</strong>
+        </div>
+
+        <div>
+            <span>Risk Band</span>
+            <strong>{{ result.risk_band or 'Unavailable' }}</strong>
+        </div>
+
+        <div>
+            <span>Decision Reason</span>
+            <strong>{{ result.decision_reason or 'No reason returned' }}</strong>
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+<!-- DECISION OUTCOMES -->
+
+<div class="panel decision-outcomes-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Decision Outcomes</h3>
+            <p>Possible results returned by the LoanGuard decision engine.</p>
+        </div>
+    </div>
+
+    <div class="outcome-grid">
+
+        <div class="outcome-card approved">
+            <span class="outcome-icon">✓</span>
+            <h3>APPROVED</h3>
+            <p>
+                Application satisfies the prototype decision rules
+                and does not require manual review.
+            </p>
+        </div>
+
+        <div class="outcome-card rejected">
+            <span class="outcome-icon">!</span>
+            <h3>REJECTED</h3>
+            <p>
+                Application breaches a configured rejection threshold,
+                such as excessive DTI or prior delinquencies.
+            </p>
+        </div>
+
+        <div class="outcome-card manual">
+            <span class="outcome-icon">◷</span>
+            <h3>MANUAL REVIEW</h3>
+            <p>
+                Application requires further assessment due to
+                data-quality concerns or risk indicators.
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- DECISION HISTORY -->
+
+
+<!-- DECISION HISTORY -->
+
+<div class="panel decision-history-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Decision History</h3>
+            <p>Latest recorded loan decisions from Oracle.</p>
+        </div>
+        <span class="panel-badge">LIVE ORACLE DATA</span>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="loan-table">
+            <thead>
+                <tr>
+                    <th>Decision ID</th>
+                    <th>Loan ID</th>
+                    <th>Decision</th>
+                    <th>Risk Band</th>
+                    <th>Decision Reason</th>
+                    <th>Decision Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in history %}
+                <tr>
+                    <td>{{ item.decision_id }}</td>
+
+                    <td>
+                        <strong>{{ item.loan_id }}</strong>
+                    </td>
+
+                    <td>
+                        <span class="status-badge {{ item.decision_status|lower|replace('_', '-') }}">
+                            {{ item.decision_status|replace('_', ' ') }}
+                        </span>
+                    </td>
+
+                    <td>{{ item.risk_band or 'N/A' }}</td>
+
+                    <td>{{ item.decision_reason }}</td>
+
+                    <td>
+                        {{ item.decided_at.strftime('%d %b %Y %H:%M') if item.decided_at else 'N/A' }}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-table-state">
+                        <div class="empty-state-icon">⚖</div>
+                        <h3>No decisions recorded yet</h3>
+                        <p>
+                            Evaluate a loan application to create
+                            the first decision record.
+                        </p>
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+
+{% endblock %}

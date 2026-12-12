@@ -1,0 +1,243 @@
+
+{% extends "base.html" %}
+
+{% block title %}Risk Predictions | LoanGuard{% endblock %}
+{% block breadcrumb %}Risk Intelligence / Predictive Analytics{% endblock %}
+{% block page_heading %}Risk Predictions{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <h2>Predictive Risk Assessment</h2>
+        <p>Estimate historical loan risk using the trained LoanGuard logistic regression model.</p>
+    </div>
+    <span class="preview-tag">ORACLE INTEGRATION PENDING</span>
+</div>
+
+<!-- MODEL OVERVIEW -->
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Prediction Model</span>
+            <span class="stat-icon blue">AI</span>
+        </div>
+        <h2>LOGISTIC</h2>
+        <small>LG_LOGISTIC_MODEL</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Classification Threshold</span>
+            <span class="stat-icon orange">%</span>
+        </div>
+        <h2>25%</h2>
+        <small>Selected classification threshold</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Training Records</span>
+            <span class="stat-icon green">▤</span>
+        </div>
+        <h2>655,164</h2>
+        <small>Eligible training observations</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Testing Records</span>
+            <span class="stat-icon blue">◈</span>
+        </div>
+        <h2>163,552</h2>
+        <small>Held-out test observations</small>
+    </div>
+
+</div>
+
+<!-- PREDICTION FORM -->
+
+<div class="panel prediction-form-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Run Loan Risk Prediction</h3>
+            <p>Enter a loan identification number to request a model assessment.</p>
+        </div>
+        <span class="panel-badge">LG_PREDICTION_PKG</span>
+    </div>
+
+    <form class="prediction-form" id="predictionForm">
+
+        <div class="filter-field">
+            <label for="predictionLoanId">Loan Identification Number</label>
+            <input
+                type="number"
+                id="predictionLoanId"
+                min="1"
+                placeholder="Enter Loan ID"
+                disabled
+            >
+        </div>
+
+        <button type="button" class="primary-button" disabled>
+            Run Prediction
+        </button>
+
+    </form>
+
+    <div class="integration-notice">
+        Prediction execution will use the authenticated Oracle package.
+        Only eligible records can be assessed. Results will be saved
+        in LG_PREDICTION_HISTORY.
+    </div>
+
+</div>
+
+<!-- RISK CLASSIFICATION -->
+
+<div class="panel risk-classification-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Prediction Classification</h3>
+            <p>Interpretation of the model output.</p>
+        </div>
+    </div>
+
+    <div class="risk-level-grid">
+
+        <div class="risk-level-card lower-risk">
+            <div class="risk-level-indicator"></div>
+            <h3>LOWER RISK</h3>
+            <strong>Probability below 25%</strong>
+            <p>Predicted bad-loan probability is below the selected threshold.</p>
+        </div>
+
+        <div class="risk-level-card higher-risk">
+            <div class="risk-level-indicator"></div>
+            <h3>BAD RISK</h3>
+            <strong>Probability at or above 25%</strong>
+            <p>Predicted bad-loan probability meets or exceeds the classification threshold.</p>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MODEL PERFORMANCE -->
+
+<div class="charts-grid">
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Model Performance</h3>
+                <p>Logistic regression test-set evaluation.</p>
+            </div>
+        </div>
+
+        <div class="model-metrics">
+
+            <div class="metric-row">
+                <span>Accuracy</span>
+                <strong>69.94%</strong>
+            </div>
+
+            <div class="metric-row">
+                <span>Precision</span>
+                <strong>36.67%</strong>
+            </div>
+
+            <div class="metric-row">
+                <span>Recall</span>
+                <strong>58.42%</strong>
+            </div>
+
+            <div class="metric-row">
+                <span>Specificity</span>
+                <strong>71.98%</strong>
+            </div>
+
+            <div class="metric-row">
+                <span>F1 Score</span>
+                <strong>45.09%</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Model Interpretation</h3>
+                <p>Understanding the selected classification threshold.</p>
+            </div>
+        </div>
+
+        <div class="model-explanation">
+            <h4>Why 25%?</h4>
+            <p>
+                The logistic regression model achieved an F1 score of
+                45.09% at the selected threshold, balancing precision
+                and recall better than the other tested thresholds.
+            </p>
+
+            <div class="integration-notice">
+                These are historical test-set metrics, not a guarantee
+                of future prediction performance or a lending decision.
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- PREDICTION HISTORY -->
+
+<div class="panel prediction-history-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Prediction History</h3>
+            <p>Previously generated loan risk predictions.</p>
+        </div>
+        <span class="panel-badge">LIVE DATA PENDING</span>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="loan-table">
+            <thead>
+                <tr>
+                    <th>Prediction ID</th>
+                    <th>Loan ID</th>
+                    <th>Model</th>
+                    <th>Bad-Loan Probability</th>
+                    <th>Threshold</th>
+                    <th>Classification</th>
+                    <th>Prediction Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td colspan="7" class="empty-table-state">
+                        <div class="empty-state-icon">◈</div>
+                        <h3>No live prediction records loaded</h3>
+                        <p>
+                            Prediction history will appear after
+                            authenticated Oracle integration.
+                        </p>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

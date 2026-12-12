@@ -1,0 +1,89 @@
+
+{% extends "base.html" %}
+
+{% block title %}Audit History | LoanGuard{% endblock %}
+{% block breadcrumb %}Administration / Audit History{% endblock %}
+{% block page_heading %}Audit History{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <h2>System Audit Trail</h2>
+        <p>Monitor recorded changes and accountability across LoanGuard.</p>
+    </div>
+    <span class="preview-tag">AUDIT MONITORING</span>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-top"><span>Total Events</span><span class="stat-icon blue">▤</span></div>
+        <h2>—</h2>
+        <small>Awaiting Oracle audit records</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top"><span>Loan Events</span><span class="stat-icon green">◈</span></div>
+        <h2>—</h2>
+        <small>Loan record changes</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top"><span>User Events</span><span class="stat-icon orange">♙</span></div>
+        <h2>—</h2>
+        <small>User and role changes</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top"><span>Decision Events</span><span class="stat-icon red">⚖</span></div>
+        <h2>—</h2>
+        <small>Decision history changes</small>
+    </div>
+
+</div>
+
+<div class="panel audit-panel">
+    <div class="panel-heading">
+        <div>
+            <h3>Event History</h3>
+            <p>Recorded system operations and changes.</p>
+        </div>
+        <span class="panel-badge">LG_EVENT_HISTORY</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="loan-table">
+            <thead>
+                <tr>
+                    <th>Event ID</th>
+                    <th>Event Type</th>
+                    <th>Table</th>
+                    <th>Record ID</th>
+                    <th>Action</th>
+                    <th>Changed By</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="7" class="empty-table-state">
+                        <div class="empty-state-icon">▤</div>
+                        <h3>Audit records not loaded</h3>
+                        <p>
+                            Recorded events will be retrieved from
+                            LG_EVENT_HISTORY after Oracle integration.
+                        </p>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="integration-notice">
+    Audit information is intended for authorized read-only monitoring.
+    Existing Oracle audit triggers remain responsible for recording events.
+</div>
+
+{% endblock %}

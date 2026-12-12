@@ -1,0 +1,184 @@
+
+{% extends "base.html" %}
+
+{% block title %}Loan Management | LoanGuard{% endblock %}
+{% block breadcrumb %}Loan Operations / Loan Management{% endblock %}
+{% block page_heading %}Loan Management{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <h2>Loan Portfolio</h2>
+        <p>Search, review and manage loan applications and existing records.</p>
+    </div>
+
+    <span class="preview-tag">ORACLE DATABASE CONNECTED</span>
+</div>
+
+<!-- SUMMARY CARDS -->
+
+<div class="stats-grid loan-summary">
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Total Loan Records</span>
+            <span class="stat-icon blue">▤</span>
+        </div>
+        <h2>1,675,864</h2>
+        <small>Historical dataset records</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Current Loans</span>
+            <span class="stat-icon green">◈</span>
+        </div>
+        <h2>822,636</h2>
+        <small>Historical loan status</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Charged Off</span>
+            <span class="stat-icon red">!</span>
+        </div>
+        <h2>178,785</h2>
+        <small>Historical loan status</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <span>Review Required</span>
+            <span class="stat-icon orange">◷</span>
+        </div>
+        <h2>3,676</h2>
+        <small>Data-quality review flags</small>
+    </div>
+
+</div>
+
+<!-- SEARCH AND FILTERS -->
+
+<div class="panel loan-search-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Search Loan Records</h3>
+            <p>Locate loans using their identification and classification details.</p>
+        </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('loans') }}">
+    <div class="loan-filter-grid">
+
+        <div class="filter-field">
+            <label for="loanSearch">Loan ID</label>
+            <input
+                type="number"
+                id="loanSearch"
+                name="loan_id"
+                placeholder="Enter Loan ID"
+                min="1"
+                value="{{ search_loan_id or '' }}"
+            >
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="primary-button">
+                Search Loans
+            </button>
+
+            <a href="{{ url_for('loans') }}" class="secondary-button">
+                Reset
+            </a>
+        </div>
+
+    </div>
+    </form>
+
+</div>
+
+<!-- LOAN TABLE -->
+
+<div class="panel loan-table-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Loan Register</h3>
+            <p>Loan records retrieved from the LoanGuard Oracle database.</p>
+        </div>
+
+        <span class="panel-badge">LIVE DATA PENDING</span>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="loan-table">
+
+            <thead>
+                <tr>
+                    <th>Loan ID</th>
+                    <th>Loan Amount</th>
+                    <th>Interest Rate</th>
+                    <th>Installment</th>
+                    <th>Annual Income</th>
+                    <th>DTI</th>
+                    <th>Credit Grade</th>
+                    <th>Loan Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% if loans %}
+
+                    {% for loan in loans %}
+                    <tr>
+                    <td>{{ loan.get('LOAN_ID', '-') }}</td>
+                    <td>{{ loan.get('LOAN_AMNT', '-') }}</td>
+                    <td>{{ loan.get('INT_RATE', '-') }}%</td>
+                    <td>{{ loan.get('INSTALLMENT', '-') }}</td>
+                    <td>{{ loan.get('ANNUAL_INC', '-') }}</td>
+                    <td>{{ loan.get('DTI', '-') }}%</td>
+                    <td>{{ loan.get('GRADE', loan.get('GRADE_CODE', '-')) }}</td>
+                    <td>{{ loan.get('LOAN_STATUS', loan.get('STATUS_NAME', '-')) }}</td>
+                    <td>
+                        <a
+                            href="{{ url_for('loan_details', loan_id=loan.get('LOAN_ID')) }}"
+                            class="detail-back-button"
+                        >
+                            View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+
+            {% else %}
+
+                <tr>
+                    <td colspan="9" class="empty-table-state">
+                        <div class="empty-state-icon">◇</div>
+                        <h3>No Loan Records Found</h3>
+                        <p>
+                            Enter a Loan ID to search the Oracle database,
+                            or reset the search to display the latest records.
+                        </p>
+                    </td>
+                </tr>
+
+            {% endif %}
+        </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="table-footer">
+        <span>{{ loans|length }} record(s) retrieved</span>
+        <span>LoanGuard Oracle Database</span>
+    </div>
+
+</div>
+
+{% endblock %}

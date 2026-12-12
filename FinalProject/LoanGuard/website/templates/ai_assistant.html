@@ -1,0 +1,153 @@
+
+{% extends "base.html" %}
+
+{% block title %}AI Assistant | LoanGuard{% endblock %}
+{% block breadcrumb %}Intelligence / AI Assistant{% endblock %}
+{% block page_heading %}AI Assistant{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <h2>LoanGuard Intelligence Assistant</h2>
+        <p>Ask questions about portfolio performance, credit grades and historical loan risk.</p>
+    </div>
+    <span class="preview-tag">LOCAL AI · INTEGRATION PENDING</span>
+</div>
+
+<div class="ai-layout">
+
+    <!-- CHAT AREA -->
+
+    <section class="panel ai-chat-panel">
+
+        <div class="ai-chat-header">
+            <div class="ai-avatar">LG</div>
+            <div>
+                <h3>LoanGuard AI</h3>
+                <span class="ai-status">
+                    <span class="status-dot"></span>
+                    Local model configured
+                </span>
+            </div>
+            <span class="panel-badge">LLAMA 3.2</span>
+        </div>
+
+        <div class="ai-messages" id="aiMessages">
+
+            <div class="ai-message assistant-message">
+                <div class="message-avatar">LG</div>
+                <div class="message-content">
+                    <strong>LoanGuard AI</strong>
+                    <p>
+                        Welcome to LoanGuard Intelligence. I can help
+                        interpret historical portfolio statistics,
+                        credit-grade performance, delinquency patterns
+                        and model findings.
+                    </p>
+                    <small>Responses will use approved Oracle reporting context.</small>
+                </div>
+            </div>
+
+            <div class="ai-integration-message">
+                <strong>System notice</strong>
+                <p>
+                    AI communication will be enabled after authenticated
+                    Oracle and Ollama integration.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="ai-input-area">
+
+            <form id="aiChatForm">
+
+                <textarea
+                    id="aiQuestion"
+                    rows="2"
+                    placeholder="Ask LoanGuard AI a question..."
+                    disabled
+                ></textarea>
+
+                <div class="ai-input-footer">
+                    <span>AI answers are limited to approved LoanGuard data.</span>
+                    <button type="submit" class="primary-button" disabled>
+                        Send Question
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <!-- SIDEBAR -->
+
+    <aside class="ai-side-column">
+
+        <div class="panel ai-info-panel">
+            <h3>AI Configuration</h3>
+
+            <div class="ai-config-item">
+                <span>AI Provider</span>
+                <strong>Ollama</strong>
+            </div>
+
+            <div class="ai-config-item">
+                <span>Model</span>
+                <strong>llama3.2:3b</strong>
+            </div>
+
+            <div class="ai-config-item">
+                <span>Data Source</span>
+                <strong>Oracle Database</strong>
+            </div>
+
+            <div class="ai-config-item">
+                <span>Access Control</span>
+                <strong>AI_QUERY</strong>
+            </div>
+
+            <div class="ai-config-item">
+                <span>SQL Execution</span>
+                <strong class="restricted-label">Not permitted</strong>
+            </div>
+        </div>
+
+        <div class="panel ai-suggestions-panel">
+            <h3>Suggested Questions</h3>
+            <p>Example questions supported by the approved dataset context.</p>
+
+            <div class="suggestion-item">
+                What is the distribution of loan statuses?
+            </div>
+
+            <div class="suggestion-item">
+                Which credit grade has the highest bad-loan rate?
+            </div>
+
+            <div class="suggestion-item">
+                How do previous delinquencies relate to bad-loan rates?
+            </div>
+
+            <div class="suggestion-item">
+                What percentage of loans are currently active?
+            </div>
+        </div>
+
+        <div class="ai-disclaimer">
+            <strong>Important</strong>
+            <p>
+                AI responses are analytical assistance based on
+                historical data. They are not official lending
+                decisions or guaranteed future outcomes.
+            </p>
+        </div>
+
+    </aside>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | LoanGuard</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+
+    <div class="login-container">
+
+        <div class="login-brand">
+            <div class="brand-icon large">L</div>
+            <h1>LoanGuard</h1>
+            <p>Intelligent Credit Risk Management</p>
+        </div>
+
+        <div class="login-card">
+            <h2>Welcome back</h2>
+            <p class="muted">Sign in to access your LoanGuard workspace.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="preview-notice">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}">
+                <label for="username">Username</label>
+                <input type="text"
+                       id="username"
+                       name="username"
+                       placeholder="Enter your username"
+                       autocomplete="username"
+                       required>
+
+                <label for="password">Password</label>
+                <input type="password"
+                       id="password"
+                       name="password"
+                       placeholder="Enter your password"
+                       autocomplete="current-password"
+                       required>
+
+                <button type="submit" class="primary-button">
+                    Sign In
+                </button>
+            </form>
+        </div>
+
+        <div class="login-footer">
+            Secure Credit Risk Management Platform · LoanGuard 2026
+        </div>
+
+    </div>
+
+</body>
+</html>

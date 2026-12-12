@@ -1,0 +1,116 @@
+
+{% extends "base.html" %}
+
+{% block title %}User Management | LoanGuard{% endblock %}
+{% block breadcrumb %}Administration / User Management{% endblock %}
+{% block page_heading %}User Management{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <h2>System User Administration</h2>
+        <p>Manage LoanGuard accounts, account status and assigned roles.</p>
+    </div>
+    <span class="preview-tag">ADMINISTRATION ONLY</span>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-top"><span>System Users</span><span class="stat-icon blue">♙</span></div>
+        <h2>—</h2>
+        <small>Awaiting Oracle records</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top"><span>Active Accounts</span><span class="stat-icon green">✓</span></div>
+        <h2>—</h2>
+        <small>Awaiting Oracle records</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top"><span>Inactive Accounts</span><span class="stat-icon red">!</span></div>
+        <h2>—</h2>
+        <small>Awaiting Oracle records</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top"><span>Defined Roles</span><span class="stat-icon orange">◈</span></div>
+        <h2>4</h2>
+        <small>Configured Oracle roles</small>
+    </div>
+
+</div>
+
+<div class="panel user-roles-panel">
+    <div class="panel-heading">
+        <div>
+            <h3>System Roles</h3>
+            <p>Available access-control roles.</p>
+        </div>
+    </div>
+
+    <div class="role-grid">
+        <div class="role-card">
+            <strong>ADMIN</strong>
+            <p>Full administrative access and user management.</p>
+        </div>
+        <div class="role-card">
+            <strong>LOAN_OFFICER</strong>
+            <p>Loan creation, updates, validation and decisions.</p>
+        </div>
+        <div class="role-card">
+            <strong>ANALYST</strong>
+            <p>Analytics, predictions and AI assistance.</p>
+        </div>
+        <div class="role-card">
+            <strong>AUDITOR</strong>
+            <p>Audit history and permitted reporting access.</p>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-heading">
+        <div>
+            <h3>Registered Users</h3>
+            <p>Account and role assignment overview.</p>
+        </div>
+        <span class="panel-badge">LIVE DATA PENDING</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="loan-table">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Username</th>
+                    <th>Assigned Role</th>
+                    <th>Account Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="5" class="empty-table-state">
+                        <div class="empty-state-icon">♙</div>
+                        <h3>User records not loaded</h3>
+                        <p>
+                            User information will be retrieved from
+                            LG_USERS and related access-control tables.
+                        </p>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="integration-notice">
+    User creation, role assignment and account activation will use
+    authorized Oracle operations. We will verify the existing
+    administrative package before enabling these actions.
+</div>
+
+{% endblock %}
