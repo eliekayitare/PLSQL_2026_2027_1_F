@@ -96,3 +96,5 @@ END;
 
 EXEC mb_app.login('admin', 'Admin#2026');
 EXEC mb_app.dashboard;
+
+
