@@ -21,7 +21,8 @@
 --  17. demo_businessRules.sql
 --  18. demo_auditTriggers.sql
 --  19. demo_aiReader.sql          (as AI_READER)
---  20. website\setup_website.ps1, then website\run_website.ps1
+--  20. demo_liveRuleChange.sql
+--  21. website\setup_website.ps1, then website\run_website.ps1
 -- =====================================================================
 
 -- ---------------------------------------------------------------------

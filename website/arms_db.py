@@ -14,6 +14,7 @@ pooled connection never keeps the previous website user logged in.
 
 from __future__ import annotations
 
+import functools
 import os
 import re
 from contextlib import contextmanager
@@ -121,11 +122,30 @@ def app_cursor() -> Iterator[oracledb.Cursor]:
             _pool("app").release(conn)
 
 
+# ORA-04068 / ORA-04061: a package was recompiled (for example pkg_rules
+# after a rule change) while this pooled session had it loaded. Oracle has
+# already reloaded it, so running the same call again is safe.
+_RELOADED = (4068, 4061, 4065, 6508)
+
+
+def retry_after_recompile(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except ArmsError as e:
+            if e.code not in _RELOADED:
+                raise
+            return fn(*args, **kwargs)
+    return wrapper
+
+
 def _frame(cur: oracledb.Cursor) -> pd.DataFrame:
     columns = [d[0].lower() for d in cur.description]
     return pd.DataFrame(cur.fetchall(), columns=columns)
 
 
+@retry_after_recompile
 def query(sql: str, params: Optional[dict] = None) -> pd.DataFrame:
     """Plain SELECT on the app connection (reference data and v_ai_* views)."""
     with app_cursor() as cur:
@@ -133,6 +153,7 @@ def query(sql: str, params: Optional[dict] = None) -> pd.DataFrame:
         return _frame(cur)
 
 
+@retry_after_recompile
 def cursor_function(name: str, args: list) -> pd.DataFrame:
     """Call a PL/SQL function that returns SYS_REFCURSOR (e.g. pkg_web.*)."""
     with app_cursor() as cur:
@@ -140,11 +161,13 @@ def cursor_function(name: str, args: list) -> pd.DataFrame:
         return _frame(ref)
 
 
+@retry_after_recompile
 def value_function(name: str, return_type: Any, args: list) -> Any:
     with app_cursor() as cur:
         return cur.callfunc(name, return_type, args)
 
 
+@retry_after_recompile
 def procedure(name: str, args: list) -> list[str]:
     """Call a PL/SQL procedure; returns what it printed with DBMS_OUTPUT."""
     with app_cursor() as cur:
@@ -162,6 +185,7 @@ def procedure(name: str, args: list) -> list[str]:
         return lines
 
 
+@retry_after_recompile
 def login(username: str, password: str) -> dict:
     """pkg_security.login, then the user's details for the website."""
     with app_cursor() as cur:
@@ -176,6 +200,7 @@ def login(username: str, password: str) -> dict:
         return row
 
 
+@retry_after_recompile
 def plsql_number(expression: str) -> float:
     """Read a PL/SQL constant such as pkg_rules.c_max_credits_per_term."""
     if not re.fullmatch(r"[a-z_]+\.[a-z_]+", expression):

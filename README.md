@@ -6,7 +6,7 @@
 
 | **Name**      | **ID** |
 |---------------|--------|
-| **UWASE CATHY | 29078  |
+| **UWASE CATHY** | 29078  |
 
 
 ---
@@ -14,6 +14,13 @@
 ## Project Overview
 
 The **Academic Records Management System (ARMS)** is designed to modernize and simplify the management of academic data within educational institutions. ARMS enhances **efficiency**, **accessibility**, and **data accuracy**, ensuring secure and reliable handling of academic records for all stakeholders, including students, instructors, and administrators.
+
+**Final project at a glance:** real data (OULAD, 239,326 rows), 25 tables, a bulk loader with a reject table, roles and business rules with ORA-20xxx messages, triggers and an audit history, analysis views with 3 findings, a prediction comparing two methods, a read-only AI user and a website with an AI assistant.
+
+- **Demo script (14 points):** [`DEMO.md`](DEMO.md)
+- **Findings and prediction:** [`FINDINGS.md`](FINDINGS.md)
+- **Dataset:** [`dataset/README.md`](dataset/README.md)
+- **How to run everything:** section "Run everything, in this order" below
 
 ---
 
@@ -68,6 +75,8 @@ The **Academic Records Management System (ARMS)** offers:
 ### Documents
 - `PHASE 2.docx`: Business process documentation.
 - `PHASE 3.docx`: Logical database design.
+- `DEMO.md`: the demo script, point by point.
+- `FINDINGS.md`: the three findings, charts and the prediction results.
 
 ### Diagrams
 1. **Flow Diagram**  
@@ -655,7 +664,8 @@ ARMS is loaded with the **Open University Learning Analytics Dataset (OULAD)**: 
 | 17 | SQL Developer | `demo_businessRules.sql` (breaks each business rule once) |
 | 18 | SQL Developer | `demo_auditTriggers.sql` (the audit triggers in action) |
 | 19 | SQL Developer, **as AI_READER** | `demo_aiReader.sql` (what the AI user can and cannot do) |
-| 20 | PowerShell | `.\website\setup_website.ps1` once, then `.\website\run_website.ps1 -User <your_user>` (the website, see WEBSITE below) |
+| 20 | SQL Developer | `demo_liveRuleChange.sql` (credit limit 18 -> 12 -> 18, live) |
+| 21 | PowerShell | `.\website\setup_website.ps1` once, then `.\website\run_website.ps1 -User <your_user>` (the website, see WEBSITE below) |
 
 Your user needs: `CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE PROCEDURE, CREATE TRIGGER, CREATE SEQUENCE` and quota on its tablespace.
 
@@ -766,19 +776,20 @@ Other messages: ORA-20409 (a student can only enroll themselves), ORA-20412 (stu
 - **Tables:** `COURSE_PREREQUISITES` (AI needs Data Structures; Networks needs Operating Systems) and `GRADE_CHANGE_REQUESTS` (status PENDING / APPROVED / REJECTED; a unique index allows only one pending request per grade).
 
 ### Live change example
+**Script:** `demo_liveRuleChange.sql` (run once, after `demo_businessRules.sql`). "The university lowers the credit limit from 18 to 12":
 ```sql
--- "Change the credit limit from 18 to 12"
 CREATE OR REPLACE PACKAGE pkg_rules AS
-    c_max_credits_per_term  CONSTANT NUMBER := 12;   -- was 18 (rule R3)
+    c_max_credits_per_term  CONSTANT NUMBER := 12;   -- R3: was 18
     c_enroll_deadline_days  CONSTANT NUMBER := 14;
 END pkg_rules;
 /
 -- Bob has AI (3 credits) in Spring 2027 after the demo
-EXEC pkg_academic.enroll(2, 2, 4,   'Spring 2027');
 EXEC pkg_academic.enroll(2, 2, 104, 'Spring 2027');
--- 10 + 4 > 12: now refused with ORA-20403 (it was allowed under 18)
 EXEC pkg_academic.enroll(2, 2, 105, 'Spring 2027');
+-- 11 + 4 > 12: refused with ORA-20403 (it was allowed under 18)
+EXEC pkg_academic.enroll(2, 2, 106, 'Spring 2027');
 ```
+The script then sets the limit back to 18, and the same enrollment goes through. The website reads the limit from `pkg_rules`, so its enrollment pages show the new value at once; it retries a call once if Oracle reports that the package was just recompiled (ORA-04068).
 
 ---
 
