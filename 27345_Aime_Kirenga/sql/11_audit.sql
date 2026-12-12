@@ -21,14 +21,14 @@ CREATE OR REPLACE PACKAGE BODY pkg_audit AS
   PROCEDURE log_change (p_table     IN VARCHAR2,
                         p_record_id IN NUMBER,
                         p_action    IN VARCHAR2,
-                        p_details   IN VARCHAR2,
-                        p_old       IN VARCHAR2 DEFAULT NULL,
-                        p_new       IN VARCHAR2 DEFAULT NULL) IS
-  BEGIN
     INSERT INTO audit_log
       (table_name, record_id, action, details, old_value, new_value, app_user_id)
     VALUES
       (p_table, p_record_id, p_action, p_details, p_old, p_new,
+                        p_details   IN VARCHAR2,
+                        p_old       IN VARCHAR2 DEFAULT NULL,
+                        p_new       IN VARCHAR2 DEFAULT NULL) IS
+  BEGIN
        pkg_security.current_user_id);
   END log_change;
 

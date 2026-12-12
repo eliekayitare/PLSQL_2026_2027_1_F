@@ -79,3 +79,56 @@ EXEC pkg_airq.data_quality_report(2);
 EXEC pkg_airq.list_users(1);
 EXEC pkg_airq.view_history(1, 10);
 EXEC pkg_airq.list_users(5);
+
+
+
+SELECT object_name, object_type FROM user_objects WHERE status = 'INVALID';
+
+
+
+
+
+
+SELECT * FROM v_q1_unhealthy_hours ORDER BY unhealthy_hours DESC FETCH FIRST 5 ROWS ONLY;
+
+SELECT * FROM v_q2_hourly_pm25
+WHERE  district_name IN ('Nyarugenge', 'Rusizi') AND hour_of_day IN (0, 6, 12, 18, 21)
+ORDER  BY district_name, hour_of_day;
+
+SELECT month_name, ROUND(AVG(avg_pm2_5), 1) AS rwanda_avg
+FROM   v_q3_monthly_pm25 GROUP BY month_num, month_name ORDER BY month_num;
+
+SELECT year, ROUND(AVG(avg_pm2_5), 2) AS rwanda_avg
+FROM   v_q5_yearly_trend GROUP BY year ORDER BY year;
+
+
+SELECT object_name, object_type FROM user_objects WHERE status = 'INVALID';
+
+
+SET SERVEROUTPUT ON
+EXEC pkg_airq.load_predictions(5);
+EXEC pkg_airq.load_predictions(2);
+EXEC pkg_airq.show_district_air(5, 'Nyarugenge');
+EXEC pkg_airq.show_district_air(5, 'Rusizi');
+
+
+
+
+
+
+SET SERVEROUTPUT ON SIZE UNLIMITED
+EXEC pkg_ai.ask(5, 'Which district had the most unhealthy hours in the last 12 months?');
+EXEC pkg_ai.ask(5, 'What is the air quality forecast for Nyarugenge tomorrow?');
+EXEC pkg_ai.ask(3, 'Which month has the worst air in Rwanda?');
+EXEC pkg_ai.ask(5, 'What is the population of Kigali?');
+EXEC pkg_ai.ask(1, 'Delete all readings for Rubavu.');
+EXEC pkg_ai.ask(7, 'Is the air good today?');
+
+
+
+EXEC pkg_ai.ask(5, 'Which district had the most unhealthy hours in the last 12 months?');
+EXEC pkg_ai.ask(3, 'Which month has the worst air in Rwanda?');
+EXEC pkg_ai.ask(5, 'What time of day is the air dirtiest in Kigali?');
+
+
+EXEC pkg_ai.ask(5, 'What time of day is the air dirtiest in Kigali?');

@@ -23,11 +23,16 @@ CREATE OR REPLACE PACKAGE pkg_airq AS
   PROCEDURE data_quality_report (p_user_id IN NUMBER);
   PROCEDURE list_users          (p_user_id IN NUMBER);
   PROCEDURE view_history        (p_user_id IN NUMBER, p_rows IN NUMBER DEFAULT 20);
+  PROCEDURE load_predictions    (p_user_id IN NUMBER);
 
 END pkg_airq;
 /
 
 CREATE OR REPLACE PACKAGE BODY pkg_airq AS
+
+  -- Prediction method with the lower error (MAE) in the notebook comparison.
+  -- Change to 'MOVING_AVG_7D' if that method won.
+  c_best_method CONSTANT VARCHAR2(30) := 'LINEAR_REGRESSION';
 
   -- Private helpers for formatted output
   PROCEDURE line (p_text IN VARCHAR2 DEFAULT NULL) IS
@@ -296,6 +301,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_airq AS
     line('  pkg_airq.add_reading(user_id, ''district'', ''YYYY-MM-DD HH24:MI'', pm10, pm2_5, aqi)');
     line('  pkg_airq.data_quality_report(user_id)');
     line('  pkg_data_load.load_readings(user_id)');
+    line('  pkg_airq.load_predictions(user_id)');
     line('ADMIN');
     line('  pkg_airq.list_users(user_id)');
     line('  pkg_airq.set_user_active(user_id, target_user_id, ''Y''/''N'')');
@@ -361,6 +367,27 @@ CREATE OR REPLACE PACKAGE BODY pkg_airq AS
 
     IF v_count = 0 THEN
       line('  None.');
+    END IF;
+
+    line(RPAD('-', 70, '-'));
+    line('Forecast (daily average PM2.5):');
+    v_count := 0;
+    FOR f IN (SELECT predicted_for, method_name, predicted_pm2_5, expected_level
+              FROM   v_q6_forecast
+              WHERE  district_name = v_name
+              AND    predicted_for = (SELECT MAX(predicted_for) FROM v_q6_forecast
+                                      WHERE district_name = v_name)
+              ORDER  BY method_name) LOOP
+      v_count := v_count + 1;
+      line('  ' || TO_CHAR(f.predicted_for, 'DD-Mon-YYYY') || '  ' || RPAD(f.method_name, 18) ||
+           LPAD(f.predicted_pm2_5, 7) || ' ug/m3  -> ' || f.expected_level ||
+           CASE WHEN f.method_name = c_best_method THEN '  (best method)' END);
+      IF f.method_name = c_best_method AND f.predicted_pm2_5 > 35.4 THEN
+        line('  WARNING: unhealthy air expected. Sensitive groups should limit outdoor activity.');
+      END IF;
+    END LOOP;
+    IF v_count = 0 THEN
+      line('  No forecast available.');
     END IF;
   EXCEPTION
     WHEN NO_DATA_FOUND THEN
@@ -545,6 +572,33 @@ CREATE OR REPLACE PACKAGE BODY pkg_airq AS
            END);
     END LOOP;
   END view_history;
+
+  -- Analyst: load forecasts from the notebook (stg_predictions -> predictions)
+  PROCEDURE load_predictions (p_user_id IN NUMBER) IS
+    v_rows NUMBER;
+  BEGIN
+    pkg_security.check_access(p_user_id, 'ANALYST,ADMIN');
+    EXECUTE IMMEDIATE q'[ALTER SESSION SET NLS_NUMERIC_CHARACTERS = '.,']';
+
+    MERGE INTO predictions p
+    USING (SELECT TO_NUMBER(grid_area_id)              AS grid_area_id,
+                  TO_DATE(predicted_for, 'YYYY-MM-DD') AS predicted_for,
+                  TRIM(method_name)                    AS method_name,
+                  TO_NUMBER(predicted_pm2_5)           AS predicted_pm2_5
+           FROM   stg_predictions) s
+    ON (p.grid_area_id = s.grid_area_id
+        AND p.predicted_for = s.predicted_for
+        AND p.method_name = s.method_name)
+    WHEN MATCHED THEN
+      UPDATE SET p.predicted_pm2_5 = s.predicted_pm2_5, p.created_at = SYSDATE
+    WHEN NOT MATCHED THEN
+      INSERT (grid_area_id, predicted_for, method_name, predicted_pm2_5)
+      VALUES (s.grid_area_id, s.predicted_for, s.method_name, s.predicted_pm2_5);
+
+    v_rows := SQL%ROWCOUNT;
+    COMMIT;
+    line(v_rows || ' predictions loaded.');
+  END load_predictions;
 
 END pkg_airq;
 /
