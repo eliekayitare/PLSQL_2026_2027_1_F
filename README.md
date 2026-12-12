@@ -9,7 +9,7 @@ INSY 8311 Database Development with PL/SQL, AUCA. Final project, individual.
 | Data | Open University Learning Analytics Dataset (OULAD) |
 | Database | Oracle XE 21c (Docker), schema `dropout_app` |
 | Website | Streamlit (Option A), Python notebook for analysis and the AI question box |
-| Video | [VIDEO LINK] |
+
 
 ## 1. What this project does
 
@@ -25,7 +25,7 @@ app/        db.py  charts.py  ai_engine.py  streamlit_app.py
             analysis.ipynb  requirements.txt  .env.example
 docs/       er_diagram.png  screenshots/
 README.md   this file
-report.pdf  the short report
+20251SEN283_benjamin_mpano_finalproject.pdf  the short report
 ```
 
 CSV files and the `.env` file (passwords and API keys) are not in Git.
