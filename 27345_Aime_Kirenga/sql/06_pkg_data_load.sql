@@ -1,6 +1,14 @@
+CREATE OR REPLACE PACKAGE pkg_data_load AS
+
+  PROCEDURE load_readings (p_user_id   IN NUMBER,
+                           p_file_name IN VARCHAR2 DEFAULT 'air_quality.csv');
+
+END pkg_data_load;
+/
+
 CREATE OR REPLACE PACKAGE BODY pkg_data_load AS
 
-
+  -- 1. The cursor: reads staging rows and converts text to real types
   CURSOR c_stage IS
     SELECT s.location_id, s.reading_time, s.pm10, s.pm2_5, s.co, s.no2,
            s.so2, s.o3, s.dust, s.uv_index, s.us_aqi,
@@ -81,7 +89,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_data_load AS
   END print_report;
 
   -- 4. The main procedure
-  PROCEDURE load_readings (p_file_name IN VARCHAR2 DEFAULT 'air_quality.csv') IS
+  PROCEDURE load_readings (p_user_id   IN NUMBER,
+                           p_file_name IN VARCHAR2 DEFAULT 'air_quality.csv') IS
     TYPE t_rows IS TABLE OF c_stage%ROWTYPE;
     TYPE t_idx  IS TABLE OF PLS_INTEGER INDEX BY PLS_INTEGER;
 
@@ -98,6 +107,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_data_load AS
     e_bulk_errors EXCEPTION;
     PRAGMA EXCEPTION_INIT(e_bulk_errors, -24381);
   BEGIN
+    pkg_security.check_access(p_user_id, 'ANALYST,ADMIN');
+
     SELECT COUNT(*) INTO l_existing FROM air_readings;
     IF l_existing > 0 THEN
       RAISE_APPLICATION_ERROR(-20010,
@@ -106,7 +117,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_data_load AS
 
     EXECUTE IMMEDIATE q'[ALTER SESSION SET NLS_NUMERIC_CHARACTERS = '.,']';
 
-    INSERT INTO load_batches (file_name) VALUES (p_file_name)
+    INSERT INTO load_batches (file_name, loaded_by) VALUES (p_file_name, p_user_id)
     RETURNING batch_id INTO l_batch_id;
     COMMIT;
 
@@ -195,8 +206,10 @@ END pkg_data_load;
 
 
 
-SET SERVEROUTPUT ON
-BEGIN
-  pkg_data_load.load_readings('air_quality.csv');
-END;
-/
+
+EXEC pkg_security.check_access(2, 'ANALYST,ADMIN');
+EXEC pkg_security.check_access(99, 'ANALYST,ADMIN');
+EXEC pkg_security.check_access(7, 'CITIZEN');
+EXEC pkg_security.check_access(5, 'ANALYST,ADMIN');
+EXEC pkg_data_load.load_readings(5);
+EXEC pkg_data_load.load_readings(2);

@@ -28,9 +28,36 @@ ORGANIZATION EXTERNAL (
 REJECT LIMIT UNLIMITED;
 
 
+CREATE TABLE stg_locations (
+  location_id    VARCHAR2(30),
+  latitude       VARCHAR2(30),
+  longitude      VARCHAR2(30),
+  elevation      VARCHAR2(30),
+  utc_offset     VARCHAR2(30),
+  timezone_name  VARCHAR2(30),
+  tz_abbr        VARCHAR2(30)
+)
+ORGANIZATION EXTERNAL (
+  TYPE ORACLE_LOADER
+  DEFAULT DIRECTORY airq_data
+  ACCESS PARAMETERS (
+    RECORDS DELIMITED BY 0x'0A'
+    LOAD WHEN (timezone_name = 'Africa/Kigali')
+    NODISCARDFILE
+    LOGFILE airq_data:'stg_loc.log'
+    BADFILE airq_data:'stg_loc.bad'
+    FIELDS TERMINATED BY ','
+    MISSING FIELD VALUES ARE NULL
+    ( location_id, latitude, longitude, elevation, utc_offset, timezone_name, tz_abbr )
+  )
+  LOCATION ('air_quality.csv')
+)
+REJECT LIMIT UNLIMITED;
 
 
-SELECT COUNT(*) FROM stg_air_readings;
+
+
+SELECT COUNT(*) FROM stg_locations;
 
 
 SELECT * FROM stg_air_readings FETCH FIRST 5 ROWS ONLY;

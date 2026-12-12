@@ -3,10 +3,14 @@ CREATE OR REPLACE PACKAGE pkg_security AS
   PROCEDURE check_access (p_user_id       IN NUMBER,
                           p_allowed_roles IN VARCHAR2);
 
+  FUNCTION current_user_id RETURN NUMBER;
+
 END pkg_security;
 /
 
 CREATE OR REPLACE PACKAGE BODY pkg_security AS
+
+  g_user_id  app_users.user_id%TYPE;
 
   PROCEDURE check_access (p_user_id       IN NUMBER,
                           p_allowed_roles IN VARCHAR2) IS
@@ -36,7 +40,14 @@ CREATE OR REPLACE PACKAGE BODY pkg_security AS
         'Access denied: ' || v_name || ' has role ' || v_role ||
         '. This action is only allowed for: ' || p_allowed_roles || '.');
     END IF;
+
+    g_user_id := p_user_id;
   END check_access;
+
+  FUNCTION current_user_id RETURN NUMBER IS
+  BEGIN
+    RETURN g_user_id;
+  END current_user_id;
 
 END pkg_security;
 /

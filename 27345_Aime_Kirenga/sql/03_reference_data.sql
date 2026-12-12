@@ -92,3 +92,11 @@ INSERT INTO thresholds (applies_to, aqi_limit) VALUES ('GENERAL', 150);
 INSERT INTO thresholds (applies_to, aqi_limit) VALUES ('SENSITIVE', 100);
 
 COMMIT;
+
+
+
+
+
+SELECT USER FROM dual;
+CREATE DIRECTORY airq_data AS 'C:\airq_data';
+GRANT READ, WRITE ON DIRECTORY airq_data TO airq;
