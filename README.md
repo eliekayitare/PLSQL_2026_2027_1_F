@@ -91,19 +91,19 @@ Screenshots of the actual application and its results are included in the `scree
 
 ### 10.1 Main Dashboard
 
-![CarbonWatch Dashboard](screenshots/dashboard.png)
+![CarbonWatch Dashboard](screenshots/dashboard.png.png)
 
 ### 10.2 Data Cleaning
 
-![Data Cleaning Results](screenshots/data_cleaning.png)
+![Data Cleaning Results](screenshots/data_cleaning.png.png)
 
 ### 10.3 Database Tables
 
-![CarbonWatch Database Tables](screenshots/database_tables.png)
+![CarbonWatch Database Tables](screenshots/database_tables.png.png)
 
 ### 10.4 AI Assistant
 
-![CarbonWatch AI Assistant](screenshots/ai_assistant.png)
+![CarbonWatch AI Assistant](screenshots/ai_assistant.png.png)
 
 ## 11. Results and Key Findings
 
