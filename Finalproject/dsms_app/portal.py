@@ -20,54 +20,59 @@ COURSES = [
     {"course": "Pre-Test Mock Readiness", "pass_rate": "82%"},
 ]
 
-if "student_selection" not in st.session_state:
-    st.session_state.student_selection = {
-        "package": PACKAGES[1]["name"],
-        "teacher": TEACHERS[0]["name"],
-    }
+DEFAULT_TEACHER_RECORDS = [
+    {
+        "student_id": "STU-101",
+        "name": "Aline Habimana",
+        "phone": "+250 788 214 501",
+        "score": 92,
+        "risk": "Low Risk",
+        "tuition_paid": True,
+        "done": "Completed Foundation & Junctions; passed Mock #1",
+    },
+    {
+        "student_id": "STU-102",
+        "name": "David Mugisha",
+        "phone": "+250 788 349 812",
+        "score": 81,
+        "risk": "Low–Medium Risk",
+        "tuition_paid": True,
+        "done": "Completed 10/15 hrs; practicing multi-lane roundabouts",
+    },
+    {
+        "student_id": "STU-103",
+        "name": "Grace Ingabire",
+        "phone": "+250 788 562 190",
+        "score": 68,
+        "risk": "Moderate Risk",
+        "tuition_paid": False,
+        "done": "Completed 6/15 hrs; parallel parking session logged",
+    },
+    {
+        "student_id": "STU-104",
+        "name": "Patrick Irakoze",
+        "phone": "+250 788 790 433",
+        "score": 54,
+        "risk": "High Risk",
+        "tuition_paid": False,
+        "done": "Completed 3/5 hrs; clutch control & observation drills logged",
+    },
+]
 
-if "teacher_records" not in st.session_state:
-    st.session_state.teacher_records = [
-        {
-            "student_id": "STU-101",
-            "name": "Aline Habimana",
-            "phone": "+250 788 214 501",
-            "score": 92,
-            "risk": "Low Risk",
-            "tuition_paid": True,
-            "done": "Completed Foundation & Junctions; passed Mock #1",
-        },
-        {
-            "student_id": "STU-102",
-            "name": "David Mugisha",
-            "phone": "+250 788 349 812",
-            "score": 81,
-            "risk": "Low–Medium Risk",
-            "tuition_paid": True,
-            "done": "Completed 10/15 hrs; practicing multi-lane roundabouts",
-        },
-        {
-            "student_id": "STU-103",
-            "name": "Grace Ingabire",
-            "phone": "+250 788 562 190",
-            "score": 68,
-            "risk": "Moderate Risk",
-            "tuition_paid": False,
-            "done": "Completed 6/15 hrs; parallel parking session logged",
-        },
-        {
-            "student_id": "STU-104",
-            "name": "Patrick Irakoze",
-            "phone": "+250 788 790 433",
-            "score": 54,
-            "risk": "High Risk",
-            "tuition_paid": False,
-            "done": "Completed 3/5 hrs; clutch control & observation drills logged",
-        },
-    ]
+
+def _init_portal_state():
+    if "student_selection" not in st.session_state:
+        st.session_state.student_selection = {
+            "package": PACKAGES[1]["name"],
+            "teacher": TEACHERS[0]["name"],
+        }
+    if "teacher_records" not in st.session_state:
+        st.session_state.teacher_records = [dict(r) for r in DEFAULT_TEACHER_RECORDS]
 
 
 def render_portal():
+    _init_portal_state()
+
     role = (st.session_state.get("role") or "student").lower()
     user_name = st.session_state.get("user_name") or "User"
 
