@@ -51,3 +51,31 @@ SELECT a.changed_at, a.table_name, a.record_id, a.action, a.details,
 FROM   audit_log a
 LEFT JOIN app_users u ON u.user_id = a.app_user_id
 ORDER  BY a.audit_id;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SET SERVEROUTPUT ON
+EXEC pkg_airq.help;
+EXEC pkg_airq.show_district_air(5, 'Rubavu');
+EXEC pkg_airq.my_notifications(5);
+EXEC pkg_airq.my_notifications(5);
+EXEC pkg_airq.my_alerts(4);
+EXEC pkg_airq.add_reading(2, 'Rubavu', '2026-12-11 10:00', 130, 95, 172);
+EXEC pkg_airq.add_reading(2, 'Rubavu', '2026-12-11 10:00', 130, 95, 172);
+EXEC pkg_airq.add_reading(2, 'Rubavu', '2030-01-01 10:00', 50, 30, 60);
+EXEC pkg_airq.my_alerts(4);
+EXEC pkg_airq.data_quality_report(2);
+EXEC pkg_airq.list_users(1);
+EXEC pkg_airq.view_history(1, 10);
+EXEC pkg_airq.list_users(5);

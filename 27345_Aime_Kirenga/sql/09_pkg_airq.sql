@@ -13,10 +13,34 @@ CREATE OR REPLACE PACKAGE pkg_airq AS
   PROCEDURE close_alert       (p_user_id IN NUMBER, p_alert_id IN NUMBER,
                                p_note    IN VARCHAR2);
 
+  PROCEDURE help;
+  PROCEDURE show_district_air   (p_user_id IN NUMBER, p_district IN VARCHAR2);
+  PROCEDURE my_notifications    (p_user_id IN NUMBER);
+  PROCEDURE my_alerts           (p_user_id IN NUMBER);
+  PROCEDURE add_reading         (p_user_id IN NUMBER, p_district IN VARCHAR2,
+                                 p_time    IN VARCHAR2, p_pm10 IN NUMBER,
+                                 p_pm2_5   IN NUMBER,   p_aqi  IN NUMBER);
+  PROCEDURE data_quality_report (p_user_id IN NUMBER);
+  PROCEDURE list_users          (p_user_id IN NUMBER);
+  PROCEDURE view_history        (p_user_id IN NUMBER, p_rows IN NUMBER DEFAULT 20);
+
 END pkg_airq;
 /
 
 CREATE OR REPLACE PACKAGE BODY pkg_airq AS
+
+  -- Private helpers for formatted output
+  PROCEDURE line (p_text IN VARCHAR2 DEFAULT NULL) IS
+  BEGIN
+    DBMS_OUTPUT.PUT_LINE(p_text);
+  END line;
+
+  PROCEDURE header (p_title IN VARCHAR2) IS
+  BEGIN
+    line(RPAD('=', 70, '='));
+    line('  ' || p_title);
+    line(RPAD('=', 70, '='));
+  END header;
 
   -- Private helper: district name -> id
   FUNCTION get_district_id (p_district IN VARCHAR2) RETURN NUMBER IS
@@ -254,6 +278,273 @@ CREATE OR REPLACE PACKAGE BODY pkg_airq AS
     COMMIT;
     DBMS_OUTPUT.PUT_LINE('Alert ' || p_alert_id || ' for ' || v_district || ' closed.');
   END close_alert;
+
+  -- Everyone: the menu
+  PROCEDURE help IS
+  BEGIN
+    header('RWANDA AIR QUALITY SYSTEM - COMMANDS');
+    line('CITIZEN');
+    line('  pkg_airq.show_district_air(user_id, ''district'')');
+    line('  pkg_airq.subscribe(user_id, ''district'')   /  unsubscribe(...)');
+    line('  pkg_airq.my_notifications(user_id)');
+    line('HEALTH OFFICER');
+    line('  pkg_airq.my_alerts(user_id)');
+    line('  pkg_airq.acknowledge_alert(user_id, alert_id)');
+    line('  pkg_airq.close_alert(user_id, alert_id, ''note'')');
+    line('  pkg_airq.publish_advisory(user_id, ''district'', ''category'', ''message'', hours)');
+    line('ANALYST');
+    line('  pkg_airq.add_reading(user_id, ''district'', ''YYYY-MM-DD HH24:MI'', pm10, pm2_5, aqi)');
+    line('  pkg_airq.data_quality_report(user_id)');
+    line('  pkg_data_load.load_readings(user_id)');
+    line('ADMIN');
+    line('  pkg_airq.list_users(user_id)');
+    line('  pkg_airq.set_user_active(user_id, target_user_id, ''Y''/''N'')');
+    line('  pkg_airq.set_threshold(user_id, ''GENERAL''/''SENSITIVE'', limit)');
+    line('  pkg_airq.view_history(user_id, rows)');
+  END help;
+
+  -- Everyone: current air quality and active advice for a district
+  PROCEDURE show_district_air (p_user_id IN NUMBER, p_district IN VARCHAR2) IS
+    v_district_id  districts.district_id%TYPE;
+    v_name         districts.district_name%TYPE;
+    v_grid_id      districts.grid_area_id%TYPE;
+    v_time         air_readings.reading_time%TYPE;
+    v_aqi          air_readings.us_aqi%TYPE;
+    v_pm25         air_readings.pm2_5%TYPE;
+    v_pm10         air_readings.pm10%TYPE;
+    v_no2          air_readings.no2%TYPE;
+    v_o3           air_readings.o3%TYPE;
+    v_cat          aqi_categories.category_name%TYPE;
+    v_advice       aqi_categories.health_message%TYPE;
+    v_count        NUMBER := 0;
+  BEGIN
+    pkg_security.check_access(p_user_id, 'CITIZEN,HEALTH_OFFICER,ANALYST,ADMIN');
+    v_district_id := get_district_id(p_district);
+
+    SELECT district_name, grid_area_id INTO v_name, v_grid_id
+    FROM   districts WHERE district_id = v_district_id;
+
+    SELECT r.reading_time, r.us_aqi, r.pm2_5, r.pm10, r.no2, r.o3,
+           c.category_name, c.health_message
+    INTO   v_time, v_aqi, v_pm25, v_pm10, v_no2, v_o3, v_cat, v_advice
+    FROM   air_readings r
+    JOIN   aqi_categories c ON c.category_id = r.category_id
+    WHERE  r.grid_area_id = v_grid_id
+    AND    r.reading_time = (SELECT MAX(r2.reading_time) FROM air_readings r2
+                             WHERE r2.grid_area_id = v_grid_id
+                             AND r2.category_id IS NOT NULL);
+
+    header('AIR QUALITY - ' || UPPER(v_name));
+    line('Last reading : ' || TO_CHAR(v_time, 'DD-Mon-YYYY HH24:MI'));
+    line('AQI          : ' || v_aqi || '  (' || v_cat || ')');
+    line('PM2.5        : ' || NVL(TO_CHAR(v_pm25), '-') || ' ug/m3');
+    line('PM10         : ' || NVL(TO_CHAR(v_pm10), '-') || ' ug/m3');
+    line('NO2          : ' || NVL(TO_CHAR(v_no2),  '-') || ' ug/m3');
+    line('Ozone        : ' || NVL(TO_CHAR(v_o3),   '-') || ' ug/m3');
+    line('Advice       : ' || v_advice);
+    line(RPAD('-', 70, '-'));
+    line('Active health advisories:');
+
+    FOR a IN (SELECT c.category_name, h.message, h.expires_at, u.full_name
+              FROM   health_advisories h
+              JOIN   aqi_categories c ON c.category_id = h.category_id
+              JOIN   app_users u      ON u.user_id = h.issued_by
+              WHERE  h.district_id = v_district_id
+              AND    h.status = 'ACTIVE'
+              AND    h.expires_at > SYSDATE
+              ORDER  BY h.starts_at DESC) LOOP
+      v_count := v_count + 1;
+      line('  [' || a.category_name || '] ' || a.message);
+      line('     by ' || a.full_name || ', valid until ' ||
+           TO_CHAR(a.expires_at, 'DD-Mon HH24:MI'));
+    END LOOP;
+
+    IF v_count = 0 THEN
+      line('  None.');
+    END IF;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      line('No readings available for ' || p_district || '.');
+  END show_district_air;
+
+  -- Citizen: my notifications (marks them as read)
+  PROCEDURE my_notifications (p_user_id IN NUMBER) IS
+    v_count NUMBER := 0;
+  BEGIN
+    pkg_security.check_access(p_user_id, 'CITIZEN');
+    header('MY NOTIFICATIONS');
+
+    FOR n IN (SELECT notification_id, message, created_at, is_read
+              FROM   notifications
+              WHERE  user_id = p_user_id
+              ORDER  BY created_at DESC, notification_id DESC) LOOP
+      v_count := v_count + 1;
+      line(CASE WHEN n.is_read = 'N' THEN '[NEW] ' ELSE '      ' END ||
+           TO_CHAR(n.created_at, 'DD-Mon HH24:MI') || '  ' || n.message);
+    END LOOP;
+
+    IF v_count = 0 THEN
+      line('You have no notifications.');
+    END IF;
+
+    UPDATE notifications SET is_read = 'Y'
+    WHERE  user_id = p_user_id AND is_read = 'N';
+    COMMIT;
+  END my_notifications;
+
+  -- Health officer: open alerts in my districts
+  PROCEDURE my_alerts (p_user_id IN NUMBER) IS
+    v_count NUMBER := 0;
+  BEGIN
+    pkg_security.check_access(p_user_id, 'HEALTH_OFFICER');
+    header('MY OPEN ALERTS');
+    line(RPAD('ID', 6) || RPAD('District', 14) || RPAD('AQI', 6) ||
+         RPAD('Type', 11) || RPAD('Status', 14) || 'Created');
+    line(RPAD('-', 70, '-'));
+
+    FOR a IN (SELECT a.alert_id, d.district_name, a.aqi_value, t.applies_to,
+                     a.status, a.created_at
+              FROM   alerts a
+              JOIN   districts d  ON d.district_id = a.district_id
+              JOIN   thresholds t ON t.threshold_id = a.threshold_id
+              JOIN   officer_districts o
+                     ON o.district_id = a.district_id AND o.user_id = p_user_id
+              WHERE  a.status <> 'CLOSED'
+              ORDER  BY a.created_at) LOOP
+      v_count := v_count + 1;
+      line(RPAD(a.alert_id, 6) || RPAD(a.district_name, 14) || RPAD(a.aqi_value, 6) ||
+           RPAD(a.applies_to, 11) || RPAD(a.status, 14) ||
+           TO_CHAR(a.created_at, 'DD-Mon HH24:MI'));
+    END LOOP;
+
+    IF v_count = 0 THEN
+      line('No open alerts in your districts.');
+    END IF;
+  END my_alerts;
+
+  -- Analyst: add one new reading (rules 1, 2 and 3); triggers create alerts
+  PROCEDURE add_reading (p_user_id IN NUMBER, p_district IN VARCHAR2,
+                         p_time    IN VARCHAR2, p_pm10 IN NUMBER,
+                         p_pm2_5   IN NUMBER,   p_aqi  IN NUMBER) IS
+    v_district_id  districts.district_id%TYPE;
+    v_grid_id      districts.grid_area_id%TYPE;
+    v_time         DATE;
+    v_reading_id   air_readings.reading_id%TYPE;
+    v_alerts       NUMBER;
+  BEGIN
+    pkg_security.check_access(p_user_id, 'ANALYST,ADMIN');
+    v_district_id := get_district_id(p_district);
+
+    BEGIN
+      v_time := TO_DATE(p_time, 'YYYY-MM-DD HH24:MI');
+    EXCEPTION
+      WHEN OTHERS THEN
+        RAISE_APPLICATION_ERROR(-20218,
+          'Invalid time "' || p_time || '". Use the format YYYY-MM-DD HH24:MI.');
+    END;
+
+    IF v_time > SYSDATE THEN
+      RAISE_APPLICATION_ERROR(-20217, 'A reading cannot be in the future (rule 3).');
+    END IF;
+    IF p_pm10 < 0 OR p_pm2_5 < 0 THEN
+      RAISE_APPLICATION_ERROR(-20220, 'Concentrations cannot be negative (rule 1).');
+    END IF;
+    IF p_pm2_5 > p_pm10 THEN
+      RAISE_APPLICATION_ERROR(-20221, 'PM2.5 cannot be greater than PM10 (rule 1).');
+    END IF;
+    IF p_aqi IS NULL OR p_aqi NOT BETWEEN 0 AND 500 THEN
+      RAISE_APPLICATION_ERROR(-20222, 'AQI must be between 0 and 500 (rule 1).');
+    END IF;
+
+    SELECT grid_area_id INTO v_grid_id FROM districts WHERE district_id = v_district_id;
+
+    BEGIN
+      INSERT INTO air_readings (grid_area_id, reading_time, pm10, pm2_5, us_aqi, source)
+      VALUES (v_grid_id, v_time, p_pm10, p_pm2_5, p_aqi, 'MANUAL')
+      RETURNING reading_id INTO v_reading_id;
+    EXCEPTION
+      WHEN DUP_VAL_ON_INDEX THEN
+        RAISE_APPLICATION_ERROR(-20219,
+          'A reading for ' || p_district || ' at ' || p_time || ' already exists (rule 2).');
+    END;
+
+    SELECT COUNT(*) INTO v_alerts FROM alerts WHERE reading_id = v_reading_id;
+    COMMIT;
+
+    line('Reading ' || v_reading_id || ' added for ' || p_district ||
+         ' at ' || p_time || ' (AQI ' || p_aqi || ').');
+    line('Alerts created automatically: ' || v_alerts);
+  END add_reading;
+
+  -- Analyst: data loading and cleaning report
+  PROCEDURE data_quality_report (p_user_id IN NUMBER) IS
+  BEGIN
+    pkg_security.check_access(p_user_id, 'ANALYST,ADMIN');
+    header('DATA QUALITY REPORT');
+
+    FOR b IN (SELECT b.batch_id, b.file_name, b.status, b.rows_read, b.rows_loaded,
+                     b.rows_rejected, b.started_at, u.full_name
+              FROM   load_batches b
+              LEFT JOIN app_users u ON u.user_id = b.loaded_by
+              ORDER  BY b.batch_id) LOOP
+      line('Batch ' || b.batch_id || ' - ' || b.file_name || ' - ' || b.status ||
+           ' - ' || TO_CHAR(b.started_at, 'DD-Mon-YYYY HH24:MI') ||
+           ' - by ' || NVL(b.full_name, 'setup'));
+      line('  Read: ' || b.rows_read || '   Loaded: ' || b.rows_loaded ||
+           '   Rejected: ' || b.rows_rejected ||
+           '   (' || TO_CHAR(b.rows_rejected * 100 / NULLIF(b.rows_read, 0), 'FM990.00') || '%)');
+      FOR r IN (SELECT reject_reason, COUNT(*) AS n
+                FROM   rejected_readings
+                WHERE  batch_id = b.batch_id
+                GROUP  BY reject_reason
+                ORDER  BY n DESC) LOOP
+        line('    - ' || RPAD(r.reject_reason, 40) || LPAD(r.n, 8));
+      END LOOP;
+    END LOOP;
+  END data_quality_report;
+
+  -- Admin: all users
+  PROCEDURE list_users (p_user_id IN NUMBER) IS
+  BEGIN
+    pkg_security.check_access(p_user_id, 'ADMIN');
+    header('USERS');
+    line(RPAD('ID', 4) || RPAD('Name', 20) || RPAD('Role', 16) ||
+         RPAD('Active', 8) || RPAD('Sens.', 7) || 'Districts');
+    line(RPAD('-', 70, '-'));
+
+    FOR u IN (SELECT u.user_id, u.full_name, r.role_name, u.is_active, u.is_sensitive,
+                     LISTAGG(d.district_name, ', ') WITHIN GROUP (ORDER BY d.district_name) AS districts
+              FROM   app_users u
+              JOIN   roles r ON r.role_id = u.role_id
+              LEFT JOIN officer_districts o ON o.user_id = u.user_id
+              LEFT JOIN districts d ON d.district_id = o.district_id
+              GROUP  BY u.user_id, u.full_name, r.role_name, u.is_active, u.is_sensitive
+              ORDER  BY u.user_id) LOOP
+      line(RPAD(u.user_id, 4) || RPAD(u.full_name, 20) || RPAD(u.role_name, 16) ||
+           RPAD(u.is_active, 8) || RPAD(u.is_sensitive, 7) || NVL(u.districts, '-'));
+    END LOOP;
+  END list_users;
+
+  -- Admin: latest history entries
+  PROCEDURE view_history (p_user_id IN NUMBER, p_rows IN NUMBER DEFAULT 20) IS
+  BEGIN
+    pkg_security.check_access(p_user_id, 'ADMIN');
+    header('HISTORY (latest ' || p_rows || ' changes)');
+
+    FOR h IN (SELECT a.changed_at, a.table_name, a.action, a.details,
+                     a.old_value, a.new_value, NVL(u.full_name, a.db_user) AS who
+              FROM   audit_log a
+              LEFT JOIN app_users u ON u.user_id = a.app_user_id
+              ORDER  BY a.audit_id DESC
+              FETCH FIRST p_rows ROWS ONLY) LOOP
+      line(TO_CHAR(h.changed_at, 'DD-Mon HH24:MI:SS') || '  ' || RPAD(h.who, 16) ||
+           RPAD(h.table_name, 18) || h.action);
+      line('    ' || h.details ||
+           CASE WHEN h.old_value IS NOT NULL OR h.new_value IS NOT NULL
+                THEN '  [' || NVL(h.old_value, '-') || ' -> ' || NVL(h.new_value, '-') || ']'
+           END);
+    END LOOP;
+  END view_history;
 
 END pkg_airq;
 /

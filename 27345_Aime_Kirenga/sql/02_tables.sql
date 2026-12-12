@@ -1,3 +1,9 @@
+-- =========================================================
+-- 02_tables.sql : all project tables (run as AIRQ)
+-- Order matters: a table is created after the tables it references.
+-- =========================================================
+
+-- ---------- Places ----------
 CREATE TABLE provinces (
   province_id   NUMBER GENERATED ALWAYS AS IDENTITY,
   province_name VARCHAR2(30) NOT NULL,
@@ -34,7 +40,48 @@ CREATE TABLE districts (
   CONSTRAINT ck_dist_lon CHECK (longitude BETWEEN 28.8 AND 31.0)
 );
 
+-- ---------- Air data ----------
+CREATE TABLE aqi_categories (
+  category_id     NUMBER GENERATED ALWAYS AS IDENTITY,
+  category_name   VARCHAR2(40)  NOT NULL,
+  min_aqi         NUMBER(3)     NOT NULL,
+  max_aqi         NUMBER(3)     NOT NULL,
+  health_message  VARCHAR2(300) NOT NULL,
+  CONSTRAINT pk_aqi_categories PRIMARY KEY (category_id),
+  CONSTRAINT uq_aqi_cat_name UNIQUE (category_name),
+  CONSTRAINT ck_aqi_cat_range CHECK (min_aqi >= 0 AND max_aqi <= 500 AND min_aqi < max_aqi)
+);
 
+CREATE TABLE air_readings (
+  reading_id     NUMBER GENERATED ALWAYS AS IDENTITY,
+  grid_area_id   NUMBER      NOT NULL,
+  reading_time   DATE        NOT NULL,
+  pm10           NUMBER(7,2),
+  pm2_5          NUMBER(7,2),
+  co             NUMBER(8,2),
+  no2            NUMBER(7,2),
+  so2            NUMBER(7,2),
+  o3             NUMBER(7,2),
+  dust           NUMBER(7,2),
+  uv_index       NUMBER(4,2),
+  us_aqi         NUMBER(3),
+  category_id    NUMBER,
+  source         VARCHAR2(10) DEFAULT 'CAMS' NOT NULL,
+  CONSTRAINT pk_air_readings PRIMARY KEY (reading_id),
+  CONSTRAINT fk_readings_grid FOREIGN KEY (grid_area_id)
+    REFERENCES grid_areas (grid_area_id),
+  CONSTRAINT fk_readings_category FOREIGN KEY (category_id)
+    REFERENCES aqi_categories (category_id),
+  CONSTRAINT uq_readings_grid_time UNIQUE (grid_area_id, reading_time),
+  CONSTRAINT ck_readings_not_negative CHECK (
+    pm10 >= 0 AND pm2_5 >= 0 AND co >= 0 AND no2 >= 0
+    AND so2 >= 0 AND o3 >= 0 AND dust >= 0 AND uv_index >= 0),
+  CONSTRAINT ck_readings_pm CHECK (pm2_5 <= pm10),
+  CONSTRAINT ck_readings_aqi CHECK (us_aqi BETWEEN 0 AND 500),
+  CONSTRAINT ck_readings_source CHECK (source IN ('CAMS','MANUAL'))
+);
+
+-- ---------- People and access ----------
 CREATE TABLE roles (
   role_id     NUMBER GENERATED ALWAYS AS IDENTITY,
   role_name   VARCHAR2(30) NOT NULL,
@@ -84,11 +131,7 @@ CREATE TABLE subscriptions (
     REFERENCES districts (district_id)
 );
 
-
-
-
-
-
+-- ---------- Alerts and advice ----------
 CREATE TABLE thresholds (
   threshold_id   NUMBER GENERATED ALWAYS AS IDENTITY,
   applies_to     VARCHAR2(10) NOT NULL,
@@ -148,9 +191,7 @@ CREATE TABLE health_advisories (
     expires_at >= starts_at + 1/24 AND expires_at <= starts_at + 3)
 );
 
-
-
-
+-- ---------- Loading, prediction and history ----------
 CREATE TABLE load_batches (
   batch_id       NUMBER GENERATED ALWAYS AS IDENTITY,
   file_name      VARCHAR2(200) NOT NULL,
@@ -216,13 +257,6 @@ CREATE TABLE audit_log (
   CONSTRAINT pk_audit_log PRIMARY KEY (audit_id),
   CONSTRAINT ck_audit_action CHECK (action IN ('INSERT','UPDATE','DELETE'))
 );
-
-
-
-
-
-
-
 
 CREATE TABLE notifications (
   notification_id  NUMBER GENERATED ALWAYS AS IDENTITY,

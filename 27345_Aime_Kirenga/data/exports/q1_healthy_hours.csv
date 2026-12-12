@@ -1,0 +1,31 @@
+"DISTRICT_NAME","PROVINCE_NAME","UNHEALTHY_HOURS","SENSITIVE_OR_WORSE_HOURS","TOTAL_HOURS"
+"Nyarugenge","Kigali City",11,600,8760
+"Gasabo","Kigali City",11,600,8760
+"Kicukiro","Kigali City",11,600,8760
+"Musanze","Northern",5,434,8760
+"Burera","Northern",0,348,8760
+"Gakenke","Northern",5,434,8760
+"Gicumbi","Northern",0,348,8760
+"Rulindo","Northern",0,348,8760
+"Huye","Southern",18,193,8760
+"Nyanza","Southern",18,193,8760
+"Gisagara","Southern",0,279,8760
+"Nyaruguru","Southern",11,186,8760
+"Nyamagabe","Southern",18,193,8760
+"Ruhango","Southern",18,193,8760
+"Muhanga","Southern",46,797,8760
+"Kamonyi","Southern",11,600,8760
+"Rwamagana","Eastern",0,495,8760
+"Kayonza","Eastern",0,495,8760
+"Ngoma","Eastern",0,495,8760
+"Kirehe","Eastern",0,6,8760
+"Bugesera","Eastern",11,600,8760
+"Nyagatare","Eastern",0,524,8760
+"Gatsibo","Eastern",0,313,8760
+"Rubavu","Western",50,747,8760
+"Nyabihu","Western",5,434,8760
+"Ngororero","Western",46,797,8760
+"Rutsiro","Western",56,363,8760
+"Karongi","Western",56,363,8760
+"Nyamasheke","Western",30,438,8760
+"Rusizi","Western",78,562,8760
